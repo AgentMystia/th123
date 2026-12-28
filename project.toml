@@ -1,0 +1,465 @@
+[target]
+version = "1.10a (Japanese)"
+file = "th123.exe"
+size = 4816896
+sha256 = "f0db93660ceb8635a1921e0ba4686fcfbd5c492311dee6ef7061b7bada16731e"
+
+[build]
+compiler = "sp1"
+flags = ["/nologo", "/O2", "/MT", "/EHsc", "/Gy", "/DNDEBUG", "/D_WIN32_WINNT=0x0501"]
+
+[build.module_flags]
+framework = ["/fp:strict", "/fp:except-"]
+startup = ["/fp:strict", "/fp:except-"]
+core = ["/fp:strict", "/fp:except-"]
+graphics = ["/fp:strict", "/fp:except-"]
+sound = ["/fp:strict", "/fp:except-"]
+
+[compiler.sp1]
+version = "14.00.50727.762"
+"cl.exe" = "71c93ca5bddc9b2816d0e053cac2b952f926f6b9321fab6b1ab6e8603621324c"
+"c1xx.dll" = "391b9d99bfd3566922623b156e38b7e3f780f2a18fdaa440982ad09961297b0d"
+"c2.dll" = "497d1ffe57f75db8b458167bdea475f3962829e139b355a2672a4ef51c716413"
+"link.exe" = "16beda175e8e83f45187c0cd18eed06d0ec26a401d0bbc3544074c57eeebaff5"
+
+[compiler.rtm]
+version = "14.00.50727.42"
+"cl.exe" = "3cbf4306526c06a07d09fd4785ac290c7ac7b52355944e7b377e08f5d8e7ece7"
+"c1xx.dll" = "e4890058a1f928538b27246af1f5c6f95551fc0ad380639b1bf1d6b143b80d09"
+"c2.dll" = "ebca6ef587d6e028b50cc79fe71dd6155230ecb51014295399e8f00e8865ff86"
+"link.exe" = "3f14f86bf8e079f5c4af4ff54ffc682140eebad1ca2b911ac7f7726540d7bab4"
+
+[tests.file_list_test]
+modules = ["io", "core", "replay"]
+include = [
+    "file_list.obj", "file_browse.obj", "file_labels.obj", "profile_list.obj", "replay_list.obj",
+    "input_ltcg.obj",
+    "system.obj", "critical_section.obj", "replay_lifetime.obj",
+    "input_manager.obj", "input/playback.obj", "direct_input.obj",
+]
+
+[tests.profile_controls_test]
+modules = ["io", "graphics", "core", "battle", "replay", "game", "script"]
+include = [
+    "battle/effect_manager.obj", "battle/effect_pool.obj", "battle/effect_object.obj",
+    "battle/animation.obj", "battle/playback.obj", "battle/pose.obj", "battle/render.obj",
+    "battle/effect_sprite.obj",
+    "script_ltcg.obj", "opening_commands.obj",
+    "input_ltcg.obj", "input_lifetime.obj", "profile_lifetime.obj", "controls.obj", "dialog.obj",
+    "direct_input.obj", "input_manager.obj", "menu.obj", "menu_cursor.obj", "menu_guide.obj",
+    "menu_animation.obj", "menu_setup.obj", "menu_stack.obj", "input/playback.obj",
+    "menu_result.obj", "menu_battle.obj", "battle/screen_fade.obj",
+    "menu_config.obj", "menu_config_setup.obj",
+    "menu_practice.obj", "menu_practice_setup.obj",
+    "story_results.obj", "story_results_setup.obj", "story_results_update.obj",
+    "story_results_list.obj",
+    "opening_lifetime.obj", "opening_scene.obj", "opening_load.obj", "opening_update.obj",
+    "opening_draw.obj", "opening_easing.obj", "complete_story.obj",
+    "scenario_select.obj", "scenario_setup.obj", "input/scenario_draw.obj", "menu_fade.obj",
+    "select_animation.obj", "select_draw.obj", "select_enter.obj", "select_roster.obj",
+    "select_setup.obj", "select_stand.obj", "select_update.obj", "select_choices.obj",
+    "title_setup.obj", "title_draw.obj", "title_enter.obj", "title_animation.obj", "title_update.obj",
+    "game/scene_menus.obj", "core/worker_thread.obj",
+    "game/mode.obj", "game/save_replay.obj", "config_lifetime.obj", "game_config.obj", "file.obj",
+    "menu_rewards.obj", "reward_cards.obj", "reward_draw.obj", "reward_roll.obj",
+    "unlock_stage.obj", "battle/cards.obj",
+    "menu_cleanup.obj", "file_list.obj", "file_browse.obj", "file_labels.obj", "profile_list.obj",
+    "file_navigation.obj", "replay_list.obj", "replay_lifetime.obj", "menu_replay.obj",
+    "menu_replay_setup.obj", "menu_replay_actions.obj", "menu_replay_list.obj",
+    "profile_menu.obj", "profile_menu_setup.obj", "profile_actions.obj", "profile_files.obj",
+    "text_field.obj", "text_field_draw.obj", "ime.obj", "ime_edit.obj",
+    "ime_composition.obj", "ime_setup.obj",
+    "profile_selection.obj", "profile_select.obj", "profile_select_setup.obj",
+    "profile_character.obj", "profile_character_setup.obj", "progress.obj",
+    "progress_lifetime.obj", "input/story_cards.obj",
+    "profile_keys.obj", "profile_keys_setup.obj", "profile_keys_release.obj",
+    "deck_counts.obj", "deck_category.obj", "deck_selection.obj", "deck_preview.obj",
+    "deck_setup.obj", "deck_update.obj", "deck_release.obj", "deck_draw.obj",
+    "profile_setup.obj", "profile_texture.obj", "system.obj", "graphics_ltcg.obj", "renderer.obj",
+    "render_state.obj", "sprite.obj", "basic_sprite.obj", "design.obj", "design_elements.obj",
+    "number.obj", "core_ltcg.obj", "math.obj", "critical_section.obj",
+]
+
+[tests.gamepad_test]
+include = ["direct_input.obj", "input_ltcg.obj"]
+
+[tests.input_test]
+include = [
+    "controls.obj", "direct_input.obj", "input_ltcg.obj",
+    "input_manager.obj", "input_lifetime.obj", "input_tick.obj", "menu_cursor.obj",
+    "menu_stack.obj", "playback.obj",
+]
+
+[ltcg.core]
+sources = ["trig_table.cpp", "random.cpp"]
+
+[ltcg.io]
+sources = ["csv_load.cpp"]
+partial = true
+
+[ltcg.input]
+sources = ["keyboard.cpp", "gamepad_setup.cpp", "font.cpp", "ime_lifetime.cpp"]
+partial = true
+
+[ltcg.script]
+sources = ["script.cpp"]
+partial = true
+
+[tests.file_test]
+include = ["file.obj", "system.obj"]
+
+[tests.profile_test]
+modules = ["input", "graphics", "core"]
+include = [
+    "file.obj", "system.obj", "profile.obj", "profile_lifetime.obj", "io/deck.obj",
+    "character_name.obj", "profiles.obj", "csv_read.obj", "csv_parse.obj", "io_ltcg.obj",
+    "game_config.obj",
+    "config_lifetime.obj", "version.obj",
+    "input_manager.obj", "playback.obj", "input_ltcg.obj", "profile_setup.obj", "direct_input.obj",
+    "critical_section.obj", "renderer.obj", "render_state.obj", "sprite.obj", "basic_sprite.obj",
+    "math.obj", "core_ltcg.obj",
+]
+fixture = "profile/profile1p.pf"
+fixture_sha256 = "1d8c72316caa31a928f4e33a9c7a650855bbbd45e8bc5683222c3a00a40da6e3"
+
+[tests.background_test]
+modules = ["core", "graphics", "battle"]
+include = [
+    "background/background.obj", "background/manager.obj", "background/tiles.obj",
+    "background/stages.obj", "background/sky.obj", "background/strips.obj",
+    "background/tower.obj", "background/summit.obj", "background/overlay.obj",
+    "background/update.obj", "background/stage_loader.obj", "background/workers.obj",
+    "graphics/renderer.obj", "graphics/render_state.obj", "graphics/sprite.obj",
+    "battle/environment.obj", "battle/camera.obj", "critical_section.obj", "math.obj", "core_ltcg.obj",
+]
+
+[tests.sprite_effects_test]
+modules = ["core", "graphics"]
+include = [
+    "effects/sprite_effects.obj", "graphics/renderer.obj", "graphics/render_state.obj",
+    "graphics/sprite.obj", "critical_section.obj", "math.obj", "core_ltcg.obj",
+]
+
+[tests.weather_test]
+modules = ["core", "graphics", "battle"]
+include = [
+    "effects/weather_init.obj", "effects/weather_spawn.obj", "effects/weather_update.obj",
+    "effects/stage_weather.obj",
+    "battle/animation.obj", "battle/effect_sprite.obj",
+    "graphics/renderer.obj", "graphics/render_state.obj", "graphics/sprite.obj",
+    "core/critical_section.obj", "core/math.obj", "core/core_ltcg.obj",
+]
+
+[tests.pipeline_test]
+modules = ["core"]
+
+[tests.playback_test]
+group = "character"
+
+[tests.trail_test]
+group = "character"
+
+[tests.collision_test]
+group = "character"
+
+# Production objects needed to exercise the complete Character vtable.
+[test_groups]
+character = [
+    "core/character_name.obj", "core/core_ltcg.obj", "core/critical_section.obj", "core/math.obj",
+    "core/worker_thread.obj", "input/direct_input.obj", "input/input_manager.obj",
+    "input/playback.obj", "battle/animation.obj", "battle/camera.obj", "battle/cancel.obj",
+    "battle/card_banner.obj", "battle/cards.obj", "battle/character.obj",
+    "battle/character_resources.obj", "battle/collision.obj", "battle/commands.obj",
+    "battle/controller.obj", "battle/cut_in.obj", "battle/damage.obj", "battle/effect_manager.obj",
+    "battle/effect_object.obj", "battle/effect_pool.obj", "battle/effect_setup.obj",
+    "battle/effect_sprite.obj", "battle/effect_update.obj",
+    "battle/environment.obj", "battle/guard.obj", "battle/hand.obj", "battle/info_effect.obj",
+    "battle/movement.obj", "battle/playback.obj", "battle/pose.obj", "battle/render.obj",
+    "battle/round.obj", "battle/screen_fade.obj", "battle/spirit.obj", "battle/sprite_trail.obj",
+    "battle/stage.obj", "battle/story.obj", "battle/system_cards.obj", "battle/timers.obj",
+    "battle/weather.obj",
+]
+
+[tests.card_reader_test]
+modules = ["io", "core"]
+include = [
+    "battle/card_reader.obj", "io/csv_read.obj", "io/csv_parse.obj", "io/io_ltcg.obj",
+    "core/critical_section.obj",
+]
+
+[tests.character_test]
+group = "character"
+modules = ["graphics", "game", "fighters"]
+include = [
+    "battle/hud_update.obj", "game/mode.obj",
+    "battle/common_init.obj", "battle/common_update.obj", "fighters/spawn.obj",
+    "battle/character_state.obj",
+    "battle/combo.obj", "battle/hud_effects.obj", "battle/hud_lifetime.obj",
+    "battle/hud_render.obj", "battle/hud_story.obj", "battle/info_manager.obj",
+    "battle/player_gauge.obj", "battle/story_gauge.obj",
+    "battle/action_cost.obj", "battle/movement_cancel.obj",
+    "battle/character_setup.obj", "battle/contact.obj", "battle/story_cards.obj",
+    "battle/skill_cards.obj", "battle/system_card_use.obj",
+    "battle/system_effect.obj", "battle/system_effect_manager.obj",
+    "graphics/design.obj", "graphics/design_elements.obj", "graphics/number.obj",
+]
+
+[ltcg.graphics]
+sources = ["design_draw.cpp", "number_draw.cpp", "device_lifecycle.cpp", "texture.cpp"]
+partial = true
+
+[link.select_any]
+# VC8 selects a COMDAT by symbol name before folding identical bytes at one address.
+"io/profile.obj" = [
+    "??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ",  # 00401e00
+    "?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEPADXZ",  # 00401e30
+    "?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IBEPBDXZ",  # 00401e30
+    "?c_str@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEPBDXZ",  # 00401e30
+    "?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z",  # 004020d0
+    "?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z",  # 00402200
+    "?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@II@Z",  # 004022d0
+    "??$move_s@U?$char_traits@D@std@@@_Traits_helper@std@@YAPADPADIPBDI@Z",  # 004028c0
+    "??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ",  # 00404190
+]
+"background/sky.obj" = [
+    "?erase@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@QAE?AV?$_Vector_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@2@V32@0@Z",  # 0040c580
+]
+"sound/sound_ltcg.obj" = [
+    "?_Incsize@?$list@IV?$allocator@I@std@@@std@@IAEXI@Z",  # 004029d0
+    "?allocate@?$allocator@I@std@@QAEPAII@Z",  # 00406080
+    "?allocate@?$allocator@PAPAVCDSBuffer@@@std@@QAEPAPAPAVCDSBuffer@@I@Z",  # 00406080
+    "?allocate@?$allocator@PAVBgmBuffer@@@std@@QAEPAPAVBgmBuffer@@I@Z",  # 00406080
+    "??A?$vector@IV?$allocator@I@std@@@std@@QAEAAII@Z",  # 0040df90
+]
+"graphics/graphics_ltcg.obj" = [
+    "?at@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@QAEAAUTextureHandle@@I@Z",  # 0040c410
+    "?find@?$_Tree@V?$_Tmap_traits@IPAVCDesignObjectBase@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIPAVCDesignObjectBase@@@std@@@3@$0A@@std@@@std@@QAE?AViterator@12@ABI@Z",  # 0040d010
+]
+"battle/camera.obj" = [
+    "_fabsf",  # 0071a5d0
+]
+
+[ltcg.sound]
+sources = [
+    "manager.cpp", "direct_sound.cpp", "effects.cpp", "stream_buffer.cpp", "stream_source.cpp",
+    "stream.cpp", "wave.cpp",
+]
+partial = true
+
+[tests.sound_test]
+modules = ["core", "io"]
+include = [
+    "sound/guids.obj", "sound/volume.obj", "sound/sound_ltcg.obj", "core/critical_section.obj",
+    "core/worker_thread.obj", "io/file.obj",
+]
+
+[tests.sound_test.providers]
+"sound_ltcg.obj" = [
+    "?allocate@?$allocator@PAPAVCDSBuffer@@@std@@QAEPAPAPAVCDSBuffer@@I@Z",
+    "?allocate@?$allocator@I@std@@QAEPAII@Z",
+]
+
+[tests.game_config_test]
+include = [
+    "config_lifetime.obj", "file.obj", "game_config.obj", "version.obj",
+]
+fixture = "config123.dat"
+fixture_sha256 = "9bf1a9acb036e34914484f9c9959f3e556e1e8ab1feb24607bb983372229c42f"
+
+[tests.csv_test]
+include = ["file.obj", "csv_read.obj", "csv_parse.obj", "io_ltcg.obj"]
+
+[tests.replay_test]
+modules = ["io", "core", "input", "game", "graphics"]
+include = [
+    "replay/completion.obj", "replay/filename.obj", "io/ini.obj", "core/character_name.obj",
+    "game/save_replay.obj",
+    "input/profile_lifetime.obj", "input/profile_setup.obj",
+    "graphics/renderer.obj", "graphics/render_state.obj", "graphics/sprite.obj",
+    "graphics/basic_sprite.obj", "core/math.obj", "core_ltcg.obj",
+    "game/mode.obj", "replay/frame.obj", "input/controls.obj", "input/input_lifetime.obj",
+    "input_ltcg.obj", "replay_lifetime.obj", "replay_version.obj", "replay/round.obj",
+    "replay/setup.obj", "replay/load.obj", "replay/save.obj",
+    "io/file.obj", "io/system.obj", "io/version.obj", "critical_section.obj",
+    "input/input_manager.obj", "input/playback.obj", "direct_input.obj",
+]
+
+[tests.mode_test]
+include = ["game/mode.obj"]
+
+[tests.overlay_test]
+include = ["game/overlay.obj"]
+
+[tests.ini_test]
+include = ["io/ini.obj"]
+
+[tests.worker_test]
+include = ["core/worker_thread.obj"]
+
+[tests.scene_test]
+modules = ["core"]
+include = [
+    "game/mode.obj", "game/scene.obj", "game/scene_worker.obj",
+    "game/battle_loader.obj", "core/worker_thread.obj",
+]
+
+[tests.character_name_test]
+include = ["core/character_name.obj"]
+
+[tests.unlocks_test]
+modules = ["io", "core"]
+include = [
+    "game/mode.obj", "game/unlocks.obj", "game/track_unlock.obj", "io/version.obj",
+    "core/resource_key.obj", "core/crc_table.obj",
+]
+
+[tests.match_test]
+modules = ["io", "input", "core", "graphics", "replay"]
+include = [
+    "game/mode.obj", "game/match.obj", "game/controls_state.obj", "game/story.obj",
+    "game/match_versus.obj",
+    "io/config_lifetime.obj", "io/game_config.obj", "io/system.obj", "io/version.obj", "io/file.obj",
+    "replay/replay_lifetime.obj", "input/profile_lifetime.obj", "input/profile_setup.obj",
+    "input/input_lifetime.obj", "input/input_manager.obj", "input/playback.obj", "direct_input.obj",
+    "input_ltcg.obj", "graphics/renderer.obj", "graphics/render_state.obj", "graphics/sprite.obj",
+    "graphics/basic_sprite.obj", "core/math.obj", "core/critical_section.obj", "core_ltcg.obj",
+]
+
+[tests.roster_test]
+group = "character"
+modules = ["script"]
+include = [
+    "script/script_ltcg.obj",
+    "game/battle_tasks.obj", "game/character_lifetime.obj", "game/character_queue.obj",
+    "game/character_render.obj", "game/character_slots.obj", "game/character_tick.obj",
+    "game/character_unlock.obj", "game/mode.obj",
+]
+
+[tests.object_pool_test]
+group = "character"
+include = [
+    "fighters/character_object.obj", "fighters/reimu.obj",
+]
+
+[tests.common_object_test]
+group = "character"
+include = [
+    "fighters/character_object.obj", "fighters/common_object.obj",
+    "fighters/common_object_update.obj",
+]
+
+[tests.fighter_round_test]
+group = "character"
+modules = ["io"]
+include = [
+    "fighters/character_object.obj", "fighters/spawn.obj", "io/ini.obj",
+    "fighters/patchouli.obj", "fighters/sanae.obj", "fighters/suwako.obj",
+    "fighters/utsuho.obj", "fighters/youmu.obj",
+]
+
+[tests.resource_key_test]
+include = ["core/crc_table.obj", "core/resource_key.obj"]
+
+[tests.track_test]
+modules = ["core", "game"]
+include = [
+    "core/crc_table.obj", "core/resource_key.obj", "core/critical_section.obj", "core/worker_thread.obj",
+    "game/mode.obj", "game/track_unlock.obj", "sound/track.obj", "sound/track_controls.obj",
+]
+
+[ltcg.startup]
+sources = ["application.cpp", "frame_timer.cpp", "graphics.cpp", "palette.cpp", "textures.cpp"]
+shared_sources = ["framework/settings.cpp", "core/worker_thread.cpp", "core/critical_section.cpp"]
+partial = true
+
+[ltcg.framework]
+sources = [
+    "application.cpp", "message_dispatch.cpp", "frame_timer.cpp",
+    "startup.cpp", "graphics_init.cpp", "sound_init.cpp", "render_loop.cpp",
+]
+partial = true
+
+[tests.application_test]
+modules = ["core", "input", "sound", "graphics", "startup"]
+include = [
+    "framework/framework_ltcg.obj", "startup/startup_ltcg.obj",
+    "core/core_ltcg.obj", "sound/guids.obj", "graphics/renderer.obj",
+    "input/ime.obj", "input/ime_edit.obj", "input/ime_composition.obj", "input/input_ltcg.obj",
+]
+
+[tests.battle_scene_test]
+modules = ["io", "game", "battle"]
+include = [
+    "framework/battle_scene.obj", "game/mode.obj", "battle/screen_fade.obj",
+    "io/config_lifetime.obj", "io/game_config.obj", "io/version.obj", "io/file.obj",
+]
+
+[tests.loading_test]
+modules = ["core", "graphics"]
+include = [
+    "framework/loading.obj", "graphics/renderer.obj", "graphics/render_state.obj",
+    "graphics/basic_sprite.obj", "graphics/sprite.obj", "critical_section.obj", "math.obj",
+    "core_ltcg.obj",
+]
+
+[tests.scenario_test]
+modules = ["core", "graphics", "script"]
+include = [
+    "game/dialogue.obj", "game/dialogue_text.obj", "game/dialogue_draw.obj",
+    "game/scenario_images.obj", "core/character_name.obj",
+    "game/scenario.obj", "game/scenario_init.obj",
+    "game/scenario_draw.obj", "game/scenario_commands.obj", "game/scenario_results.obj",
+    "graphics/renderer.obj", "graphics/render_state.obj", "graphics/basic_sprite.obj",
+    "graphics/sprite.obj", "graphics/design.obj", "graphics/design_elements.obj",
+    "graphics/number.obj", "core/worker_thread.obj", "core/critical_section.obj",
+    "core/math.obj", "core/core_ltcg.obj", "script/script_ltcg.obj",
+]
+
+[tests.scenario_results_test]
+modules = ["core", "graphics"]
+include = [
+    "game/scenario_results.obj", "graphics/renderer.obj", "graphics/render_state.obj",
+    "graphics/basic_sprite.obj", "graphics/sprite.obj", "graphics/design.obj",
+    "graphics/design_elements.obj", "graphics/number.obj", "core/critical_section.obj",
+    "core/math.obj", "core/core_ltcg.obj",
+]
+
+[tests.versus_test]
+group = "character"
+modules = ["graphics", "script", "replay", "io"]
+include = [
+    "script/script_ltcg.obj",
+    "game/battle_frame.obj", "game/battle_draw.obj", "game/battle_contact.obj",
+    "game/character_slots.obj", "game/dialogue_draw.obj",
+    "game/versus_update.obj", "replay/completion.obj", "replay/replay_lifetime.obj",
+    "replay/replay_version.obj", "replay/round.obj", "input/menu_guide.obj", "io/file.obj",
+    "game/versus.obj", "game/versus_round.obj", "game/mode.obj",
+    "battle/combo.obj", "battle/hud_lifetime.obj",
+    "battle/info_manager.obj", "battle/player_gauge.obj", "battle/hud_render.obj",
+    "battle/hud_story.obj", "battle/hud_effects.obj", "battle/story_gauge.obj",
+    "graphics/design.obj", "graphics/design_elements.obj", "graphics/number.obj",
+]
+
+[ltcg.texture]
+sources = ["texture_size.cpp"]
+partial = true
+
+[tests.texture_test]
+modules = ["core"]
+include = ["texture/texture_ltcg.obj", "core/critical_section.obj"]
+
+[tests.bitmap_test]
+include = ["texture/bitmap.obj"]
+
+[tests.story_test]
+modules = ["graphics", "io", "core", "game", "script"]
+include = [
+    "graphics/basic_sprite.obj", "graphics/sprite.obj", "core/math.obj", "core/core_ltcg.obj",
+    "framework/story_manager.obj", "framework/ending.obj", "game/mode.obj", "script/script_ltcg.obj",
+    "graphics/renderer.obj", "graphics/render_state.obj",
+    "core/critical_section.obj", "core/character_name.obj",
+    "io/csv_read.obj", "io/csv_parse.obj", "io_ltcg.obj",
+]
+
+[tests.fatal_error_test]
+include = ["framework/fatal_error.obj"]

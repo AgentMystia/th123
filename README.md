@@ -1,0 +1,64 @@
+# TH123 · 日文版 1.10a
+
+用可维护的 C++03 源码重建《东方非想天则》的 x86 程序。目标是从源码编译、链接出与指定 `th123.exe` 逐字节相同的文件，并用确定性输入验证运行行为。
+
+**目前处于逐函数重建阶段。** 可以编译已还原的模块、检查完整函数和数据、运行 x86 测试。完整游戏尚未链接，尚无整份 EXE 一致或全程回放通过的结论。
+
+[模块进度](docs/progress.md) · [匹配流程与证据](docs/matching.md) · [工具链与原始文件指纹](config/inputs.json)
+
+## 在现有工作区复现
+
+```sh
+source /workspace/th123-dev/activate.sh
+cd /workspace/th123
+make check-inputs
+make progress
+make check-link
+make test-tools
+make test-retail
+```
+
+`make check` 一次执行输入校验、全仓逐项比较、库函数提供者校验和常规测试。需要读取原版生成的文件样本时，再执行 `make test-retail`。所有构建和测试产物写入 `build/`。比较工具以只读方式访问外部原始文件，测试使用独立的临时目录。
+
+| 任务 | 命令 |
+| --- | --- |
+| 增量编译并比较 | `make match` |
+| 忽略对象缓存重新编译 | `make rebuild` |
+| 分析某模块的首个差异 | `make diff MODULES=io VA=434fb0` |
+| 列出编译出的函数和重定位 | `make list MODULES=core` |
+| 输出包含候选对象与编译选项的 JSON | `make report` |
+| 单独运行一个 x86 测试 | `python tools/test_cpp.py --module io --test profile_test --retail` |
+| 核对未来的完整链接产物 | `make check-exe CANDIDATE=build/sp1/th123.exe` |
+
+工具依赖同级目录 `th123-dev`、`th123-original` 和 `th123-env`。现有环境的启动说明在 `/workspace/th123-dev/START.md`。默认使用 VC2005 SP1。Wine32 经 QEMU 在工作区专用容器中运行。原版文件、编译器、SDK 和游戏素材均位于仓库外。
+
+## 从哪里读起
+
+| 模块 | 入口与验证 |
+| --- | --- |
+| [基础设施](docs/core.md) | 三角表、随机数、路径索引、角色目录名、临界区与资源句柄 |
+| [全局对象](docs/startup.md) | 应用、帧计时线程和纹理句柄池的构造与析构 |
+| [应用框架](docs/framework.md) | Windows 入口、主消息循环、场景管理和加载线程 |
+| [比赛流程](docs/game.md) | 卡组与设备、解锁条件、出场名单、对战阶段、剧情对白与结算 |
+| [角色](docs/fighters.md) | 角色工厂、回合重置、姿态队列与对象池 |
+| [对战](docs/battle.md) | 动画、碰撞、角色状态、伤害与防御 |
+| [输入](docs/input.md) | 键盘、手柄、按键回放、配置与菜单 |
+| [文件](docs/io.md) | Win32 文件、配置、卡组、INI 和 CSV 字段 |
+| [回放](docs/replay.md) | 双人录制、文件格式、重名保存与逐帧输入 |
+| [图形](docs/graphics.md) | D3D9 设备、状态、精灵与界面元素 |
+| [背景](docs/background.md) | 场景资源、纹理块和各舞台的绘制逻辑 |
+| [特效](docs/effects.md) | 精灵特效与天气对象 |
+| [音效](docs/sound.md) | DirectSound 缓冲区、系统音效、曲目切换与进度记录 |
+
+目录 `src/` 保存游戏实现，`tests/` 分开存放行为测试和工具回归。`config/` 按模块登记原版虚拟地址、完整长度、类别与修饰符号。跨模块的虚表、RTTI 与异常处理记录在全仓构建时单独核验。
+
+## 验收标准
+
+参考 [TH06 的匹配项目](https://github.com/Cirno-Labs/th06/tree/a91710acb572a1f556edf2278ed398cc81ff7f06) 的逐函数与整文件核验，以及 [OpenTouhou](https://github.com/Cirno-Labs/opentouhou/tree/68d612b2547ef4db03e1311d71e265bc1f847f68) 的状态和画面回归方法。以下证据分别报告。
+
+1. 函数和数据按完整长度比较，解析全部重定位。未实现的引用、库函数、编译器生成代码与游戏逻辑分开计数。
+2. 完整链接后核对文件大小和每一个字节，包括 PE 头、时间戳、对齐、导入、资源和元数据。
+3. 固定种子、时钟、控制器序列和存档，比较原版重复运行及重建版的逐帧状态、画面和声音事件。记录首个分歧与自然结束条件。
+4. 覆盖角色、招式、命中、卡组、天气、计时、暂停、回合、故事、练习、存档与回放。需要 TH105 联动资源的案例单独注明前提。
+
+提交实现时保留领域语义、调用约定和关键布局断言。只用源码表达对象、状态和算法。匹配不得依赖原程序机器码、手工补丁、内联汇编、跳过差异字节或截断函数。无法兼顾可读性和精确生成时，保留为未完成项。

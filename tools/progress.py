@@ -1,0 +1,97 @@
+"""Create a compact Markdown snapshot from a passing full comparison."""
+
+import argparse
+import json
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+from evidence import measure, write_atomic
+from project import CONFIG, TARGET, catalogs, read_original, verify_compiler
+from retail import Retail
+
+
+def render(report: dict) -> str:
+    totals = report["summary"]
+    if not totals["passed"] or report["target"] != TARGET:
+        raise ValueError("expected a successful comparison against the pinned target")
+    if sorted(report["flags"]) != catalogs()[0]:
+        raise ValueError("a full comparison is required")
+    if report["compiler"] != CONFIG["compiler"][CONFIG["build"]["compiler"]]["version"]:
+        raise ValueError("use the default compiler for project snapshots")
+
+    compiler = CONFIG["build"]["compiler"]
+    verify_compiler(compiler)
+    _, current = measure(Retail(read_original()), None, compiler)
+    if report != current:
+        changed = sorted(key for key in report.keys() | current.keys() if report.get(key) != current.get(key))
+        raise ValueError("report differs from current comparison in " + ", ".join(changed))
+
+    # Give each folded body one owner so module counts add up to the global totals.
+    owners = {}
+    for row in report["results"]:
+        if row["kind"] == "function":
+            owners.setdefault(row["address"], row)
+    modules = defaultdict(list)
+    for row in owners.values():
+        modules[row["module"]].append(row["size"])
+    if len(owners) != totals["matched_functions"] or sum(map(sum, modules.values())) != totals["matched_bytes"]:
+        raise ValueError("report totals disagree with the function list")
+
+    lines = [
+        "# 逐字节核验进度",
+        "",
+        f"目标为 {TARGET['version']}，使用 VC {report['compiler']}。运行 `make progress` 可更新此表。",
+        "分母只包含已登记的完整函数。游戏函数总数仍待核实，不能据此计算整作完成率。",
+        "",
+        "| 模块 | 通过的游戏函数 | 通过的字节 |",
+        "| --- | ---: | ---: |",
+    ]
+    for module, sizes in sorted(modules.items()):
+        lines.append(f"| [`{module}`](../config/{module}.csv) | {len(sizes):,} | {sum(sizes):,} |")
+    lines.extend([
+        f"| **合计** | **{len(owners):,}** | **{totals['matched_bytes']:,}** |",
+        "",
+        "按首地址去重。多个名称共用同一段代码时，表中只归入首个登记模块。",
+        "以下内容独立核验，均不计入游戏函数的数量和字节数。",
+        "",
+        "| 类别 | 通过的项数 | 通过的字节 |",
+        "| --- | ---: | ---: |",
+    ])
+    for label, group, kind in (
+        ("库函数", "libraries", "library"),
+        ("编译器生成函数", "compiler_helpers", "compiler"),
+        ("异常处理代码段", "exception_handlers", "eh_code"),
+        ("异常展开表", "exception_tables", "eh_data"),
+        ("虚表（含前置指针）", "vtables", "vtable"),
+        ("RTTI", "rtti_records", "rtti"),
+        ("常量与字符串", "literals", "literal"),
+    ):
+        lines.append(f"| {label} | {totals['matched_' + group]:,} | {totals[kind + '_bytes']:,} |")
+    lines.extend([
+        "",
+        f"去重后核对了 {totals['relocations']:,} 处重定位，无掩码。"
+        f"另有 {len(report['references']):,} 个符号仅用于提供地址。",
+        "各符号的候选对象、重定位数、首个差异和编译参数见 `build/match-sp1.json`。",
+        "整份 EXE 仍待重建和核对。复现方法见[匹配流程](matching.md)。",
+        "",
+    ])
+    return "\n".join(lines)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("report", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    try:
+        content = render(json.loads(args.report.read_text(encoding="utf-8")))
+        write_atomic(args.output, content)
+    except (KeyError, TypeError, ValueError, OSError) as error:
+        print(f"progress: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

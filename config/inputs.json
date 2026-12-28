@@ -1,0 +1,90 @@
+{
+  "tool_directories": {
+    "msvc8-sp1/bin": {
+      "files": 12,
+      "sha256": "435eb60e97f60da4b745b7d1e0f038aada381487decbbc2396fabf332e8247b8"
+    },
+    "msvc8-sp1/include": {
+      "files": 167,
+      "sha256": "a0c23a33a5a238dadd237af91e7453ae2d792e2d7377c64a1a8564fd00614aa7"
+    },
+    "msvc8-sp1-libs": {
+      "files": 58,
+      "sha256": "14915128318500758637c2e9b55c6ff7b0eafce79ed12534b0315b074d2ee4e5"
+    },
+    "msvc8-rtm/bin": {
+      "files": 47,
+      "sha256": "6bd1c242b5f720e0469b3d2cd88dcf3fb89e6b775d5956b39723f5c2da3d61e0"
+    },
+    "msvc8-rtm/include": {
+      "files": 167,
+      "sha256": "d111096d694bddfcd36a6de4fa203af2bbecb39c516cacf77bb1eca4d6fee281"
+    },
+    "msvc8-rtm/lib": {
+      "files": 57,
+      "sha256": "623731a3f85f2355b070210874f8c07533072f961bf82ee9073f825f8812ddd3"
+    },
+    "msvc8-rtm/PlatformSDK/Include": {
+      "files": 1022,
+      "sha256": "fcef06391e68a1f2bc86e2eb9f7e36d356b65f74d012c089093e7f5a725ed520"
+    },
+    "msvc8-rtm/PlatformSDK/Lib": {
+      "files": 196,
+      "sha256": "7aecd77631959b886cd15fec11ce7b7d4be3315225c513ee2ec015860f1f97c5"
+    },
+    "dxsdk-apr2007/include": {
+      "files": 85,
+      "sha256": "ee2833bdcba336581994915625a65e904cd8a32ab0fd17b189b480958d6e0065"
+    },
+    "dxsdk-apr2007/lib": {
+      "files": 4,
+      "sha256": "a414b3d4835c5c85038de28733228d86cfdb3f7215f43f3184549e2ed61b4b55"
+    }
+  },
+  "retail_files": {
+    "[th123] 东方非想天则 (日文版)/address.txt": {
+      "size": 19,
+      "sha256": "154ed45f0bd83276285d3ac2bbc1f2650ac4e586af53d1d9290422834d9bd662"
+    },
+    "[th123] 东方非想天则 (日文版)/configex123.ini": {
+      "size": 2301,
+      "sha256": "be80ada4ca1064dcdc37bf34d0ef9e76eb5f9a7e2f14b387f4b15ae42aa1b3d9"
+    },
+    "[th123] 东方非想天则 (日文版)/readme.txt": {
+      "size": 6402,
+      "sha256": "9efac8b3fc1d62c4c8800fe39aea3ac9c3c5968a06cb08d248f9d29b474032b1"
+    },
+    "[th123] 东方非想天则 (日文版)/th123.exe": {
+      "size": 4816896,
+      "sha256": "f0db93660ceb8635a1921e0ba4686fcfbd5c492311dee6ef7061b7bada16731e"
+    },
+    "[th123] 东方非想天则 (日文版)/th123a.dat": {
+      "size": 1009499638,
+      "sha256": "389fb969ff161f49f909f27d22a244e5327cc413e31991ba24cd6b612825aa09"
+    },
+    "[th123] 东方非想天则 (日文版)/th123b.dat": {
+      "size": 52280423,
+      "sha256": "7ac17fc04ba087b50eab52a65751833a7b0b6e00c11601964cf66576201a4413"
+    },
+    "[th123] 东方非想天则 (日文版)/th123c.dat": {
+      "size": 59554674,
+      "sha256": "e0f3b5b7297f08f480c5664e7e932cebe86ec3ac3aa113d6c76ea91b758d386d"
+    },
+    "[th123] 东方非想天则 (日文版)/全开档/score123.dat": {
+      "size": 1335,
+      "sha256": "bcc1714229606db1af1ad67d34149b4c0dde332d0cb97b64e2c4c0d0f9a799f1"
+    },
+    "[th123] 东方非想天则 (日文版)/全开档/score123.rpy": {
+      "size": 1335,
+      "sha256": "bcc1714229606db1af1ad67d34149b4c0dde332d0cb97b64e2c4c0d0f9a799f1"
+    },
+    "[th123] 东方非想天则 (日文版)/合体说明.txt": {
+      "size": 207,
+      "sha256": "1b198af486e0596692a82c38f75fb0f4635b0db853cacb951aad1c6736e4dc41"
+    },
+    "[th123] 东方非想天则 (日文版)/附带文档/ReadMe（日文版）.txt": {
+      "size": 8931,
+      "sha256": "5243d86befffe02a65afb2675eb5c2f9da14d3fe6bb078db17f4c169a0a67c85"
+    }
+  }
+}

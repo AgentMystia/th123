@@ -1,0 +1,41 @@
+#include "fighters/youmu.h"
+
+#include "fighters/object_pool_impl.h"
+
+template class CharacterObjectManager<Youmu, YoumuObject>;
+
+Youmu::Youmu(PlayerInfo* player) : CharacterEx(player) {
+    objects = new CharacterObjectManager<Youmu, YoumuObject>(this);
+}
+
+void Youmu::ResetRound() {
+    shadow_offset = -6.0f;
+    current_pose.frame = 0;
+    current_pose.unknown_29 = false;
+    unknown_8d0 = false;
+    unknown_8d1 = false;
+    unknown_8d2[3] = unknown_8d2[2] = unknown_8d2[1] = unknown_8d2[0] = 0;
+    unknown_8dc[2] = unknown_8dc[1] = unknown_8dc[0] = 0.0f;
+    unknown_8e8 = false;
+    CharacterEx::ResetRound();
+}
+
+void Youmu::UpdateState() {
+    current_pose.frame = attack_frame;
+    current_pose.position.x = position.x;
+    current_pose.position.y = position.y;
+    current_pose.center.x = center.x;
+    current_pose.center.y = center.y;
+    current_pose.direction = direction;
+    current_pose.scale.x = scale.x;
+    current_pose.scale.y = scale.y;
+    current_pose.rotation.x = rotation.x;
+    current_pose.rotation.y = rotation.y;
+    current_pose.rotation.z = rotation.z;
+
+    poses.push_front(current_pose);
+    if (poses.size() > 60)
+        poses.pop_back();
+    current_pose.unknown_29 = false;
+    CharacterEx::UpdateState();
+}

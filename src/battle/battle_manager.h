@@ -1,0 +1,115 @@
+#pragma once
+
+#include "battle/collision.h"
+#include "battle/environment.h"
+
+#include <list>
+
+struct MatchSetup;
+class AttackObject;
+class Character;
+// Dynamic push boxes retain fractional coordinates until intersection.
+struct FloatBox {
+    float x1, y1, x2, y2;
+};
+
+TH123_SIZE(FloatBox, 0x10);
+class CInfoManagerBase;
+
+// The same dispatch slots are used by versus, arcade and story modes.
+class CBattleManagerBase : public Environment {
+public:
+    enum Phase {
+        kIntro, kRoundStart, kFight, kRoundEnd,
+        kMatchEnd = 5, kResults, kExit
+    };
+
+    virtual ~CBattleManagerBase();
+    virtual void Load(MatchSetup* match) = 0;
+    virtual void Reset() {}
+    virtual int Update() = 0;
+
+    // The main loop dispatches phases 0, 1, 2, 3, 5, 6 and 7 in this order.
+    virtual int UpdateIntro() = 0;
+    virtual int UpdateRoundStart() = 0;
+    virtual int UpdateFight() = 0;
+    virtual int UpdateRoundEnd() = 0;
+    virtual int UpdateMatchEnd() = 0;
+    virtual int UpdateResults() = 0;
+    virtual int UpdateExit() = 0;
+    virtual void KnockOut(Character* player) = 0;
+    virtual void ScoreRound() = 0;
+    virtual void SetPhase(int next) = 0;
+    virtual void Draw();
+    virtual void AdvanceFrame();
+    virtual void HandlePause() = 0;
+
+    // Simulation phases can insert collisions between these two passes.
+    void UpdateCharacters();
+    void AdvanceCharacters();
+    void FinishFrame();
+    void ClearAttackInputs();
+    void ClearInputs();
+    void ResolveAttacks();
+    void ResolvePush();
+
+    void DrawWorld();
+
+    void ResetCombo(Character* attacker, Character* target);
+    void ResetOverlap();
+    void IncludeOverlap(const Box& first, const Box& second);
+    void IncludeOverlap(const FloatBox& first, const FloatBox& second);
+    void IncludeOverlap(const Box& first, const BoxEdges& edges, const Box& second);
+    void IncludeOverlap(const Box& first, const BoxEdges& first_edges,
+                        const Box& second, const BoxEdges& second_edges);
+    void CreateContactEffect(short id, char direction);
+    void WorldBox(Character* player, const Box& box, FloatBox& result);
+    int Intersect(const FloatBox& first, const FloatBox& second);
+
+    unsigned int phase_frame;
+    // The HUD sets this flag on the cue that ends the round introduction.
+    int fight_ready;
+    Character* players[2];
+    unsigned char unknown_14[8];
+    Box overlap;
+    // Each side collects candidates for one collision pass. The character
+    // and object managers retain ownership of the objects in these lists.
+    typedef std::list<AttackObject*> Contacts;
+    Contacts attackers[2];
+    Contacts targets[2];
+    Contacts projectiles[2];
+    int hp_delta[2];
+    int card_delta[2];
+    int outcome;
+    int phase;
+};
+
+TH123_SIZE(CBattleManagerBase, 0x8c);
+TH123_OFFSET(CBattleManagerBase, phase_frame, 0x04);
+TH123_OFFSET(CBattleManagerBase, fight_ready, 0x08);
+TH123_OFFSET(CBattleManagerBase, players, 0x0c);
+TH123_OFFSET(CBattleManagerBase, overlap, 0x1c);
+TH123_OFFSET(CBattleManagerBase, attackers, 0x2c);
+TH123_OFFSET(CBattleManagerBase, targets, 0x44);
+TH123_OFFSET(CBattleManagerBase, projectiles, 0x5c);
+TH123_OFFSET(CBattleManagerBase, hp_delta, 0x74);
+TH123_OFFSET(CBattleManagerBase, card_delta, 0x7c);
+TH123_OFFSET(CBattleManagerBase, outcome, 0x84);
+TH123_OFFSET(CBattleManagerBase, phase, 0x88);
+
+class CBattleManagerStory : public CBattleManagerBase {
+public:
+    void RestartAfterContinue();
+
+    CInfoManagerBase* info;
+    unsigned char unknown_90[0x10];
+    int remaining_continues;
+    bool continued;
+};
+
+TH123_SIZE(CBattleManagerStory, 0xa8);
+TH123_OFFSET(CBattleManagerStory, info, 0x8c);
+TH123_OFFSET(CBattleManagerStory, remaining_continues, 0xa0);
+TH123_OFFSET(CBattleManagerStory, continued, 0xa4);
+
+extern CBattleManagerBase* g_BattleManager;

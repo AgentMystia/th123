@@ -1,0 +1,469 @@
+// The C layout lets this test observe SDK calls without opening a playback device.
+#define CINTERFACE
+#include "core/sound.h"
+#include "sound/manager.h"
+#include "sound/settings.h"
+#include "stream_fixture.h"
+
+#include <assert.h>
+#include <string.h>
+
+IDirectSound8* g_SoundDevice;
+IDirectSoundBuffer* g_Primary;
+IDirectSound3DListener8* g_Listener;
+SoundManager g_SoundManager;
+ResourceHandle g_SystemSounds[128];
+
+namespace {
+
+IDirectSound8 device;
+IDirectSoundBuffer temporary;
+IDirectSoundBuffer8 secondary;
+IDirectSound3DBuffer spatial;
+DSBUFFERDESC descriptor;
+// The single device buffer is reused by each simulated voice.
+unsigned char output_data[BgmBuffer::kBufferSize];
+DWORD play_offset;
+DWORD write_offset;
+DWORD status;
+LONG volume;
+char events[1024];
+int count;
+
+void Record(char event) {
+    assert(count + 1 < sizeof(events));
+    events[count++] = event;
+    events[count] = '\0';
+}
+
+void Expect(const char* sequence) {
+    assert(strcmp(events, sequence) == 0);
+    count = 0;
+    events[0] = '\0';
+}
+
+HRESULT WINAPI CreateBuffer(IDirectSound8* self, LPCDSBUFFERDESC desc, IDirectSoundBuffer** out,
+                            IUnknown* outer) {
+    assert(self == &device && outer == 0);
+    assert(desc->dwSize == sizeof(descriptor));
+    descriptor = *desc;
+    *out = &temporary;
+    Record('C');
+    return S_OK;
+}
+
+HRESULT WINAPI QueryBuffer(IDirectSoundBuffer* self, REFIID iid, void** out) {
+    assert(self == &temporary && iid == IID_IDirectSoundBuffer8);
+    *out = &secondary;
+    Record('Q');
+    return S_OK;
+}
+
+HRESULT WINAPI QuerySpatial(IDirectSoundBuffer8* self, REFIID iid, void** out) {
+    assert(self == &secondary && iid == IID_IDirectSound3DBuffer8);
+    *out = &spatial;
+    Record('3');
+    return S_OK;
+}
+
+HRESULT WINAPI SetMinimum(IDirectSound3DBuffer* self, float distance, DWORD apply) {
+    assert(self == &spatial && distance == 3.0f && apply == DS3D_DEFERRED);
+    Record('M');
+    return S_OK;
+}
+
+ULONG WINAPI ReleaseTemporary(IDirectSoundBuffer* self) {
+    assert(self == &temporary);
+    Record('T');
+    return 0;
+}
+
+ULONG WINAPI ReleaseBuffer(IDirectSoundBuffer8* self) {
+    assert(self == &secondary);
+    Record('R');
+    return 0;
+}
+
+ULONG WINAPI ReleaseSpatial(IDirectSound3DBuffer* self) {
+    assert(self == &spatial);
+    Record('D');
+    return 0;
+}
+
+HRESULT WINAPI GetStatus(IDirectSoundBuffer8*, DWORD* out) {
+    *out = status;
+    Record('G');
+    return S_OK;
+}
+
+HRESULT WINAPI Stop(IDirectSoundBuffer8*) {
+    Record('S');
+    return S_OK;
+}
+
+HRESULT WINAPI Rewind(IDirectSoundBuffer8*, DWORD offset) {
+    assert(offset == 0);
+    Record('0');
+    return S_OK;
+}
+
+HRESULT WINAPI Play(IDirectSoundBuffer8*, DWORD reserved, DWORD priority, DWORD flags) {
+    assert(reserved == 0 && !priority);
+    assert(flags == 0 || flags == DSBPLAY_LOOPING);
+    Record(flags ? 'L' : 'P');
+    return S_OK;
+}
+
+HRESULT WINAPI SetVolume(IDirectSoundBuffer8*, LONG value) {
+    volume = value;
+    Record('V');
+    return S_OK;
+}
+
+HRESULT WINAPI GetPosition(IDirectSoundBuffer8*, DWORD* play, DWORD* write) {
+    *play = play_offset;
+    *write = write_offset;
+    Record('G');
+    return S_OK;
+}
+
+HRESULT WINAPI LockBuffer(IDirectSoundBuffer8*, DWORD offset, DWORD bytes, void** first,
+                          DWORD* first_size, void** second, DWORD* second_size, DWORD flags) {
+    assert(descriptor.dwBufferBytes <= sizeof(output_data));
+    if (flags == DSBLOCK_ENTIREBUFFER) {
+        assert(!offset);
+        if (!bytes) {
+            assert(!second && !second_size);
+            *first = output_data;
+            *first_size = descriptor.dwBufferBytes;
+            Record('C');
+            return S_OK;
+        }
+        assert(bytes == descriptor.dwBufferBytes);
+    } else {
+        assert(!flags && bytes == StreamSource::kBlockSize);
+    }
+    assert(offset + bytes <= descriptor.dwBufferBytes);
+    *first = output_data + offset;
+    *first_size = bytes;
+    *second = 0;
+    *second_size = 0;
+    if (bytes == 0x40000 || !flags) {
+        // Exercise both copies even though this fake buffer is contiguous.
+        *first_size = bytes / 2;
+        *second = output_data + offset + *first_size;
+        *second_size = bytes - *first_size;
+    }
+    Record('K');
+    return S_OK;
+}
+
+HRESULT WINAPI UnlockBuffer(IDirectSoundBuffer8*, void* first, DWORD first_size, void* second,
+                            DWORD second_size) {
+    assert(first && first_size);
+    if (second_size)
+        assert(second == static_cast<char*>(first) + first_size);
+    Record('U');
+    return S_OK;
+}
+
+void InstallDevice() {
+    static IDirectSound8Vtbl device_methods;
+    static IDirectSoundBufferVtbl temporary_methods;
+    static IDirectSoundBuffer8Vtbl buffer_methods;
+    static IDirectSound3DBufferVtbl spatial_methods;
+    device_methods.CreateSoundBuffer = CreateBuffer;
+    temporary_methods.QueryInterface = QueryBuffer;
+    temporary_methods.Release = ReleaseTemporary;
+    buffer_methods.QueryInterface = QuerySpatial;
+    buffer_methods.GetStatus = GetStatus;
+    buffer_methods.Stop = Stop;
+    buffer_methods.SetCurrentPosition = Rewind;
+    buffer_methods.Play = Play;
+    buffer_methods.Lock = LockBuffer;
+    buffer_methods.Unlock = UnlockBuffer;
+    buffer_methods.GetCurrentPosition = GetPosition;
+    buffer_methods.SetVolume = SetVolume;
+    buffer_methods.Release = ReleaseBuffer;
+    spatial_methods.SetMinDistance = SetMinimum;
+    spatial_methods.Release = ReleaseSpatial;
+    device.lpVtbl = &device_methods;
+    temporary.lpVtbl = &temporary_methods;
+    secondary.lpVtbl = &buffer_methods;
+    spatial.lpVtbl = &spatial_methods;
+    g_SoundDevice = &device;
+}
+
+void TestBuffers() {
+    WAVEFORMATEX format = {};
+    {
+        CDSBuffer voice;
+        assert(!voice.buffer && voice.size == 0);
+        assert(voice.Create(&format, 2048));
+        assert(descriptor.dwBufferBytes == 2048 && descriptor.lpwfxFormat == &format);
+        assert(descriptor.dwFlags == 0x18088);
+        Expect("CQT"); // Create, query the new interface, then release the temporary one.
+    }
+    Expect("R");
+    {
+        CDS3DBuffer voice;
+        assert(!voice.buffer && !voice.spatial);
+        assert(voice.Create(&format, 4096));
+        assert(descriptor.dwBufferBytes == 4096 && descriptor.lpwfxFormat == &format);
+        assert(descriptor.dwFlags == 0x58090);
+        Expect("CQT3M");
+    }
+    Expect("DR"); // Release the spatial interface before the base buffer.
+}
+
+void WriteSamples() {
+    WAVEFORMATEX pcm = {WAVE_FORMAT_PCM, 1, 44100, 88200, 2, 16, 0};
+    const DWORD length = 6;
+    CFileWriter sample("voice.cv3");
+    assert(sample.IsOpen());
+    assert(sample.Write(&pcm, sizeof(pcm)));
+    assert(sample.Write(&length, sizeof(length)));
+    assert(sample.Write("abcdef", length));
+
+    CFileWriter wave("voice.wav");
+    assert(wave.IsOpen());
+    DWORD riff_size = 36 + length;
+    DWORD format_size = 16;
+    assert(wave.Write("RIFF", 4) && wave.Write(&riff_size, 4));
+    assert(wave.Write("WAVEfmt ", 8) && wave.Write(&format_size, 4));
+    assert(wave.Write(&pcm, format_size));
+    assert(wave.Write("data", 4) && wave.Write(&length, 4));
+    assert(wave.Write("abcdef", length));
+}
+
+void TestPlayback() {
+    g_SoundManager.gain = g_SoundManager.master = 1.0f;
+    g_AssetMode.use_converted = true;
+    ResourceHandle voice_id = g_SoundManager.Load("voice.wav");
+    assert(voice_id && g_SoundManager.effects.Lookup(voice_id));
+    assert(descriptor.dwBufferBytes == 6 && !memcmp(output_data, "abcdef", 6));
+    Expect("CQTKUV");
+    g_SystemSounds[127] = voice_id;
+    PlaySystemSound(0);
+    PlaySystemSound(128);
+    PlaySystemSound(~0U);
+    Expect("");
+    status = 0;
+    PlaySystemSound(127);
+    Expect("G0P");
+    status = DSBSTATUS_PLAYING;
+    PlaySystemSound(127);
+    Expect("GS0P");
+
+    assert(VolumeLevel(2.0f) == DSBVOLUME_MAX && VolumeLevel(1.0f) == 0);
+    assert(VolumeLevel(0.1f) == -3322 && VolumeLevel(0.00001f) == DSBVOLUME_MIN);
+    g_SoundManager.gain = 1.0f;
+    g_SoundManager.SetVolume(1.5f);
+    assert(g_SoundManager.master == 1.0f);
+    g_SoundManager.SetVolume(g_SystemSounds[127], 0.002f);
+    assert(volume == DSBVOLUME_MIN);
+    g_SoundManager.SetVolume(g_SystemSounds[127], 0.1f);
+    assert(volume == -3322);
+    Expect("VV");
+
+    g_SystemSounds[0] = g_SystemSounds[127];
+    SetSoundVolume(100);
+    assert(g_SoundManager.master == 0.75f && volume == VolumeLevel(0.75f));
+    Expect("VV");
+    SetSoundVolume(0);
+    assert(g_SoundManager.master == 0.0f && volume == DSBVOLUME_MIN);
+    Expect("VV");
+    g_SystemSounds[0] = 0;
+
+    g_SoundManager.channels[0].buffer = &secondary;
+    g_SoundManager.spatial_channels[31].buffer = &secondary;
+    g_SoundManager.SetVolume(-1.0f);
+    assert(g_SoundManager.master == 0.0f && volume == DSBVOLUME_MIN);
+    Expect("VV");
+    g_SoundManager.channels[0].buffer = 0;
+    g_SoundManager.spatial_channels[31].buffer = 0;
+    g_SystemSounds[127] = 0;
+    assert(g_SoundManager.Release(voice_id));
+    assert(!g_SoundManager.Release(voice_id));
+    assert(!g_SoundManager.Release(0));
+    assert(!g_SoundManager.effects.Lookup(voice_id));
+}
+
+void TestWaveReuse() {
+    g_AssetMode.use_converted = false;
+    assert(!g_SoundManager.Load("missing.wav"));
+    Expect("");
+    ResourceHandle id = g_SoundManager.Load("voice.wav");
+    assert(id.parts.index == 0 && id.parts.generation == 3);
+    assert(descriptor.dwBufferBytes == 6 && !memcmp(output_data, "abcdef", 6));
+    Expect("CQTKUV");
+    assert(g_SoundManager.Release(id));
+    Expect("R");
+}
+
+void TestChannels() {
+    memset(output_data, 0x77, 0x40000);
+    assert(g_SoundManager.Initialize());
+    assert(g_SoundManager.master == 1.0f && g_SoundManager.gain == 1.0f);
+    assert(count == 32 * 12);
+    for (int i = 0; i < 32; ++i) {
+        assert(!memcmp(events + i * 12, "CQTKUCQT3MKU", 12));
+        assert(g_SoundManager.channels[i].size == 0x40000);
+        assert(g_SoundManager.spatial_channels[i].spatial == &spatial);
+    }
+    for (int i = 0; i < 0x40000; ++i)
+        assert(!output_data[i]);
+    count = 0;
+    g_SoundManager.Shutdown();
+    assert(count == 32 * 3);
+    for (int i = 0; i < 32; ++i) {
+        assert(!memcmp(events + i * 3, "RDR", 3));
+        assert(!g_SoundManager.channels[i].buffer);
+        assert(!g_SoundManager.spatial_channels[i].spatial);
+        assert(!g_SoundManager.spatial_channels[i].buffer);
+    }
+    count = 0;
+    events[0] = 0;
+}
+
+void CheckStopped() {
+    assert(!g_Streams.running && !g_Streams.tick && !g_Streams.wake);
+    assert(!g_Streams.updater.handle && !g_Streams.loader.handle);
+    assert(g_Streams.pending.empty() && g_Streams.active.empty() && g_Streams.retired.empty());
+    assert(g_Streams.buffers.free_slots.size() == g_Streams.buffers.entries.size());
+    assert(decoder_fixture::opened == decoder_fixture::closed);
+}
+
+void TestWorkers() {
+    using namespace decoder_fixture;
+    Begin(3);
+    entered = CreateEventA(0, FALSE, FALSE, 0);
+    assert(entered);
+    g_Streams.Initialize();
+    DWORD loader = g_Streams.loader.id;
+    assert(g_Streams.updater.id && loader && loader != g_Streams.updater.id);
+    ResourceHandle id = g_Streams.Allocate();
+    assert(g_Streams.Open(id, "voice.wav", true, 1.0f));
+    assert(WaitForSingleObject(entered, 5000) == WAIT_OBJECT_0);
+    g_Streams.Shutdown();
+    assert(opener == loader && opened == 1 && reads == 2);
+    CheckStopped();
+    CloseHandle(entered);
+    entered = 0;
+    count = 0;
+    events[0] = 0;
+}
+
+// Once the workers have joined, probe queue transitions on the calling thread.
+void TestStreamControls() {
+    using namespace decoder_fixture;
+    Begin(4371);
+    memset(output_data, 0x77, sizeof(output_data));
+    ResourceHandle id = g_Streams.Allocate();
+    assert(id.parts.index == 0 && id.parts.generation == 2);
+    assert(g_Streams.Open(id, "voice.wav", false, 0.5f));
+    assert(g_Streams.active.size() == 1 && g_Streams.active.front() == id);
+    assert(opener == GetCurrentThreadId() && reads == 3 && !seeks);
+    BgmBuffer* buffer = g_Streams.buffers.entries[id.parts.index];
+    assert(buffer->loaded && buffer->end_offset == 4371);
+    assert(buffer->write_offset == StreamSource::kBlockSize);
+    assert(buffer->source.format.nBlockAlign == 4);
+    assert(buffer->source.format.nAvgBytesPerSec == 176400);
+    assert(volume == VolumeLevel(0.5f));
+    Expect("CQTCUV0GKU");
+    for (int i = 0; i < StreamSource::kBlockSize; ++i)
+        assert(output_data[i] == (i < 4371 ? 0x5a : 0));
+    // The initial clear locks the whole buffer but writes zero bytes.
+    assert(output_data[StreamSource::kBlockSize] == 0x77);
+
+    g_Streams.Play(id, 0);
+    assert(buffer->state == BgmBuffer::kPlaying && !buffer->play_time);
+    status = DSBSTATUS_PLAYING;
+    g_Streams.Stop(id);
+    assert(buffer->state == BgmBuffer::kStopped);
+    Expect("LGS");
+    g_Streams.SetVolume(-0.5f);
+    assert(g_Streams.master == 0.0f && volume == DSBVOLUME_MIN);
+    g_Streams.SetVolume(2.0f);
+    assert(g_Streams.master == 1.0f && volume == VolumeLevel(0.5f));
+    g_Streams.FadeTo(id, 0, 0, 0.002f);
+    assert(buffer->level == 0.002f && volume == DSBVOLUME_MIN);
+    Expect("VVV");
+    g_Streams.FadeOut(id, 1200, 500, true);
+    assert(buffer->initial == 0.002f && buffer->target == 0.0f);
+    assert(buffer->fade_duration == 1200 && buffer->release_after_fade);
+
+    g_Streams.Shutdown();
+    CheckStopped();
+    Expect("R");
+    g_Streams.Stop(id);
+    g_Streams.Play(id, 0);
+    g_Streams.FadeTo(id, 0, 0, 1.0f);
+    Expect("");
+}
+
+void TestLoopMetadata() {
+    using namespace decoder_fixture;
+    {
+        CFileWriter loop("voice.sfl");
+        char chunks[48] = {};
+        unsigned start = 44100, duration = 88200;
+        memcpy(chunks, "cue ", 4);
+        memcpy(chunks + 16, &start, 4);
+        memcpy(chunks + 24, "adtl", 4);
+        memcpy(chunks + 40, &duration, 4);
+        assert(loop.IsOpen() && loop.Write(chunks, sizeof(chunks)));
+    }
+    Begin(StreamSource::kBlockSize);
+    seconds = 3.25;
+    ResourceHandle id = g_Streams.Allocate();
+    assert(g_Streams.Open(id, "voice.wav", false, 1.0f));
+    BgmBuffer* buffer = g_Streams.buffers.entries[id.parts.index];
+    assert(buffer->source.loop_start == 1.0 && buffer->source.loop_end == 3.0);
+    assert(reads == 8 && seeks == 1 && seek_to == 1.25);
+    assert(buffer->end_offset == ~0u);
+    g_Streams.Shutdown();
+    CheckStopped();
+    Expect("CQTCUV0GKUR");
+}
+
+void TestFailedOpen() {
+    using namespace decoder_fixture;
+    Begin(0);
+    open_result = -1;
+    g_Streams.wake = CreateEventA(0, FALSE, FALSE, 0);
+    assert(g_Streams.wake);
+    ResourceHandle failed = g_Streams.Allocate();
+    assert(g_Streams.Open(failed, "voice.wav", false, 1.0f));
+    assert(g_Streams.retired.size() == 1 && g_Streams.retired.front() == failed);
+    assert(WaitForSingleObject(g_Streams.wake, 0) == WAIT_OBJECT_0);
+    ResourceHandle waiting = g_Streams.Allocate();
+    assert(g_Streams.Open(waiting, "voice.wav", true, 1.0f));
+    assert(g_Streams.pending.size() == 1 && g_Streams.pending.front() == waiting);
+    assert(WaitForSingleObject(g_Streams.wake, 0) == WAIT_OBJECT_0);
+    ResourceHandle latest = g_Streams.Allocate();
+    assert(g_Streams.Open(latest, "second.wav", true, 1.0f));
+    assert(g_Streams.pending.size() == 2);
+    assert(g_Streams.pending.front() == latest && g_Streams.pending.back() == waiting);
+    assert(WaitForSingleObject(g_Streams.wake, 0) == WAIT_OBJECT_0);
+    g_Streams.Shutdown();
+    CheckStopped();
+    Expect("");
+}
+
+} // namespace
+
+int main() {
+    InstallDevice();
+    TestBuffers();
+    WriteSamples();
+    TestPlayback();
+    Expect("R");
+    TestWaveReuse();
+    TestChannels();
+    TestWorkers();
+    TestStreamControls();
+    TestLoopMetadata();
+    TestFailedOpen();
+    return 0;
+}

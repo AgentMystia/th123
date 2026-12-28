@@ -1,0 +1,81 @@
+#include "io/file.h"
+#include "io/system.h"
+
+#include <assert.h>
+#include <string.h>
+
+static void TestFile() {
+    char path[MAX_PATH];
+    assert(GetTempFileNameA(".", "io", 0, path) != 0);
+    {
+        CFileWriter file(path);
+        assert(file.IsOpen());
+        CFileReader blocked(path);
+        assert(!blocked.IsOpen());
+        assert(file.Write("abz", 3));
+        assert(file.GetWriteSize() == 3);
+        assert(file.Seek(-1, FILE_CURRENT) == 2);
+        assert(file.Write("c", 1));
+        assert(file.GetWriteSize() == 1);
+    }
+
+    {
+        CFileReader file(path);
+        CFileReader shared(path);
+        assert(file.IsOpen() && shared.IsOpen());
+        assert(file.GetSize() == 3);
+        char buffer[8] = {};
+        assert(file.Read(buffer, sizeof(buffer)));
+        assert(file.GetReadSize() == 3);
+        assert(strcmp(buffer, "abc") == 0);
+
+        assert(file.Read(buffer, 1));
+        assert(file.GetReadSize() == 0);
+        assert(file.Seek(-1, FILE_END) == 2);
+        assert(file.Read(buffer, 1) && buffer[0] == 'c');
+        assert(file.Seek(1, FILE_BEGIN) == 1);
+        assert(file.Read(buffer, 1) && buffer[0] == 'b');
+        assert(shared.Read(buffer, 1) && buffer[0] == 'a');
+    }
+
+    {
+        CFileWriter truncate(path);
+        assert(truncate.IsOpen());
+    }
+    {
+        CFileReader file(path);
+        assert(file.IsOpen() && file.GetSize() == 0);
+    }
+    assert(DeleteFileA(path));
+    CFileReader absent(path);
+    assert(!absent.IsOpen());
+}
+
+static void TestText() {
+    for (int value = 0; value < 256; ++value) {
+        bool lead = (value >= 0x81 && value <= 0x9f) || (value >= 0xe0 && value <= 0xfe);
+        assert(g_System.IsSjisLeadByte(static_cast<unsigned char>(value)) == lead);
+    }
+
+    char directory[MAX_PATH];
+    char filename[MAX_PATH];
+    g_System.SplitPath("C:\\game\\profile\\player.1.pf", directory, filename);
+    assert(strcmp(directory, "\\game\\profile\\") == 0);
+    assert(strcmp(filename, "player.1.pf") == 0);
+    g_System.SplitPath("replay/one.rep", directory, 0);
+    assert(strcmp(directory, "replay/") == 0);
+    g_System.SplitPath("game", directory, filename);
+    assert(directory[0] == '\0' && strcmp(filename, "game") == 0);
+
+    // Exercise only the two early returns. Do not open the host clipboard.
+    char unchanged = 'x';
+    g_System.ReadClipboardText(0, 5);
+    g_System.ReadClipboardText(&unchanged, 0);
+    assert(unchanged == 'x');
+}
+
+int main() {
+    TestFile();
+    TestText();
+    return 0;
+}

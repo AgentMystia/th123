@@ -1,0 +1,462 @@
+# Input, profiles and menus
+
+[Input symbols](../config/input.csv) use virtual addresses from Japanese 1.10a.
+`function` and `public` describe game code, including functions generated with link-time
+optimization. The comparator also checks vtables, RTTI and literals. A `reference` only
+resolves an address. For example, the input module references the DirectInput data
+formats `c_dfDIMouse2` and `c_dfDIKeyboard` at `00867254` and `0086745c`.
+
+```sh
+python tools/match.py --module input
+python tools/match.py --module script
+python tools/test_cpp.py --module input
+python tools/test_cpp.py --module script
+python tools/test_cpp.py --module io --retail
+```
+
+The input tests use the same x86 objects as the comparison.
+
+- [input_test](../tests/input/input_test.cpp) exercises counters, every 16-bit input word,
+  device ownership, navigation, screen fade limits, the menu stack and font gradients.
+- [gamepad_test](../tests/input/gamepad_test.cpp) substitutes a DirectInput device to
+  check API calls and failure paths without hardware.
+- [file_list_test](../tests/input/file_list_test.cpp) enumerates files in a disposable
+  directory and checks filtering, folder navigation, name trimming and replay labels.
+- [profile_controls_test](../tests/input/profile_controls_test.cpp) exercises menu setup,
+  gear animation, key capture, dialogs and
+  [profile changes](../tests/input/profile_select_checks.h), including character selection.
+  Synthetic layouts, textures, card data and callbacks let the test check ownership and
+  cleanup without creating a graphics device. [Reward checks](../tests/input/reward_checks.h)
+  use the production card catalog lookup, seeded random draws and a small table of
+  test cards. They check the cutoffs for each rarity and count the draws consumed.
+  [Deck checks](../tests/input/deck_checks.h) run the editor from entry to dismissal
+  and inspect both the temporary counts and the profile decks after save or discard.
+  A [Direct3D call log](../tests/graphics/device_log.h) records card positions, texture
+  changes and scale. The test skips the untextured layout anchors, checks the count
+  tiles separately and verifies a matching release for every texture.
+  [Replay menu checks](../tests/input/replay_menu_checks.h) use a temporary replay
+  directory for folder changes, playback requests and deletion confirmation.
+  [Battle menu checks](../tests/input/result_checks.h) exercise all three pause layouts,
+  replay prompts, a declined continue, a successful restart after fade-out and the result
+  paths with and without a battle manager. They run the game mode and replay-save wrapper
+  with stand-ins for replay naming and file output.
+  [Profile manager checks](../tests/input/profile_menu_checks.h) drive all seven commands
+  against disposable files. [IME checks](../tests/input/ime_checks.h) supply Japanese
+  input through a stand-in for the ANSI composition API. They check insertion, clipping,
+  character deletion, message handling, candidate placement, texture lifetime and tile columns.
+
+The separate retail I/O test round-trips the user-supplied `profile1p.pf` fixture.
+
+## From the hardware to a frame
+
+`0043e500` updates the watched keys, keyboard manager, each pad manager and finally the
+menu input cluster. It then advances the screen fade and calls the menu stack. Landing
+exactly on opacity zero or one leaves the speed intact. Crossing an endpoint clamps
+opacity and resets the speed.
+
+- `008a0198` holds the DirectInput state. The 256 keyboard bytes start at `+20`. A scan
+  code is down when bit 7 is set. The `DIJOYSTATE` array has stride `50` and a button
+  array at `+30`. Any nonzero pad button value counts as pressed.
+- `0040de10` sets an enumerated pad axis to the range −1000 through 1000 using
+  `DIPH_BYID`. Values from −500 through 500 inclusive are neutral. `0040d9a0` skips
+  null devices. If `Poll` fails it calls `Acquire` once and still asks for the state
+  when reacquisition fails.
+- `0040a950` updates the watched keyboard scan codes independently of the player
+  bindings. `0040aa60` accepts a key on frame one. Each requested modifier can be
+  held on either side and extra modifiers are allowed.
+- `0040a160` copies a binding map. A pad index beyond the enumerated devices resets
+  the map and selects `kNoDevice` (−2). `kKeyboardDevice` (−1) selects the keyboard.
+
+| Class | Size | Vtable | State offsets |
+| --- | --- | --- | --- |
+| `CInputManager` | `60` | `00858c20` | `04` bindings, `38` counters |
+| `CInputManagerEx` | `68` | `0085844c` | `60` input, `62` output, `64` playback |
+| `CInputManagerCluster` | `78` | `008579ec` | `60` source deque, `74` active device |
+
+`0040a1a0` records signed durations for axes and unsigned durations for eight buttons.
+Reversing direction immediately starts the new direction at magnitude one. Left and
+up win when both directions are held. A negative button binding leaves that counter
+unchanged. A missing member of a keyboard direction pair leaves the whole axis unchanged.
+
+`0040a370` encodes up, down, left and right in bits 0 through 3 and buttons in bits 4
+through 11. Live input emits a single direction per axis. Playback applies the same
+precedence to counters and returns the original 16 bits, including contradictory
+directions and the high nibble. Read `output` only after calling `Update`.
+
+`0040a4f0` merges already-updated sources. Each axis or button takes the largest duration
+by magnitude. Ties retain the first source. The last strict improvement determines the
+active device, which persists across idle frames. `0043e6a0` uses that ID to assign an
+unbound player. Exclusive assignment rejects a conflict. Otherwise the requesting
+player takes the device from the other player.
+
+## Profiles
+
+The two profiles at `00898868` each occupy `7ec` bytes. The constructor at `0042f880`
+points the controller at the embedded input manager. `0042f940` destroys the array of
+decks. The checks in [profile.h](../src/input/profile.h) cover the offsets below.
+
+| Offset | Contents |
+| --- | --- |
+| `00`, `04` | Name texture and sprite |
+| `98`, `b4` | File name and display name |
+| `d0` | `CInputManagerEx` |
+| `138`, `13c` | Manager pointer and control option read by the character |
+| `140`, `174`, `1a8` | Keyboard map, gamepad map and selected device |
+| `1ac` | 20 characters × 4 decks, each a VC8 deque of signed 16-bit card IDs |
+
+`004358c0` clears all decks before loading their defaults. The default keyboard uses the
+arrow keys and Z, X, C, A, S, D, Q. Pads use buttons 0 through 6. Both maps leave the
+eighth action at zero. `004356a0` returns a pointer to the stored deck, optionally copying
+its contents to a caller-owned deque.
+
+`00434e90` removes the three-byte suffix and keeps complete Shift JIS characters through
+byte 24. A double-byte character starting at byte 24 extends the result to byte 25.
+`00434c80` reduces the name font height for long names and increases the upper margin by
+the same amount. `00411840` computes an integer RGB gradient between the first and last
+rows. Different end colors require a height of at least two. Source strings stay in
+UTF-8 and the build stages Japanese literals in CP932 for VC8.
+
+## Profiles and replay files
+
+`0043d320` preserves the Win32 search order. A flat search skips directories and returns
+before rebuilding labels when the search fails. `00434c30` requests the default profiles
+if `profile/*.pf` produced no names and then scans once more. `0043caa0` uses the same
+complete-character rule as the player profile. Labels use a 24-byte limit for profiles
+and a 36-byte limit for replays.
+
+A replay search lists subdirectories first, excluding `.` and `..`, and then `*.rep`
+files. `0042c700` marks directories green and incompatible files gray. The version check
+uses all 32 bits in standalone mode and only the low 16 bits otherwise. Control tags
+do not count toward the label width.
+
+`0043d760` releases old textures even when the refreshed list is empty. It builds one
+texture per 16 names and one tile per texture. Each row occupies 16 pixels and each
+page is 256 pixels high. Width is seven pixels times the longest display length in
+bytes on that page, plus four pixels. The final partial page gets its own width.
+
+`00443ea0` binds the cursor to a 16-row window. `004449e0` gives horizontal page changes
+priority over vertical movement and processes confirmation on that same frame. It keeps
+both the file name with the extension and the trimmed display name.
+
+## Profile manager and name entry
+
+[CProfileMenu](../src/input/profile_menu.h) uses vtable `00859bd0`. It holds a temporary
+profile at `+04`. Deck and key editing use that profile and return to the file list.
+The destructor at `004531e0` releases the resources and reloads both player profiles.
+[The command handlers](../src/input/profile_actions.cpp) distinguish selecting a file,
+entering a name, asking for confirmation and displaying a result. Creation returns to
+the command list after a result. Copy, delete and rename return to file selection.
+
+The [file operations](../src/input/profile_files.cpp) preserve several unusual behaviors.
+
+- Creation and renaming reject both slash directions using the CRT multibyte search.
+  The existence check at `0043c9a0` ignores case. Overwrite prompts initially select No.
+- `00452190` appends underscores until a copy succeeds or the destination reaches
+  `MAX_PATH`. It retries every copy error, including errors unrelated to a name clash.
+- **Use an isolated working directory.** At `00452743` the original deletes the bare
+  source filename in the working directory before moving the file under `profile/`.
+  This can remove an unrelated file with the same name. A preexisting destination
+  under `profile/` still prevents the move. Tests use a fresh temporary directory.
+
+The [IME state](../src/input/ime.h) at `008a02f0` tracks the caret in bytes. It stores
+1024 bytes of committed text, 256 bytes of composition and 256 attribute bytes.
+[The text field](../src/input/text_field.cpp) binds to a 24-byte limit in the profile
+manager. Enter only takes effect after pending text and composition edits have been
+read. The main texture refreshes every editing frame. Composition refreshes when the
+IME reports a change. Acceptance releases both textures and disables input.
+
+[Window messages](../src/input/ime_messages.h) reach the field through the
+[application handler](../src/framework/message_dispatch.cpp). The two routines share
+a translation unit so VC8 can pass the window and key in registers. Left, right and
+backspace step across Shift JIS characters. Printable `WM_CHAR` messages and Enter
+continue to window processing even after updating the field. `WM_KEYDOWN` consumes
+Enter. A composition update only reads the IME string when `GCS_COMPSTR` is set.
+
+[The draw loop](../src/input/text_field_draw.cpp) uses half the font height per byte.
+During conversion, composition tiles cover the corresponding columns of the main text.
+Attributes choose an underline or a filled rectangle. The caret is visible for the
+first 30 frames of each 60-frame period.
+
+Three implementations remain references. `00452890` (create dialog) compiles to 520
+bytes instead of 464 because VC8 duplicates the return path. At `0040ead0` the compiler
+merges the two writes that terminate the committed string, yielding 375 of the
+expected 383 bytes. `0040e9a0` uses four fewer bytes of stack space. Its two stack
+adjustments differ in an otherwise identical 111-byte body.
+
+## Replay browser
+
+[CMenuReplay](../src/input/menu_replay.h) uses vtable `008596f4`. Its constructor
+opens `replay` and sets the active menu to 3. Playback and deletion both operate on
+a 12-row window. [Refresh](../src/input/menu_replay_list.cpp) first searches for the
+last replay filename, ignoring case. A previous cursor index still within the new
+list takes priority and becomes both the current row and the top of the window.
+Entering a directory saves the parent index on a stack. Back restores that index,
+or returns to the three commands if the list is already at the root.
+
+The [playback handler](../src/input/menu_replay_actions.cpp) gives a horizontal page
+step priority over a vertical step. A successful load requests menu 6. Deletion
+allows a vertical step on the same frame as a page change. Selecting a file in that
+mode opens a confirmation with No selected. A successful deletion refreshes the
+directory. Both success and failure show a message. The original text display
+strips the seven-byte `replay/` prefix, and the game expects the full path to fit
+a `MAX_PATH` buffer.
+
+## Menus and binding capture
+
+- `0041fbf0` steps at ±1 and repeats at ±36, ±42 and every six frames thereafter.
+  `004432d0` and `00443340` maintain the visible window during page jumps.
+- `004446e0` waits for confirm, cancel and Escape to clear before popping the top
+  menu. Suspending hides the current stack and leaves room for new menus above it.
+  `00444620` closes only the visible portion. Stack opacity and guide opacity move by
+  15 per frame, taking 17 frames for a full fade.
+- `004437d0` gives a horizontal choice change priority over confirm and cancel.
+  Confirmation distinguishes Yes and No. A simple message uses `00443960` and
+  returns acceptance or cancellation.
+- `CProfileKeyConfig` at vtable `00859a3c` opens with its held counter set to one.
+  `00451350` scans codes 1 through 254, skipping `DIK_KANJI` and duplicates. The
+  counter updates once per frame, so a chord can fill several slots. Moving a stick
+  selects a pad and keeps existing direction slots. Selecting a pad with a button
+  clears those slots and consumes the first press. Binding resumes with a neutral
+  stick and scans the first 16 pad buttons. The menu stops after seven actions or
+  the reported button count, whichever comes first.
+- `00451670` saves the selected map, device and control option, then transfers or
+  exclusively assigns the device according to the player. Escape leaves the old
+  settings intact. The destructor at `004517e0` releases both control maps and
+  clears the design before the guides are destroyed.
+
+## Menu presentation and profile commands
+
+`00444050` loads the common layouts and finds the upper gears at IDs 100 through 120,
+the lower gears at 200 through 217 and the two arms at 300 and 301. `004433b0` advances
+the phase by 0.4 degrees. Each pair of meshing gears turns in opposite directions in
+inverse proportion to the tooth counts. `00443d10` and `00443de0` slide the doors and
+gears with a quadratic easing curve. `00444790` applies the menu opacity to the profile
+panel and both names, then draws the top menu. `00444910` releases the shared assets.
+
+`CMenuSelect` at vtable `00859820` alternates between eight commands and the profile list.
+A failed load keeps the list active. Success refreshes the player's name texture, claims
+a device and saves the selection. Player two requests exclusive ownership. The second
+key configuration command passes player index 1 only in mode 3. Other modes pass −1.
+
+`CProfileCharacterSelect` at vtable `00859870` takes the roster in display order from
+`GameProgress + 6c`. A three-column grid has a final row for Back. With two characters
+on the last character row, moving left from the first wraps to the second and moving
+right from the second wraps to the first. A lone character always occupies column zero.
+`0044d3e0` releases the previous portrait on each step. Back leaves the texture empty.
+The deck editor receives a pointer to the selector's sprite, which stays alive beneath
+the editor on the stack.
+
+## Deck editor
+
+[CProfileDeckEdit](../src/input/deck_edit.h) uses vtable `00859980`. Its constructor
+at `00450880` receives the profile, character ID and borrowed portrait. It loads the
+card catalogs and binds the cost and deck-size readouts to two one-byte fields.
+The two size readouts share the same value. One highlights a full 20-card deck.
+The destructor at `00450720` releases the menu textures, clears the catalog and
+restores the normal system card colors.
+
+The [count conversion](../src/input/deck_counts.cpp) at `0044f630` groups signed
+16-bit card IDs into four separate maps, one per slot. A count stops at four.
+`0044f820` writes repeated IDs back in ascending ID order. The card list uses a
+different order. [Category selection](../src/input/deck_category.cpp) sorts the visible
+catalog entries by the signed display-order column at `CardDefinition + 50`.
+The current-deck tab skips to Spells or All if the selected deck is empty.
+
+[Ownership](../src/input/deck_selection.cpp) checks the character collection before
+falling back to system cards. The display saturates at 999. The
+[preview](../src/input/deck_preview.cpp) interprets a skill's cost as the icon slot.
+Spell and system cards show a numeric cost instead.
+
+[The draw loop](../src/input/deck_draw.cpp) expands each deck into a ten-column grid
+with a maximum of 40 cards. From index 33 onward the alpha falls by 40 per card,
+reaching zero on the last slot. The visible list spans 15 rows. Unavailable cards
+use the question marks in the digit sheet and suppress the description and preview.
+At `0044e3c0`, 2,908 of 2,910 bytes match. VC8 swaps the two offsets loaded to add
+the deque start and size at `0044ecd2`. The method remains a reference.
+
+`00450080` handles the [editor input](../src/input/deck_update.cpp).
+Above the first row and below the last, vertical input moves focus to the deck selector.
+While editing a card, right or up adds a copy and left or down removes one.
+An unavailable card left in an imported deck can still be removed. F1 zeroes the
+counts in the active slot. The next category change removes zero-count entries.
+Accepting a save checks all four deck lengths before writing any of them.
+
+## Progress and rewards
+
+`0043df50` returns the progress object at `00899f60`. [progress.h](../src/input/progress.h)
+checks the `2e4`-byte layout. The constructor at `00441070` and destructor at `00440db0`
+establish the bounds of the three sets, four selection vectors, card collections and
+twenty vectors of story statistics. `00430c60` inserts stage IDs into the set at
+offset `50` unless replay mode is 2 or a network session is present.
+
+[Story card attempts and captures](../src/input/story_cards.cpp) use 24-byte records
+in the vectors at offset `1a4`. The opponent's ID selects the vector. The first entry
+matching both the acting character and the card receives the update. A capture also
+keeps the greatest remaining time. Both methods skip playback and non-story modes.
+
+[Four methods](../src/input/reward_draw.cpp) queue rewards. They all insert into a
+set, so repeated awards of the same card produce one entry.
+
+- `00432130` draws a rarity, then picks among matching system cards and cards from
+  the unlocked roster. Rolls 50 and above, 20–49, 6–19, 2–5 and 0–1 select rarities
+  1 to 5 respectively. An empty pool ends the attempt.
+- `00432470` selects the first system card associated with the specified character.
+  It leaves the random stream unchanged.
+- `00432580` gives each recognized deck card a one-in-two chance and then checks
+  its three possible bonus cards in order. A bonus must have a collection entry
+  with zero copies. The first success ends the search for that card. The
+  [rarity check](../src/input/reward_roll.cpp) consumes one draw even for an unused
+  slot. Rarities 1 through 5 require a roll below 33, 20, 16, 13 and 10 respectively.
+- `00432820` uses the number of copies already owned. A deck entry receives a reward
+  when `RandomRange(copies + 3)` returns zero. Missing entries consume no draws.
+
+The set at offset `198` stores queued rewards ordered by character in the upper 16 bits
+and card ID in the lower 16 bits. `00431e50` loads each character catalog once per group,
+looks up definitions and credits the appropriate collection. Character 20 uses the
+system collection. Only the first copy of a card in its collection gets the red “new”
+mark. Missing definitions still contribute to the returned count. The method consumes
+the set, while `0042f740` discards it without awarding any cards.
+
+`00443ef0` creates a 512 × 512 text texture and asks the external save routine to persist
+the progress. `00443c80` shows up to 32 rows split into two columns of 16.
+
+## Settings
+
+[CMenuConfig](../src/input/menu_config.cpp) uses vtable `0085918c`. Vertical motion
+selects a row and rebinds the horizontal cursor. A held vertical direction suppresses
+horizontal edits even between repeat frames. Volume meters initially reflect the
+saved percentages. Moving a slider snaps the setting to five-percent steps.
+Fullscreen changes send the same window message as Alt+Enter. The highlighted
+choice follows the Direct3D presentation mode on the next refresh.
+
+[The settings test](../tests/input/menu_config_checks.h) records slider callbacks,
+checks both meter quads, and exercises the Back and Escape save paths. It supplies
+a windowless presentation state so it can test a rejected fullscreen request without
+changing the desktop.
+
+## Pause, continue and result screens
+
+[The pause menu](../src/input/menu_battle.cpp) uses vtable `00859154`. Its first command
+resumes the match. Game modes 0 through 2 expose only the first player's key settings.
+Mode 7 also omits the return-to-selection command. Other modes offer all five commands.
+When leaving, Update writes 1 to the battle manager's outcome for selection and 2 for
+the title screen. Canceling a replay prompt stays in the pause menu. Choosing No leaves
+without saving. The constructor at `00444f40` is still a reference. Six bytes of its
+800-byte body differ in the stack offsets used for `this` and vector iterators.
+
+[The continue and result menus](../src/input/menu_result.cpp) use vtables `008594d8`
+and `00859528`. Save settings 0 and 1 save automatically, while 2 and 3 skip saving.
+Other settings show a prompt. The pause menu only asks for setting 4. The first continue
+prompt defaults to Yes and the result screen defaults to No.
+
+The battle-manager RTTI at vtables `0085b304` and `00858934` identifies
+`CBattleManagerBase` and `CBattleManagerStory`. [The current layout](../src/battle/battle_manager.h)
+models the common virtual prefix and the fields used by these menus. Accepting a continue
+decrements the counter at offset `a0`, sets the flag at `a4` and starts a 60-frame
+fade. The restart at `00480730` waits until the fade-out ends. Subsequent defeats skip
+replay saving. Declining a continue turns off recording and pushes the result menu.
+Mode 7 discards pending rewards before asking about replay saving. A result screen
+without a battle manager requests menu 2 directly.
+
+## Scene scripts
+
+[CScript](../src/script/script.cpp) keeps separate collections of factories and
+parsed commands. The factory registered under the empty string handles unknown
+keywords and lines without a colon. A space before the colon terminates the
+keyword, while the argument string begins immediately after the colon. The
+loader splits on either CR or LF and ignores lines beginning with `#`. A failed
+resource request leaves the previous command sequence and cursor intact.
+`ClearCommands` deletes the previous commands in reverse order. `Clear` also
+deletes the factories and the fallback.
+
+[Script checks](../tests/script/script_test.cpp) use writable strings to exercise
+tokenization, replacement, iteration, typed argument conversion and object
+lifetime. [The script manifest](../config/script.csv) tracks the loader, registry
+cleanup and command templates. `CScript::ParseLine` at `00405930` remains a
+reference. VC8 emits 411 bytes for the current implementation against 399 in
+the original around the map lookup and deque insertion.
+
+[Opening commands](../src/script/opening_commands.cpp) share their argument
+types with the [timeline loader](../src/input/opening_load.cpp). Pictures and
+rectangles append frames to a layer selected by ID. Insertion order controls
+drawing, and a separate map provides stable lookup for motion and color
+commands. A tempo change closes the previous segment in integer milliseconds.
+Motion and color start times allow fractional beats. The multiset orders cues
+by start time and preserves multiple commands at the same time.
+
+Each [update](../src/input/opening_update.cpp) clears the notification flag.
+The first frame starts at zero. Subsequent frames average the clock with the
+previous elapsed time plus 16 milliseconds. A completed cue writes both the
+current value and the initial value of the next interpolation. The renderer
+skips transparent layers and restores point filtering, wrap addressing and
+alpha blending. [Opening checks](../tests/input/opening_checks.h) exercise the
+scene at vtable `008577dc` with synthetic frames, two tempo segments, timed
+notifications, texture release and an explicit skip. Track requests go to a
+test counter.
+
+## Title and character selection
+
+[CTitle](../src/input/title_update.cpp) starts the opening when entered from
+the logo. After the ending it waits up to 300 frames before opening the final
+result menu. The twelve commands use a vertical cursor and a 16-frame slide.
+The third command sets mode 2 for a CPU opponent, the fourth sets mode 3
+for two human players, and Practice sets mode 8. [The title test](../tests/input/title_checks.h)
+covers keyboard navigation, all label rows, background wrapping, menu
+suspension and the replay and ending transitions.
+
+[CSelectScenario](../src/input/scenario_select.cpp), vtable `00857de0`, handles
+Story and Arcade. Story always offers Sanae and conditionally adds Chirno and
+Meirin. Arcade enumerates the seen flags in character ID order. Entering the
+scene restores the difficulty and deck cursors. The profile menu takes over
+input until its visible stack empties. Leaving the scene closes that stack.
+A second confirmation prepares the match and requests the loading scene.
+
+[Story completion](../src/input/complete_story.cpp) sets the difficulty bit
+both globally and for the selected character. Replay playback and an active
+network session skip the update. A successful completion refreshes unlocks
+before saving. [Scenario checks](../tests/input/scenario_checks.h) exercise
+the two rosters, portrait replacement, a wrapped deck selection, the clear
+mark and both match preparation branches.
+
+## Local versus selection
+
+[Scene setup](../src/input/select_setup.cpp) chooses one of two sets of
+[roster tables](../src/input/select_roster.cpp). The eight arrays and three
+alignment slots occupy all 508 bytes starting at `008821c8`. The full roster
+contains 20 characters and the standalone roster contains nine. Random is
+the last entry in each character strip. Stage and track lists put Random first.
+The second pass appends alternate tracks. It tests availability in the filtered
+list, then reads the original table with the filtered index. The checked code
+preserves this distinction even if some stages are locked. Track 34 additionally
+requires a cleared difficulty during local play.
+
+[Controller assignment](../src/input/select_enter.cpp) lets one device select
+both sides against the CPU. A separate second device can join in local versus
+mode. [Selection](../src/input/select_update.cpp) progresses through character,
+deck and optional directional choices before the player locks in. The fifth
+deck entry first rolls a slot, then accepts a directional override. If the two
+players choose the same character, changing the palette skips the other
+player's current color. Once both players confirm, stage opacity starts at
+`-900` and increases by 15 per tick. The stage screen accepts confirmation on
+tick 60. Moving stage and confirming on one tick only changes the stage.
+
+[CSelect](../src/input/select_choices.cpp) resolves characters, decks and
+stage selections for the two-player screen. The random entries occupy index
+zero of the stage and track lists. Two random choices use the selected stage's
+default or alternate track. A specified stage with a random track draws from
+the full selectable track list instead. If both characters and palettes match,
+the first player switches to palette 1 only when that player alone chose a
+random character. Otherwise the second player's palette becomes 1.
+
+[Versus checks](../tests/input/versus_checks.h) exercise both editions, controller
+handoff, palette conflicts, the four directional icons, the confirmation delay
+and the complete random draw order for 32 seeds. [Synthetic stand patterns](../tests/input/stand_fixture.h)
+use the real selection effects, animation playback, transforms and sprite drawing.
+The fixture supplies panel dimensions explicitly before scrolling their UVs.
+The constructor loads the two panel textures without assigning the corresponding
+sprites in the recovered code.
+
+The seven-row stage draw and the character draw match, including the extra
+pass for wheel shadows and the vertical sweep of deck icon 2.
+`RefreshStand` at `0041fe60` remains a tested reference. Its 497 bytes differ
+in the operand order of a single indexed flag store.

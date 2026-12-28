@@ -1,0 +1,48 @@
+PYTHON ?= $(if $(wildcard ../th123-env/bin/python),../th123-env/bin/python,python3)
+COMPILER ?= sp1
+MODULE_FLAGS = $(foreach module,$(MODULES),--module $(module))
+MATCH_FLAGS = --compiler $(COMPILER) $(MODULE_FLAGS)
+CANDIDATE ?= build/$(COMPILER)/th123.exe
+
+.PHONY: check-inputs progress all match rebuild report list diff test test-tools test-cpp test-retail check check-exe check-link
+all: match
+
+match:
+	$(PYTHON) tools/match.py $(MATCH_FLAGS)
+
+rebuild:
+	$(PYTHON) tools/match.py $(MATCH_FLAGS) --rebuild
+
+report:
+	$(PYTHON) tools/match.py $(MATCH_FLAGS) --json build/match-$(COMPILER).json
+
+list:
+	$(PYTHON) tools/match.py $(MATCH_FLAGS) --list
+
+diff:
+	$(PYTHON) tools/match.py $(MATCH_FLAGS) --diff $(or $(VA),all)
+
+test-tools:
+	$(PYTHON) -m pytest -q
+
+test-cpp:
+	$(PYTHON) tools/test_cpp.py $(MATCH_FLAGS)
+
+test-retail:
+	$(PYTHON) tools/test_cpp.py $(MATCH_FLAGS) --retail
+
+test: test-tools test-cpp
+
+check-link:
+	$(PYTHON) tools/check_link.py --compiler $(COMPILER)
+
+check: check-inputs match check-link test
+
+check-exe:
+	$(PYTHON) tools/check_exe.py "$(CANDIDATE)"
+
+check-inputs:
+	$(PYTHON) tools/check_inputs.py
+
+progress: report
+	$(PYTHON) tools/progress.py build/match-$(COMPILER).json docs/progress.md

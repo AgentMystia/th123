@@ -1,0 +1,160 @@
+"""Reject stale, partial or altered comparison results before publishing progress."""
+
+import copy
+import hashlib
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+import build
+import build_plan
+import evidence
+import progress
+import project
+from compare import Entry, Result
+
+
+def test_catalogs_include_metadata_only_with_the_whole_program(tmp_path, monkeypatch):
+    monkeypatch.setattr(project, "ROOT", tmp_path)
+    config = tmp_path / "config"
+    (config / "metadata").mkdir(parents=True)
+    for name in ("game", "core", "common", "metadata/types"):
+        (config / (name + ".csv")).touch()
+    assert project.catalogs() == (["core", "game"], [
+        config / "core.csv", config / "game.csv", config / "common.csv",
+        config / "metadata/types.csv"])
+    assert project.catalogs(["game"])[1] == [config / "game.csv", config / "common.csv"]
+    assert project.catalogs(["game", "core"])[1][-1] == config / "metadata/types.csv"
+    for names in ([], ["missing"], ["core", "core"], ["../game"], ["common"]):
+        with pytest.raises(ValueError):
+            project.catalogs(names)
+
+
+@pytest.fixture
+def sample(tmp_path, monkeypatch):
+    monkeypatch.setattr(build, "DEV", tmp_path)
+    (tmp_path / "msvc-in-container.sh").write_text("# synthetic compiler wrapper\n")
+    compiler = project.CONFIG["build"]["compiler"]
+    source = tmp_path / "src" / "sample" / "scene.cpp"
+    source.parent.mkdir(parents=True)
+    source.write_text('#include "scene.h"\n')
+    header = source.with_suffix(".h")
+    header.write_text("int Value();\n")
+    obj = tmp_path / "build" / compiler / "sample" / "scene.obj"
+    obj.parent.mkdir(parents=True)
+    obj.write_bytes(b"synthetic object")
+    catalog = tmp_path / "config" / "sample.csv"
+    catalog.parent.mkdir()
+    catalog.write_text("test")
+    config_file = Path(project.ROOT / "project.toml").read_bytes()
+    (tmp_path / "project.toml").write_bytes(config_file)
+    for module in (project, evidence, build_plan):
+        monkeypatch.setattr(module, "ROOT", tmp_path)
+    key = evidence.input_hash([source], compiler, evidence.flags_for("sample"))
+    obj.with_suffix(".sha256").write_text(f"{key} {project.digest(obj)}\n")
+
+    entry = Entry(0x401000, 3, "function", "sample", "sample")
+    alias = Entry(0x401000, 3, "function", "also_sample", "sample")
+    ref = Entry(0x401100, 0, "reference", "external", "sample")
+    contents = b"xyz"
+    results = [Result(e, contents, contents, [], 2, ("sample/scene.obj",)) for e in (entry, alias)]
+    monkeypatch.setattr(evidence, "index_objects", lambda paths: {})
+    monkeypatch.setattr(evidence, "read_entries", lambda *args: {
+        "sample": entry, "also_sample": alias, "external": ref})
+    monkeypatch.setattr(evidence, "compare", lambda *args: results)
+    monkeypatch.setattr(progress, "verify_compiler", lambda v: None)
+    monkeypatch.setattr(progress, "read_original", lambda: b"")
+    monkeypatch.setattr(progress, "Retail", lambda data: None)
+    _, report = evidence.measure(None, None, compiler, [obj])
+    return SimpleNamespace(report=report, obj=obj, source=source, header=header,
+                           catalog=catalog, results=results, compiler=compiler)
+
+
+def test_progress_reproduces_every_symbol_and_counts_alias_once(sample):
+    report = json.loads(json.dumps(sample.report))
+    assert report["summary"]["matched_functions"] == 1
+    assert report["summary"]["relocations"] == 2
+    assert report["objects"]["sample/scene.obj"]["sha256"] == project.digest(sample.obj)
+    assert report["link_order"] == ["sample/scene.obj"]
+    assert report["catalogs"] == {"config/sample.csv": project.digest(sample.catalog)}
+    for row in report["results"]:
+        assert row["compiled_sha256"] == row["original_sha256"] == hashlib.sha256(b"xyz").hexdigest()
+    assert "| **1** | **3** |" in progress.render(report)
+
+
+@pytest.mark.parametrize("change", ["header", "object", "new_source", "catalog"])
+def test_edit_after_a_successful_build_rejects_the_old_report(sample, change):
+    if change == "header":
+        sample.header.write_text("long Value();\n")
+    if change == "object":
+        sample.obj.write_bytes(b"changed")
+    if change == "new_source":
+        sample.source.with_name("other.cpp").touch()
+    if change == "catalog":
+        sample.catalog.write_text("different")
+    with pytest.raises(ValueError, match="stale|differs"):
+        progress.render(sample.report)
+
+
+def test_catalog_change_during_comparison_is_reported(sample, monkeypatch):
+    def change_during_compare(*args):
+        sample.catalog.write_text("additional entries")
+        return sample.results
+
+    monkeypatch.setattr(evidence, "compare", change_during_compare)
+    with pytest.raises(ValueError, match="changed during comparison"):
+        evidence.measure(None, None, sample.compiler)
+
+
+def test_build_and_comparison_must_use_the_same_object_list(sample):
+    with pytest.raises(ValueError, match="source list"):
+        evidence.measure(None, None, sample.compiler, [])
+
+
+@pytest.mark.parametrize("field", [
+    "flags", "ltcg", "catalogs", "objects", "link_order", "summary", "results", "references",
+])
+def test_valid_summary_cannot_conceal_an_edited_report(sample, field):
+    report = copy.deepcopy(sample.report)
+    if field == "summary":
+        report["summary"]["relocations"] += 1
+    elif field == "results":
+        # Removing a folded name would leave byte totals unchanged.
+        report["results"].pop()
+    else:
+        report[field] = {"unexpected": 1}
+    with pytest.raises(ValueError, match="full comparison|differs"):
+        progress.render(report)
+
+
+def test_progress_rechecks_the_actual_body(sample):
+    sample.results[1].compiled = b"xy!"
+    with pytest.raises(ValueError, match="differs"):
+        progress.render(sample.report)
+
+
+def test_snapshot_write_is_atomic_on_failure(tmp_path, monkeypatch):
+    path = tmp_path / "docs" / "progress.md"
+    evidence.write_atomic(path, "first")
+
+    def fail(*args):
+        raise OSError("cannot publish")
+
+    monkeypatch.setattr(Path, "replace", fail)
+    with pytest.raises(OSError, match="cannot publish"):
+        evidence.write_atomic(path, "next")
+    assert path.read_text() == "first"
+    assert list(path.parent.iterdir()) == [path]
+
+
+def test_only_link_groups_in_the_current_comparison_can_invalidate_it(sample):
+    config = sample.catalog.parents[1] / "project.toml"
+    with config.open("a") as stream:
+        stream.write('\n[ltcg.other]\nsources = ["elsewhere.cpp"]\n')
+    evidence.verify_configuration(["sample"])
+    with config.open("a") as stream:
+        stream.write('\n[ltcg.sample]\nsources = ["scene.cpp"]\n')
+    with pytest.raises(ValueError, match="sample ltcg settings"):
+        evidence.verify_configuration(["sample"])
