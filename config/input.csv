@@ -101,7 +101,6 @@ address,size,kind,symbol
 0040e240,90,public_library,?erase@?$vector@IV?$allocator@I@std@@@std@@QAE?AV?$_Vector_iterator@IV?$allocator@I@std@@@2@V32@0@Z
 0040e7e0,,public_reference,??$unchecked_copy@PAUDIJOYSTATE@@PAU1@@stdext@@YAPAUDIJOYSTATE@@PAU1@00@Z
 0040e940,91,function,??0ImeState@@QAE@XZ
-0040e9a0,,reference,?InitializeIme@@YAXXZ
 0040ea10,77,function,?SetActive@ImeState@@QAEX_N@Z
 0040ea60,112,function,?UpdateImeComposition@@YAXXZ
 0040ead0,,reference,?CommitImeComposition@@YAXXZ

@@ -22,7 +22,8 @@ const FrameSample samples[] = {
     { 0x018, 0x005, false,  2, -2, 2, 0, 0x002 },
     { 0x004, 0x00a, false, -1,  1, 0, 2, 0x001 },
     { 0x030, 0x000, true,   0,  0, 1, 0, 0x130 },
-    { 0x000, 0x000, false,  0,  0, 0, 1, 0x000 }
+    { 0x000, 0x000, false,  0,  0, 0, 1, 0x000 },
+    { 0x000, 0x010, false,  0,  0, 0, 0, 0x000 }
 };
 
 void CheckFrame(CBattleManager& battle, const FrameSample& sample) {
@@ -33,15 +34,20 @@ void CheckFrame(CBattleManager& battle, const FrameSample& sample) {
     assert(left.history.back() == sample.history && pressed[DIK_F1] == sample.shortcut);
 }
 
-// Supply the HUD cue, knockout and recovery events at fixed points. The
-// dispatcher decides which ticks sample input and which ticks only run the
-// camera, HUD and environment. Each pass starts from the intro at frame 0.
+// The fixture supplies the HUD cue and the end of the recovery animation.
+// The last sample starts the same one-hit attack in live play and playback.
+// Damage, knockout, scoring and slow motion all run through the dispatcher.
 enum { kDuelTicks = 61 + 2 * (2 + 6) + 121 + 361, kDuelInputs = 2 * 8 + 31 + 226 };
 
 void RunDuel(CBattleManager& battle, FrameHud& hud, bool playback) {
     Replay& replay = *CurrentReplay();
     Character& left = *battle.players[0];
     Character& right = *battle.players[1];
+    IEffectManager* previous_effects = g_EffectManager;
+    ContactEffects effects;
+    g_EffectManager = &effects;
+    left.position.x = 600;
+    right.position.x = 610;
     controls.Clear();
     const FrameSample neutral = { 0, 0, false, 0, 0, 0, 0, 0 };
     int inputs = 0;
@@ -49,13 +55,19 @@ void RunDuel(CBattleManager& battle, FrameHud& hud, bool playback) {
         int phase = battle.phase;
         unsigned frame = battle.phase_frame + 1;
         hud.cue = phase == battle.kRoundStart && frame == 2;
-        if (phase == battle.kFight && frame == 6)
-            battle.KnockOut(&left);
+        if (phase == battle.kFight) {
+            assert(left.hp == left.max_hp && !left.knocked_out);
+            assert(!right.collision_limit);
+        }
         if (phase == battle.kRoundEnd && frame == 121) {
             left.knocked_out = false;
             left.round_ready = true;
+            left.SetAction(Character::kIdle);
+            left.hit_stop = right.hit_stop = 0;
         }
-        const FrameSample& sample = phase == battle.kFight && frame <= 5 ? samples[frame - 1] : neutral;
+        if (phase == battle.kFight)
+            assert(frame >= 1 && frame <= sizeof(samples) / sizeof(samples[0]));
+        const FrameSample& sample = phase == battle.kFight ? samples[frame - 1] : neutral;
         if (!playback) {
             pressed[DIK_F1] = sample.shortcut;
             replay.sources[0]->input = sample.left;
@@ -68,6 +80,18 @@ void RunDuel(CBattleManager& battle, FrameHud& hud, bool playback) {
         assert(g_BattleFrame == tick + 1);
         if (phase == battle.kFight) {
             CheckFrame(battle, sample);
+            assert(right.input.buttons[0] == (frame == 6));
+            if (frame == 6) {
+                assert(left.snapshot.hp == 10000 && !left.hp && left.knocked_out);
+                assert(left.action == 71 && left.hit_stop == 7);
+                assert(right.combo_hits == 1 && right.combo_damage == 10000);
+                assert(right.collision == 1 && !right.collision_limit);
+                assert(effects.ids.size() == 3 && effects.ids.back() == 38);
+                assert(effects.contact_x == 605 && effects.contact_y == 0);
+                effects.ids.clear();
+            } else {
+                assert(!left.knocked_out && effects.ids.empty());
+            }
             assert(g_PracticeSettings->health == (frame <= 3));
         }
         if (phase == battle.kRoundEnd)
@@ -95,11 +119,20 @@ void RunDuel(CBattleManager& battle, FrameHud& hud, bool playback) {
     assert(inputs == kDuelInputs && right.round_score == 2 && !left.round_score);
     assert(battle.phase == (playback ? battle.kMatchEnd : battle.kResults));
     assert(g_WeatherTimer == 12 && battle.round_index == 2);
+    g_EffectManager = previous_effects;
 }
 
 void TestRecordAndPlay(CBattleManager& battle, FrameHud& hud, MatchSetup& match) {
     Replay& replay = *CurrentReplay();
     assert(replay.header.mode == kVersusPlayerMode && replay.current->inputs.empty());
+    Fighter& left = *static_cast<Fighter*>(battle.players[0]);
+    Fighter& right = *static_cast<Fighter*>(battle.players[1]);
+    left.current_frame.hurtboxes.push_back(body);
+    AddHitbox(right.current_frame);
+    right.current_frame.damage = 10000;
+    right.current_frame.attack_flags = AttackFrame::kUnblockable;
+    right.current_frame.air_hit_action = 70;
+    right.use_attack = true;
     int reward_count = random_rewards;
     RunDuel(battle, hud, false);
     int forecast = g_ForecastId;
@@ -126,6 +159,7 @@ void TestRecordAndPlay(CBattleManager& battle, FrameHud& hud, MatchSetup& match)
     assert(random_rewards == reward_count);
     RunDuel(battle, hud, true);
     assert(g_ForecastId == forecast && replay.Finished());
+    right.use_attack = false;
     g_ReplayMode = 0;
 }
 

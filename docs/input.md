@@ -7,10 +7,11 @@ resolves an address. For example, the input module references the DirectInput da
 formats `c_dfDIMouse2` and `c_dfDIKeyboard` at `00867254` and `0086745c`.
 
 ```sh
-python tools/match.py --module input
+python tools/match.py --module input --module framework
 python tools/match.py --module script
 python tools/match.py --module text
 python tools/test_cpp.py --module input
+python tools/test_cpp.py --module framework --test application_test
 python tools/test_cpp.py --module script
 python tools/test_cpp.py --module text
 python tools/test_cpp.py --module io --retail
@@ -46,7 +47,7 @@ The input tests use the same x86 objects as the comparison.
   [Profile manager checks](../tests/input/profile_menu_checks.h) drive all seven commands
   against disposable files. [IME checks](../tests/input/ime_checks.h) supply Japanese
   input through a stand-in for the ANSI composition API. They check insertion, clipping,
-  character deletion, message handling, candidate placement, texture lifetime and tile columns.
+  character deletion, message handling, texture lifetime and tile columns.
 
 The separate retail I/O test round-trips the user-supplied `profile1p.pf` fixture.
 
@@ -60,6 +61,16 @@ opacity and resets the speed.
 - `008a0198` holds the DirectInput state. The 256 keyboard bytes start at `+20`. A scan
   code is down when bit 7 is set. The `DIJOYSTATE` array has stride `50` and a button
   array at `+30`. Any nonzero pad button value counts as pressed.
+- [Gamepad enumeration](../src/framework/gamepad_enumeration.cpp) and
+  [IME placement](../src/framework/ime_setup.cpp) compile with the framework's
+  application startup. VC8 uses the caller's stack alignment in both routines.
+  The gamepad callback reserves a slot before each creation attempt. A failed
+  creation drops that slot and stops enumeration. Successful devices supply
+  their button counts and use the shared range callback for each axis.
+  The byte-sized count determines how many zeroed state records to allocate.
+  [Startup checks](../tests/framework/input_startup_checks.h) simulate two
+  accepted gamepads and one failed creation, then verify the candidate rectangle
+  against the desktop window used by the test.
 - [Global initialization and teardown](../src/input/direct_input_lifetime.cpp)
   at `0040d4d0` and `0040d570` belong to this single instance. Shutdown at
   `0040d6c0` unacquires and releases the mouse, keyboard and each non-null pad
@@ -186,11 +197,10 @@ During conversion, composition tiles cover the corresponding columns of the main
 Attributes choose an underline or a filled rectangle. The caret is visible for the
 first 30 frames of each 60-frame period.
 
-Three implementations remain references. `00452890` (create dialog) compiles to 520
+Two implementations remain references. `00452890` (create dialog) compiles to 520
 bytes instead of 464 because VC8 duplicates the return path. At `0040ead0` the compiler
 merges the two writes that terminate the committed string, yielding 375 of the
-expected 383 bytes. `0040e9a0` uses four fewer bytes of stack space. Its two stack
-adjustments differ in an otherwise identical 111-byte body.
+expected 383 bytes.
 
 ## Replay browser
 

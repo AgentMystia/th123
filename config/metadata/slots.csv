@@ -47,7 +47,7 @@ address,size,kind,symbol
 0048b000,,reference,?ResetRound@CharacterEx@@UAEXXZ
 00490490,,reference,?Update@Reimu@@UAEXXZ
 004a7e20,,reference,?CpuInput@Reimu@@UAEXXZ
-004abee0,,reference,?NoCardInput@Reimu@@UAEXXZ
+004abee0,,reference,?StoryInput@Reimu@@UAEXXZ
 004ac5d0,,reference,??_GICharacterObjectManager@@UAEPAXI@Z
 004ac600,,reference,?ResetRound@Reimu@@UAEXXZ
 004ac670,,reference,?InitializeAction@Reimu@@UAEXXZ
@@ -61,7 +61,7 @@ address,size,kind,symbol
 004bad30,,reference,?InitializeAction@ReimuObject@@UAEXXZ
 004bcd00,,reference,?HandleCustomEvent@Reimu@@UAE_NH@Z
 004bd430,,reference,?Update@Marisa@@UAEXXZ
-004d07b0,,reference,?NoCardInput@Marisa@@UAEXXZ
+004d07b0,,reference,?StoryInput@Marisa@@UAEXXZ
 004d1000,,reference,?ResetRound@Marisa@@UAEXXZ
 004d1050,,reference,?InitializeAction@Marisa@@UAEXXZ
 004d2090,,reference,??_G?$CHandleManagerEx@VMarisaObject@@@@UAEPAXI@Z
@@ -95,7 +95,7 @@ address,size,kind,symbol
 004e3f60,,reference,?InitializeAction@MarisaObject@@UAEXXZ
 004e7150,,reference,?HandleCustomEvent@Marisa@@UAE_NH@Z
 004e7650,,reference,?Update@Sakuya@@UAEXXZ
-004fd720,,reference,?NoCardInput@Sakuya@@UAEXXZ
+004fd720,,reference,?StoryInput@Sakuya@@UAEXXZ
 004fdf70,,reference,?ResetRound@Sakuya@@UAEXXZ
 004fdfc0,,reference,?InitializeAction@Sakuya@@UAEXXZ
 004fee10,,reference,??_G?$CHandleManagerEx@VSakuyaObject@@@@UAEPAXI@Z
@@ -109,7 +109,7 @@ address,size,kind,symbol
 0050fca0,,reference,?HandleCustomEvent@Sakuya@@UAE_NH@Z
 005100b0,,reference,?Update@Alice@@UAEXXZ
 0051e730,,reference,?CpuInput@Alice@@UAEXXZ
-005229b0,,reference,?NoCardInput@Alice@@UAEXXZ
+005229b0,,reference,?StoryInput@Alice@@UAEXXZ
 00523590,,reference,?ResetRound@Alice@@UAEXXZ
 005235e0,,reference,?InitializeAction@Alice@@UAEXXZ
 00524170,,reference,??_G?$CHandleManagerEx@VAliceObject@@@@UAEPAXI@Z
@@ -122,7 +122,7 @@ address,size,kind,symbol
 0053ce80,,reference,?InitializeAction@AliceObject@@UAEXXZ
 00540d00,,reference,?HandleCustomEvent@Alice@@UAE_NH@Z
 00541290,,reference,?Update@Patchouli@@UAEXXZ
-00554110,,reference,?NoCardInput@Patchouli@@UAEXXZ
+00554110,,reference,?StoryInput@Patchouli@@UAEXXZ
 00554c70,,reference,?ResetRound@Patchouli@@UAEXXZ
 00554ce0,,reference,?InitializeAction@Patchouli@@UAEXXZ
 00555ce0,,reference,??_G?$CHandleManagerEx@VPatchouliObject@@@@UAEPAXI@Z
@@ -136,7 +136,7 @@ address,size,kind,symbol
 0056c720,,reference,?HandleCustomEvent@Patchouli@@UAE_NH@Z
 0056cbe0,,reference,?Update@Youmu@@UAEXXZ
 00579580,,reference,?UpdateState@Youmu@@UAEXXZ
-00579650,,reference,?NoCardInput@Youmu@@UAEXXZ
+00579650,,reference,?StoryInput@Youmu@@UAEXXZ
 00579b70,,reference,?ResetRound@Youmu@@UAEXXZ
 00579be0,,reference,?InitializeAction@Youmu@@UAEXXZ
 0057a770,,reference,??_G?$CHandleManagerEx@VYoumuObject@@@@UAEPAXI@Z
@@ -149,7 +149,7 @@ address,size,kind,symbol
 005857d0,,reference,?InitializeAction@YoumuObject@@UAEXXZ
 00587500,,reference,?HandleCustomEvent@Youmu@@UAE_NH@Z
 005879a0,,reference,?Update@Remilia@@UAEXXZ
-0059a520,,reference,?NoCardInput@Remilia@@UAEXXZ
+0059a520,,reference,?StoryInput@Remilia@@UAEXXZ
 0059aa80,,reference,?ResetRound@Remilia@@UAEXXZ
 0059aaa0,,reference,?InitializeAction@Remilia@@UAEXXZ
 0059b820,,reference,??_G?$CHandleManagerEx@VRemiliaObject@@@@UAEPAXI@Z
@@ -183,7 +183,7 @@ address,size,kind,symbol
 005a3ad0,,reference,?InitializeAction@RemiliaObject@@UAEXXZ
 005a5330,,reference,?HandleCustomEvent@Remilia@@UAE_NH@Z
 005a5800,,reference,?Update@Yuyuko@@UAEXXZ
-005b7ad0,,reference,?NoCardInput@Yuyuko@@UAEXXZ
+005b7ad0,,reference,?StoryInput@Yuyuko@@UAEXXZ
 005b8170,,reference,?ResetRound@Yuyuko@@UAEXXZ
 005b81b0,,reference,?InitializeAction@Yuyuko@@UAEXXZ
 005b8f20,42,library,??1?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@QAE@XZ
@@ -197,7 +197,7 @@ address,size,kind,symbol
 005c6da0,,reference,?InitializeAction@YuyukoObject@@UAEXXZ
 005ca490,,reference,?HandleCustomEvent@Yuyuko@@UAE_NH@Z
 005ca930,,reference,?Update@Yukari@@UAEXXZ
-005dc030,,reference,?NoCardInput@Yukari@@UAEXXZ
+005dc030,,reference,?StoryInput@Yukari@@UAEXXZ
 005dd0e0,,reference,?ResetRound@Yukari@@UAEXXZ
 005dd190,,reference,?InitializeAction@Yukari@@UAEXXZ
 005de630,,reference,??_G?$CHandleManagerEx@VYukariObject@@@@UAEPAXI@Z
@@ -231,7 +231,7 @@ address,size,kind,symbol
 005eb920,,reference,?InitializeAction@YukariObject@@UAEXXZ
 005ee040,,reference,?HandleCustomEvent@Yukari@@UAE_NH@Z
 005ee620,,reference,?Update@Suika@@UAEXXZ
-00607880,,reference,?NoCardInput@Suika@@UAEXXZ
+00607880,,reference,?StoryInput@Suika@@UAEXXZ
 00608670,,reference,?ResetRound@Suika@@UAEXXZ
 006086a0,,reference,?InitializeAction@Suika@@UAEXXZ
 00609660,,reference,??_G?$CHandleManagerEx@VSuikaObject@@@@UAEPAXI@Z
@@ -244,7 +244,7 @@ address,size,kind,symbol
 0061a480,,reference,?InitializeAction@SuikaObject@@UAEXXZ
 0061cff0,,reference,?HandleCustomEvent@Suika@@UAE_NH@Z
 0061d570,,reference,?Update@Udonge@@UAEXXZ
-006316a0,,reference,?NoCardInput@Udonge@@UAEXXZ
+006316a0,,reference,?StoryInput@Udonge@@UAEXXZ
 00631dc0,,reference,?ResetRound@Udonge@@UAEXXZ
 00631e40,,reference,?InitializeAction@Udonge@@UAEXXZ
 00633520,,reference,??_G?$CHandleManagerEx@VUdongeObject@@@@UAEPAXI@Z
@@ -299,7 +299,7 @@ address,size,kind,symbol
 00641310,,reference,?InitializeAction@UdongeObject@@UAEXXZ
 00644420,,reference,?HandleCustomEvent@Udonge@@UAE_NH@Z
 006448b0,,reference,?Update@Komachi@@UAEXXZ
-00656640,,reference,?NoCardInput@Komachi@@UAEXXZ
+00656640,,reference,?StoryInput@Komachi@@UAEXXZ
 00656cf0,,reference,?ResetRound@Komachi@@UAEXXZ
 00656d20,,reference,?InitializeAction@Komachi@@UAEXXZ
 006579c0,,reference,??_G?$CHandleManagerEx@VKomachiObject@@@@UAEPAXI@Z
@@ -313,7 +313,7 @@ address,size,kind,symbol
 00664c30,,reference,?HandleCustomEvent@Komachi@@UAE_NH@Z
 00665160,,reference,?Update@Aya@@UAEXXZ
 00677a70,,reference,?CpuInput@Aya@@UAEXXZ
-0067bb90,,reference,?NoCardInput@Aya@@UAEXXZ
+0067bb90,,reference,?StoryInput@Aya@@UAEXXZ
 0067c370,,reference,?ResetRound@Aya@@UAEXXZ
 0067c3b0,,reference,?InitializeAction@Aya@@UAEXXZ
 0067d0e0,,reference,??_G?$CHandleManagerEx@VAyaObject@@@@UAEPAXI@Z
@@ -326,7 +326,7 @@ address,size,kind,symbol
 00685c90,,reference,?InitializeAction@AyaObject@@UAEXXZ
 00687400,,reference,?HandleCustomEvent@Aya@@UAE_NH@Z
 00687970,,reference,?Update@Iku@@UAEXXZ
-0069a310,,reference,?NoCardInput@Iku@@UAEXXZ
+0069a310,,reference,?StoryInput@Iku@@UAEXXZ
 0069ae80,,reference,?ResetRound@Iku@@UAEXXZ
 0069aec0,,reference,?InitializeAction@Iku@@UAEXXZ
 0069bdf0,,reference,??_G?$CHandleManagerEx@VIkuObject@@@@UAEPAXI@Z
@@ -351,7 +351,7 @@ address,size,kind,symbol
 006bacc0,,reference,?CpuInput@Youmu@@UAEXXZ
 006bacc0,,reference,?CpuInput@Yukari@@UAEXXZ
 006bacc0,,reference,?CpuInput@Yuyuko@@UAEXXZ
-006bed60,,reference,?NoCardInput@Tenshi@@UAEXXZ
+006bed60,,reference,?StoryInput@Tenshi@@UAEXXZ
 006bfa30,,reference,?ResetRound@Tenshi@@UAEXXZ
 006bfae0,,reference,?InitializeAction@Tenshi@@UAEXXZ
 006c0c30,,reference,??_G?$CHandleManagerEx@VTenshiObject@@@@UAEPAXI@Z
@@ -374,7 +374,7 @@ address,size,kind,symbol
 006f5a10,,reference,?CpuInput@Sanae@@UAEXXZ
 006f5a10,,reference,?CpuInput@Suwako@@UAEXXZ
 006f5a10,,reference,?CpuInput@Utsuho@@UAEXXZ
-006f9c20,,reference,?NoCardInput@Chirno@@UAEXXZ
+006f9c20,,reference,?StoryInput@Chirno@@UAEXXZ
 006fa240,,reference,?ResetRound@Chirno@@UAEXXZ
 006fa240,,reference,?ResetRound@Meirin@@UAEXXZ
 006fa260,,reference,?InitializeAction@Chirno@@UAEXXZ
@@ -388,7 +388,7 @@ address,size,kind,symbol
 007120d0,,reference,?InitializeAction@ChirnoObject@@UAEXXZ
 00719cc0,,reference,?HandleCustomEvent@Chirno@@UAE_NH@Z
 0071a5e0,,reference,?Update@Meirin@@UAEXXZ
-0072c5d0,,reference,?NoCardInput@Meirin@@UAEXXZ
+0072c5d0,,reference,?StoryInput@Meirin@@UAEXXZ
 0072d0f0,,reference,?InitializeAction@Meirin@@UAEXXZ
 0072db10,,reference,?_Tidy@?$list@PAVCDesignObjectBase@@V?$allocator@PAVCDesignObjectBase@@@std@@@std@@IAEXXZ
 0072dd70,,reference,??_G?$CHandleManagerEx@VMeirinObject@@@@UAEPAXI@Z
@@ -401,7 +401,7 @@ address,size,kind,symbol
 00738f70,,reference,?InitializeAction@MeirinObject@@UAEXXZ
 0073ba30,,reference,?HandleCustomEvent@Meirin@@UAE_NH@Z
 0073c1b0,,reference,?Update@Sanae@@UAEXXZ
-0074ada0,,reference,?NoCardInput@Sanae@@UAEXXZ
+0074ada0,,reference,?StoryInput@Sanae@@UAEXXZ
 0074b340,,reference,?ResetRound@Sanae@@UAEXXZ
 0074b5c0,,reference,?InitializeAction@Sanae@@UAEXXZ
 0074c320,,reference,??_G?$CHandleManagerEx@VSanaeObject@@@@UAEPAXI@Z
@@ -414,7 +414,7 @@ address,size,kind,symbol
 00760e10,,reference,?InitializeAction@SanaeObject@@UAEXXZ
 00764ef0,,reference,?HandleCustomEvent@Sanae@@UAE_NH@Z
 00765ab0,,reference,?Update@Suwako@@UAEXXZ
-00782090,,reference,?NoCardInput@Suwako@@UAEXXZ
+00782090,,reference,?StoryInput@Suwako@@UAEXXZ
 00782950,,reference,?ResetRound@Suwako@@UAEXXZ
 007829f0,,reference,?InitializeAction@Suwako@@UAEXXZ
 00783a20,,reference,??_G?$CHandleManagerEx@VSuwakoObject@@@@UAEPAXI@Z
@@ -469,7 +469,7 @@ address,size,kind,symbol
 00799000,,reference,?InitializeAction@SuwakoObject@@UAEXXZ
 0079edc0,,reference,?HandleCustomEvent@Suwako@@UAE_NH@Z
 0079f440,,reference,?Update@Utsuho@@UAEXXZ
-007b5490,,reference,?NoCardInput@Utsuho@@UAEXXZ
+007b5490,,reference,?StoryInput@Utsuho@@UAEXXZ
 007b5bc0,,reference,?Draw@Utsuho@@UAEXXZ
 007b5e60,,reference,?ResetRound@Utsuho@@UAEXXZ
 007b5f10,,reference,?InitializeAction@Utsuho@@UAEXXZ
@@ -484,7 +484,7 @@ address,size,kind,symbol
 007d3cb0,,reference,?HandleCustomEvent@Utsuho@@UAE_NH@Z
 007d4400,,reference,?Update@Namazu@@UAEXXZ
 007ea6f0,,reference,?CpuInput@Namazu@@UAEXXZ
-007ea7d0,,reference,?NoCardInput@Namazu@@UAEXXZ
+007ea7d0,,reference,?StoryInput@Namazu@@UAEXXZ
 007eae90,,reference,?ResetRound@Namazu@@UAEXXZ
 007eaec0,,reference,?InitializeAction@Namazu@@UAEXXZ
 007ebd30,,reference,??_G?$CHandleManagerEx@VNamazuObject@@@@UAEPAXI@Z

@@ -304,15 +304,15 @@ __forceinline void ResetModifiers(CharacterEx& player) {
     player.card_gain_scale = 1;
     player.attack_scale = 1;
     player.defense_scale = 1;
-    player.unknown_198 = 1;
+    player.counter_damage_scale = 1;
     player.skill_scale = 1;
     player.spell_scale = 1;
     player.horizontal_scale = 1;
     player.unknown_538 = 1;
-    player.unknown_53c = 1;
-    player.unknown_56d = 0;
+    player.limit_scale = 1;
+    player.break_wrong_guard = 0;
     player.max_skills = false;
-    player.unknown_56f = 0;
+    player.counter_on_first_hit = 0;
     player.hide_cards = false;
     player.guard_lock = 0;
     player.can_graze_strikes = 0;
@@ -370,13 +370,13 @@ __forceinline void ApplyWeather(CharacterEx& player) {
             player.unknown_550[1] = 0.5f;
             break;
         case 8:
-            player.unknown_56d = 1;
+            player.break_wrong_guard = 1;
             break;
         case 9:
             player.max_skills = true;
             break;
         case 16:
-            player.unknown_56f = 1;
+            player.counter_on_first_hit = 1;
             break;
         case 11:
             player.hide_cards = true;

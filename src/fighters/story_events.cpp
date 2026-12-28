@@ -8,10 +8,12 @@
 #include "fighters/youmu.h"
 #include "fighters/remilia.h"
 #include "fighters/yuyuko.h"
+#include "fighters/yukari.h"
 #include "fighters/suika.h"
 #include "fighters/udonge.h"
 #include "fighters/komachi.h"
 #include "fighters/aya.h"
+#include "fighters/iku.h"
 #include "fighters/tenshi.h"
 #include "fighters/namazu.h"
 
@@ -421,6 +423,69 @@ bool Yuyuko::HandleCustomEvent(int id) {
     }
 }
 
+bool Yukari::HandleCustomEvent(int id) {
+    switch (id) {
+    case 1: return story::EnterPan(*this);
+    case 2: return story::PanDown(*this);
+    case 3: return story::FollowFighters();
+    case 4: return story::HoldCenter();
+    case 5: return story::Stand(*this);
+    case 6: return story::Drop(*this);
+    case 7:
+    case 51: return story::WaitFor(*this, kIdle);
+    case 8: return story::SpawnCue(*this);
+    case 9:
+        story::Launch(*this, 100, 2, 6);
+        SetAction(797);
+        return false;
+    case 11: return story::SnapToCenter();
+    case 50:
+        position.x = 240;
+        position.y = 0;
+        direction = 1;
+        SetAction(797);
+        return false;
+    case 101:
+        position.x = 960;
+        position.y = 0;
+        direction = -1;
+        SetAction(798);
+        return false;
+    case 102:
+    case 106:
+    case 111:
+    case 121:
+        return story::WaitFor(*this, kStoryIdle);
+    case 103:
+        return story::Weather(*this, kFastRepair);
+    case 104:
+        SetWeather(kFreeGuardEscape);
+        return false;
+    case 105:
+        return story::FaceOpponent(*this);
+    case 110:
+        SetAction(796);
+        return false;
+    case 113:
+        SetWeather(kFastRepair);
+        return false;
+    case 120: return story::FloatOut(*this);
+    case 155:
+        SetAction(794);
+        return false;
+    case 156:
+        // Release the wait if the sequence is reached or the action is interrupted.
+        if (action == 794 && sequence == 1) {
+            return false;
+        }
+        if (action != 794) {
+            return false;
+        }
+        break;
+    }
+    return true;
+}
+
 bool Suika::HandleCustomEvent(int id) {
     switch (id) {
     case 1: return story::EnterPan(*this);
@@ -611,6 +676,109 @@ bool Aya::HandleCustomEvent(int id) {
         // Fall through.
     case 110:
         SetAction(796);
+        return false;
+    default:
+        return true;
+    }
+}
+
+bool Iku::HandleCustomEvent(int id) {
+    float parameters[3];
+    switch (id) {
+    case 1: return story::EnterPan(*this);
+    case 2:
+        // Keep the hold counter in this switch. Moving the full descent to
+        // PanDown changes VC8's register allocation throughout Iku's callback.
+        story::SetPan(*this);
+        action_data[0] -= 5;
+        if (action_data[0] <= 0) {
+            action_data[0] = 0;
+            ++action_data[1];
+            if (action_data[1] >= 60) {
+                return false;
+            }
+        }
+        return true;
+    case 3: return story::FollowFighters();
+    case 4: return story::HoldCenter();
+    case 5: return story::Stand(*this);
+    case 6: return story::Drop(*this);
+    case 7:
+    case 51: return story::WaitFor(*this, kIdle);
+    case 8: return story::SpawnCue(*this);
+    case 9:
+        story::Launch(*this, 100, 2, 6);
+        SetAction(797);
+        return false;
+    case 11: return story::SnapToCenter();
+    case 50: return story::Appear(*this, 797, 70, 160);
+    case 101: return story::Appear(*this, 798, 1210, 160);
+    case 102:
+    case 106:
+    case 111: return story::WaitFor(*this, kStoryIdle);
+    case 103: return story::Weather(*this, 13);
+    case 105: return story::FaceOpponent(*this);
+    case 110:
+        SetAction(796);
+        return false;
+    case 113:
+        SetWeather(13);
+        return false;
+    case 130:
+        position.x = 800;
+        position.y = 640;
+        channels.blue = channels.green = channels.red = 32;
+        action_values[1] = 100;
+        action_data[0] = 0;
+        SetAction(780);
+        return false;
+    case 131:
+        action_data[0] = 1;
+        return false;
+    case 132:
+        action_data[0] = 3;
+        return false;
+    case 133:
+        SetWeather(kNoWeather);
+        return false;
+    case 134:
+        SetAction(781);
+        parameters[0] = 0;
+        parameters[1] = 0;
+        parameters[2] = 0;
+        unknown_89c[2] = 32;
+        Spawn(995, 0, 0, 1, 1, parameters, 3);
+        return false;
+    case 135:
+        SetAction(781);
+        SetSequence(1);
+        return false;
+    case 138:
+        position.x = 0;
+        SetAction(kIdle);
+        action_values[0] = 0;
+        action_values[1] = 100;
+        action_values[2] = 800;
+        action_values[3] = 0;
+        action_data[0] = action_data[1] = action_data[2] = action_data[3] = 0;
+        action_data[4] = kStoryIdle;
+        unknown_824[0] = 255;
+        SetWeather(13);
+        unknown_8a4 = 300;
+        SetBackgroundOffset(0, unknown_8a4);
+        return false;
+    case 139:
+        position.x = kStageWidth;
+        SetAction(kStoryIdle);
+        action_values[0] = 0;
+        action_values[1] = 100;
+        action_values[2] = 800;
+        action_data[0] = action_data[1] = action_data[2] = action_data[3] = 0;
+        action_data[4] = kStoryIdle;
+        unknown_824[0] = 255;
+        SetWeather(13);
+        unknown_8a4 = 300;
+        SetBackgroundOffset(0, unknown_8a4);
         return false;
     default:
         return true;

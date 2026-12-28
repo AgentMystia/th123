@@ -3,26 +3,9 @@
 #include "input/ime_messages.h"
 #include "io/system.h"
 
-static RECT ime_window;
-static bool candidate_placed;
 static const char* ime_result;
 static const char* ime_composition;
 static unsigned ime_queries;
-
-extern "C" HIMC WINAPI ImmGetContext(HWND window) {
-    assert(window == g_System.window);
-    return reinterpret_cast<HIMC>(&g_Ime);
-}
-
-extern "C" BOOL WINAPI ImmSetCandidateWindow(HIMC context, LPCANDIDATEFORM form) {
-    assert(context == g_Ime.context && context == reinterpret_cast<HIMC>(&g_Ime));
-    assert(form->dwIndex == 0 && form->dwStyle == CFS_EXCLUDE);
-    assert(!form->rcArea.left && !form->rcArea.top);
-    assert(form->rcArea.right == ime_window.right - ime_window.left);
-    assert(form->rcArea.bottom == ime_window.bottom - ime_window.top);
-    candidate_placed = true;
-    return TRUE;
-}
 
 // Return byte counts as the Japanese ANSI API does. The caller must append the NUL.
 extern "C" LONG WINAPI ImmGetCompositionStringA(HIMC context, DWORD index, LPVOID buffer,
@@ -50,13 +33,9 @@ extern "C" LONG WINAPI ImmGetCompositionStringA(HIMC context, DWORD index, LPVOI
 }
 
 static void TestImeEditing() {
-    HWND previous = g_System.window;
-    g_System.window = GetDesktopWindow();
-    assert(GetWindowRect(g_System.window, &ime_window));
-    InitializeIme();
-    assert(candidate_placed);
-    g_System.window = previous;
-
+    // The framework startup test obtains a real candidate area. The fixture
+    // here supplies the ANSI composition stream without a window.
+    g_Ime.context = reinterpret_cast<HIMC>(&g_Ime);
     g_Ime.SetActive(true);
     g_Ime.limit = 6;
     g_Ime.SetText("ab");

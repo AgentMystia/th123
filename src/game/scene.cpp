@@ -1,26 +1,5 @@
 #include "game/scene.h"
-
-// This unnamed event is never signaled. Each wait ends after the given timeout.
-class PollInterval {
-public:
-    explicit PollInterval(DWORD milliseconds)
-        : event(CreateEventA(0, FALSE, FALSE, 0)), duration(milliseconds) {}
-
-    ~PollInterval() {
-        CloseHandle(event);
-    }
-
-    void Wait() {
-        WaitForSingleObject(event, duration);
-    }
-
-private:
-    PollInterval(const PollInterval&);
-    PollInterval& operator=(const PollInterval&);
-
-    HANDLE event;
-    DWORD duration;
-};
+#include "game/poll_interval.h"
 
 WorkerThread g_SceneWorker;
 int g_NextScene;

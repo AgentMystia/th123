@@ -88,16 +88,16 @@ void TestStateWeather() {
 
     player.weather = Character::kGrazeStrikes;
     player.UpdateState();
-    assert(player.can_graze_strikes && !player.unknown_56d);
+    assert(player.can_graze_strikes && !player.break_wrong_guard);
     player.weather = Character::kFastRepair;
     player.UpdateState();
-    assert(!player.can_graze_strikes && player.unknown_56d);
+    assert(!player.can_graze_strikes && player.break_wrong_guard);
     player.weather = 12;
     player.position.x = 200;
     player.direction = 1;
     other.position.x = 100;
     player.UpdateState();
-    assert(!player.can_graze_strikes && !player.unknown_56d);
+    assert(!player.can_graze_strikes && !player.break_wrong_guard);
     assert(player.target_distance == 480 && other.recoil_x == 3);
     player.direction = -1;
     player.UpdateState();

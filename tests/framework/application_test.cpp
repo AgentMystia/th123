@@ -77,6 +77,7 @@ void ReleaseSoundDevice() { assert(++shutdown_step == 4); }
 
 static ULONG STDMETHODCALLTYPE ReleaseInput(IDirectInput8A* input) {
     assert(g_DirectInput.input == input && ++shutdown_step == 5);
+    assert(released_pads == 2 && g_DirectInput.pads.empty());
     return 0;
 }
 
@@ -145,6 +146,7 @@ int main() {
     CheckFrameTimer();
 
     ApplicationSettings options;
+    options.window = GetDesktopWindow();
     options.instance = GetModuleHandleA(0);
     options.width = 640;
     options.height = 480;
@@ -173,12 +175,7 @@ int main() {
     app.scene_lock.Leave();
     assert(!Application::LoadSceneThread(0));
     assert(app.pending && app.pending != app.current);
-    // Keep the shutdown sequence observable through the real input teardown.
-    IDirectInput8AVtbl methods = {};
-    methods.Release = ReleaseInput;
-    IDirectInput8A input = { &methods };
-    assert(!g_DirectInput.input);
-    g_DirectInput.input = &input;
+    assert(g_DirectInput.input == &adapter);
     app.Shutdown();
     assert(!g_DirectInput.input);
     timeEndPeriod(1);

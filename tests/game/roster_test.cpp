@@ -86,7 +86,7 @@ public:
     virtual bool HandleEvent(int) { return false; }
     virtual void DecodeCommands() {}
     virtual void CpuInput() {}
-    virtual void NoCardInput() {}
+    virtual void StoryInput() {}
 
 private:
     unsigned int slot;

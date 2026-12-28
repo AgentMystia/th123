@@ -34,7 +34,7 @@ public:
 // action. The usual action handler would look up character-specific assets.
 class Fighter : public CharacterEx {
 public:
-    Fighter() : action_changes(0), input_calls(0), cpu_calls(0), no_card_calls(0) {
+    Fighter() : action_changes(0), input_calls(0), cpu_calls(0), story_calls(0) {
         pattern = &sequence_data;
         pattern->action_lock = 0;
         attack_frame = &current_frame;
@@ -76,7 +76,7 @@ public:
     }
 
     explicit Fighter(PlayerInfo* setup)
-        : CharacterEx(setup), action_changes(0), input_calls(0), cpu_calls(0), no_card_calls(0) {
+        : CharacterEx(setup), action_changes(0), input_calls(0), cpu_calls(0), story_calls(0) {
         // Concrete fighters install their own object manager after constructing the base.
         objects = new RoundObjects;
     }
@@ -86,7 +86,7 @@ public:
     virtual bool HandleCustomEvent(int) { return false; }
     virtual void HandleInput() { ++input_calls; }
     virtual void CpuInput() { ++cpu_calls; }
-    virtual void NoCardInput() { ++no_card_calls; }
+    virtual void StoryInput() { ++story_calls; }
     virtual void SetAction(short id) {
         ++action_changes;
         action = id;
@@ -100,7 +100,7 @@ public:
     int action_changes;
     int input_calls;
     int cpu_calls;
-    int no_card_calls;
+    int story_calls;
     CharacterPatternData sequence_data;
     CharacterFrameData current_frame;
 };
@@ -406,7 +406,7 @@ void TestPracticeInput() {
     g_Difficulty = 1;
     SeedRandom(123);
     cpu.UpdateInput();
-    assert(cpu.no_card_calls == 1 && cpu.skill_commands && cpu.input.buttons[0]);
+    assert(cpu.story_calls == 1 && cpu.skill_commands && cpu.input.buttons[0]);
     cpu.control_mode = 0;
     g_Difficulty = 0;
     SeedRandom(123);

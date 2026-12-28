@@ -83,26 +83,11 @@ bool CRenderer::Initialize() {
     return true;
 }
 
-static int input_step;
-
-bool __stdcall InitializeDirectInput(HWND window, HINSTANCE instance) {
-    assert(window == g_Application.window && instance == g_Application.instance);
-    assert(renderer_ready && ++input_step == 1);
-    return true;
-}
-bool InitializeKeyboard() { return ++input_step == 2; }
-bool InitializeGamepads() { return ++input_step == 3; }
-bool InitializeMouse() {
-    assert(++input_step == 4);
-    // The optional mouse is allowed to fail.
-    return false;
-}
+#include "input_startup_checks.h"
 
 IDirectSound8* g_SoundDevice;
 IDirectSoundBuffer* g_Primary;
 IDirectSound3DListener* g_Listener;
-
-void InitializeIme() { assert(++input_step == 5); }
 
 // These tests present a completed frame without submitting textured geometry.
 void CTextureManager::Bind(TextureHandle, unsigned int) { assert(false); }

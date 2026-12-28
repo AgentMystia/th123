@@ -45,7 +45,7 @@ __forceinline void StopImpact(CharacterEx& player, float shake) {
 }
 
 __forceinline void Guard(CharacterEx& player, float speed, bool allow_push) {
-    player.collision = 0;
+    player.collision = AttackObject::kNoContact;
     player.speed.x = speed;
     player.speed.y = 0;
     if (allow_push) {
@@ -128,7 +128,7 @@ __forceinline void PrepareCard(CharacterEx& player) {
     player.CreateEffect(71, player.position.x, player.position.y + 100, player.direction, 1);
     player.action_data[0] = 0;
     player.action_data[1] = 0;
-    player.collision = 0;
+    player.collision = AttackObject::kNoContact;
     player.Stop();
 }
 
@@ -450,13 +450,13 @@ void CharacterEx::InitializeCommonAction() {
     case 690:
         Stop();
         if (cards > 0) {
-            collision = 0;
+            collision = kNoContact;
             UseFourColumnSkill();
         }
         break;
     case 691:
         // Item activation uses the card ID saved in the action data.
-        collision = 0;
+        collision = kNoContact;
         Stop();
         ApplyItem(*this);
         break;
@@ -471,33 +471,33 @@ void CharacterEx::InitializeCommonAction() {
         break;
     case 695:
         collision_limit = 1;
-        collision = 0;
+        collision = kNoContact;
         Stop();
         break;
     case 696:
         collision_limit = 1;
-        collision = 0;
+        collision = kNoContact;
         preserve_speed = 0;
         Escape(*this);
         pending_time_stop = 10;
         break;
     case 697:
         collision_limit = 1;
-        collision = 0;
+        collision = kNoContact;
         preserve_speed = 0;
         Escape(*this);
         break;
     case 698:
         action_data[0] = 0;
         collision_limit = 1;
-        collision = 0;
+        collision = kNoContact;
         preserve_speed = 0;
         Stop();
         break;
     case kStoryIdle:
         Stop();
         gravity.y = 0;
-        collision = 1;
+        collision = kHitContact;
         break;
     case 701:
     case 702:
@@ -512,11 +512,11 @@ void CharacterEx::InitializeCommonAction() {
         break;
     case 705:
         Stop();
-        speed.x = unknown_854[0];
+        speed.x = story_walk_speed[0];
         break;
     case 706:
         Stop();
-        speed.x = unknown_854[1];
+        speed.x = story_walk_speed[1];
         break;
     case 709:
         PlayCommonSound(30);

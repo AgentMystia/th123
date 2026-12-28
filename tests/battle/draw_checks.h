@@ -82,7 +82,7 @@ void TestRecoveryBar() {
         virtual bool HandleCustomEvent(int) { return false; }
         virtual void HandleInput() {}
         virtual void CpuInput() {}
-        virtual void NoCardInput() {}
+        virtual void StoryInput() {}
     };
 
     CharacterFrameData frame;

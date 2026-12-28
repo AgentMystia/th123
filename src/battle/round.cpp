@@ -48,7 +48,7 @@ void Character::ResetRound() {
     timer_4bc = 0;
     limit = 0;
     story_immunity = 0;
-    unknown_1a2 = 0;
+    forced_counters = 0;
     unknown_49d = 0;
     graze_count = 0;
     limit_delay = 0;
@@ -85,14 +85,14 @@ void Character::ResetRound() {
     spell_scale = 1;
     skill_scale = 1;
     card_gain_scale = 1;
-    unknown_53c = 1;
+    limit_scale = 1;
     unknown_550[2] = unknown_550[1] = unknown_550[0] = 0;
     rate_scale = 0;
 
     can_graze_strikes = 0;
-    unknown_56d = 0;
+    break_wrong_guard = 0;
     max_skills = false;
-    unknown_56f = 0;
+    counter_on_first_hit = 0;
     hide_cards = false;
     clamp_horizontal = true;
     clamp_vertical = true;
@@ -107,7 +107,7 @@ void Character::ResetRound() {
     std::memset(base_skill_levels, -1, sizeof(base_skill_levels));
     std::memset(skill_levels, 0, sizeof(skill_levels));
     collision_limit = 0;
-    collision = 0;
+    collision = kNoContact;
     SetAction(kIdle);
 
     knockout_snapshot = 0;

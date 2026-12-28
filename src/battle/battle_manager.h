@@ -65,8 +65,27 @@ public:
     int OverlapAttack(AttackObject* attacker, AttackObject* target);
     int OverlapHurtboxes(AttackObject* first, AttackObject* second);
 
+    // A group consists of its root attack and any attached children.
+    bool Clash(AttackObject* first, AttackObject* second);
+    bool DamageObject(AttackObject* attacker, AttackObject* target);
+    bool ReflectObject(AttackObject* attacker, AttackObject* target);
+    bool DamageGroup(AttackObject* attacker, AttackObject* target);
+    bool ReflectGroup(AttackObject* attacker, AttackObject* target);
+
+    bool Parry(AttackObject* attacker, Character* target);
+    bool Graze(AttackObject* attacker, Character* target);
+    void BreakGuard(AttackObject* attacker, Character* target);
+    bool Guard(AttackObject* attacker, Character* target);
+    bool WrongGuard(AttackObject* attacker, Character* target);
+    bool CheckGuard(AttackObject* attacker, Character* target);
     void ApplyDamage(AttackObject* attacker, Character* target, int base_damage,
                      int rate, short hits, bool scale);
+    void ApplyHit(AttackObject* attacker, Character* target);
+    bool CheckCharacter(AttackObject* attacker, Character* target);
+
+    void ResolveObjectClashes();
+    void ResolveObjectHits();
+    void HitCharacter(AttackObject* attacker, Character* target);
     void ResolveAttacks();
     void ResolvePush();
 

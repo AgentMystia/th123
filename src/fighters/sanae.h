@@ -14,7 +14,7 @@ public:
     virtual void ResetRound();
     virtual void HandleInput();
     virtual void CpuInput();
-    virtual void NoCardInput();
+    virtual void StoryInput();
     virtual bool HandleCustomEvent(int id);
 
     float wind_speed;

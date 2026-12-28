@@ -29,7 +29,7 @@ public:
     virtual bool HandleCustomEvent(int) { assert(false); return false; }
     virtual void HandleInput() { assert(false); }
     virtual void CpuInput() { assert(false); }
-    virtual void NoCardInput() { assert(false); }
+    virtual void StoryInput() { assert(false); }
 };
 
 struct SpawnRecord {

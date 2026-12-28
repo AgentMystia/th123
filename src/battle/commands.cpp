@@ -195,7 +195,7 @@ void Character::UpdateInput() {
 
     switch (control_mode) {
     case kStoryOpponent:
-        NoCardInput();
+        StoryInput();
         break;
     case kPractice:
         PracticeInput();

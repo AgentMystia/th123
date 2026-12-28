@@ -70,7 +70,7 @@ include = [
     "menu_replay_setup.obj", "menu_replay_actions.obj", "menu_replay_list.obj",
     "profile_menu.obj", "profile_menu_setup.obj", "profile_actions.obj", "profile_files.obj",
     "text_field.obj", "text_field_draw.obj", "ime.obj", "ime_edit.obj",
-    "ime_composition.obj", "ime_setup.obj",
+    "ime_composition.obj",
     "profile_selection.obj", "profile_select.obj", "profile_select_setup.obj",
     "profile_character.obj", "profile_character_setup.obj", "progress.obj",
     "progress_lifetime.obj", "input/story_cards.obj",
@@ -409,11 +409,14 @@ include = [
 group = "character"
 modules = ["game", "graphics", "io"]
 include = [
-    "fighters/story_events.obj", "fighters/spawn.obj", "fighters/character_object.obj",
+    "fighters/story_events.obj", "fighters/story_sequences.obj", "fighters/story_ai.obj",
+    "fighters/spawn.obj", "fighters/character_object.obj",
     "fighters/reimu.obj", "fighters/marisa.obj", "fighters/sakuya.obj", "fighters/alice.obj",
     "fighters/patchouli.obj", "fighters/youmu.obj", "fighters/remilia.obj", "fighters/yuyuko.obj",
-    "fighters/suika.obj", "fighters/udonge.obj", "fighters/komachi.obj", "fighters/aya.obj",
-    "fighters/tenshi.obj", "fighters/namazu.obj",
+    "fighters/yukari.obj", "fighters/suika.obj", "fighters/udonge.obj", "fighters/aya.obj",
+    "fighters/komachi.obj", "fighters/iku.obj", "fighters/tenshi.obj", "fighters/sanae.obj",
+    "fighters/chirno.obj", "fighters/meirin.obj", "fighters/utsuho.obj", "fighters/suwako.obj",
+    "fighters/namazu.obj",
     "battle/character_setup.obj", "battle/combo.obj", "battle/hud_lifetime.obj",
     "battle/info_manager.obj", "battle/player_gauge.obj", "battle/hud_render.obj",
     "battle/hud_story.obj", "battle/hud_effects.obj", "battle/story_gauge.obj",
@@ -449,6 +452,7 @@ partial = true
 sources = [
     "application.cpp", "message_dispatch.cpp", "frame_timer.cpp",
     "startup.cpp", "graphics_init.cpp", "sound_init.cpp", "render_loop.cpp",
+    "ime_setup.cpp", "gamepad_enumeration.cpp",
 ]
 partial = true
 
@@ -499,8 +503,13 @@ include = [
 
 [tests.versus_test]
 group = "character"
-modules = ["graphics", "script", "replay", "io"]
+modules = ["graphics", "script", "replay", "io", "fighters"]
 include = [
+    "game/battle_attacks.obj", "game/battle_defense.obj", "game/battle_guard.obj",
+    "game/battle_hit.obj", "game/guard_action.obj", "game/object_checks.obj",
+    "game/object_clash.obj", "game/object_groups.obj", "game/object_passes.obj",
+    "battle/story_cards.obj", "battle/contact.obj", "battle/action_cost.obj",
+    "fighters/character_object.obj",
     "game/battle_lifetime.obj", "game/versus_input.obj", "game/battle_push.obj",
     "game/battle_diagonal.obj", "game/battle_edges.obj",
     "game/battle_pairs.obj", "game/battle_damage.obj",

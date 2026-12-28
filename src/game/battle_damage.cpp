@@ -1,9 +1,5 @@
 #include "battle/battle_manager.h"
-#include "battle/character.h"
-
-static __forceinline short AdjustedHp(const Character* player, short change) {
-    return max(min(player->hp + change, player->max_hp), 1);
-}
+#include "game/battle_health.h"
 
 // Direct damage bypasses the box and guard checks.
 void CBattleManagerBase::ApplyDamage(AttackObject* attacker, Character* target, int base_damage,

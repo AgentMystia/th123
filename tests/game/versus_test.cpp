@@ -1,5 +1,7 @@
 #include "versus_fixture.h"
 #include "versus_dispatch.h"
+#include "battle_hits.h"
+#include "battle_projectiles.h"
 #include "versus_setup.h"
 #include "battle_push.h"
 #include "battle_geometry.h"
@@ -391,6 +393,7 @@ int main() {
     TestAttachedBalloon(battle.results.window, left);
     TestBattleSetup(actors, practice);
     TestPush();
+    TestAttackResolution();
     assert(calls.empty());
     return 0;
 }

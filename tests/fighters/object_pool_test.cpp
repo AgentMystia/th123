@@ -19,7 +19,7 @@ void Reimu::Update() {}
 void Reimu::InitializeAction() {}
 void Reimu::HandleInput() {}
 void Reimu::CpuInput() {}
-void Reimu::NoCardInput() {}
+void Reimu::StoryInput() {}
 bool Reimu::HandleCustomEvent(int) { return false; }
 
 void ReimuObject::InitializeAction() {

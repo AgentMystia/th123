@@ -134,7 +134,7 @@ public:
     virtual void HandleInput() = 0;
     virtual void DecodeCommands() = 0;
     virtual void CpuInput() = 0;
-    virtual void NoCardInput() = 0;
+    virtual void StoryInput() = 0;
 
     void LoadResources();
     void LoadSounds();
@@ -247,7 +247,7 @@ public:
     float attack_scale;
     float defense_scale;
     float unknown_538;
-    float unknown_53c;
+    float limit_scale;
     float rate_scale;
     float spell_scale;
     float skill_scale;
@@ -258,9 +258,9 @@ public:
     short unknown_562;
     Vec2 movement_scale;
     unsigned char can_graze_strikes;
-    unsigned char unknown_56d;
+    unsigned char break_wrong_guard;
     bool max_skills;
-    unsigned char unknown_56f;
+    unsigned char counter_on_first_hit;
     bool hide_cards;
     bool clamp_horizontal;
     bool clamp_vertical;
@@ -334,9 +334,11 @@ TH123_OFFSET(Character, drain_weather, 0x52a);
 TH123_OFFSET(Character, card_gain_scale, 0x54c);
 TH123_OFFSET(Character, weather, 0x52c);
 TH123_OFFSET(Character, attack_scale, 0x530);
+TH123_OFFSET(Character, limit_scale, 0x53c);
 TH123_OFFSET(Character, movement_scale, 0x564);
 TH123_OFFSET(Character, can_graze_strikes, 0x56c);
-TH123_OFFSET(Character, unknown_56d, 0x56d);
+TH123_OFFSET(Character, break_wrong_guard, 0x56d);
+TH123_OFFSET(Character, counter_on_first_hit, 0x56f);
 TH123_OFFSET(Character, hide_cards, 0x570);
 TH123_OFFSET(Character, round_score, 0x573);
 TH123_OFFSET(Character, knocked_out, 0x574);
@@ -458,7 +460,9 @@ public:
     short yellow_tint_time;
     short rainbow_level;
     short rainbow_time;
-    float unknown_854[5];
+    float story_walk_speed[2]; // Actions 705 and 706.
+    Vec2 story_jump_speed;
+    float story_jump_gravity;
     bool flag_868;
     short unknown_86a;
     // Cleared together. Tenshi's story cue 139 writes the second halfword.
@@ -491,6 +495,9 @@ TH123_OFFSET(CharacterEx, grayscale_time, 0x84c);
 TH123_OFFSET(CharacterEx, yellow_tint_time, 0x84e);
 TH123_OFFSET(CharacterEx, rainbow_level, 0x850);
 TH123_OFFSET(CharacterEx, rainbow_time, 0x852);
+TH123_OFFSET(CharacterEx, story_walk_speed, 0x854);
+TH123_OFFSET(CharacterEx, story_jump_speed, 0x85c);
+TH123_OFFSET(CharacterEx, story_jump_gravity, 0x864);
 TH123_OFFSET(CharacterEx, unknown_86c, 0x86c);
 TH123_OFFSET(CharacterEx, skip_wakeup, 0x880);
 TH123_OFFSET(CharacterEx, center_x, 0x88c);

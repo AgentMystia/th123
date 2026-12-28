@@ -599,6 +599,7 @@ address,size,kind,symbol
 008532b8,35,eh_code+8,__ehhandler$?_Insert@?$_Tree@V?$_Tset_traits@UOpeningCue@@U?$less@UOpeningCue@@@std@@V?$allocator@UOpeningCue@@@3@$00@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tset_traits@UOpeningCue@@U?$less@UOpeningCue@@@std@@V?$allocator@UOpeningCue@@@3@$00@std@@@2@ABUOpeningCue@@@Z
 00853328,35,eh_code+8,__ehhandler$?_Incsize@?$list@HV?$allocator@H@std@@@std@@IAEXI@Z
 00853328,35,eh_code+8,__ehhandler$?_Incsize@?$list@PAVAliceObject@@V?$allocator@PAVAliceObject@@@std@@@std@@IAEXI@Z
+00853328,35,eh_code+8,__ehhandler$?_Incsize@?$list@PAVAttackObject@@V?$allocator@PAVAttackObject@@@std@@@std@@IAEXI@Z
 00853328,35,eh_code+8,__ehhandler$?_Incsize@?$list@PAVAyaObject@@V?$allocator@PAVAyaObject@@@std@@@std@@IAEXI@Z
 00853328,35,eh_code+8,__ehhandler$?_Incsize@?$list@PAVBackgroundBase@@V?$allocator@PAVBackgroundBase@@@std@@@std@@IAEXI@Z
 00853328,35,eh_code+8,__ehhandler$?_Incsize@?$list@PAVCharacter@@V?$allocator@PAVCharacter@@@std@@@std@@IAEXI@Z
@@ -1172,6 +1173,7 @@ address,size,kind,symbol
 0087e9b4,44,eh_data+8,__ehfuncinfo$?_Insert@?$_Tree@V?$_Tset_traits@UOpeningCue@@U?$less@UOpeningCue@@@std@@V?$allocator@UOpeningCue@@@3@$00@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tset_traits@UOpeningCue@@U?$less@UOpeningCue@@@std@@V?$allocator@UOpeningCue@@@3@$00@std@@@2@ABUOpeningCue@@@Z
 0087ead4,44,eh_data+8,__ehfuncinfo$?_Incsize@?$list@HV?$allocator@H@std@@@std@@IAEXI@Z
 0087ead4,44,eh_data+8,__ehfuncinfo$?_Incsize@?$list@PAVAliceObject@@V?$allocator@PAVAliceObject@@@std@@@std@@IAEXI@Z
+0087ead4,44,eh_data+8,__ehfuncinfo$?_Incsize@?$list@PAVAttackObject@@V?$allocator@PAVAttackObject@@@std@@@std@@IAEXI@Z
 0087ead4,44,eh_data+8,__ehfuncinfo$?_Incsize@?$list@PAVAyaObject@@V?$allocator@PAVAyaObject@@@std@@@std@@IAEXI@Z
 0087ead4,44,eh_data+8,__ehfuncinfo$?_Incsize@?$list@PAVBackgroundBase@@V?$allocator@PAVBackgroundBase@@@std@@@std@@IAEXI@Z
 0087ead4,44,eh_data+8,__ehfuncinfo$?_Incsize@?$list@PAVCharacter@@V?$allocator@PAVCharacter@@@std@@@std@@IAEXI@Z

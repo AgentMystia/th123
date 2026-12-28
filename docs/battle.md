@@ -273,6 +273,14 @@ read. The hit and guard paths at `0047aa50` and `0047bf90` distinguish
 the hit stop, card gain and reaction fields. Offset `26` contributes to
 the defender's counter at `4bc`. Its gameplay meaning remains uncertain.
 
+The meaning of frame bit `40` depends on the target. A character with
+this bit set can receive a counter hit. On a spawned object the bit
+marks it as destructible. Full armor (`80`) and half armor (`100`)
+are independent of the attack flag that ignores armor. The counter
+damage multiplier at `198` and the forced-counter count at `1a2` are
+part of the attack object. The outgoing limit multiplier at `53c` and
+weather modifiers at `56c` through `56f` belong to the fighter.
+
 [Common pattern lifetime](../src/battle/common_patterns.cpp) begins at
 `004689e0` with the same loader. The release path at `00468a00` returns
 the textures before clearing sequence storage and the action map.
@@ -332,6 +340,32 @@ The shared round reset at `0048b000` clears these fields and four initial
 skill slots after the base reset. Offset-qualified fields in the header mark
 state whose storage and reset width are known but whose gameplay role remains
 unconfirmed.
+
+## Story opponent decisions
+
+`Character::ReadInput` selects `StoryInput` for control mode 2. The
+[story routines](../src/fighters/story_ai.cpp) clear stick and button
+inputs and inspect the first phase card when one is present. IDs
+248 through 255 restore ordinary idle from action 700 before delegating
+to the normal CPU routine. Other IDs address fighter-specific patterns
+in groups of four. A decision step at `81e` survives a move and is
+cleared by a hit reaction.
+
+For example, Youmu's first four cards start action 770, jump with
+action 701, then switch to 710 on returning to idle. The jump uses
+`story_jump_speed` and `story_jump_gravity` only on entering sequence
+1. If the opponent has already lost all HP, step 2 resets to step 1
+without starting the attack. Remilia's second group cycles between
+actions 720 and 721.
+
+Namazu uses the truncated horizontal distance for cards 8 to 11. At 400
+units the story routine draws a random number to select 730 or 731. At
+401 it starts 730 directly without consuming that number.
+
+Namazu's ordinary CPU routine preserves the stick and clears all six
+buttons. During a hit reaction, a remainder from 0 through 10 out of
+100 also triggers the first button and selects a new horizontal input.
+A final random draw in the nominal range 0 through 999 occurs every tick.
 
 ## Practice controls
 
@@ -500,6 +534,15 @@ differences between fighters, including the order in which they reposition
 and start their actions. Reimu's event 400 shakes the camera on each call
 and spawns object 951 once per round. Yuyuko and Namazu share a floating
 entrance, but only Namazu handles the additional drop at event 400.
+
+[Longer story sequences](../src/fighters/story_sequences.cpp) distinguish two
+ways to request a sequence. A two-argument `SetAction` initializes the
+desired sequence immediately. `BeginSequence` initializes the default
+sequence first, then changes it with a second virtual call. Meirin
+uses both orders. Chirno's camera starts at a speed of four units per
+tick and subtracts 0.05 after each step. Sanae's event 330 creates
+two copies of object 981 at different heights and uses three separate
+short fields for launch, camera shake and completion.
 
 The [story fixture](../tests/fighters/story_event_test.cpp) drives production
 callbacks on real fighter instances. It records animation requests in place

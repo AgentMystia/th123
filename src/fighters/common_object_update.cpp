@@ -8,13 +8,13 @@
 #include <cmath>
 
 bool CharacterObjectExBase::CheckGraze(int limit) {
-    if (collision == 6) {
+    if (collision == kGrazed) {
         ++graze_count;
         if (limit > 0 && graze_count >= limit) {
             return true;
         }
         ++collision_limit;
-        collision = 0;
+        collision = kNoContact;
     }
     return false;
 }
@@ -79,7 +79,7 @@ __forceinline void UpdateShield(Object& object) {
     case 1:
         if (!object.action_data[0]) {
             if (object.collision) {
-                object.collision = 0;
+                object.collision = AttackObject::kNoContact;
                 object.collision_limit = 1;
             }
             if (object.sequence_time >= 360) {

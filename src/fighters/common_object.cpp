@@ -109,15 +109,15 @@ void CharacterObjectExBase::TurnTowardOpponent(float offset, float step, float h
 }
 
 bool CharacterObjectExBase::CheckCancel(int limit) {
-    if (collision == 8) {
+    if (collision == kClashWon) {
         ++cancel_count;
         if (limit > 0 && cancel_count >= limit) {
             return true;
         }
         ++collision_limit;
-        collision = 0;
+        collision = kNoContact;
     }
-    if (collision == 4) {
+    if (collision == kClashLost) {
         collision_limit = 0;
         return true;
     }
@@ -228,11 +228,11 @@ void CharacterObjectExBase::InitializeCommonAction() {
     action_values[4] = action_values[3] = action_values[2] =
         action_values[1] = action_values[0] = 0;
     action_data[4] = action_data[3] = action_data[2] = action_data[1] = action_data[0] = 0;
-    unknown_198 = 1;
+    counter_damage_scale = 1;
     scale.y = scale.x = 1;
-    unknown_1a2 = 0;
+    forced_counters = 0;
     collision_limit = 0;
-    collision = 0;
+    collision = kNoContact;
 
     switch (action) {
     case 1002:

@@ -28,6 +28,8 @@ GameProgress* GetGameProgress() {
     static GameProgress progress;
     return &progress;
 }
+void GameProgress::RecordStoryCard(int, int, int) { assert(false); }
+void GameProgress::CompleteStoryCard(int, int, int, int) { assert(false); }
 void GameProgress::ClearRewards() {
     random_rewards = 0;
     reward_trace.clear();
@@ -61,6 +63,7 @@ void CharacterManager::Load(unsigned int slot, PlayerInfo* player, bool async) {
     fighter->opponent = 0;
     fighter->character_id = player->character;
     fighter->input_device = player->controller;
+    fighter->control_mode = player->control_mode;
     fighter->action = 0;
     fighter->max_hp = 10000;
     fighter->knocked_out = fighter->round_ready = fighter->hold_down = false;

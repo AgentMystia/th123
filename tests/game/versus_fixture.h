@@ -3,6 +3,8 @@
 #include "../battle/object_support.h"
 #include "../support/hud_design.h"
 #include "core/sound.h"
+#include "fighters/character_object.h"
+#include "fighters/object_trail.h"
 #include "game/character_manager.h"
 #include "game/match.h"
 #include "game/mode.h"
@@ -35,11 +37,36 @@ void Expect(const char* expected) {
     calls.clear();
 }
 
+// The battle step borrows these lists from the per-character managers.
+// Objects themselves are owned by the individual test cases.
+class TestObjects : public ICharacterObjectManager {
+public:
+    virtual CharacterObject* Create(CharacterObject*, Character*, short, float, float,
+                                    char, char, const float*, int) { assert(false); return 0; }
+    virtual void ClearObjects() { active.clear(); }
+    virtual void BeginFrame() { assert(false); }
+    virtual void Update() { assert(false); }
+    virtual void Draw(char) { assert(false); }
+    virtual void DrawShadows() { assert(false); }
+    virtual void DrawCollision() { assert(false); }
+    virtual void ReplaceOpponent(Character*, Character*) { assert(false); }
+    virtual std::list<CharacterObject*>& Active() { return active; }
+
+private:
+    std::list<CharacterObject*> active;
+};
+
 class Fighter : public Character {
 public:
     explicit Fighter(char slot) {
+        objects = new TestObjects;
+        action = 0;
+        owner = controller = this;
+        hp = max_hp = 10000;
+        pattern = &current_pattern;
         attack_frame = &current_frame;
         decoded = 0;
+        use_attack = false;
         opponent = 0;
         input_device = 0;
         player_index = slot;
@@ -52,18 +79,31 @@ public:
         position.x = slot == 0 ? 400.0f : 880.0f;
         position.y = 0;
     }
+    virtual void SetAction(short id) { action = id; }
     virtual void UpdateState() { assert(false); }
     virtual void Update() { assert(false); }
     virtual void InitializeAction() { assert(false); }
     virtual bool HandleEvent(int) { assert(false); return false; }
     virtual void HandleInput() { assert(false); }
-    virtual void DecodeCommands() { ++decoded; }
-    virtual void ResetRound() { Trace(player_index ? "reset-right" : "reset-left"); }
+    virtual void DecodeCommands() {
+        ++decoded;
+        // A single synthetic move lets a press in the replay arm a hitbox.
+        if (use_attack && input.buttons[0] == 1) {
+            collision = 0;
+            collision_limit = 1;
+        }
+    }
+    virtual void ResetRound() {
+        Character::ResetRound();
+        Trace(player_index ? "reset-right" : "reset-left");
+    }
 
+    CharacterPatternData current_pattern;
     CharacterFrameData current_frame;
     unsigned int decoded;
+    bool use_attack;
     virtual void CpuInput() { assert(false); }
-    virtual void NoCardInput() { assert(false); }
+    virtual void StoryInput() { assert(false); }
 };
 
 class TracedBattle : public CBattleManager {
@@ -139,7 +179,9 @@ void PlayStageTrack(const char* path) {
     Trace("start");
 }
 
-void CBattleManagerBase::ResolveAttacks() { Trace("hits"); }
+ObjectTrail::~ObjectTrail() { assert(false); }
+void ObjectTrail::Advance() { assert(false); }
+void ObjectTrail::Draw() { assert(false); }
 void PracticeSettings::Update() { Trace("practice"); }
 void BackgroundManager::Update() { Trace("background"); }
 void BackgroundManager::DrawBack() { Trace("back"); }
@@ -157,10 +199,18 @@ void CharacterManager::Update() {
     Trace("actors");
     // The simulation must refresh both push corrections before movement,
     // including when the current frame has no push box.
-    for (int i = 0; i < 2; ++i)
+    for (int i = 0; i < 2; ++i) {
         g_BattleManager->players[i]->push_x = 999;
+        g_BattleManager->players[i]->snapshot.collision_limit = -1;
+    }
 }
 void CharacterManager::AdvanceFrame() {
+    // A collision pass updates the snapshots of both players before
+    // movement, even when the timeline has no active hit boxes.
+    if (g_BattleManager->players[0]->snapshot.collision_limit != -1) {
+        assert(g_BattleManager->players[1]->snapshot.collision_limit != -1);
+        Trace("hits");
+    }
     for (int i = 0; i < 2; ++i)
         assert(g_BattleManager->players[i]->push_x == 0);
     Trace("advance");

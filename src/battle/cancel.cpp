@@ -37,9 +37,10 @@ bool CharacterEx::TryCycleCard() {
 }
 
 bool CharacterEx::CanUseSkill() {
-    // After a normal attack, collision states 0 and 3 block skill cancellation.
+    // A skill cancel out of a normal attack requires contact and cannot follow a parry.
     if (spirit >= kOrbCapacity &&
-        ((action > kLastNormal && collision != 3 && collision != 0) || action < kFirstSkill)) {
+        ((action > kLastNormal && collision != kParried && collision != kNoContact) ||
+         action < kFirstSkill)) {
         return true;
     }
     return false;

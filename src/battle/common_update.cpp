@@ -428,9 +428,9 @@ __forceinline void StoryJump(CharacterEx& player) {
     }
     player.Advance();
     if (EnteredSequence(player, 1)) {
-        player.speed.x = player.unknown_854[2];
-        player.speed.y = player.unknown_854[3];
-        player.gravity.y = player.unknown_854[4];
+        player.speed.x = player.story_jump_speed.x;
+        player.speed.y = player.story_jump_speed.y;
+        player.gravity.y = player.story_jump_gravity;
     }
 }
 
@@ -847,7 +847,8 @@ void CharacterEx::UpdateCommonAction() {
                 speed.x = 0;
             }
         }
-        if (sequence == 2 && !action_data[0] && (collision == 1 || collision == 7) &&
+        if (sequence == 2 && !action_data[0] &&
+            (collision == kHitContact || collision == kArmoredHit) &&
             opponent->control_mode != kStoryOpponent) {
             opponent->SpendCardGauge(500);
             ++action_data[0];
@@ -880,12 +881,12 @@ void CharacterEx::UpdateCommonAction() {
         break;
     case 705:
         CheckLedge();
-        speed.x = unknown_854[0];
+        speed.x = story_walk_speed[0];
         Advance();
         break;
     case 706:
         CheckLedge();
-        speed.x = unknown_854[1];
+        speed.x = story_walk_speed[1];
         Advance();
         break;
     case 709:

@@ -97,7 +97,8 @@ void CharacterEx::ResetRound() {
     armor_level = 0;
     spirit_recovery_time = 0;
     rainbow_time = rainbow_level = yellow_tint_time = grayscale_time = 0;
-    unknown_854[4] = unknown_854[3] = unknown_854[2] = unknown_854[1] = unknown_854[0] = 0;
+    story_jump_gravity = story_jump_speed.y = story_jump_speed.x =
+        story_walk_speed[1] = story_walk_speed[0] = 0;
     flag_868 = false;
     unknown_86a = 0;
     unknown_888 = 0;

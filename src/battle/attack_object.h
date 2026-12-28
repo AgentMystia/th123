@@ -9,10 +9,16 @@
 class CharacterFrameData : public FrameData {
 public:
     enum FrameFlag {
+        kStanding = 0x00000001,
+        kCrouching = 0x00000002,
         kAirborne = 0x00000004,
         kCanGuard = 0x00000010,
         kCanCancel = 0x00000020,
+        // Bit 6 marks a destructible object or a fighter vulnerable to counters.
         kDestructible = 0x00000040,
+        kCounterVulnerable = kDestructible,
+        kFullArmor = 0x00000080,
+        kHalfArmor = 0x00000100,
         kAutoGuard = 0x00000200,
         kGraze = 0x00000400,
         kNoThrow = 0x00000800,
@@ -28,12 +34,15 @@ public:
     };
 
     enum AttackFlag {
+        kHighReaction = 0x00000001,
         kStandBlock = 0x00000002,
         kCrouchBlock = 0x00000004,
         kAirBlock = 0x00000008,
         kUnblockable = 0x00000010,
+        kIgnoreArmor = 0x00000020,
         kStrictGuard = 0x00000040,
         kThrow = 0x00000080,
+        kCanCounter = 0x00000400,
         kSkill = 0x00000800,
         kSpell = 0x00001000,
         kIgnoreReflection = 0x00020000,
@@ -145,6 +154,19 @@ class Character;
 
 class AttackObject : public AnimationObject {
 public:
+    enum Collision {
+        kNoContact = 0,
+        kHitContact = 1,
+        kBlocked = 2,
+        kParried = 3,
+        kClashLost = 4,
+        kClashCanceled = 5,
+        kGrazed = 6,
+        kArmoredHit = 7,
+        kClashWon = 8,
+        kObjectHit = 9
+    };
+
     AttackObject();
     virtual ~AttackObject() throw();
 
@@ -208,11 +230,11 @@ public:
     int collision;
     char collision_limit;
     short hit_stop;
-    float unknown_198;
+    float counter_damage_scale;
     float unknown_19c;
     char reflections;
     char unknown_1a1;
-    short unknown_1a2;
+    short forced_counters;
     Vec2 knockback;
     char unknown_1ac;
     ExtraBox* extra_box; // Owned by this object.
@@ -229,7 +251,8 @@ TH123_OFFSET(AttackObject, children, 0x178);
 TH123_OFFSET(AttackObject, hp, 0x184);
 TH123_OFFSET(AttackObject, collision, 0x190);
 TH123_OFFSET(AttackObject, hit_stop, 0x196);
-TH123_OFFSET(AttackObject, unknown_198, 0x198);
+TH123_OFFSET(AttackObject, counter_damage_scale, 0x198);
+TH123_OFFSET(AttackObject, forced_counters, 0x1a2);
 TH123_OFFSET(AttackObject, knockback, 0x1a4);
 TH123_OFFSET(AttackObject, extra_box, 0x1b0);
 TH123_OFFSET(AttackObject, snapshot, 0x1b4);

@@ -46,7 +46,7 @@ AttackObject::AttackObject() {
     snapshot.pushbox = 0;
     snapshot.frame = 0;
     extra_box = 0;
-    collision = 0;
+    collision = kNoContact;
     collision_limit = 0;
     hit_stop = 0;
     reflections = 0;

@@ -20,7 +20,7 @@
     void Fighter::InitializeAction() { assert(frame_data == attack_frame); }    \
     void Fighter::HandleInput() { assert(false); }                             \
     void Fighter::CpuInput() { assert(false); }                                \
-    void Fighter::NoCardInput() { assert(false); }                             \
+    void Fighter::StoryInput() { assert(false); }                             \
     bool Fighter::HandleCustomEvent(int) { assert(false); return false; }       \
     void Object::InitializeAction() { assert(frame_data == attack_frame); }     \
     void Object::Update() { assert(false); }
