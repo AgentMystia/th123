@@ -1,0 +1,11 @@
+/build/
+/orig/
+__pycache__/
+.pytest_cache/
+*.exe
+*.dll
+*.obj
+*.lib
+*.pdb
+*.idb
+*.ilk
