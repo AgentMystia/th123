@@ -35,6 +35,8 @@ BattleDeck::~BattleDeck() {
     ReleaseCards();
 }
 
+#include "progress_defaults_checks.h"
+
 // Supply metadata only. The parser, catalog lookup and reward logic are real.
 // Low IDs belong to the system table and never trigger character reward rolls.
 static unsigned catalogs[2];
@@ -45,7 +47,7 @@ static std::string Label(int player, int id) {
     return name;
 }
 
-bool __fastcall TextResource::Open(const char* path) {
+static std::string RewardTable(const char* path) {
     int player = strcmp(path, "data/csv/left/spellcard.csv") == 0 ? 0 : 1;
     if (player)
         assert(!strcmp(path, "data/csv/right/spellcard.csv"));
@@ -59,6 +61,17 @@ bool __fastcall TextResource::Open(const char* path) {
             wsprintfA(id, "%d,", *it);
             rows += id + Label(player, *it) + ",2,1,Card,0,3,-1,0,-1,0,-1,0,-1,0\n";
         }
+    }
+    return rows;
+}
+
+bool __fastcall TextResource::Open(const char* path) {
+    std::string rows;
+    if (loading_defaults) {
+        if (!DefaultTable(path, rows))
+            return false;
+    } else {
+        rows = RewardTable(path);
     }
     size = rows.size();
     text = new char[size + 1];
@@ -212,6 +225,7 @@ static void RunDuel(bool retail) {
 }
 
 int main(int argc, char** argv) {
+    CheckProgressDefaults();
     RunDuel(false);
     if (argc == 2 && strcmp(argv[1], "--fixture") == 0)
         RunDuel(true);

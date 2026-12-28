@@ -39,7 +39,7 @@ public:
         attack_frame->frame_flags = 0;
         hit_stop = 0;
         unknown_19c = 0;
-        unknown_4ac = 0;
+        struck_by_melee = 0;
         story_immunity = 0;
         weather_healing = 0;
         weather_heal_bonus = 0;
@@ -86,11 +86,18 @@ void TestStateWeather() {
     player.UpdateState();
     assert(player.card_gain_scale == 2);
 
+    player.weather = Character::kGrazeStrikes;
+    player.UpdateState();
+    assert(player.can_graze_strikes && !player.unknown_56d);
+    player.weather = Character::kFastRepair;
+    player.UpdateState();
+    assert(!player.can_graze_strikes && player.unknown_56d);
     player.weather = 12;
     player.position.x = 200;
     player.direction = 1;
     other.position.x = 100;
     player.UpdateState();
+    assert(!player.can_graze_strikes && !player.unknown_56d);
     assert(player.target_distance == 480 && other.recoil_x == 3);
     player.direction = -1;
     player.UpdateState();

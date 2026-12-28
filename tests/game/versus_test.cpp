@@ -2,6 +2,7 @@
 #include "versus_dispatch.h"
 #include "versus_setup.h"
 #include "battle_push.h"
+#include "battle_geometry.h"
 
 namespace {
 
@@ -381,6 +382,9 @@ int main() {
     TestSlowMotion(battle);
     TestResults(battle, hud);
     TestContacts(battle, effects, hud);
+    TestRotatedBoxes(battle);
+    TestBoxPairs(battle);
+    TestDirectDamage(battle);
     TestDispatch();
     TestScoring(battle);
     TestWeather(battle);

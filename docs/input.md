@@ -298,6 +298,19 @@ establish the bounds of the three sets, four selection vectors, card collections
 twenty vectors of story statistics. `00430c60` inserts stage IDs into the set at
 offset `50` unless replay mode is 2 or a network session is present.
 
+[ResetDefaults](../src/input/progress_defaults.cpp) at `004329e0` rebuilds card
+collections and story statistics for all 20 characters. A default deck grants one
+copy per occurrence of each character card. Shared cards in the deck receive at
+least four copies. If an ID belongs to both catalogs, the character card wins.
+The four difficulty columns of each `story.csv` row contribute IDs below 200.
+Each owner and ID pair keeps its first difficulty. The method then calls the
+external linked-progress reader, resets story flags and refreshes unlocks.
+
+[Initialization checks](../tests/input/progress_defaults_checks.h) supply synthetic
+catalogs, decks and story rows. They follow two owners of the same card ID through
+attempts, captures and replay suppression. The linked-progress stub verifies the
+import order and the preservation of existing shared card counts.
+
 [Story card attempts and captures](../src/input/story_cards.cpp) use 24-byte records
 in the vectors at offset `1a4`. The opponent's ID selects the vector. The first entry
 matching both the acting character and the card receives the update. A capture also
@@ -390,8 +403,10 @@ deletes the factories and the fallback.
 tokenization, replacement, iteration, typed argument conversion and object
 lifetime. [The script manifest](../config/script.csv) tracks the loader, registry
 cleanup and command templates. `CScript::ParseLine` at `00405930` remains a
-reference. VC8 emits 411 bytes for the current implementation against 399 in
-the original around the map lookup and deque insertion.
+reference. Its 399-byte body has the original length. Register choices in
+the map lookup and deque insertion differ. [The parser fixture](../tests/script/script_test.cpp)
+checks empty arguments, repeated colons, long prefixes, spaces and tabs
+with and without a fallback handler.
 
 [Opening commands](../src/script/opening_commands.cpp) share their argument
 types with the [timeline loader](../src/input/opening_load.cpp). Pictures and

@@ -2,6 +2,8 @@
 #include "battle/player_info.h"
 #include "sound/manager.h"
 
+#include <cstring>
+
 BattleDeck::~BattleDeck() {
     ReleaseCards();
 }
@@ -101,6 +103,6 @@ void CharacterEx::ResetRound() {
     unknown_888 = 0;
     unknown_88a = 0;
     skip_wakeup = false;
-    unknown_86c[3] = unknown_86c[2] = unknown_86c[1] = unknown_86c[0] = 0;
+    std::memset(unknown_86c, 0, sizeof(unknown_86c));
     unknown_87c = 0;
 }

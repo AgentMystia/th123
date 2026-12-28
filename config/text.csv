@@ -21,7 +21,7 @@ address,size,kind,symbol
 00411b90,162,function,?ResetTextColor@@YGXAAVCFont@@@Z
 00411c40,,reference,?BeginText@@YGXAAVCFont@@@Z
 00411d70,168,function,?EndText@@YGXAAVCFont@@@Z
-00411e20,,reference,?DrawGlyph@@YGXAAVCFont@@IPAH1@Z
+00411e20,624,function,?DrawGlyph@@YGXAAVCFont@@IPAH1@Z
 00412090,,reference,?DrawAccent@@YGXAAVCFont@@HH@Z
 00412240,,reference,?ParseTag@@YGHAAVCFont@@PBDPAH2@Z
 00412910,,public_reference,?Draw@CFont@@QAEXPBDPAH1@Z

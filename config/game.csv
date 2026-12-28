@@ -263,7 +263,9 @@ address,size,kind,symbol
 00463100,,reference,?Draw@SpriteTrail@@QAEXXZ
 00463550,,reference,?Move@Character@@QAEXXZ
 00463ce0,,reference,?UpdateActions@Character@@QAEXXZ
+00463d90,,reference,?DamageScale@AttackObject@@QAEMXZ
 00464ee0,90,library,?erase@?$vector@PAVCharacter@@V?$allocator@PAVCharacter@@@std@@@std@@QAE?AV?$_Vector_iterator@PAVCharacter@@V?$allocator@PAVCharacter@@@std@@@2@V32@0@Z
+00468b00,,reference,?AddCardGauge@Character@@QAEXF@Z
 00468d10,,reference,?RemoveTopCard@Character@@QAEXXZ
 00469990,,reference,?DrawCard@Character@@QAEXXZ
 00469ef0,,reference,?IsHit@Character@@QAE_NXZ
@@ -327,8 +329,16 @@ address,size,kind,symbol
 00479d20,23,function,?ResetOverlap@CBattleManagerBase@@QAEXXZ
 00479d40,91,function,?WorldBox@CBattleManagerBase@@QAEXPAVCharacter@@ABUBox@@AAUFloatBox@@@Z
 00479da0,97,function,?Intersect@CBattleManagerBase@@QAEHABUFloatBox@@0@Z
+00479e10,240,function,?Intersect@CBattleManagerBase@@QAEHABUBox@@ABUBoxEdges@@0@Z
+00479f00,142,function,?Contains@CBattleManagerBase@@QAEHABUBox@@ABUBoxEdges@@HH@Z
+00479f90,161,function,?Crosses@CBattleManagerBase@@QAEHHHHHHHHH@Z
+0047a040,197,function,?OverlapPushbox@CBattleManagerBase@@QAEHPAVAttackObject@@0@Z
+0047a110,1179,function,?Intersect@CBattleManagerBase@@QAEHABUBox@@ABUBoxEdges@@01@Z
+0047a5b0,398,function,?OverlapAttack@CBattleManagerBase@@QAEHPAVAttackObject@@0@Z
+0047a740,398,function,?OverlapHurtboxes@CBattleManagerBase@@QAEHPAVAttackObject@@0@Z
 0047a8d0,209,function,?DrawWorld@CBattleManagerBase@@QAEXXZ
 0047a9b0,39,function,?Draw@CBattleManagerBase@@UAEXXZ
+0047b1d0,405,function,?ApplyDamage@CBattleManagerBase@@QAEXPAVAttackObject@@PAVCharacter@@HHF_N@Z
 0047b840,1862,function,?ResolvePush@CBattleManagerBase@@QAEXXZ
 0047d030,160,library,?_Incsize@?$list@PAVCharacter@@V?$allocator@PAVCharacter@@@std@@@std@@IAEXI@Z
 0047d0d0,,reference,?ResolveAttacks@CBattleManagerBase@@QAEXXZ
@@ -561,6 +571,7 @@ address,size,kind,symbol
 0085a1b4,10,literal,??_C@_09EDIHJNKH@Character?$AA@
 0085a1c0,6,literal,??_C@_05IEIONIFO@Label?$AA@
 0085b304,,reference,??_7CBattleManagerBase@@6B@
+0085b3a8,8,literal,__real@408f400000000000
 0085b708,10,literal,??_C@_09HDKLPPMH@common?$CF?$CFd?$AA@
 0085b714,6,literal,??_C@_05PNFCFGC@?$CFs?$CF?$CFd?$AA@
 0085b71c,7,literal,??_C@_06CKKIHMMK@?$CFsU?$CF?$CFd?$AA@

@@ -479,6 +479,33 @@ units of progress and can finish while ordinary recharge is delayed. The HUD
 receives a break event after capacity falls and a restore event before it rises.
 These orderings give the same zero-based orb index on both paths.
 
+## Story events
+
+The [fighter callbacks](../src/fighters/story_events.cpp) receive numbered
+events. A return value of `true` keeps the cue active. An immediate action
+returns `false`, and waiting cues test the animation again on each call.
+For example, Aya's event 53 releases the wait at sequence 2 or later of
+action 791. Suika's event 51 requires exactly sequence 3 of action 797.
+Passing an unknown event keeps the wait active.
+
+The [shared camera cues](../src/fighters/story_cues.h) encode two common
+openings. One centers the camera immediately. The other starts at height
+640, decreases the requested height by five after each sample, and holds
+for 60 ticks counting the tick that first reaches zero. Tenshi also uses
+a shorter descent from height 180 and snaps the camera at every step.
+
+The input to each callback is an event ID, distinct from the action and
+sequence numbers requested inside its cases. The case lists preserve the
+differences between fighters, including the order in which they reposition
+and start their actions. Reimu's event 400 shakes the camera on each call
+and spawns object 951 once per round. Yuyuko and Namazu share a floating
+entrance, but only Namazu handles the additional drop at event 400.
+
+The [story fixture](../tests/fighters/story_event_test.cpp) drives production
+callbacks on real fighter instances. It records animation requests in place
+of the individual action scripts. It also checks camera timing, the visible
+weather and HUD effect, and object initialization against a synthetic pattern.
+
 ## Shared fighter objects
 
 The [object base](../src/fighters/character_object.h) keeps the spawning fighter at

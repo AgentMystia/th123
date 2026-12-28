@@ -46,6 +46,8 @@ make test-retail
 | [文件](docs/io.md) | Win32 文件、配置、卡组、INI 和 CSV 字段 |
 | [回放](docs/replay.md) | 双人录制、文件格式、重名保存与逐帧输入 |
 | [图形](docs/graphics.md) | D3D9 设备、状态、精灵与界面元素 |
+| [文字](docs/text.md) | 字形绘制、标签和排版 |
+| [文字纹理](docs/graphics.md#文字纹理) | 文字位图上传、纹理句柄分配与释放 |
 | [背景](docs/background.md) | 场景资源、纹理块和各舞台的绘制逻辑 |
 | [特效](docs/effects.md) | 精灵特效与天气对象 |
 | [音效](docs/sound.md) | DirectSound 缓冲区、系统音效、曲目切换与进度记录 |

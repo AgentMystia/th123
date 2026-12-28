@@ -151,6 +151,7 @@ address,size,kind,symbol
 0084de0b,73,eh_code+27,__ehhandler$?Load@Replay@@QAE_NPBD@Z
 0084de75,80,eh_code+53,__ehhandler$??0PlayerProfile@@QAE@XZ
 0084dec5,80,eh_code+53,__ehhandler$??1PlayerProfile@@QAE@XZ
+0084df20,27,eh_code+0,__ehhandler$?_Insert_n@?$vector@UStoryCardStats@@V?$allocator@UStoryCardStats@@@std@@@std@@IAEXV?$_Vector_iterator@UStoryCardStats@@V?$allocator@UStoryCardStats@@@std@@@2@IABUStoryCardStats@@@Z
 0084df98,35,eh_code+8,__ehhandler$??0CardCatalog@@QAE@XZ
 0084dfc8,35,eh_code+8,__ehhandler$??1CardCatalog@@QAE@XZ
 0084dff8,41,eh_code+8,__ehhandler$?CollectRewards@GameProgress@@QAEHAAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
@@ -158,6 +159,7 @@ address,size,kind,symbol
 0084e058,35,eh_code+8,__ehhandler$?QueueSystemReward@GameProgress@@QAE_NH@Z
 0084e088,35,eh_code+8,__ehhandler$?QueueDeckRewards@GameProgress@@QAE_NHABV?$deque@FV?$allocator@F@std@@@std@@@Z
 0084e0b8,35,eh_code+8,__ehhandler$?QueueWeightedRewards@GameProgress@@QAE_NHABV?$deque@FV?$allocator@F@std@@@std@@@Z
+0084e122,112,eh_code+66,__ehhandler$?ResetDefaults@GameProgress@@QAEXXZ
 0084e19b,57,eh_code+11,__ehhandler$?CreateNameTexture@PlayerProfile@@QAEXEEE@Z
 0084e1d8,35,eh_code+8,__ehhandler$??0CProfileList@@QAE@XZ
 0084e1d8,35,eh_code+8,__ehhandler$??0CReplayList@@QAE@XZ
@@ -367,6 +369,7 @@ address,size,kind,symbol
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@PAVYukariObject@@V?$allocator@PAVYukariObject@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@PAVYuyukoObject@@V?$allocator@PAVYuyukoObject@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@UReplayRound@@V?$allocator@UReplayRound@@@std@@@std@@KAXXZ
+00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@UStoryCardStats@@V?$allocator@UStoryCardStats@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@W4CharacterId@@V?$allocator@W4CharacterId@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xran@?$vector@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xran@?$vector@PAVAliceObject@@V?$allocator@PAVAliceObject@@@std@@@std@@KAXXZ
@@ -651,6 +654,7 @@ address,size,kind,symbol
 008549f1,60,eh_code+33,__ehhandler$??0?$CHandleManager@PAUIDirect3DTexture9@@@@QAE@XZ
 00854b18,35,eh_code+8,__ehhandler$?LoadFile@CDSBuffer@@QAE_NPBD@Z
 00854eb3,46,eh_code+19,__ehhandler$??1CScript@@QAE@XZ
+008550b8,35,eh_code+8,__ehhandler$?Allocate@?$CHandleManager@PAUIDirect3DTexture9@@@@QAEPAPAUIDirect3DTexture9@@PAUResourceHandle@@@Z
 008786f0,44,eh_data+8,__ehfuncinfo$??1CBattle@@UAE@XZ
 00878714,164,eh_data+0,__ehfuncinfo$?Create@CSceneManager@@UAEPAUIScene@@H@Z
 008787c8,52,eh_data+16,__ehfuncinfo$??1OpeningLayer@@QAE@XZ
@@ -720,6 +724,7 @@ address,size,kind,symbol
 00879790,60,eh_data+24,__ehfuncinfo$?Load@Replay@@QAE_NPBD@Z
 008797d4,68,eh_data+32,__ehfuncinfo$??0PlayerProfile@@QAE@XZ
 00879818,68,eh_data+32,__ehfuncinfo$??1PlayerProfile@@QAE@XZ
+008798b8,140,eh_data+64,__ehfuncinfo$?_Insert_n@?$vector@UStoryCardStats@@V?$allocator@UStoryCardStats@@@std@@@std@@IAEXV?$_Vector_iterator@UStoryCardStats@@V?$allocator@UStoryCardStats@@@std@@@2@IABUStoryCardStats@@@Z
 00879948,44,eh_data+8,__ehfuncinfo$??0CardCatalog@@QAE@XZ
 00879974,44,eh_data+8,__ehfuncinfo$??1CardCatalog@@QAE@XZ
 008799a0,44,eh_data+8,__ehfuncinfo$?CollectRewards@GameProgress@@QAEHAAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
@@ -727,6 +732,7 @@ address,size,kind,symbol
 00879a00,44,eh_data+8,__ehfuncinfo$?QueueSystemReward@GameProgress@@QAE_NH@Z
 00879a2c,44,eh_data+8,__ehfuncinfo$?QueueDeckRewards@GameProgress@@QAE_NHABV?$deque@FV?$allocator@F@std@@@std@@@Z
 00879a58,44,eh_data+8,__ehfuncinfo$?QueueWeightedRewards@GameProgress@@QAE_NHABV?$deque@FV?$allocator@F@std@@@std@@@Z
+00879a7c,84,eh_data+0,__ehfuncinfo$?ResetDefaults@GameProgress@@QAEXXZ
 00879b14,44,eh_data+8,__ehfuncinfo$?CreateNameTexture@PlayerProfile@@QAEXEEE@Z
 00879b40,44,eh_data+8,__ehfuncinfo$??0CProfileList@@QAE@XZ
 00879b40,44,eh_data+8,__ehfuncinfo$??0CReplayList@@QAE@XZ
@@ -936,6 +942,7 @@ address,size,kind,symbol
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@PAVYukariObject@@V?$allocator@PAVYukariObject@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@PAVYuyukoObject@@V?$allocator@PAVYuyukoObject@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@UReplayRound@@V?$allocator@UReplayRound@@@std@@@std@@KAXXZ
+0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@UStoryCardStats@@V?$allocator@UStoryCardStats@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@W4CharacterId@@V?$allocator@W4CharacterId@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xran@?$vector@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xran@?$vector@PAVAliceObject@@V?$allocator@PAVAliceObject@@@std@@@std@@KAXXZ
@@ -1220,3 +1227,4 @@ address,size,kind,symbol
 00880698,60,eh_data+24,__ehfuncinfo$??0?$CHandleManager@PAUIDirect3DTexture9@@@@QAE@XZ
 008807fc,44,eh_data+8,__ehfuncinfo$?LoadFile@CDSBuffer@@QAE_NPBD@Z
 00880ce8,52,eh_data+16,__ehfuncinfo$??1CScript@@QAE@XZ
+00880e8c,44,eh_data+8,__ehfuncinfo$?Allocate@?$CHandleManager@PAUIDirect3DTexture9@@@@QAEPAPAUIDirect3DTexture9@@PAUResourceHandle@@@Z

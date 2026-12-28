@@ -206,7 +206,7 @@ __forceinline void UpdateStatus(CharacterEx& player) {
         player.ShowStoryCard(0);
         player.SetSpellBackground(0, 0);
     }
-    if (!player.hit_stop && player.unknown_19c > 0 && player.unknown_4ac) {
+    if (!player.hit_stop && player.unknown_19c > 0 && player.struck_by_melee) {
         player.recoil_x -= player.unknown_19c;
         player.unknown_19c -= 5;
         if (player.unknown_19c < 0) {
@@ -310,12 +310,12 @@ __forceinline void ResetModifiers(CharacterEx& player) {
     player.horizontal_scale = 1;
     player.unknown_538 = 1;
     player.unknown_53c = 1;
-    player.unknown_56c[1] = 0;
+    player.unknown_56d = 0;
     player.max_skills = false;
     player.unknown_56f = 0;
     player.hide_cards = false;
     player.guard_lock = 0;
-    player.unknown_56c[0] = 0;
+    player.can_graze_strikes = 0;
     player.weather_bounce = 0;
     player.unknown_550[0] = 0;
     player.unknown_550[1] = 0;
@@ -360,8 +360,8 @@ __forceinline void ApplyWeather(CharacterEx& player) {
         case 4:
             player.skill_scale = 1.25f;
             break;
-        case 5:
-            player.unknown_56c[0] = 1;
+        case Character::kGrazeStrikes:
+            player.can_graze_strikes = 1;
             break;
         case 6:
             player.unknown_550[0] = 0.5f;
@@ -370,7 +370,7 @@ __forceinline void ApplyWeather(CharacterEx& player) {
             player.unknown_550[1] = 0.5f;
             break;
         case 8:
-            player.unknown_56c[1] = 1;
+            player.unknown_56d = 1;
             break;
         case 9:
             player.max_skills = true;

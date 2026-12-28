@@ -33,7 +33,7 @@ void CScript::ClearCommands() {
 }
 
 void __stdcall CScript::ParseLine(char* line) {
-    CCommandBase* command;
+    CCommandBase* command = NULL;
     char* colon = strchr(line, ':');
     if (colon) {
         // A space before the colon terminates the command name early.
@@ -46,21 +46,22 @@ void __stdcall CScript::ParseLine(char* line) {
         }
         char* name = new char[length + 1];
         strncpy_s(name, length + 1, line, length);
-        Factories::iterator it;
-        it = factories.find(name);
+        Factories::iterator it = factories.find(name);
         delete[] name;
         if (it != factories.end()) {
             command = it->second->Create();
             command->Read(colon + 1);
-            commands.push_back(command);
-            return;
         }
     }
-    if (fallback) {
+    // Unrecognized commands keep their full line, including the prefix.
+    if (!command) {
+        if (!fallback) {
+            return;
+        }
         command = fallback->Create();
         command->Read(line);
-        commands.push_back(command);
     }
+    commands.push_back(command);
 }
 
 bool CScript::Load(const char* path, int) {

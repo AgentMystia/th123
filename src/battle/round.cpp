@@ -50,9 +50,9 @@ void Character::ResetRound() {
     story_immunity = 0;
     unknown_1a2 = 0;
     unknown_49d = 0;
-    unknown_4c6 = 0;
+    graze_count = 0;
     limit_delay = 0;
-    unknown_4ac = 0;
+    struck_by_melee = 0;
     preserve_speed = 0;
     air_moves = 0;
     air_dashes = 0;
@@ -89,8 +89,8 @@ void Character::ResetRound() {
     unknown_550[2] = unknown_550[1] = unknown_550[0] = 0;
     rate_scale = 0;
 
-    unknown_56c[0] = 0;
-    unknown_56c[1] = 0;
+    can_graze_strikes = 0;
+    unknown_56d = 0;
     max_skills = false;
     unknown_56f = 0;
     hide_cards = false;

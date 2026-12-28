@@ -145,7 +145,10 @@ void TestCharacterResources() {
         player.input.buttons[5] = 3;
         player.released[0] = 1;
         player.buffer_time = 6;
+        player.struck_by_melee = player.can_graze_strikes = 1;
+        player.graze_count = 4;
         player.ResetRound();
+        assert(!player.struck_by_melee && !player.graze_count && !player.can_graze_strikes);
         assert(static_cast<RoundObjects*>(player.objects)->clears == 1);
         assert(player.position.x == 800 && player.position.y == 0 && player.direction == -1);
         assert(player.action == Character::kIdle && player.action_changes == 1);

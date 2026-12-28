@@ -15,7 +15,7 @@ Reimu::Reimu(PlayerInfo* player) : CharacterEx(player) {
 
 void Reimu::ResetRound() {
     shadow_offset = -6.0f;
-    unknown_890 = 0;
+    entrance_effect_spawned = 0;
     unknown_894[3] = unknown_894[2] = unknown_894[1] = unknown_894[0] = 0.0f;
     unknown_894[7] = unknown_894[6] = unknown_894[5] = unknown_894[4] = 0.0f;
     unknown_8ba = false;

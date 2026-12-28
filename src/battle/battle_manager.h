@@ -54,6 +54,19 @@ public:
     void FinishFrame();
     void ClearAttackInputs();
     void ClearInputs();
+
+    // The sign masks returned by Contains and Crosses are either 0 or -1.
+    int Contains(const Box& box, const BoxEdges& edges, int x, int y);
+    int Crosses(int ax, int ay, int bx, int by, int cx, int cy, int dx, int dy);
+    int Intersect(const Box& diagonal, const BoxEdges& edges, const Box& box);
+    int Intersect(const Box& first, const BoxEdges& first_edges,
+                  const Box& second, const BoxEdges& second_edges);
+    int OverlapPushbox(AttackObject* attacker, AttackObject* target);
+    int OverlapAttack(AttackObject* attacker, AttackObject* target);
+    int OverlapHurtboxes(AttackObject* first, AttackObject* second);
+
+    void ApplyDamage(AttackObject* attacker, Character* target, int base_damage,
+                     int rate, short hits, bool scale);
     void ResolveAttacks();
     void ResolvePush();
 

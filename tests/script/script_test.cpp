@@ -56,6 +56,17 @@ static void TestRegistry() {
     assert(Next<Message>(script, 1)->value == "x:y");
     assert(!script.Next() && !script.Next());
 
+    // A space terminates the name early. A tab remains part of the name.
+    // Exercise empty arguments and a prefix longer than the string's inline buffer.
+    source = "show ignored:value\nshow:\nshow\t:x\n:no-name\nvery-long-unregistered-name:rest";
+    assert(script.Load("fixture") && alive == 5);
+    assert(Next<Message>(script, 1)->value == "value");
+    assert(Next<Message>(script, 1)->value.empty());
+    assert(Next<Message>(script, 3)->value == "show\t:x");
+    assert(Next<Message>(script, 3)->value == ":no-name");
+    assert(Next<Message>(script, 3)->value == "very-long-unregistered-name:rest");
+    assert(!script.Next());
+
     source = "show:replacement";
     assert(script.Load("fixture") && alive == 1);
     script.Clear();

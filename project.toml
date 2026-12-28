@@ -14,6 +14,7 @@ startup = ["/fp:strict", "/fp:except-"]
 core = ["/fp:strict", "/fp:except-"]
 graphics = ["/fp:strict", "/fp:except-"]
 texture = ["/fp:strict", "/fp:except-"]
+image = ["/fp:strict", "/fp:except-"]
 sound = ["/fp:strict", "/fp:except-"]
 
 [compiler.sp1]
@@ -87,12 +88,14 @@ include = [
     "input/profile_lifetime.obj", "input/profile_setup.obj", "input/input_manager.obj",
     "input/input_ltcg.obj", "input/playback.obj", "input/direct_input.obj",
     "input/progress.obj", "input/progress_lifetime.obj", "input/reward_cards.obj",
+    "input/progress_defaults.obj", "input/story_cards.obj",
     "input/reward_draw.obj", "input/reward_roll.obj",
-    "game/mode.obj", "game/controls_state.obj", "game/match_versus.obj",
+    "game/mode.obj", "game/controls_state.obj", "game/match_versus.obj", "game/unlocks.obj",
     "io/file.obj", "io/profile.obj", "io/deck.obj", "io/csv_read.obj", "io/csv_parse.obj",
     "io/io_ltcg.obj", "io/config_lifetime.obj", "io/game_config.obj", "io/system.obj", "io/version.obj",
     "battle/cards.obj", "battle/card_reader.obj",
     "core/core_ltcg.obj", "core/critical_section.obj", "core/character_name.obj", "core/math.obj",
+    "core/resource_key.obj", "core/crc_table.obj",
     "graphics/renderer.obj", "graphics/render_state.obj", "graphics/sprite.obj",
     "graphics/basic_sprite.obj", "text/text_ltcg.obj",
 ]
@@ -281,6 +284,9 @@ partial = true
 "battle/camera.obj" = [
     "_fabsf",  # 0071a5d0
 ]
+"image/image_ltcg.obj" = [
+    "?allocate@?$allocator@PAPAUIDirect3DTexture9@@@std@@QAEPAPAPAUIDirect3DTexture9@@I@Z",  # 00406080
+]
 "input/input_ltcg.obj" = [
     "?clear@?$vector@IV?$allocator@I@std@@@std@@QAEXXZ",  # 0040e030
 ]
@@ -399,6 +405,22 @@ include = [
     "fighters/common_object_update.obj",
 ]
 
+[tests.story_event_test]
+group = "character"
+modules = ["game", "graphics", "io"]
+include = [
+    "fighters/story_events.obj", "fighters/spawn.obj", "fighters/character_object.obj",
+    "fighters/reimu.obj", "fighters/marisa.obj", "fighters/sakuya.obj", "fighters/alice.obj",
+    "fighters/patchouli.obj", "fighters/youmu.obj", "fighters/remilia.obj", "fighters/yuyuko.obj",
+    "fighters/suika.obj", "fighters/udonge.obj", "fighters/komachi.obj", "fighters/aya.obj",
+    "fighters/tenshi.obj", "fighters/namazu.obj",
+    "battle/character_setup.obj", "battle/combo.obj", "battle/hud_lifetime.obj",
+    "battle/info_manager.obj", "battle/player_gauge.obj", "battle/hud_render.obj",
+    "battle/hud_story.obj", "battle/hud_effects.obj", "battle/story_gauge.obj",
+    "graphics/design.obj", "graphics/design_elements.obj", "graphics/number.obj",
+    "game/mode.obj", "io/ini.obj",
+]
+
 [tests.fighter_round_test]
 group = "character"
 modules = ["io"]
@@ -480,6 +502,8 @@ group = "character"
 modules = ["graphics", "script", "replay", "io"]
 include = [
     "game/battle_lifetime.obj", "game/versus_input.obj", "game/battle_push.obj",
+    "game/battle_diagonal.obj", "game/battle_edges.obj",
+    "game/battle_pairs.obj", "game/battle_damage.obj",
     "game/versus_phase.obj", "game/versus_load.obj", "game/versus_results.obj",
     "game/practice_shortcuts.obj", "game/battle_start.obj", "battle/character_setup.obj",
     "battle/practice_reset.obj", "battle/weather_reset.obj",
@@ -500,6 +524,23 @@ include = [
 [ltcg.texture]
 sources = ["tile_draw.cpp", "texture_size.cpp", "number_draw.cpp"]
 partial = true
+
+[ltcg.image]
+sources = ["text_texture.cpp"]
+partial = true
+
+[tests.image_text_test]
+modules = ["core", "graphics", "input", "text"]
+include = [
+    "image/image_ltcg.obj", "graphics/graphics_ltcg.obj", "core/critical_section.obj",
+    "graphics/render_state.obj", "input/input_ltcg.obj", "text/text_ltcg.obj",
+]
+
+[tests.image_text_test.providers]
+"image_ltcg.obj" = [
+    "?allocate@?$allocator@PAPAUIDirect3DTexture9@@@std@@QAEPAPAPAUIDirect3DTexture9@@I@Z",
+    "?allocate@?$allocator@I@std@@QAEPAII@Z",
+]
 
 [tests.texture_test]
 modules = ["core", "graphics"]

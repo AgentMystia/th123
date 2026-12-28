@@ -58,15 +58,15 @@ byte, markup, clipping and the different bounds for automatic and explicit
 line breaks. It runs without game assets or a Direct3D device.
 
 [The manifest](../config/text.csv) records exact functions for binding the
-annotation target, setting and resetting colors, releasing GDI state, the
-outline pass and hex decoding. It also verifies the tag strings and the two
-identity matrices used for glyphs and dots. The following tested routines
-remain references and contribute no matched game bytes.
+annotation target, setting and resetting colors, releasing GDI state,
+drawing glyphs, applying outlines and decoding hex digits. It also verifies
+the tag strings and the two identity matrices used for glyphs and dots.
+The following tested routines remain references and contribute no matched
+game bytes.
 
 | Address | Routine | VC8 / original bytes | Remaining difference |
 | --- | --- | --- | --- |
 | `00411c40` | `BeginText` | 291 / 291 | Ordering of the font handle store and the window handle load. |
-| `00411e20` | `DrawGlyph` | 624 / 624 | Operand order for the bottom edge calculation. |
 | `00412090` | `DrawAccent` | 416 / 417 | Register allocation for the pen and bitmap dimensions. |
 | `00412240` | `ParseTag` | 1744 / 1744 | Local slots, instruction scheduling and exception state around the annotation. |
 | `00412910` | `CFont::Draw` | 326 / 326 | The source reads the two bytes of a Shift JIS pair. The original loads a DWORD and uses its low word. |

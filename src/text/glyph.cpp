@@ -77,8 +77,8 @@ void __stdcall DrawGlyph(CFont& font, unsigned code, int* text_width, int* text_
     int height = metrics.gmBlackBoxY;
     int pitch = (size / height) & ~3;
     // Bounds are measured before wrapping, even if the glyph moves down.
-    int bottom = font.y + (font.ascent - metrics.gmptGlyphOrigin.y) + height;
     int right = font.x + metrics.gmptGlyphOrigin.x + width;
+    int bottom = font.y + (font.ascent - metrics.gmptGlyphOrigin.y) + height;
     if (bottom >= font.height) {
         return;
     }

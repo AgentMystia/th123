@@ -18,7 +18,7 @@ __forceinline void AdvanceTo(CharacterEx& player, short action) {
 }
 
 __forceinline void FinishSlide(CharacterEx& player, short action) {
-    if (player.WallDirection() && player.unknown_4ac) {
+    if (player.WallDirection() && player.struck_by_melee) {
         player.recoil_x = player.speed.x * 0.75f;
     }
     AdvanceTo(player, action);
@@ -80,7 +80,7 @@ __forceinline void HitWall(CharacterEx& player, float amount, bool use_timer) {
         if (player.speed.x > 0) {
             player.speed.x = 0;
         }
-        if (player.unknown_4ac) {
+        if (player.struck_by_melee) {
             if (use_timer) {
                 player.recoil_x = player.action_data[0] * -2.0f;
             } else {

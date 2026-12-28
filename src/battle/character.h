@@ -86,6 +86,7 @@ public:
         kShortenOnCardUse = 1,
         kCheaperCards = 2,
         kFastRecharge = 4,
+        kGrazeStrikes = 5,
         kShortenOnCardLoss = 7,
         kFastRepair = 8,
         kEndOnCardUse = 11,
@@ -209,7 +210,7 @@ public:
     short pending_time_stop;
     short time_stop;
     short guard_lock;
-    unsigned char unknown_4ac;
+    unsigned char struck_by_melee;
     unsigned char combo_flags;
     float combo_rate;
     short combo_hits;
@@ -222,7 +223,7 @@ public:
     short story_immunity;
     bool airborne;
     char unknown_4c5;
-    short unknown_4c6;
+    short graze_count;
     int skill_chain_count;
     char hand_reshuffled;
     char weather_healing;
@@ -256,7 +257,8 @@ public:
     short spirit_bonus;
     short unknown_562;
     Vec2 movement_scale;
-    unsigned char unknown_56c[2];
+    unsigned char can_graze_strikes;
+    unsigned char unknown_56d;
     bool max_skills;
     unsigned char unknown_56f;
     bool hide_cards;
@@ -316,9 +318,11 @@ TH123_OFFSET(Character, preserve_speed, 0x49a);
 TH123_OFFSET(Character, air_moves, 0x49b);
 TH123_OFFSET(Character, spirit, 0x49e);
 TH123_OFFSET(Character, time_stop, 0x4a8);
+TH123_OFFSET(Character, struck_by_melee, 0x4ac);
 TH123_OFFSET(Character, combo_rate, 0x4b0);
 TH123_OFFSET(Character, story_immunity, 0x4c2);
 TH123_OFFSET(Character, airborne, 0x4c4);
+TH123_OFFSET(Character, graze_count, 0x4c6);
 TH123_OFFSET(Character, skill_chain_count, 0x4c8);
 TH123_OFFSET(Character, hand_reshuffled, 0x4cc);
 TH123_OFFSET(Character, weather_healing, 0x4cd);
@@ -331,6 +335,8 @@ TH123_OFFSET(Character, card_gain_scale, 0x54c);
 TH123_OFFSET(Character, weather, 0x52c);
 TH123_OFFSET(Character, attack_scale, 0x530);
 TH123_OFFSET(Character, movement_scale, 0x564);
+TH123_OFFSET(Character, can_graze_strikes, 0x56c);
+TH123_OFFSET(Character, unknown_56d, 0x56d);
 TH123_OFFSET(Character, hide_cards, 0x570);
 TH123_OFFSET(Character, round_score, 0x573);
 TH123_OFFSET(Character, knocked_out, 0x574);
@@ -455,7 +461,8 @@ public:
     float unknown_854[5];
     bool flag_868;
     short unknown_86a;
-    int unknown_86c[4];
+    // Cleared together. Tenshi's story cue 139 writes the second halfword.
+    short unknown_86c[8];
     short unknown_87c;
     short unknown_87e;
     bool skip_wakeup;
@@ -484,6 +491,7 @@ TH123_OFFSET(CharacterEx, grayscale_time, 0x84c);
 TH123_OFFSET(CharacterEx, yellow_tint_time, 0x84e);
 TH123_OFFSET(CharacterEx, rainbow_level, 0x850);
 TH123_OFFSET(CharacterEx, rainbow_time, 0x852);
+TH123_OFFSET(CharacterEx, unknown_86c, 0x86c);
 TH123_OFFSET(CharacterEx, skip_wakeup, 0x880);
 TH123_OFFSET(CharacterEx, center_x, 0x88c);
 

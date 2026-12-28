@@ -12,8 +12,14 @@ public:
         kAirborne = 0x00000004,
         kCanGuard = 0x00000010,
         kCanCancel = 0x00000020,
+        kDestructible = 0x00000040,
         kAutoGuard = 0x00000200,
+        kGraze = 0x00000400,
         kNoThrow = 0x00000800,
+        kThrowInvincible = 0x00001000,
+        kStrikeInvincible = 0x00002000,
+        kProjectileInvincible = 0x00004000,
+        kReflector = 0x00080000,
         kNoAirRecovery = 0x00100000,
         kCanJumpCancel = 0x00200000,
         kRotateHitboxes = 0x00400000,
@@ -27,9 +33,16 @@ public:
         kAirBlock = 0x00000008,
         kUnblockable = 0x00000010,
         kStrictGuard = 0x00000040,
+        kThrow = 0x00000080,
         kSkill = 0x00000800,
         kSpell = 0x00001000,
-        kRequireDirection = 0x00080000
+        kIgnoreReflection = 0x00020000,
+        kIgnoreProjectileImmunity = 0x00040000,
+        kRequireDirection = 0x00080000,
+        kHitOwnSide = 0x00100000,
+        kProjectile = 0x00400000,
+        kUngrazable = 0x00800000,
+        kGrazeCostsSpirit = 0x01000000
     };
 
     // The vector loader copies an empty frame into each slot before assigning

@@ -44,7 +44,7 @@ RTTI 给出了 `IColor`、`CSpriteBase`、`CSprite`、`CSpriteEx`、`CTile` 和 
 
 ## 纹理生命周期
 
-[纹理模块](../src/texture) 与 [图形模块](../src/graphics) 共用 [句柄管理器](../src/core/handle_manager_impl.h)。纹理句柄的低 16 位为槽位，高 16 位为代号。两组代码分别进行链接时优化，调用方可独立替换图像来源。地址见 [纹理登记表](../config/texture.csv)。
+[纹理模块](../src/texture) 与 [图形模块](../src/graphics) 共用 [句柄管理器](../src/core/handle_manager_impl.h)。纹理句柄的低 16 位为槽位，高 16 位为代号。分组进行链接时优化，调用方可独立替换图像来源。地址见 [纹理登记表](../config/texture.csv)。
 
 - `00405400` 在持锁期间比较槽位与代号。槽位越界或代号过期均返回空指针。核对通过后，返回条目的地址，调用方可以原地更新 COM 指针。这里与声音模块使用相同的模板实现，整体验证时同一地址只计一次。
 - `00405200` 为零句柄返回 256 × 256。其他句柄必须有效。函数取得设备锁，查询第零层表面，复制其宽高，释放表面后解锁。`D3DSURFACE_DESC` 局部变量的八字节对齐对应原程序的栈对齐。
@@ -53,6 +53,16 @@ RTTI 给出了 `IColor`、`CSpriteBase`、`CSprite`、`CSpriteEx`、`CTile` 和 
 `CTextureManager::Release` 在 `00405110` 解除所有使用该纹理的采样级绑定，释放 COM 接口，清空指针，然后回收槽位。精灵绘制也使用相同的内联绑定方法。传入零总是解除绑定。非零纹理已绑定时可跳过重复设置。
 
 释放路径假设传入的非零句柄有效。`00402810` 的 `CHandleManager::Free` 取得管理器锁，检查代号是否相符，然后清除代号并将槽位追加到空闲列表。这一寄存器调用约定只在链接时代码生成组内使用。`0040df90` 的 `vector<unsigned int>::operator[]` 登记为公开引用，使图形与声音模块共用相同的调用约定。
+
+## 文字纹理
+
+[文字纹理生成](../src/image/text_texture.cpp)与[字形绘制](../src/text/draw.cpp)通过 `CFont` 传递目标像素和行距。[图像登记表](../config/image.csv)列出上传路径、句柄分配器和对应容器实例。
+
+- `004026a0` 从空闲列表末尾取回槽位，或在双端队列尾部增加一项并保存其稳定地址。每次分配递增 16 位代号，超过 65535 后从 1 继续。
+- `004050a0` 申请槽位并清空其中的旧指针。上传失败时归还槽位，向调用方返回零。原版在创建成功、锁定失败时没有调用纹理的 `Release`，测试保持并检查了这一行为。
+- `00409410` 为受限设备将短边补到长边长度，创建单层 `A8R8G8B8` 纹理。设备锁分别保护创建操作以及锁定、绘制和解锁过程。清零范围是宽乘高个连续像素。字形绘制按 Direct3D 返回的实际行距逐行寻址。
+
+`Reserve` 把领取槽位和清空旧指针合为一个内联操作，保留 VC8 为调用方和分配器分别选择的栈对齐。显式实例化 `Lookup` 让图像和纹理模块中的 `vector::at` 共用相同的寄存器调用约定。两者地址仍由纹理模块登记。测试还核对分配器模板在 VC8 链接映射中的来源，防止普通调用约定的同名模板替换经过链接时优化的实现。
 
 ## 位图数据
 
@@ -89,9 +99,11 @@ RTTI 给出了 `IColor`、`CSpriteBase`、`CSprite`、`CSpriteEx`、`CTile` 和 
 ## 验证
 
 ```sh
-python tools/match.py --module graphics --module texture --verbose
-python tools/test_cpp.py --module graphics --module texture
+python tools/match.py --module graphics --module texture --module image --verbose
+python tools/test_cpp.py --module graphics --module texture --module image
 ```
+
+[文字纹理测试](../tests/image/image_text_test.cpp)通过真实 GDI 绘制空串和单个字形，使用内存中的 Direct3D 纹理替身。测试检查测量结果、行尾填充、横向与纵向的尺寸扩展、失败回收和槽位复用。
 
 [位图测试](../tests/texture/bitmap_test.cpp) 使用合成数据，覆盖 8、16、24 和 32 位原始位图、编码长度、行尾填充与像素副本的独立性。
 

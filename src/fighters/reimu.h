@@ -17,13 +17,14 @@ public:
     virtual void NoCardInput();
     virtual bool HandleCustomEvent(int id);
 
-    short unknown_890;
+    short entrance_effect_spawned;
     float unknown_894[8];
     short unknown_8b4[3];
     bool unknown_8ba;
 };
 
 TH123_SIZE(Reimu, 0x8bc);
+TH123_OFFSET(Reimu, entrance_effect_spawned, 0x890);
 TH123_OFFSET(Reimu, unknown_894, 0x894);
 TH123_OFFSET(Reimu, unknown_8ba, 0x8ba);
 
