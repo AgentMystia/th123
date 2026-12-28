@@ -15,7 +15,6 @@
 
 CSystem g_System;
 CRenderer g_Renderer;
-DirectInput g_DirectInput;
 
 #include "startup_checks.h"
 #include "render_checks.h"
@@ -75,7 +74,12 @@ extern "C" BOOL WINAPI ImmReleaseContext(HWND window, HIMC context) {
 }
 
 void ReleaseSoundDevice() { assert(++shutdown_step == 4); }
-void ShutdownDirectInput() { assert(++shutdown_step == 5); }
+
+static ULONG STDMETHODCALLTYPE ReleaseInput(IDirectInput8A* input) {
+    assert(g_DirectInput.input == input && ++shutdown_step == 5);
+    return 0;
+}
+
 void __stdcall GraphicsDevice::Unregister(IRestore* listener) {
     assert(listener == &g_Renderer && ++shutdown_step == 6);
 }
@@ -169,7 +173,14 @@ int main() {
     app.scene_lock.Leave();
     assert(!Application::LoadSceneThread(0));
     assert(app.pending && app.pending != app.current);
+    // Keep the shutdown sequence observable through the real input teardown.
+    IDirectInput8AVtbl methods = {};
+    methods.Release = ReleaseInput;
+    IDirectInput8A input = { &methods };
+    assert(!g_DirectInput.input);
+    g_DirectInput.input = &input;
     app.Shutdown();
+    assert(!g_DirectInput.input);
     timeEndPeriod(1);
     assert(!app.manager && !app.fade && shutdown_step == 7);
     return 0;

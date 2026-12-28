@@ -1,7 +1,7 @@
 #include "battle/info_manager.h"
 #include "sound/track.h"
 
-void CInfoManagerBase::CreateCenteredEffect(short id) {
+void CInfoManagerBase::CreateCenteredEffect(int id) {
     effects.Create(id, 320, 240, 1, 0, 0);
 }
 

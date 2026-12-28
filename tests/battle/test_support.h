@@ -318,11 +318,13 @@ void CRenderer::SetSamplerState(DWORD sampler, D3DSAMPLERSTATETYPE state, DWORD 
     capture.address_v = value;
 }
 
+#ifndef TH123_TEST_COLLISION_RENDER
 void CRenderer::DrawRect(float x, float y, float right, float bottom, D3DCOLOR color, bool filled) {
     assert(x == 0 && y == 0 && right == 640 && bottom == 480 && filled);
     ++capture.rectangles;
     capture.rect_color = color;
 }
+#endif
 
 void CRenderer::SetBlendMode(BlendMode mode) {
     capture.blend = mode;
@@ -454,7 +456,15 @@ FrameData::FrameData()
     : origin_x(0), origin_y(0), duration(0), texture(0), x(0), y(0), width(0), height(0),
       type(kDoubleSize), style(0) {}
 
-CharacterFrameData::CharacterFrameData() : frame_flags(0), attack_flags(0), pushbox(0) {}
+CharacterFrameData::CharacterFrameData()
+    : damage(0), rate(0), chip_damage(0), spirit_damage(0), recovery_delay(0), unknown_26(0),
+      limit(0), attacker_hit_stop(0), defender_hit_stop(0), attacker_block_stop(0),
+      defender_block_stop(0), hit_card_gain(0), block_card_gain(0), air_hit_action(0),
+      ground_hit_action(0), knockback_x(0), knockback_y(0), hit_sound(0), hit_effect(0),
+      hit_level(0), combo_flags(0), frame_flags(0), attack_flags(0), pushbox(0), anchor_x(0),
+      anchor_y(0), unknown_90(0), unknown_94(0), effect_x(0), effect_y(0) {
+    unknown_a0[0] = unknown_a0[1] = unknown_a0[2] = 0;
+}
 
 namespace {
 

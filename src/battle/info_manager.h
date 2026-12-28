@@ -58,7 +58,7 @@ public:
     virtual void CreateSpiritEffect(int effect, int player, int orb) = 0;
 
     void CreateEffect(int id, float x, float y, char direction, char layer);
-    void CreateCenteredEffect(short id);
+    void CreateCenteredEffect(int id);
     void ShowTrackLabel(float y);
 
     CEffectManager<InfoEffectObject> effects;

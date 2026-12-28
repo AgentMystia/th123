@@ -133,6 +133,12 @@ Setting a nonzero factor also applies the corresponding position and shake.
 
 ## Stage and weather
 
+The [weather manager](../src/battle/weather_lifetime.cpp) registers itself in
+`g_WeatherManager` at the end of its constructor, after building the sky map
+and the effect pool. Its destructor releases the containers and leaves that
+pointer unchanged. The owner must clear the pointer when the manager goes
+away. `Reset` selects the initial sky and neutral lighting.
+
 `Environment::ChangeStage` requests the new background and immediately updates
 the sky for its stage. The sky table gives a signed sprite index for each
 stage and weather pair. Changing to a different sky queues an opaque layer
@@ -141,6 +147,11 @@ sprite array must remain valid for the lifetime of the queued layers.
 After the first stage change, `WeatherManager::Update` leaves the front
 layer in place, subtracts 15 from each outgoing alpha and drops layers that
 were already at zero. An outgoing sky lasts 17 fade steps and one removal tick.
+
+[Weather reset](../src/battle/weather_reset.cpp) releases the active
+weather effects and sets the current sky to `-2` before selecting the
+stage again. This reinstalls even a hidden sky (`-1`) as the first layer.
+It clears the stage weather clock and tint and restores strength to one.
 
 The visible weather at `008971d0` is independent of `g_WeatherId`, which
 affects gameplay. Calling `Environment::SetWeather` twice with the same value
@@ -214,6 +225,58 @@ The collision snapshot stores the starting hit limit for each object.
 from the source to a root and its children. Each destination subtracts
 the source's spent hits from its own starting limit.
 
+[Registering a hit or reflecting](../src/battle/contact.cpp) starts at
+the root, even when a descendant requested it. The tail calls in
+`RegisterCollision` and `Reflect` compile to loops through the parent
+pointers at `00464f70` and `00465100`. The update reaches the root and
+its direct children. Registration deducts one hit from each object's
+snapshot. Reflection reverses each facing independently, installs the
+source's controller and opponent, and keeps the original owner.
+
+[The overlay](../src/battle/draw_collision.cpp) at `0046a780` projects this
+snapshot into screen space. On rotated boxes the edges are measured from
+the first endpoint of the diagonal. The last two lines reconnect those
+corners to the opposite endpoint. Contact or an exhausted hit limit hides
+red outlines. A fighter identified by `this == owner` also shows a recovery
+bar whose signed width is capped at 300 only when facing right.
+
+## Character pattern files
+
+The [PAT loader](../src/battle/pattern.cpp) at `004679e0` appends the
+character's images to an existing texture vector. Local texture indices
+start at the old vector length. For Utsuho, the `etc` setting `limit=1`
+in `configex123.ini` selects the palette with a trailing `b`. The loader
+expects complete game resources, valid counts and terminated names.
+File access goes through the public reader interface. A failed open
+leaves all three destination containers untouched.
+
+A new action installs its first sequence in the map and replaces any
+previous entry with that number. Each sequence resides in the caller's
+deque. A continuation record (`-2`) links the last sequence to a new
+one, which wraps to the first. The initial sequence has no predecessor.
+Alias records (`-1`) resolve from last to first after the sequences are
+loaded. A missing target is skipped and an existing key keeps its value.
+
+The default constructor at `004673b0` sets the two locks to zero. The
+empty pattern is copied into the deque before the loader fills the loop
+flag and both links. Its copy constructor transfers those three fields
+as object representations so no flag or pointer value is needed early.
+The byte layout and the block reads rely on the VC8 32-bit ABI. Frame
+copies at `00466a50` and `00466bf0` copy each pointer directly. Copy
+empty frames only, before assigning the owning style and box pointers.
+
+Styled frames store their channels in alpha, red, green, blue order.
+Before version 5 a single percentage sets both scales. Version 4 added
+six coordinates and a six-byte block after the collision boxes. The
+byte at `49` is first read with `48` and then overwritten by a separate
+read. The hit and guard paths at `0047aa50` and `0047bf90` distinguish
+the hit stop, card gain and reaction fields. Offset `26` contributes to
+the defender's counter at `4bc`. Its gameplay meaning remains uncertain.
+
+[Common pattern lifetime](../src/battle/common_patterns.cpp) begins at
+`004689e0` with the same loader. The release path at `00468a00` returns
+the textures before clearing sequence storage and the action map.
+
 ## Character resources
 
 [Construction](../src/battle/character_resources.cpp) at `0046c330` copies the
@@ -242,6 +305,9 @@ a previously assigned opponent updates existing objects first.
 inputs, seeds the history and resets positions to 480 and 800. It restores
 the ordinary HP and spirit gauges, locks all skills and requests the idle
 action. The object manager and any attached controller must be ready before this call.
+The knockout state at `574` and round readiness at `577` both start clear.
+The common wake-up path clears the former and sets the latter when the
+fighter can resume the round.
 
 Mode 2 selects the story opponent. `0046c0b0` selects `storySpell.csv` for
 that mode. The deck is drawn in its original order, with one card per phase.
@@ -274,6 +340,12 @@ deque at `18`. The playback cursor wraps at the element count read from
 `28`. The practice menu indexes the following eight options by row,
 starting with weather at `2c`. The character input and guard routines
 address stance, position, guard style and air recovery by name.
+
+[Reset](../src/battle/practice_reset.cpp) at `0042a2d0` turns recording
+off and rewinds the cursor. The saved inputs remain in the deque. It
+selects full spirit, neutral stance, no guard and no air recovery, and
+keeps the current position. Two byte flags at `48` and `4a` are cleared
+individually. The adjacent bytes retain their values.
 
 ## Character tick
 
@@ -575,6 +647,10 @@ relinquishes one by decrementing its lifetime. Only the pool update removes it.
 
 ## Behavioral checks and scope
 
+- [PAT checks](../tests/battle/pattern_test.cpp) write synthetic version
+  3, 4 and 5 files, then load them with the loose-file reader. They cover
+  the missing file path, nested aliases, action replacement, sequence
+  links, texture offsets, palette choice, scaling and box ownership.
 - [Card reader tests](../tests/battle/card_reader_test.cpp) pass seventeen
   synthetic rows through the CSV parser and reader, including metadata-only,
   filtered deck and page-boundary cases.
@@ -645,6 +721,6 @@ The supplied character-frame constructor at `00466e20` writes its vtable pointer
 at `00466e63`, then clears all `a8` bytes at `00466e91`, including that pointer
 and three vector objects. The port leaves both frame constructors declared
 and supplies ordinary C++ initializers in tests. It does not reproduce the
-destructive memory clear. Full pattern loading, opponent AI,
-character-specific rendering and battle orchestration remain outside
-the checked methods described here.
+destructive memory clear. Resource provider selection, opponent AI
+and character-specific rendering remain outside the checked methods
+described here.

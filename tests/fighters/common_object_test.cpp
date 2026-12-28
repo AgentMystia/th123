@@ -1,9 +1,9 @@
 #include "../battle/test_support.h"
 
 #include "fighters/character_object.h"
-#include "input/direct_input.h"
+#include "fighters/object_trail.h"
+#include "../support/direct_input_stub.h"
 
-DirectInput g_DirectInput;
 ObjectTrail::~ObjectTrail() { assert(false); }
 void ObjectTrail::Advance() { assert(false); }
 void ObjectTrail::Draw() { assert(false); }

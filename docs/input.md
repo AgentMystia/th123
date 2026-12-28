@@ -9,8 +9,10 @@ formats `c_dfDIMouse2` and `c_dfDIKeyboard` at `00867254` and `0086745c`.
 ```sh
 python tools/match.py --module input
 python tools/match.py --module script
+python tools/match.py --module text
 python tools/test_cpp.py --module input
 python tools/test_cpp.py --module script
+python tools/test_cpp.py --module text
 python tools/test_cpp.py --module io --retail
 ```
 
@@ -18,8 +20,9 @@ The input tests use the same x86 objects as the comparison.
 
 - [input_test](../tests/input/input_test.cpp) exercises counters, every 16-bit input word,
   device ownership, navigation, screen fade limits, the menu stack and font gradients.
-- [gamepad_test](../tests/input/gamepad_test.cpp) substitutes a DirectInput device to
-  check API calls and failure paths without hardware.
+- [Text rasterization](text.md) covers GDI masks, layout, inline tags and the outline pass.
+- [gamepad_test](../tests/input/gamepad_test.cpp) supplies DirectInput devices to
+  check retry behavior and shutdown order without hardware.
 - [file_list_test](../tests/input/file_list_test.cpp) enumerates files in a disposable
   directory and checks filtering, folder navigation, name trimming and replay labels.
 - [profile_controls_test](../tests/input/profile_controls_test.cpp) exercises menu setup,
@@ -57,6 +60,12 @@ opacity and resets the speed.
 - `008a0198` holds the DirectInput state. The 256 keyboard bytes start at `+20`. A scan
   code is down when bit 7 is set. The `DIJOYSTATE` array has stride `50` and a button
   array at `+30`. Any nonzero pad button value counts as pressed.
+- [Global initialization and teardown](../src/input/direct_input_lifetime.cpp)
+  at `0040d4d0` and `0040d570` belong to this single instance. Shutdown at
+  `0040d6c0` unacquires and releases the mouse, keyboard and each non-null pad
+  in that order, then clears all three vectors and releases DirectInput.
+  It leaves the old pad count in place. Repeating shutdown is safe because
+  cleanup walks the pointer vector, independent of the count.
 - `0040de10` sets an enumerated pad axis to the range −1000 through 1000 using
   `DIPH_BYID`. Values from −500 through 500 inclusive are neutral. `0040d9a0` skips
   null devices. If `Poll` fails it calls `Acquire` once and still asks for the state
@@ -319,6 +328,14 @@ the set, while `0042f740` discards it without awarding any cards.
 
 `00443ef0` creates a 512 × 512 text texture and asks the external save routine to persist
 the progress. `00443c80` shows up to 32 rows split into two columns of 16.
+
+[The offline versus test](../tests/input/versus_rewards_test.cpp) loads a profile
+for each player, prepares a local match, shuffles each deck and treats the first
+ten draws as spent cards. Synthetic CSV rows provide names and disable bonus rolls.
+The test checks the next random word, the collection counts and the pixels of the
+red first-copy marker across two identical awards. `make test-retail` repeats
+the test on the pinned `profile1p.pf` in a temporary directory and compares the
+saved profile byte for byte.
 
 ## Settings
 

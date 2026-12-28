@@ -158,3 +158,23 @@ def test_only_link_groups_in_the_current_comparison_can_invalidate_it(sample):
         stream.write('\n[ltcg.sample]\nsources = ["scene.cpp"]\n')
     with pytest.raises(ValueError, match="sample ltcg settings"):
         evidence.verify_configuration(["sample"])
+
+
+def test_reordering_ltcg_sources_invalidates_the_object_and_evidence(sample):
+    # CL gets an ordered list even if both translation units include the same
+    # header. LINK's inlining decisions depend on this order.
+    other = sample.source.with_name("other.cpp")
+    other.write_bytes(sample.source.read_bytes())
+    inputs = [sample.source, other]
+    flags = ["/GL", "/LTCG"]
+    obj = sample.obj.with_name("sample_ltcg.obj")
+    obj.write_bytes(b"first order")
+    key = build.input_hash(inputs, sample.compiler, flags)
+    obj.with_suffix(".sha256").write_text(f"{key} {project.digest(obj)}\n")
+    record = evidence.object_record(obj, inputs, sample.compiler, flags)
+    assert record["inputs"] == ["src/sample/scene.cpp", "src/sample/other.cpp"]
+
+    reversed_inputs = inputs[::-1]
+    assert not build.cached(obj, build.input_hash(reversed_inputs, sample.compiler, flags))
+    with pytest.raises(ValueError, match="stale sample_ltcg.obj"):
+        evidence.object_record(obj, reversed_inputs, sample.compiler, flags)

@@ -1,5 +1,7 @@
 #include "versus_fixture.h"
 #include "versus_dispatch.h"
+#include "versus_setup.h"
+#include "battle_push.h"
 
 namespace {
 
@@ -59,28 +61,28 @@ void TestIntroAndFight(CBattleManager& battle, FrameHud& hud) {
     battle.phase_frame = 59;
     // Run the full dispatcher across both phase boundaries.
     assert(!battle.Update() && battle.phase_frame == 60);
-    Expect("actors push advance frame practice effects background hud");
+    Expect("actors advance frame practice effects background hud");
     assert(!battle.Update() && battle.phase_frame == 61);
-    Expect("actors push advance frame practice effects background hud start phase");
+    Expect("actors advance frame practice effects background hud start phase");
     assert(battle.phase == battle.kRoundStart);
 
     FillInputs(battle.players[0]);
     FillInputs(battle.players[1]);
     battle.fight_ready = 1;
     assert(!battle.Update());
-    Expect("pause actors push advance frame practice effects background hud");
+    Expect("inputs actors advance frame practice effects background hud");
     CheckCleared(battle, false);
     assert(!battle.fight_ready && battle.phase == battle.kRoundStart);
 
     hud.cue = true;
     assert(!battle.Update());
-    Expect("pause actors push advance frame practice effects background hud phase");
+    Expect("inputs actors advance frame practice effects background hud phase");
     assert(battle.fight_ready && battle.phase == battle.kFight);
     hud.cue = false;
     const float previous = g_Camera.position.x;
     battle.players[0]->position.x += 60;
     assert(!battle.Update());
-    Expect("pause actors hits push advance frame practice effects background hud score");
+    Expect("inputs actors hits advance frame practice effects background hud score");
     assert(g_Camera.target.x == 670 && g_Camera.position.x > previous);
 }
 
@@ -89,7 +91,7 @@ void TestScoring(CBattleManager& battle) {
     Character& right = *battle.players[1];
     g_GameMode = kPracticeMode;
     battle.KnockOut(&left);
-    assert(!left.flag_574);
+    assert(!left.knocked_out);
     g_GameMode = kVersusPlayerMode;
 
     // Exhaust the four initial scores and all four knockout combinations.
@@ -99,7 +101,7 @@ void TestScoring(CBattleManager& battle) {
             left.round_score = score & 1;
             right.round_score = score >> 1;
             battle.round_index = left.round_score + right.round_score;
-            left.flag_574 = right.flag_574 = false;
+            left.knocked_out = right.knocked_out = false;
             left.hold_down = right.hold_down = false;
             if (mask & 1)
                 battle.KnockOut(&left);
@@ -132,15 +134,7 @@ void TestWeather(CBattleManager& battle) {
     sky.weather = 3;
     sky.current_sky = -1;
     sky.skies[g_StageId].assign(22, -1);
-    pattern.frames.resize(1);
-    weather_hud.effects.textures.push_back(222);
-    for (int id = 0; id <= Character::kNoWeather; ++id) {
-        int action = 100 + 10 * id;
-        g_WeatherEffects[id] = action;
-        weather_hud.effects.patterns[action] = &pattern;
-        weather_hud.effects.patterns[action + 2] = &pattern;
-        weather_hud.effects.patterns[action + 4] = &pattern;
-    }
+    SetUpHudEffects(weather_hud, pattern);
     SeedRandom(123);
     g_WeatherId = 3;
     g_ForecastId = 21;
@@ -237,16 +231,16 @@ void TestSlowMotion(CBattleManager& battle) {
     Expect("frame practice effects background hud");
     ++battle.phase_frame;
     assert(!battle.UpdateRoundEnd());
-    Expect("pause actors hits push advance frame practice effects background hud");
+    Expect("inputs actors hits advance frame practice effects background hud");
     assert(battle.players[1]->skill_commands == 7);
     ++battle.phase_frame;
-    battle.players[0]->flag_577 = true;
+    battle.players[0]->round_ready = true;
     assert(!battle.UpdateRoundEnd());
-    Expect("pause actors hits push advance frame practice effects background hud");
+    Expect("inputs actors hits advance frame practice effects background hud");
     CheckCleared(battle, false);
-    battle.players[1]->flag_577 = true;
+    battle.players[1]->round_ready = true;
     assert(!battle.UpdateRoundEnd());
-    Expect("pause actors push advance frame practice effects background hud phase");
+    Expect("inputs actors advance frame practice effects background hud phase");
     assert(battle.phase == battle.kRoundStart);
 
     FillInputs(battle.players[0]);
@@ -258,19 +252,19 @@ void TestSlowMotion(CBattleManager& battle) {
     assert(battle.players[0]->skill_commands == 7);
     ++battle.phase_frame;
     assert(!battle.UpdateMatchEnd());
-    Expect("pause actors hits push advance frame practice effects background hud");
+    Expect("inputs actors hits advance frame practice effects background hud");
     CheckCleared(battle, true);
     battle.phase_frame = 360;
     assert(!battle.UpdateMatchEnd());
-    Expect("pause actors hits push advance frame practice effects background hud");
+    Expect("inputs actors hits advance frame practice effects background hud");
     SetReplayMode(2);
     ++battle.phase_frame;
     assert(battle.UpdateMatchEnd() == 2);
-    Expect("pause actors hits push advance frame practice effects background hud");
+    Expect("inputs actors hits advance frame practice effects background hud");
     assert(battle.phase == battle.kMatchEnd);
     SetReplayMode(0);
     assert(!battle.UpdateMatchEnd());
-    Expect("pause actors hits push advance frame practice effects background hud phase");
+    Expect("inputs actors hits advance frame practice effects background hud phase");
     assert(battle.phase == battle.kResults);
 }
 
@@ -280,11 +274,11 @@ void TestResults(CBattleManager& battle, FrameHud& hud) {
     result_status = 1;
     hud.slide_time = 29;
     assert(!battle.UpdateResults() && hud.slide_time == 30);
-    Expect("pause results actors push advance frame practice effects background hud");
+    Expect("inputs results actors advance frame practice effects background hud");
     for (int i = 0; i >= -1; --i) {
         result_status = static_cast<signed char>(i);
         assert(!battle.UpdateResults() && hud.slide_time == 30);
-        Expect("pause results phase actors push advance frame practice effects background hud");
+        Expect("inputs results phase actors advance frame practice effects background hud");
         assert(battle.phase == battle.kExit && battle.UpdateExit() == 1);
     }
 
@@ -391,6 +385,8 @@ int main() {
     TestScoring(battle);
     TestWeather(battle);
     TestAttachedBalloon(battle.results.window, left);
+    TestBattleSetup(actors, practice);
+    TestPush();
     assert(calls.empty());
     return 0;
 }

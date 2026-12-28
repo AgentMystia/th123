@@ -17,7 +17,7 @@ static LPTHREAD_START_ROUTINE g_ReleaseEntry;
 static bool g_StopWorker;
 
 extern const unsigned char g_BackgroundEffect[0x4d0] = {};
-WeatherManager* g_WeatherManager = &g_Weather;
+WeatherManager* g_WeatherManager;
 BackgroundManager* g_BackgroundManager;
 unsigned char g_StageId;
 

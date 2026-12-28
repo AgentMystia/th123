@@ -80,6 +80,31 @@ void TestSharedCollision() {
     root.CopyCollision(source);
     assert(root.collision == 3 && root.hit_stop == 7 && root.collision_limit == 1);
     assert(child.collision == 3 && child.hit_stop == 7 && child.collision_limit == 3);
+
+    // A request walks up to the root. Only that root and its direct children
+    // receive the new state. The requester here is one generation farther down.
+    Hit descendant;
+    descendant.parent = &child;
+    child.children.push_back(&descendant);
+    descendant.RegisterCollision(2);
+    assert(root.collision == 2 && root.collision_limit == 2 && root.hit_stop == 7);
+    assert(child.collision == 2 && child.collision_limit == 4 && child.hit_stop == 7);
+    assert(!descendant.collision);
+
+    Fighter original, replacement;
+    source.controller = &replacement;
+    source.opponent = &original;
+    root.owner = child.owner = &original;
+    root.direction = 1;
+    child.direction = -1;
+    child.reflections = 2;
+    descendant.Reflect(source);
+    assert(root.direction == -1 && root.reflections == 1);
+    assert(child.direction == 1 && child.reflections == 3);
+    assert(root.controller == &replacement && child.controller == &replacement);
+    assert(root.opponent == &original && child.opponent == &original);
+    assert(root.owner == &original && child.owner == &original);
+    assert(!descendant.reflections);
 }
 
 void TestCharacterSetup() {

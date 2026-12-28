@@ -20,5 +20,5 @@ public:
     virtual void KnockOut(Character*) { assert(false); }
     virtual void ScoreRound() { assert(false); }
     virtual void SetPhase(int) { assert(false); }
-    virtual void HandlePause() { assert(false); }
+    virtual void UpdateInputs() { assert(false); }
 };

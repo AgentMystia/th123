@@ -3,10 +3,10 @@
 #include "battle/player_info.h"
 #include "core/character_id.h"
 #include "fighters/object_manager.h"
+#include "fighters/object_trail.h"
 #include "fighters/reimu.h"
-#include "input/direct_input.h"
+#include "../support/direct_input_stub.h"
 
-DirectInput g_DirectInput;
 template CHandleManagerEx<ReimuObject>::~CHandleManagerEx();
 
 // Use the actual actor and pool. The action scripts are the test observations.
@@ -29,7 +29,8 @@ void ReimuObject::InitializeAction() {
 }
 
 void ReimuObject::Update() { ++ticks; }
-void CharacterObject::DrawCollision() { ++collision_draws; }
+void AttackObject::DrawCollision() { ++collision_draws; }
+ObjectTrail::ObjectTrail() : vertices(0) {}
 ObjectTrail::~ObjectTrail() { --trails; }
 void ObjectTrail::Advance() { ++capture.samples; }
 void ObjectTrail::Draw() { ++capture.draws; }

@@ -6,7 +6,6 @@
 #include "core/random.h"
 #include "core/character_id.h"
 #include "input/controls.h"
-#include "input/direct_input.h"
 #include "input/profile.h"
 #include "io/game_config.h"
 #include "replay/replay.h"
@@ -14,7 +13,6 @@
 
 #include <assert.h>
 
-DirectInput g_DirectInput;
 static int requests;
 static int bindings;
 

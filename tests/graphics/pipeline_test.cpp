@@ -15,27 +15,48 @@
 #include <math.h>
 #include <string.h>
 
-
 static IDirect3DTexture9 g_DesignTextures[2];
 static int g_Released[5];
 static int g_ReleaseCount;
 
-// These dependencies are outside the renderer and sprite functions under test.
-template<>
-IDirect3DTexture9** CHandleManager<IDirect3DTexture9*>::Lookup(ResourceHandle texture) {
-    static IDirect3DTexture9* test_texture = &g_TestTexture;
-    if (texture == 17) {
-        return &test_texture;
-    }
-    assert(texture.parts.index < entries.size());
-    assert(texture.parts.generation == generations[texture.parts.index]);
-    return entries[texture.parts.index];
+// The synthetic sheet is shared by the sprite, tile, gauge and digit tests.
+static TextureHandle g_Atlas;
+static IDirect3DSurface9 g_Surface;
+
+static HRESULT WINAPI GetSurface(IDirect3DTexture9* texture, UINT level,
+                                 IDirect3DSurface9** surface) {
+    assert(texture == &g_TestTexture && level == 0);
+    *surface = &g_Surface;
+    return D3D_OK;
 }
 
-void CTextureManager::GetSize(TextureHandle texture, unsigned int* width, unsigned int* height) {
-    assert(texture == 17);
-    *width = 128;
-    *height = 64;
+static HRESULT WINAPI Describe(IDirect3DSurface9* surface, D3DSURFACE_DESC* desc) {
+    assert(surface == &g_Surface);
+    desc->Width = 128;
+    desc->Height = 64;
+    return D3D_OK;
+}
+
+static ULONG WINAPI ReleaseSurface(IDirect3DSurface9* surface) {
+    assert(surface == &g_Surface);
+    return 0;
+}
+
+static void AttachAtlas() {
+    static IDirect3DSurface9Vtbl surface;
+    surface.GetDesc = Describe;
+    surface.Release = ReleaseSurface;
+    g_Surface.lpVtbl = &surface;
+    static IDirect3DTexture9Vtbl texture;
+    texture.GetSurfaceLevel = GetSurface;
+    g_TestTexture.lpVtbl = &texture;
+
+    g_Atlas.parts.index = 0;
+    g_Atlas.parts.generation = 7;
+    CHandleManager<IDirect3DTexture9*>& handles = g_TextureManager.handles;
+    handles.storage.push_back(&g_TestTexture);
+    handles.entries.push_back(&handles.storage.back());
+    handles.generations.push_back(g_Atlas.parts.generation);
 }
 
 static DWORD WINAPI TryLock(void*) {
@@ -233,10 +254,10 @@ static void TestFade() {
 static void TestSprite() {
     CSpriteEx sprite;
     assert(!sprite.texture);
-    sprite.SetTexture(17, 16, 8, 32, 16);
+    sprite.SetTexture(g_Atlas, 16, 8, 32, 16);
     assert(sprite.corners[0].x == 0 && sprite.corners[0].y == 0);
     assert(sprite.corners[3].x == 32 && sprite.corners[3].y == 16);
-    sprite.SetTexture(17, 16, 8, 32, 16, 6, 4);
+    sprite.SetTexture(g_Atlas, 16, 8, 32, 16, 6, 4);
     assert(sprite.vertices[0].u == 0.125f && sprite.vertices[0].v == 0.125f);
     assert(sprite.vertices[3].u == 0.375f && sprite.vertices[3].v == 0.375f);
     sprite.SetUV(64, 32);
@@ -278,7 +299,7 @@ static void TestSprite() {
     sprite.Draw();
     assert(g_Log.draw_count == 1);
     const DrawCall& draw = g_Log.draws[0];
-    assert(draw.type == D3DPT_TRIANGLESTRIP && draw.count == 2 && draw.texture == 17);
+    assert(draw.type == D3DPT_TRIANGLESTRIP && draw.count == 2 && draw.texture == g_Atlas);
     assert(draw.stride == 28 && draw.vertices[0].color == 0xff00ff00);
     assert(draw.vertices[0].x == 7.5f && draw.vertices[0].y == 6.5f);
     assert(draw.vertices[0].z == 0.5f && draw.vertices[0].rhw == 1);
@@ -297,9 +318,9 @@ static void TestBasicSprite() {
     g_Log.binds = 0;
     g_TextureManager.bound[0] = 0;
     CSprite sprite;
-    sprite.SetTexture(17, 16, 8, 32, 16);
+    sprite.SetTexture(g_Atlas, 16, 8, 32, 16);
     assert(sprite.transform.origin.x == 0 && sprite.transform.origin.y == 0);
-    sprite.SetTexture(17, 16, 8, 32, 16, 2, 4);
+    sprite.SetTexture(g_Atlas, 16, 8, 32, 16, 2, 4);
     assert(sprite.vertices[0].u == 0.125f && sprite.vertices[3].v == 0.375f);
     assert(sprite.transform.scale.x == 1 && sprite.transform.scale.y == 1);
     assert(sprite.transform.rotation == 0);
@@ -311,7 +332,7 @@ static void TestBasicSprite() {
     assert(screen.vertices[0].x == 5.5f && screen.vertices[0].y == 17.5f);
     assert(screen.vertices[3].x == 69.5f && screen.vertices[3].y == 25.5f);
     assert(screen.vertices[2].z == 0.5f && screen.vertices[2].rhw == 1);
-    assert(g_Log.binds == 1 && g_TextureManager.bound[0] == 17);
+    assert(g_Log.binds == 1 && g_TextureManager.bound[0] == g_Atlas);
 
     sprite.transform.rotation = 90;
     sprite.DrawWorld(10, 20);
@@ -325,9 +346,9 @@ static void TestBasicSprite() {
     assert(rect.vertices[0].x == -0.5f && rect.vertices[3].y == 29.5f);
 }
 
-static void TestTileSetup() {
+static void TestTile() {
     CTile tile;
-    tile.SetTexture(17, 16, 8, 32, 16);
+    tile.SetTexture(g_Atlas, 16, 8, 32, 16);
     assert(tile.width == 32 && tile.height == 16);
     assert(tile.uv_origin.x == 0.125f && tile.uv_origin.y == 0.125f);
     assert(tile.uv_step.x == 0.25f && tile.uv_step.y == 0.25f);
@@ -335,6 +356,37 @@ static void TestTileSetup() {
         assert(tile.vertices[i].color == 0xffffffff);
         assert(tile.vertices[i].z == 0.5f && tile.vertices[i].rhw == 1);
     }
+
+    g_Log.draw_count = g_Log.binds = 0;
+    g_TextureManager.bound[0] = 0;
+    tile.SetTexture(g_Atlas, 16, 8, 32, 16, 2, 4);
+    tile.transform.scale.x = 2;
+    tile.transform.scale.y = 0.5f;
+    tile.Draw(10, 20, 2, 1);
+    assert(g_Log.draw_count == 1 && g_Log.binds == 1);
+    const DrawCall& cell = g_Log.draws[0];
+    assert(cell.texture == g_Atlas && cell.stride == sizeof(SpriteVertex));
+    assert(cell.type == D3DPT_TRIANGLESTRIP && cell.count == 2);
+    assert(cell.fvf == (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1));
+    assert(cell.vertices[0].x == 5.5f && cell.vertices[0].y == 17.5f);
+    assert(cell.vertices[3].x == 69.5f && cell.vertices[3].y == 25.5f);
+    assert(cell.vertices[0].u == 0.625f && cell.vertices[0].v == 0.375f);
+    assert(cell.vertices[3].u == 0.875f && cell.vertices[3].v == 0.625f);
+
+    // Out-of-range cells leave the UVs unclamped for the sampler.
+    tile.transform.rotation = 90;
+    tile.Draw(10, 20, -1, 4);
+    assert(g_Log.draw_count == 2 && g_Log.binds == 1);
+    const DrawCall& rotated = g_Log.draws[1];
+    assert(rotated.vertices[0].x == 12.5f && rotated.vertices[0].y == 15.5f);
+    assert(rotated.vertices[3].x == 4.5f && rotated.vertices[3].y == 79.5f);
+    assert(rotated.vertices[0].u == -0.125f && rotated.vertices[0].v == 1.125f);
+
+    tile.texture = 0;
+    int unbinds = g_Log.unbinds;
+    tile.Draw(10, 20, 0, 0);
+    assert(!g_TextureManager.bound[0] && g_Log.unbinds == unbinds + 1);
+    assert(g_Log.draw_count == 3);
 }
 
 static void TestGage() {
@@ -351,7 +403,7 @@ static void TestGage() {
     assert(gage.value->Fraction() == 0.0f);
     gage.uv_width = 0.25f;
     gage.uv_height = 0.25f;
-    gage.SetTexture(17, 0, 0, 32, 16);
+    gage.SetTexture(g_Atlas, 0, 0, 32, 16);
     gage.direction = CGage::kFromRight;
     gage.Draw(10.5f, 20.5f);
     assert(!g_Log.draw_count);
@@ -504,33 +556,18 @@ static void TestDesign() {
     assert(handles.free_slots.front() == 17 && handles.free_slots.back() == 18);
 }
 
-struct Glyph {
-    int column;
-    int row;
-    float x;
-    float y;
-};
-
-static Glyph g_Glyphs[12];
-static int g_GlyphCount;
-
-void CTile::Draw(float x, float y, int column, int row) {
-    assert(g_GlyphCount < 12);
-    Glyph& glyph = g_Glyphs[g_GlyphCount++];
-    glyph.column = column;
-    glyph.row = row;
-    glyph.x = x;
-    glyph.y = y;
-}
-
 static void CheckGlyph(int index, int id, float x, float y) {
-    assert(index < g_GlyphCount);
-    assert(g_Glyphs[index].column == id % 5);
-    assert(g_Glyphs[index].row == id / 5);
-    assert(fabs(g_Glyphs[index].x - x) < 0.0001f && g_Glyphs[index].y == y);
+    assert(index < g_Log.draw_count);
+    const DrawCall& glyph = g_Log.draws[index];
+    assert(glyph.texture == g_Atlas && glyph.vertices[0].color == 0xff557799);
+    assert(glyph.vertices[0].u == (id % 5) * (8.0f / 128));
+    assert(glyph.vertices[0].v == (id / 5) * (8.0f / 64));
+    assert(fabs(glyph.vertices[0].x - (x - 0.5f)) < 0.0001f);
+    assert(glyph.vertices[0].y == y - 0.5f);
 }
 
 static void TestNumbers() {
+    g_Log.draw_count = 0;
     CDesignNumber label;
     label.position.x = 100;
     label.position.y = 50;
@@ -538,6 +575,7 @@ static void TestNumbers() {
     label.offset.y = 3;
 
     CNumber& number = label.number;
+    number.tile.SetTexture(g_Atlas, 0, 0, 8, 8);
     number.width = 8;
     number.spacing = 2;
     number.scale.x = 1.5f;
@@ -559,22 +597,22 @@ static void TestNumbers() {
     assert(number.value->Integer() == 27 && number.value->Floating() == value);
     label.visible = false;
     label.Draw();
-    assert(g_GlyphCount == 0);
+    assert(g_Log.draw_count == 0);
     label.visible = true;
     label.Draw();
-    assert(g_GlyphCount == 4);
+    assert(g_Log.draw_count == 4);
     CheckGlyph(0, 7, 90, 53);
     CheckGlyph(1, 2, 75, 53);
     CheckGlyph(2, 0, 60, 53);
     CheckGlyph(3, 10, 45, 53);
 
     // The fraction is truncated and the decimal point uses a narrower advance.
-    g_GlyphCount = 0;
+    g_Log.draw_count = 0;
     number.decimals = 2;
     number.digits = 0;
     value = -12.375f;
     label.Draw(5, 7);
-    assert(g_GlyphCount == 6);
+    assert(g_Log.draw_count == 6);
     CheckGlyph(0, 7, 95, 60);
     CheckGlyph(1, 3, 80, 60);
     CheckGlyph(2, 12, 75.05f, 60);
@@ -582,14 +620,14 @@ static void TestNumbers() {
     CheckGlyph(4, 1, 45.05f, 60);
     CheckGlyph(5, 11, 30.05f, 60);
 
-    g_GlyphCount = 0;
+    g_Log.draw_count = 0;
     number.DrawInteger(0, 30, 20, 0, 0);
-    assert(g_GlyphCount == 1);
+    assert(g_Log.draw_count == 1);
     CheckGlyph(0, 0, 18, 20);
 
-    g_GlyphCount = 0;
+    g_Log.draw_count = 0;
     number.DrawInteger(-526, 30, 20, 2, 0);
-    assert(g_GlyphCount == 3);
+    assert(g_Log.draw_count == 3);
     CheckGlyph(0, 6, 18, 20);
     CheckGlyph(1, 2, 3, 20);
     CheckGlyph(2, 11, -12, 20);
@@ -621,7 +659,7 @@ static void TestDesignSprite() {
     assert(found == &element);
     design.Find(found, 18);
     assert(!found);
-    element.sprite.SetTexture(17, 0, 0, 20, 12);
+    element.sprite.SetTexture(g_Atlas, 0, 0, 20, 12);
     element.position.x = 10.5f;
     element.position.y = 15.5f;
     element.offset.y = 4;
@@ -643,6 +681,7 @@ static void TestDesignSprite() {
 int main() {
     TestLifecycle();
     AttachDevice();
+    AttachAtlas();
     TestFrame();
     TestBlendTransitions();
     TestDepthAndStencil();
@@ -651,7 +690,7 @@ int main() {
     TestFade();
     TestSprite();
     TestBasicSprite();
-    TestTileSetup();
+    TestTile();
     TestGage();
     TestDesign();
     TestNumbers();

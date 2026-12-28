@@ -1,4 +1,5 @@
 #include "fighters/character_object.h"
+#include "fighters/object_trail.h"
 
 #include "battle/character.h"
 

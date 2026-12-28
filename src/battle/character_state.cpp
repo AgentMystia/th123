@@ -546,8 +546,8 @@ void CharacterEx::UpdateState() {
                     }
                     if (sequence_time >= 300) {
                         RestartFall(*this);
-                        flag_574 = false;
-                        flag_577 = true;
+                        knocked_out = false;
+                        round_ready = true;
                         return;
                     }
                 }

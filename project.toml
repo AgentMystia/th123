@@ -13,6 +13,7 @@ framework = ["/fp:strict", "/fp:except-"]
 startup = ["/fp:strict", "/fp:except-"]
 core = ["/fp:strict", "/fp:except-"]
 graphics = ["/fp:strict", "/fp:except-"]
+texture = ["/fp:strict", "/fp:except-"]
 sound = ["/fp:strict", "/fp:except-"]
 
 [compiler.sp1]
@@ -80,6 +81,24 @@ include = [
     "number.obj", "core_ltcg.obj", "math.obj", "critical_section.obj",
 ]
 
+[tests.versus_rewards_test]
+modules = ["io", "game", "core", "battle", "graphics", "text"]
+include = [
+    "input/profile_lifetime.obj", "input/profile_setup.obj", "input/input_manager.obj",
+    "input/input_ltcg.obj", "input/playback.obj", "input/direct_input.obj",
+    "input/progress.obj", "input/progress_lifetime.obj", "input/reward_cards.obj",
+    "input/reward_draw.obj", "input/reward_roll.obj",
+    "game/mode.obj", "game/controls_state.obj", "game/match_versus.obj",
+    "io/file.obj", "io/profile.obj", "io/deck.obj", "io/csv_read.obj", "io/csv_parse.obj",
+    "io/io_ltcg.obj", "io/config_lifetime.obj", "io/game_config.obj", "io/system.obj", "io/version.obj",
+    "battle/cards.obj", "battle/card_reader.obj",
+    "core/core_ltcg.obj", "core/critical_section.obj", "core/character_name.obj", "core/math.obj",
+    "graphics/renderer.obj", "graphics/render_state.obj", "graphics/sprite.obj",
+    "graphics/basic_sprite.obj", "text/text_ltcg.obj",
+]
+fixture = "profile/profile1p.pf"
+fixture_sha256 = "1d8c72316caa31a928f4e33a9c7a650855bbbd45e8bc5683222c3a00a40da6e3"
+
 [tests.gamepad_test]
 include = ["direct_input.obj", "input_ltcg.obj"]
 
@@ -98,8 +117,19 @@ sources = ["csv_load.cpp"]
 partial = true
 
 [ltcg.input]
-sources = ["keyboard.cpp", "gamepad_setup.cpp", "font.cpp", "ime_lifetime.cpp"]
+sources = [
+    "keyboard.cpp", "gamepad_setup.cpp", "font.cpp", "ime_lifetime.cpp",
+    "direct_input_lifetime.cpp",
+]
 partial = true
+
+[ltcg.text]
+sources = ["glyph.cpp", "tags.cpp", "draw.cpp"]
+partial = true
+
+[tests.font_test]
+modules = ["input"]
+include = ["text_ltcg.obj", "input_ltcg.obj"]
 
 [ltcg.script]
 sources = ["script.cpp"]
@@ -131,6 +161,7 @@ include = [
     "background/update.obj", "background/stage_loader.obj", "background/workers.obj",
     "graphics/renderer.obj", "graphics/render_state.obj", "graphics/sprite.obj",
     "battle/environment.obj", "battle/camera.obj", "critical_section.obj", "math.obj", "core_ltcg.obj",
+    "battle/weather_lifetime.obj",
 ]
 
 [tests.sprite_effects_test]
@@ -148,10 +179,12 @@ include = [
     "battle/animation.obj", "battle/effect_sprite.obj",
     "graphics/renderer.obj", "graphics/render_state.obj", "graphics/sprite.obj",
     "core/critical_section.obj", "core/math.obj", "core/core_ltcg.obj",
+    "battle/weather_lifetime.obj",
 ]
 
 [tests.pipeline_test]
-modules = ["core"]
+modules = ["core", "texture"]
+exclude = ["texture/bitmap.obj"]
 
 [tests.playback_test]
 group = "character"
@@ -161,6 +194,7 @@ group = "character"
 
 [tests.collision_test]
 group = "character"
+include = ["battle/draw_collision.obj"]
 
 # Production objects needed to exercise the complete Character vtable.
 [test_groups]
@@ -177,7 +211,7 @@ character = [
     "battle/movement.obj", "battle/playback.obj", "battle/pose.obj", "battle/render.obj",
     "battle/round.obj", "battle/screen_fade.obj", "battle/spirit.obj", "battle/sprite_trail.obj",
     "battle/stage.obj", "battle/story.obj", "battle/system_cards.obj", "battle/timers.obj",
-    "battle/weather.obj",
+    "battle/weather.obj", "battle/weather_lifetime.obj",
 ]
 
 [tests.card_reader_test]
@@ -187,11 +221,20 @@ include = [
     "core/critical_section.obj",
 ]
 
+[tests.pattern_test]
+group = "character"
+modules = ["io"]
+include = [
+    "battle/pattern.obj", "battle/common_patterns.obj", "io/resource_lifetime.obj",
+    "io/file.obj", "io/ini.obj",
+]
+
 [tests.character_test]
 group = "character"
 modules = ["graphics", "game", "fighters"]
 include = [
     "battle/hud_update.obj", "game/mode.obj",
+    "battle/practice_reset.obj", "battle/weather_reset.obj",
     "battle/common_init.obj", "battle/common_update.obj", "fighters/spawn.obj",
     "battle/character_state.obj",
     "battle/combo.obj", "battle/hud_effects.obj", "battle/hud_lifetime.obj",
@@ -205,7 +248,7 @@ include = [
 ]
 
 [ltcg.graphics]
-sources = ["design_draw.cpp", "number_draw.cpp", "device_lifecycle.cpp", "texture.cpp"]
+sources = ["design_draw.cpp", "device_lifecycle.cpp", "texture.cpp"]
 partial = true
 
 [link.select_any]
@@ -238,8 +281,12 @@ partial = true
 "battle/camera.obj" = [
     "_fabsf",  # 0071a5d0
 ]
+"input/input_ltcg.obj" = [
+    "?clear@?$vector@IV?$allocator@I@std@@@std@@QAEXXZ",  # 0040e030
+]
 
 [ltcg.sound]
+shared_sources = ["io/resource_lifetime.cpp"]
 sources = [
     "manager.cpp", "direct_sound.cpp", "effects.cpp", "stream_buffer.cpp", "stream_source.cpp",
     "stream.cpp", "wave.cpp",
@@ -335,6 +382,10 @@ include = [
     "game/character_unlock.obj", "game/mode.obj",
 ]
 
+[tests.object_trail_test]
+group = "character"
+include = ["fighters/object_trail.obj"]
+
 [tests.object_pool_test]
 group = "character"
 include = [
@@ -428,6 +479,12 @@ include = [
 group = "character"
 modules = ["graphics", "script", "replay", "io"]
 include = [
+    "game/battle_lifetime.obj", "game/versus_input.obj", "game/battle_push.obj",
+    "game/versus_phase.obj", "game/versus_load.obj", "game/versus_results.obj",
+    "game/practice_shortcuts.obj", "game/battle_start.obj", "battle/character_setup.obj",
+    "battle/practice_reset.obj", "battle/weather_reset.obj",
+    "replay/load.obj", "replay/setup.obj", "replay/frame.obj", "replay/save.obj",
+    "io/version.obj", "io/system.obj",
     "script/script_ltcg.obj",
     "game/battle_frame.obj", "game/battle_draw.obj", "game/battle_contact.obj",
     "game/character_slots.obj", "game/dialogue_draw.obj",
@@ -441,12 +498,15 @@ include = [
 ]
 
 [ltcg.texture]
-sources = ["texture_size.cpp"]
+sources = ["tile_draw.cpp", "texture_size.cpp", "number_draw.cpp"]
 partial = true
 
 [tests.texture_test]
-modules = ["core"]
-include = ["texture/texture_ltcg.obj", "core/critical_section.obj"]
+modules = ["core", "graphics"]
+include = [
+    "texture/texture_ltcg.obj", "graphics/render_state.obj",
+    "core/critical_section.obj", "core/math.obj", "core/core_ltcg.obj",
+]
 
 [tests.bitmap_test]
 include = ["texture/bitmap.obj"]

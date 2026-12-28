@@ -51,7 +51,9 @@ def compiler_source(source: Path, destination: Path) -> Path:
 
 
 def input_hash(sources: list[Path], version: str, options: list[str]) -> str:
-    items = [version, options, CONFIG["compiler"][version]]
+    # LTCG inlining can change when two translation units trade places.
+    # Only the transitive dependencies below are an unordered set.
+    items = [version, options, CONFIG["compiler"][version], [str(path) for path in sources]]
     inputs = {path for source in sources for path in dependencies(source)}
     inputs.update([Path(__file__), DEV / "msvc-in-container.sh"])
     for path in sorted(inputs):

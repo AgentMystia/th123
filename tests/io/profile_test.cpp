@@ -1,5 +1,4 @@
 #include "input/profile.h"
-#include "input/direct_input.h"
 #include "core/character_name.h"
 #include "../support/profile_graphics.h"
 #include "io/text_resource.h"
@@ -9,9 +8,6 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
-
-// The name sprite and control state exist even when no game window is open.
-DirectInput g_DirectInput;
 
 // Exercise the real CSV parser, including the final line terminator.
 static int loads;

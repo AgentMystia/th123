@@ -29,6 +29,12 @@ void CRenderer::Draw(D3DPRIMITIVETYPE type, unsigned int count, const void* vert
     Submit(type, count, vertices, stride, fvf);
 }
 
+void CRenderer::Draw(TextureHandle texture, D3DPRIMITIVETYPE type, unsigned int count,
+                     const void* vertices, unsigned int stride, DWORD fvf) {
+    g_TextureManager.Bind(texture);
+    Submit(type, count, vertices, stride, fvf);
+}
+
 struct ColorVertex {
     enum { kFVF = D3DFVF_XYZRHW | D3DFVF_DIFFUSE };
 

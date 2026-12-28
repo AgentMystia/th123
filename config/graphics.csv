@@ -94,8 +94,8 @@ address,size,kind,symbol
 0040b1f0,60,function,?Draw@CDesignSprite@@UAEXXZ
 0040b230,68,function,?Draw@CDesignGage@@UAEXMM@Z
 0040b230,68,function,?Draw@CDesignSprite@@UAEXMM@Z
-0040b280,55,public,?Draw@CDesignNumber@@UAEXXZ
-0040b2c0,63,public,?Draw@CDesignNumber@@UAEXMM@Z
+0040b280,,reference,?Draw@CDesignNumber@@UAEXXZ
+0040b2c0,,reference,?Draw@CDesignNumber@@UAEXMM@Z
 0040b300,11,function,?SetColors@CDesignGage@@UAEXPBK@Z
 0040b300,11,function,?SetColors@CDesignNumber@@UAEXPBK@Z
 0040b300,11,function,?SetColors@CDesignSprite@@UAEXPBK@Z
@@ -119,9 +119,6 @@ address,size,kind,symbol
 0040cec0,121,public,?Find@CDesignBase@@QAEXAAPAVCDesignObjectBase@@H@Z
 0040d010,105,public_library,?find@?$_Tree@V?$_Tmap_traits@IPAVCDesignObjectBase@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIPAVCDesignObjectBase@@@std@@@3@$0A@@std@@@std@@QAE?AViterator@12@ABI@Z
 0040df90,,public_reference,??A?$vector@IV?$allocator@I@std@@@std@@QAEAAII@Z
-004148e0,95,function,?Draw@CNumber@@AAEXMM@Z
-00414940,312,public,?DrawInteger@CNumber@@QAEXHMMHD@Z
-00414a80,581,function,?DrawFloat@CNumber@@AAEXMMMHHD@Z
 00415100,281,public,?Reset@GraphicsDevice@@SA_NXZ
 00415220,286,public,?ToggleFullscreen@GraphicsDevice@@SAXXZ
 00415340,82,public,?Shutdown@GraphicsDevice@@SAXXZ
@@ -170,7 +167,6 @@ address,size,kind,symbol
 0081ff70,,reference,__invalid_parameter_noinfo
 0081ff80,,reference,__CxxThrowException@8
 00820230,,reference,__ftol2_sse
-008214d0,,reference,_fmod
 0084cb48,,reference,__ehhandler$?erase@?$_Tree@V?$_Tmap_traits@IPAVCDesignObjectBase@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIPAVCDesignObjectBase@@@std@@@3@$0A@@std@@@std@@QAE?AViterator@12@V312@@Z
 0084ce1e,,reference,__ehhandler$??0CDesignBase@@QAE@XZ
 0084ce5e,,reference,__ehhandler$??1CDesignBase@@UAE@XZ
@@ -191,7 +187,6 @@ address,size,kind,symbol
 0087109c,,reference,??_7CGage@@6B@
 00871334,,reference,??_7CBaseEffect@@6B@
 00871554,4,literal,__real@4f800000
-00871558,4,literal,__real@3ea8f5c3
 0087fbc4,,reference,__TI3?AVout_of_range@std@@
 0087fc00,,reference,__TI3?AVlength_error@std@@
 008943b8,,reference,___security_cookie

@@ -1,5 +1,4 @@
 #include "input/file_list.h"
-#include "input/direct_input.h"
 #include "input/font.h"
 #include "io/game_config.h"
 #include "io/profiles.h"
@@ -9,7 +8,6 @@
 #include <windows.h>
 
 CTextureManager g_TextureManager;
-DirectInput g_DirectInput;
 static unsigned released;
 static unsigned default_calls;
 static unsigned created;

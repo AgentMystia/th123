@@ -2,16 +2,15 @@
 
 #include "battle/player_info.h"
 #include "core/character_id.h"
+#include "fighters/object_trail.h"
 #include "fighters/patchouli.h"
 #include "fighters/sanae.h"
 #include "fighters/suwako.h"
 #include "fighters/utsuho.h"
 #include "fighters/youmu.h"
-#include "input/direct_input.h"
+#include "../support/direct_input_stub.h"
 
 #include <stdio.h>
-
-DirectInput g_DirectInput;
 
 // Keep each real constructor, object pool, round reset and animation dispatch.
 // No input or action script should run while we observe the first frame.
@@ -34,7 +33,7 @@ ROUND_FIXTURE(Youmu, YoumuObject)
 #undef ROUND_FIXTURE
 
 void Utsuho::Draw() { assert(false); }
-void CharacterObject::DrawCollision() { assert(false); }
+void AttackObject::DrawCollision() { assert(false); }
 ObjectTrail::~ObjectTrail() { assert(false); }
 void ObjectTrail::Advance() { assert(false); }
 void ObjectTrail::Draw() { assert(false); }

@@ -235,7 +235,7 @@ __forceinline void Down(CharacterEx& player) {
     }
     if (player.Advance()) {
         player.SetAction(98);
-        if (player.flag_574 || player.skip_wakeup) {
+        if (player.knocked_out || player.skip_wakeup) {
             player.SetAction(99);
         }
     }
@@ -293,8 +293,8 @@ __forceinline void EndKnockdown(CharacterEx& player) {
                 player.flag_868 = false;
             }
             player.SetAction(199);
-            player.flag_574 = false;
-            player.flag_577 = true;
+            player.knocked_out = false;
+            player.round_ready = true;
         }
         player.skip_wakeup = false;
     }

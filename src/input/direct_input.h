@@ -22,6 +22,8 @@ TH123_SIZE(KeyboardState, 0x100);
 // Raw state from DirectInput 8. Gamepad pointers last until the pad array is resized.
 class DirectInput {
 public:
+    DirectInput();
+    ~DirectInput();
     bool KeyDown(unsigned char key) const;
     const DIJOYSTATE* Gamepad(int device) const;
     unsigned ButtonCount(int device) const;

@@ -37,6 +37,7 @@ address,size,kind,symbol
 0045d4b0,30,compiler,??_G?$CHandleManagerEx@VSystemEffectObject@@@@UAEPAXI@Z
 00460900,,reference,?Update@CScenarioData@@UAECXZ
 00468b40,8,compiler,??1HandCard@@QAE@XZ
+00475790,,reference,?Reset@CBattleManagerBase@@UAEXXZ
 0047e4b0,,reference,??_GEffectObject@@UAEPAXI@Z
 0047e4b0,,reference,??_GInfoEffectObject@@UAEPAXI@Z
 0047e4b0,,reference,??_GWeatherEffectObject@@UAEPAXI@Z

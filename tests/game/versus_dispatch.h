@@ -4,12 +4,14 @@
 #include "input/controls.h"
 #include "input/menu_battle.h"
 #include "input/menu_practice.h"
+#include "input/menu_result.h"
 #include "replay/replay.h"
 
 namespace {
 
 bool visible;
 bool escape;
+bool pressed[256];
 CInputManagerCluster controls;
 int menu_type;
 CBattleManagerBase* paused_battle;
@@ -96,8 +98,11 @@ void TestDispatch() {
 int g_RequestedMenu;
 bool HasVisibleMenu() { return visible; }
 bool KeyPressed(unsigned char key, bool shift, bool alt, bool control) {
-    assert(key == DIK_ESCAPE && !shift && !alt && !control);
-    return escape;
+    assert(!shift && !alt && !control);
+    return key == DIK_ESCAPE ? escape : pressed[key];
+}
+void SetKeyHeld(unsigned char key, unsigned char frames) {
+    pressed[key] = frames != 0;
 }
 CInputManagerCluster* MenuInput() { return &controls; }
 void OpenMenu(Menu* menu) { assert(menu); delete menu; }
@@ -118,3 +123,10 @@ CMenuBattle::CMenuBattle(CBattleManagerBase* battle) {
 CMenuBattle::~CMenuBattle() {}
 bool CMenuBattle::Update() { assert(false); return false; }
 void CMenuBattle::Draw() { assert(false); }
+CMenuEnd::CMenuEnd(CBattleManagerBase* battle) {
+    paused_battle = battle;
+    menu_type = 3;
+}
+CMenuEnd::~CMenuEnd() {}
+bool CMenuEnd::Update() { assert(false); return false; }
+void CMenuEnd::Draw() { assert(false); }

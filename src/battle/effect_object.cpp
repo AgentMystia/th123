@@ -1,15 +1,7 @@
 #include "battle/effect_object.h"
 #include "battle/attack_object.h"
 
-#include "battle/frame_style.h"
-
-FrameData::~FrameData() {
-    if (style) {
-        delete style;
-    }
-}
-
-CharacterFrameData::~CharacterFrameData() {
+CharacterFrameData::~CharacterFrameData() throw() {
     for (unsigned int i = 0; i < hit_edges.size(); ++i) {
         if (hit_edges[i]) {
             delete hit_edges[i];

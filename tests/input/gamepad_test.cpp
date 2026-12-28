@@ -2,13 +2,19 @@
 #include <assert.h>
 #include <string.h>
 
-DirectInput g_DirectInput;
+// The test owns every COM object. No real device or window is required.
+static int shutdown_step;
 
-// No real device or window is required. The test owns both COM objects for the whole run.
 struct InputSystem : IDirectInput8A {
     STDMETHOD(QueryInterface)(REFIID, void**) { return E_NOINTERFACE; }
     STDMETHOD_(ULONG, AddRef)() { return 1; }
-    STDMETHOD_(ULONG, Release)() { return 1; }
+    STDMETHOD_(ULONG, Release)() {
+        assert(++shutdown_step == 9);
+        assert(!g_DirectInput.mouse && !g_DirectInput.keyboard);
+        assert(g_DirectInput.pads.empty() && g_DirectInput.pad_states.empty());
+        assert(g_DirectInput.button_counts.empty());
+        return 0;
+    }
     STDMETHOD(CreateDevice)(REFGUID, IDirectInputDevice8A**, IUnknown*) { return E_NOTIMPL; }
     STDMETHOD(EnumDevices)(DWORD, LPDIENUMDEVICESCALLBACKA, void*, DWORD) { return E_NOTIMPL; }
     STDMETHOD(GetDeviceStatus)(REFGUID) { return E_NOTIMPL; }
@@ -73,16 +79,23 @@ struct Pad : IDirectInputDevice8A {
     int retries;
     int reads;
     int ranges;
+    int unacquire_step;
     DIJOYSTATE state;
     DIPROPRANGE range;
 
     STDMETHOD(QueryInterface)(REFIID, void**) { return E_NOINTERFACE; }
     STDMETHOD_(ULONG, AddRef)() { return 1; }
-    STDMETHOD_(ULONG, Release)() { return 1; }
+    STDMETHOD_(ULONG, Release)() {
+        assert(++shutdown_step == unacquire_step + 1);
+        return 0;
+    }
     STDMETHOD(GetCapabilities)(LPDIDEVCAPS) { return E_NOTIMPL; }
     STDMETHOD(EnumObjects)(LPDIENUMDEVICEOBJECTSCALLBACKA, void*, DWORD) { return E_NOTIMPL; }
     STDMETHOD(GetProperty)(REFGUID, LPDIPROPHEADER) { return E_NOTIMPL; }
-    STDMETHOD(Unacquire)() { return E_NOTIMPL; }
+    STDMETHOD(Unacquire)() {
+        assert(++shutdown_step == unacquire_step);
+        return S_OK;
+    }
     STDMETHOD(GetDeviceData)(DWORD, LPDIDEVICEOBJECTDATA, DWORD*, DWORD) { return E_NOTIMPL; }
     STDMETHOD(SetDataFormat)(LPCDIDATAFORMAT) { return E_NOTIMPL; }
     STDMETHOD(SetEventNotification)(HANDLE) { return E_NOTIMPL; }
@@ -113,6 +126,9 @@ struct Pad : IDirectInputDevice8A {
 };
 
 int main() {
+    assert(!g_DirectInput.input && !g_DirectInput.keyboard && !g_DirectInput.mouse);
+    assert(g_DirectInput.pads.empty() && g_DirectInput.pad_states.empty());
+    assert(g_DirectInput.button_counts.empty());
     InputSystem system;
     Pad first;
     Pad second;
@@ -155,5 +171,21 @@ int main() {
     assert(second.range.lMin == -1000 && second.range.lMax == 1000);
     second.range_result = DIERR_UNSUPPORTED;
     assert(SetGamepadRange(&axis, NULL) == DIENUM_STOP);
+
+    Pad mouse;
+    Pad keyboard;
+    mouse.unacquire_step = 1;
+    keyboard.unacquire_step = 3;
+    first.unacquire_step = 5;
+    second.unacquire_step = 7;
+    g_DirectInput.mouse = &mouse;
+    g_DirectInput.keyboard = &keyboard;
+    g_DirectInput.button_counts.resize(3);
+    ShutdownDirectInput();
+    assert(!g_DirectInput.input && shutdown_step == 9);
+    assert(g_DirectInput.pad_count == 3);
+    // The exit handler repeats shutdown, even after explicit application cleanup.
+    ShutdownDirectInput();
+    assert(shutdown_step == 9);
     return 0;
 }

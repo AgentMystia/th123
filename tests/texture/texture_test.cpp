@@ -1,11 +1,10 @@
 // Inspect the level-zero request and the lifetime of its temporary surface.
 #define CINTERFACE
 #include "graphics/texture.h"
-#include "../graphics/test_device.h"
+#include "../graphics/device_log.h"
 
 #include <assert.h>
 #include <stdexcept>
-
 
 static IDirect3DTexture9 image;
 static IDirect3DSurface9 surface;
@@ -64,7 +63,7 @@ int main() {
     texture_api.GetSurfaceLevel = GetSurface;
     image.lpVtbl = &texture_api;
 
-    CTextureManager textures;
+    CTextureManager& textures = g_TextureManager;
     unsigned int width = 0, height = 0;
     textures.GetSize(0, &width, &height);
     assert(width == 256 && height == 256 && !queries);

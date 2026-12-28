@@ -325,7 +325,7 @@ static void TestWeatherLayers() {
 
 int main() {
     WeatherManager manager;
-    g_WeatherManager = &manager;
+    assert(g_WeatherManager == &manager);
     assert(g_StageWeather == 21 && !g_StageWeatherFrame);
     CreateStageEffect(132, 18.25f, -370.5f, -1, 2);
     assert(g_SpawnCount == 1 && g_LastSpawn.id == 132);

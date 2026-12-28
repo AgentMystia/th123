@@ -67,9 +67,12 @@ public:
               unsigned int stride, DWORD fvf);
 
     void Draw(TextureHandle texture, D3DPRIMITIVETYPE type, unsigned int count,
-              const void* vertices, unsigned int stride, DWORD fvf) {
+              const void* vertices, unsigned int stride, DWORD fvf);
+
+    template<class Vertex>
+    __forceinline void DrawQuad(TextureHandle texture, const Vertex (&vertices)[4], DWORD fvf) {
         g_TextureManager.Bind(texture);
-        Submit(type, count, vertices, stride, fvf);
+        Submit(D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(Vertex), fvf);
     }
 
     void DrawLine(float x1, float y1, float x2, float y2, D3DCOLOR color);
@@ -96,8 +99,9 @@ public:
 
 private:
     friend class CSprite;
+    friend class CTile;
 
-    // Basic sprites bind their own texture before submitting the quad.
+    // Basic sprites and tiles bind their own texture before submitting the quad.
     void Submit(D3DPRIMITIVETYPE type, unsigned int count, const void* vertices,
                 unsigned int stride, DWORD fvf) {
         IDirect3DDevice9_SetFVF(device, fvf);

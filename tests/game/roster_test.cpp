@@ -7,14 +7,13 @@
 #include "game/scene_tasks.h"
 #include "game/state.h"
 #include "game/story_manager.h"
-#include "input/direct_input.h"
+#include "../support/direct_input_stub.h"
 #include "input/progress.h"
 #include "../support/empty_scenario.h"
 #include "../support/empty_design.h"
 
 #include <string>
 
-DirectInput g_DirectInput;
 CBattleManagerBase* g_BattleManager;
 
 namespace {

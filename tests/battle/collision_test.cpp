@@ -1,4 +1,6 @@
+#define TH123_TEST_COLLISION_RENDER
 #include "object_support.h"
+#include "draw_checks.h"
 
 namespace {
 
@@ -165,5 +167,7 @@ int main() {
     TestAttackObjectLifetime();
     TestGeometry();
     TestCollisionSnapshot();
+    TestOverlay();
+    TestRecoveryBar();
     return 0;
 }

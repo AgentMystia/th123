@@ -22,7 +22,6 @@
 
 #include "../graphics/device_log.h"
 
-DirectInput g_DirectInput;
 signed char g_PlayerDevices[2] = { kNoDevice, kNoDevice };
 CInputManager* g_PlayerInputs[2] = {};
 

@@ -28,7 +28,7 @@ int CBattleManager::UpdateIntro() {
 }
 
 int CBattleManager::UpdateRoundStart() {
-    HandlePause();
+    UpdateInputs();
     ClearAttackInputs();
     UpdateCharacters();
     ResolvePush();
@@ -40,7 +40,7 @@ int CBattleManager::UpdateRoundStart() {
 }
 
 int CBattleManager::UpdateFight() {
-    HandlePause();
+    UpdateInputs();
     UpdateCharacters();
     ResolveAttacks();
     ResolvePush();
@@ -54,24 +54,24 @@ int CBattleManager::UpdateRoundEnd() {
     // Slow the character simulation after a knockout. HUD and camera
     // still receive one update on every frame.
     if (phase_frame > 120 || !(phase_frame & 3)) {
-        HandlePause();
+        UpdateInputs();
         if (phase_frame > 120)
             ClearAttackInputs();
         UpdateCharacters();
-        if (!players[0]->flag_577 || !players[1]->flag_577)
+        if (!players[0]->round_ready || !players[1]->round_ready)
             ResolveAttacks();
         ResolvePush();
         AdvanceCharacters();
     }
     FinishFrame();
-    if (players[0]->flag_577 && players[1]->flag_577)
+    if (players[0]->round_ready && players[1]->round_ready)
         SetPhase(kRoundStart);
     return 0;
 }
 
 int CBattleManager::UpdateMatchEnd() {
     if (phase_frame > 180 || !(phase_frame & 3)) {
-        HandlePause();
+        UpdateInputs();
         if (phase_frame >= 180)
             ClearInputs();
         UpdateCharacters();
@@ -89,7 +89,7 @@ int CBattleManager::UpdateMatchEnd() {
 }
 
 int CBattleManager::UpdateResults() {
-    HandlePause();
+    UpdateInputs();
     ClearInputs();
     if (g_InfoManager->slide_time < 30)
         ++g_InfoManager->slide_time;

@@ -14,6 +14,11 @@ struct SkyLayer {
 
 class WeatherManager {
 public:
+    WeatherManager();
+    ~WeatherManager();
+
+    void Reset();
+
     // Every stage supplies one signed sky index for each weather.
     // A negative entry removes the current sky.
     void ChangeStage(char stage);

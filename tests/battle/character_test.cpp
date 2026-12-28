@@ -4,6 +4,10 @@
 
 #include "battle/player_info.h"
 #include "core/character_name.h"
+#include "effects/stage_weather.h"
+
+int g_StageWeather;
+unsigned int g_StageWeatherFrame;
 
 namespace {
 
@@ -710,13 +714,58 @@ void TestLedgeAndDirection() {
     assert(!fighter.IsLanding());
 }
 
+void TestPracticeReset() {
+    PracticeSettings practice;
+    practice.recording.push_back(0x13);
+    practice.recording_mode = PracticeSettings::kPlayback;
+    practice.recording_frame = 167;
+    practice.health = practice.freeze_weather = practice.guard = 1;
+    practice.unknown_48 = practice.unknown_4a = 7;
+    practice.unknown_49 = 8;
+    practice.unknown_4b = 9;
+    practice.Reset();
+    assert(practice.unknown_00 == 1);
+    assert(!practice.health && !practice.freeze_weather && !practice.guard);
+    assert(!practice.weather && practice.spirit_level == 5);
+    assert(practice.stance == PracticeSettings::kNeutral);
+    assert(practice.position == PracticeSettings::kKeepPosition);
+    assert(practice.guard_style == PracticeSettings::kOff);
+    assert(practice.counter_hit == 1 && practice.air_recovery == PracticeSettings::kNoRecovery);
+    assert(!practice.unknown_48 && !practice.unknown_4a);
+    assert(practice.unknown_49 == 8 && practice.unknown_4b == 9);
+    assert(practice.recording_mode == PracticeSettings::kIdle && !practice.recording_frame);
+    assert(practice.recording.size() == 1 && practice.recording[0] == 0x13);
+}
+
+void TestWeatherReset() {
+    WeatherManager weather;
+    assert(g_WeatherManager == &weather);
+    g_StageId = 5;
+    g_StageWeather = 7;
+    g_StageWeatherFrame = 140;
+    weather.weather = 4;
+    weather.current_sky = -1;
+    weather.strength = 0;
+    weather.tint.x = weather.tint.y = weather.tint.z = 8;
+    weather.skies[g_StageId].resize(Character::kNoWeather + 1, -1);
+    weather.layers.resize(2);
+    weather.Reset();
+    assert(weather.weather == Character::kNoWeather && g_StageWeather == Character::kNoWeather);
+    assert(!g_StageWeatherFrame && weather.strength == 1);
+    assert(!weather.tint.x && !weather.tint.y && !weather.tint.z);
+    // Reset forces the stage sky to be selected even when it was already hidden.
+    assert(weather.current_sky == -1 && weather.layers.size() == 1);
+    assert(!weather.layers.front().sprite && weather.layers.front().alpha == 255);
+    g_WeatherManager = 0;
+}
+
 void TestStageAndWeather() {
     BackgroundManager background;
     WeatherManager weather;
     Gauge hud;
     Fighter fighter;
     g_BackgroundManager = &background;
-    g_WeatherManager = &weather;
+    assert(g_WeatherManager == &weather);
     g_InfoManager = &hud;
 
     weather.current_sky = -1;
@@ -1283,6 +1332,8 @@ int main() {
     TestSkillInput();
     TestEscape();
     TestLedgeAndDirection();
+    TestPracticeReset();
+    TestWeatherReset();
     TestStageAndWeather();
     TestScreenFade();
     TestSystemCards();

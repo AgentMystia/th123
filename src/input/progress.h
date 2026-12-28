@@ -33,6 +33,8 @@ struct GameProgress {
     void MarkTrackHeard(const char* path);
     void UnlockStage(int stage);
     bool HasStage(int stage);
+    void ResetDefaults();
+    void ReadLinkedProgress();
     void RefreshUnlocks();
     void CompleteStory(int character, int difficulty);
     void ClearRewards();

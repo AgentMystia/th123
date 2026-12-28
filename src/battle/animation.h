@@ -2,10 +2,10 @@
 
 #include "battle/effect_sprite.h"
 #include "battle/environment.h"
+#include "battle/frame_style.h"
 
 #include <vector>
 
-struct FrameStyle;
 class EffectObjectBase;
 
 class FrameData {
@@ -13,7 +13,10 @@ public:
     enum Type { kDoubleSize, kActualSize, kStyled };
 
     FrameData();
-    virtual ~FrameData();
+    virtual ~FrameData() {
+        if (style)
+            delete style;
+    }
 
     short origin_x;
     short origin_y;

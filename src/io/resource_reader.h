@@ -6,8 +6,8 @@
 // provider. Consumers only use the reader's virtual file operations.
 class ResourceReader {
 public:
-    ResourceReader() : reader(0) {}
-    ~ResourceReader() { delete reader; }
+    ResourceReader();
+    ~ResourceReader();
 
     bool Open(const char* path);
     CFileReader* reader;

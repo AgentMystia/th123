@@ -32,13 +32,34 @@ public:
         kRequireDirection = 0x00080000
     };
 
+    // The vector loader copies an empty frame into each slot before assigning
+    // the owning pointers. A populated frame cannot be shared by copying it.
     CharacterFrameData();
-    virtual ~CharacterFrameData();
+    virtual ~CharacterFrameData() throw();
 
     short damage;
     short rate;
     short chip_damage;
-    unsigned char unknown_22[0x2a];
+    short spirit_damage;
+    short recovery_delay;
+    // Applied to the defender's counter at +0x4bc by the hit resolver.
+    short unknown_26;
+    short limit;
+    short attacker_hit_stop;
+    short defender_hit_stop;
+    short attacker_block_stop;
+    short defender_block_stop;
+    short hit_card_gain;
+    short block_card_gain;
+    // A zero selects the regular reaction for this level and stance.
+    unsigned short air_hit_action;
+    unsigned short ground_hit_action;
+    float knockback_x;
+    float knockback_y;
+    short hit_sound;
+    short hit_effect;
+    char hit_level;
+    unsigned char combo_flags;
     unsigned int frame_flags;
     unsigned int attack_flags;
     Box* pushbox;
@@ -49,15 +70,23 @@ public:
     // Frame-local attachment point. Mirror X with the facing direction.
     int anchor_x;
     int anchor_y;
-    unsigned char unknown_90[8];
+    int unknown_90;
+    int unknown_94;
     // Secondary effect origin for the common activation animation.
     int effect_x;
     int effect_y;
-    unsigned char unknown_a0[8];
+    short unknown_a0[3];
 };
 
 TH123_SIZE(CharacterFrameData, 0xa8);
 TH123_OFFSET(CharacterFrameData, damage, 0x1c);
+TH123_OFFSET(CharacterFrameData, spirit_damage, 0x22);
+TH123_OFFSET(CharacterFrameData, attacker_hit_stop, 0x2a);
+TH123_OFFSET(CharacterFrameData, air_hit_action, 0x36);
+TH123_OFFSET(CharacterFrameData, knockback_x, 0x3c);
+TH123_OFFSET(CharacterFrameData, hit_sound, 0x44);
+TH123_OFFSET(CharacterFrameData, hit_level, 0x48);
+TH123_OFFSET(CharacterFrameData, combo_flags, 0x49);
 TH123_OFFSET(CharacterFrameData, frame_flags, 0x4c);
 TH123_OFFSET(CharacterFrameData, attack_flags, 0x50);
 TH123_OFFSET(CharacterFrameData, pushbox, 0x54);
@@ -68,10 +97,19 @@ TH123_OFFSET(CharacterFrameData, anchor_x, 0x88);
 TH123_OFFSET(CharacterFrameData, anchor_y, 0x8c);
 TH123_OFFSET(CharacterFrameData, effect_x, 0x98);
 TH123_OFFSET(CharacterFrameData, effect_y, 0x9c);
+TH123_OFFSET(CharacterFrameData, unknown_a0, 0xa0);
 
 // Character patterns carry two extra fields and have no virtual destructor.
 class CharacterPatternData {
 public:
+    // The pattern loader supplies looping and sequence links after construction.
+    CharacterPatternData() {
+        frames.clear();
+        action_lock = 0;
+        move_lock = 0;
+    }
+
+    CharacterPatternData(const CharacterPatternData& other);
     ~CharacterPatternData();
 
     std::vector<CharacterFrameData> frames;
@@ -87,6 +125,8 @@ TH123_OFFSET(CharacterPatternData, frames, 0);
 TH123_OFFSET(CharacterPatternData, action_lock, 0x10);
 TH123_OFFSET(CharacterPatternData, move_lock, 0x12);
 TH123_OFFSET(CharacterPatternData, loop, 0x14);
+TH123_OFFSET(CharacterPatternData, previous, 0x18);
+TH123_OFFSET(CharacterPatternData, next, 0x1c);
 
 class Character;
 
@@ -110,6 +150,8 @@ public:
     // Snapshot this tick's state, then place the boxes. Including any extra box,
     // both sets must fit within CollisionSnapshot::kMaxBoxes.
     void UpdateCollision();
+    // Overlay the saved world-space collision boxes using the current camera.
+    void DrawCollision();
     void LoadFrame();
     void PlayCharacterSound(unsigned int id);
 

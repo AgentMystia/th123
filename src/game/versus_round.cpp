@@ -7,12 +7,12 @@
 
 void CBattleManager::KnockOut(Character* player) {
     if (GameMode() != kPracticeMode)
-        player->flag_574 = true;
+        player->knocked_out = true;
 }
 
 void CBattleManager::ScoreRound() {
-    if (players[0]->flag_574) {
-        if (players[1]->flag_574) {
+    if (players[0]->knocked_out) {
+        if (players[1]->knocked_out) {
             ++players[0]->round_score;
             ++players[1]->round_score;
             round_index = 2;
@@ -38,7 +38,7 @@ void CBattleManager::ScoreRound() {
                 SetPhase(kRoundEnd);
             }
         }
-    } else if (players[1]->flag_574) {
+    } else if (players[1]->knocked_out) {
         ++players[0]->round_score;
         if (players[0]->round_score == 2) {
             players[1]->hold_down = true;

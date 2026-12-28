@@ -110,10 +110,10 @@ void Character::ResetRound() {
     collision = 0;
     SetAction(kIdle);
 
-    unknown_575 = 0;
-    flag_574 = false;
+    knockout_snapshot = 0;
+    knocked_out = false;
     hold_down = false;
-    flag_577 = false;
+    round_ready = false;
     round_score = 0;
     ignore_guard_direction = false;
     movement_commands = 0;

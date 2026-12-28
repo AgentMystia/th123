@@ -18,6 +18,10 @@ static int weather_tiles;
 static ResultList* drawing_results;
 static int result_rows;
 
+// The profile fixture supplies the tile boundary for all synthetic layouts.
+void CDesignNumber::Draw() { assert(false); }
+void CDesignNumber::Draw(float, float) { assert(false); }
+
 void CTile::Draw(float x, float y, int column, int row) {
     if (drawing_versus) {
         assert(this == &drawing_versus->deck_icons && row == 0);

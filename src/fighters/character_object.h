@@ -3,13 +3,7 @@
 #include "battle/attack_object.h"
 #include "battle/effect_object.h"
 
-// The strip updates after its owner and renders before the sprite.
-class ObjectTrail {
-public:
-    ~ObjectTrail();
-    void Advance();
-    void Draw();
-};
+class ObjectTrail;
 
 class CharacterObject : public CObjectBase, public AttackObject {
 public:
@@ -19,7 +13,6 @@ public:
     // While time is stopped this object may still run if the action allows it.
     void Tick();
     void DrawLayer(char layer);
-    void DrawCollision();
     void ReplaceOpponent(Character* previous, Character* next);
 
     ObjectTrail* trail;

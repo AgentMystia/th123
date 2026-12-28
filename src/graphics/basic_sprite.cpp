@@ -3,7 +3,7 @@
 #include "graphics/tile.h"
 #include "graphics/renderer.h"
 #include "graphics/texture_binding.h"
-#include "core/math.h"
+#include "graphics/quad.h"
 
 void CSprite::SetTexture(TextureHandle handle, int x, int y, int w, int h) {
     SetTexture(handle, x, y, w, h, 0, 0);
@@ -43,34 +43,7 @@ void CSprite::Draw(float left, float top, float right, float bottom) {
     vertices[2].y = bottom - 0.5f;
     vertices[3].x = right - 0.5f;
     vertices[3].y = bottom - 0.5f;
-    g_Renderer.Draw(texture, D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(SpriteVertex),
-                    D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
-}
-
-template<class Quad>
-static __forceinline void PlaceQuad(Quad& quad, float x, float y) {
-    quad.vertices[0].x = x - quad.transform.origin.x * quad.transform.scale.x - 0.5f;
-    quad.vertices[0].y = y - quad.transform.origin.y * quad.transform.scale.y - 0.5f;
-    quad.vertices[1].x = quad.vertices[0].x + quad.width * quad.transform.scale.x;
-    quad.vertices[1].y = quad.vertices[0].y;
-    quad.vertices[2].x = quad.vertices[0].x;
-    quad.vertices[2].y = quad.vertices[0].y + quad.height * quad.transform.scale.y;
-    quad.vertices[3].x = quad.vertices[1].x;
-    quad.vertices[3].y = quad.vertices[2].y;
-}
-
-template<class Quad>
-static __forceinline void RotateQuad(Quad& quad, float x, float y) {
-    if (quad.transform.rotation != 0) {
-        float c = Cos(quad.transform.rotation);
-        float s = Sin(quad.transform.rotation);
-        for (int i = 0; i < 4; ++i) {
-            float px = quad.vertices[i].x;
-            float py = quad.vertices[i].y;
-            quad.vertices[i].x = x + (px - x) * c - (py - y) * s;
-            quad.vertices[i].y = y + (px - x) * s + (py - y) * c;
-        }
-    }
+    g_Renderer.DrawQuad(texture, vertices, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
 }
 
 __forceinline void CSprite::DrawAt(float x, float y, unsigned long format) {
@@ -178,8 +151,7 @@ void CGage::Draw(float x, float y) {
     }
 
     RotateQuad(*this, x, y);
-    g_Renderer.Draw(texture, D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(SpriteVertex),
-                    D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
+    g_Renderer.DrawQuad(texture, vertices, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
 }
 
 // This slot shares the base screen-space sprite path, including its vertex format.

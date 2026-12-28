@@ -183,7 +183,7 @@ __forceinline void CSpriteEx::DrawWithFormat(unsigned long format) {
         vertices[i].z = transformed[i].z + 0.5f;
     }
     vertices[0].rhw = vertices[1].rhw = vertices[2].rhw = vertices[3].rhw = 1;
-    g_Renderer.Draw(texture, D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(SpriteVertex), format);
+    g_Renderer.DrawQuad(texture, vertices, format);
 }
 
 void CSpriteEx::Draw() {

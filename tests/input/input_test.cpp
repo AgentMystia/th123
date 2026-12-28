@@ -8,7 +8,6 @@
 #include <string.h>
 
 // Supply the states that the platform and game setup normally populate.
-DirectInput g_DirectInput;
 ScreenFade g_ScreenFade;
 signed char g_PlayerDevices[2] = { kNoDevice, kNoDevice };
 CInputManager* g_PlayerInputs[2] = {};

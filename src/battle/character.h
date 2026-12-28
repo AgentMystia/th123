@@ -263,10 +263,11 @@ public:
     bool clamp_horizontal;
     bool clamp_vertical;
     char round_score; // Wins in versus mode, remaining lives in story mode.
-    bool flag_574;
-    unsigned char unknown_575;
+    bool knocked_out;
+    // Copied from knocked_out before contacts. The writer of value 2 is unknown.
+    unsigned char knockout_snapshot;
     bool hold_down;
-    bool flag_577;
+    bool round_ready;
     bool ignore_guard_direction;
     BattleDeck deck;
     short card_gauge;
@@ -332,6 +333,9 @@ TH123_OFFSET(Character, attack_scale, 0x530);
 TH123_OFFSET(Character, movement_scale, 0x564);
 TH123_OFFSET(Character, hide_cards, 0x570);
 TH123_OFFSET(Character, round_score, 0x573);
+TH123_OFFSET(Character, knocked_out, 0x574);
+TH123_OFFSET(Character, knockout_snapshot, 0x575);
+TH123_OFFSET(Character, round_ready, 0x577);
 TH123_OFFSET(Character, ignore_guard_direction, 0x578);
 TH123_OFFSET(Character, deck, 0x57c);
 TH123_OFFSET(Character, card_gauge, 0x5e4);

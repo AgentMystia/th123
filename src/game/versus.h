@@ -6,7 +6,6 @@
 class CBattleManager : public CBattleManagerBase {
 public:
     CBattleManager();
-    virtual ~CBattleManager();
     virtual void Load(MatchSetup* match);
     virtual void Reset();
     virtual int Update();
@@ -22,7 +21,10 @@ public:
     virtual void SetPhase(int next);
     virtual void Draw();
     virtual void AdvanceFrame();
-    virtual void HandlePause();
+    virtual void UpdateInputs();
+
+    // ScoreRound has marked the defeated player with hold_down.
+    void PrepareResults();
 
     CScenarioData results;
     signed char round_index;

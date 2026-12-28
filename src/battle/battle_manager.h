@@ -8,13 +8,14 @@
 struct MatchSetup;
 class AttackObject;
 class Character;
+class CInfoManagerBase;
+
 // Dynamic push boxes retain fractional coordinates until intersection.
 struct FloatBox {
     float x1, y1, x2, y2;
 };
 
 TH123_SIZE(FloatBox, 0x10);
-class CInfoManagerBase;
 
 // The same dispatch slots are used by versus, arcade and story modes.
 class CBattleManagerBase : public Environment {
@@ -24,6 +25,7 @@ public:
         kMatchEnd = 5, kResults, kExit
     };
 
+    CBattleManagerBase();
     virtual ~CBattleManagerBase();
     virtual void Load(MatchSetup* match) = 0;
     virtual void Reset() {}
@@ -42,7 +44,9 @@ public:
     virtual void SetPhase(int next) = 0;
     virtual void Draw();
     virtual void AdvanceFrame();
-    virtual void HandlePause() = 0;
+    virtual void UpdateInputs() = 0;
+
+    void InitializePlayers();
 
     // Simulation phases can insert collisions between these two passes.
     void UpdateCharacters();

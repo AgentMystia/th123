@@ -557,6 +557,7 @@ static void TestStageChange() {
 }
 
 int main() {
+    assert(g_WeatherManager == &g_Weather);
     SetUpCamera();
     SetUpEffect();
     TestNumberedTiles();
@@ -571,5 +572,6 @@ int main() {
     TestOverlay();
     TestStageChange();
     assert(g_EffectReleases == 3);
+    g_WeatherManager = 0;
     return 0;
 }
