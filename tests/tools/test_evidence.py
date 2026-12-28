@@ -66,7 +66,10 @@ def sample(tmp_path, monkeypatch):
     monkeypatch.setattr(evidence, "compare", lambda *args: results)
     monkeypatch.setattr(progress, "verify_compiler", lambda v: None)
     monkeypatch.setattr(progress, "read_original", lambda: b"")
-    monkeypatch.setattr(progress, "Retail", lambda data: None)
+    text = SimpleNamespace(Name=b".text\0\0\0", IMAGE_SCN_CNT_CODE=True, VirtualAddress=0x1000,
+                           Misc_VirtualSize=24, SizeOfRawData=512)
+    image = SimpleNamespace(base=0x400000, sections=[text])
+    monkeypatch.setattr(progress, "Retail", lambda data: image)
     _, report = evidence.measure(None, None, compiler, [obj])
     return SimpleNamespace(report=report, obj=obj, source=source, header=header,
                            catalog=catalog, results=results, compiler=compiler)
@@ -81,7 +84,21 @@ def test_progress_reproduces_every_symbol_and_counts_alias_once(sample):
     assert report["catalogs"] == {"config/sample.csv": project.digest(sample.catalog)}
     for row in report["results"]:
         assert row["compiled_sha256"] == row["original_sha256"] == hashlib.sha256(b"xyz").hexdigest()
-    assert "| **1** | **3** |" in progress.render(report)
+    snapshot = progress.render(report)
+    assert "| **1** | **3** |" in snapshot
+    assert "**12.50%**（3 / 24 字节）" in snapshot
+
+
+def test_coverage_rejects_ambiguous_code_or_out_of_bounds_ranges(sample):
+    image = progress.Retail(b"")
+    code = image.sections[0]
+    image.sections.append(code)
+    with pytest.raises(ValueError, match="single nonempty"):
+        progress.render(sample.report)
+    image.sections.pop()
+    code.Misc_VirtualSize = 2
+    with pytest.raises(ValueError, match="outside .text"):
+        progress.render(sample.report)
 
 
 @pytest.mark.parametrize("change", ["header", "object", "new_source", "catalog"])

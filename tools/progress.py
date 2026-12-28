@@ -11,6 +11,20 @@ from project import CONFIG, TARGET, catalogs, read_original, verify_compiler
 from retail import Retail
 
 
+def text_size(image: Retail, functions: dict) -> int:
+    """Use the loaded code span, excluding the PE file alignment tail."""
+    code = [s for s in image.sections if s.Name.rstrip(b"\0") == b".text" and s.IMAGE_SCN_CNT_CODE]
+    if len(code) != 1 or code[0].Misc_VirtualSize <= 0:
+        raise ValueError("expected a single nonempty .text section")
+    size = code[0].Misc_VirtualSize
+    start = image.base + code[0].VirtualAddress
+    for address, row in functions.items():
+        offset = int(address, 16) - start
+        if offset < 0 or offset + row["size"] > size:
+            raise ValueError(f"game function at {address} extends outside .text")
+    return size
+
+
 def render(report: dict) -> str:
     totals = report["summary"]
     if not totals["passed"] or report["target"] != TARGET:
@@ -22,7 +36,8 @@ def render(report: dict) -> str:
 
     compiler = CONFIG["build"]["compiler"]
     verify_compiler(compiler)
-    _, current = measure(Retail(read_original()), None, compiler)
+    image = Retail(read_original())
+    _, current = measure(image, None, compiler)
     if report != current:
         changed = sorted(key for key in report.keys() | current.keys() if report.get(key) != current.get(key))
         raise ValueError("report differs from current comparison in " + ", ".join(changed))
@@ -38,11 +53,17 @@ def render(report: dict) -> str:
     if len(owners) != totals["matched_functions"] or sum(map(sum, modules.values())) != totals["matched_bytes"]:
         raise ValueError("report totals disagree with the function list")
 
+    size = text_size(image, owners)
+    matched = totals["matched_bytes"]
     lines = [
         "# 逐字节核验进度",
         "",
         f"目标为 {TARGET['version']}，使用 VC {report['compiler']}。运行 `make progress` 可更新此表。",
-        "分母只包含已登记的完整函数。游戏函数总数仍待核实，不能据此计算整作完成率。",
+        "",
+        f"已匹配的游戏函数覆盖原版 `.text` 段的 **{matched / size:.2%}**"
+        f"（{matched:,} / {size:,} 字节）。",
+        "分母采用 PE 节表中的虚拟大小，包含运行库和对齐间隙。分子只计入完整匹配的游戏函数，"
+        "不包含下表单列的库函数和编译器辅助代码。此比例不能代表整份 EXE 的完成率。",
         "",
         "| 模块 | 通过的游戏函数 | 通过的字节 |",
         "| --- | ---: | ---: |",
