@@ -543,6 +543,7 @@ address,size,kind,symbol
 0057d0b0,34592,function,?Update@YoumuObject@@UAEXXZ
 005857d0,7472,function,?InitializeAction@YoumuObject@@UAEXXZ
 00587500,1169,function,?HandleCustomEvent@Youmu@@UAE_NH@Z
+005879a0,76664,function,?Update@Remilia@@UAEXXZ
 0059a520,1368,function,?StoryInput@Remilia@@UAEXXZ
 0059aa80,26,function,?ResetRound@Remilia@@UAEXXZ
 0059aaa0,2836,function,?InitializeAction@Remilia@@UAEXXZ
@@ -1721,6 +1722,7 @@ address,size,kind,symbol
 00857968,8,literal,__real@405f400000000000
 00857970,8,literal,__real@406ae00000000000
 00857978,8,literal,__real@4030000000000000
+00857980,8,literal,__real@4062200000000000
 00857990,8,literal,__real@4049000000000000
 008579a0,8,literal,__real@4084000000000000
 008579b0,8,literal,__real@402e000000000000
@@ -1767,6 +1769,7 @@ address,size,kind,symbol
 0085882c,4,literal,__real@40e00000
 00858830,4,literal,__real@41400000
 00858978,4,literal,__real@43a00000
+0085897c,4,literal,__real@42280000
 00858980,4,literal,__real@3e991687
 00858984,4,literal,__real@3f1645a2
 00858988,4,literal,__real@3de978d5
@@ -1846,6 +1849,8 @@ address,size,kind,symbol
 0085b850,8,literal,__real@3f647ae140000000
 0085b858,4,literal,__real@c0a00000
 0085b85c,4,literal,__real@c0400000
+0085b860,8,literal,__real@c02e000000000000
+0085b868,8,literal,__real@c039000000000000
 0085b870,4,literal,__real@40a00000
 0085b8f4,4,literal,__real@44a00000
 0085b8f8,8,literal,__real@406e000000000000
@@ -1857,6 +1862,7 @@ address,size,kind,symbol
 0085b940,8,literal,__real@4082c00000000000
 0085b948,4,literal,__real@44160000
 0085b94c,4,literal,__real@3fa00000
+0085b950,4,literal,__real@3f733333
 0085b954,4,literal,__real@3fc00000
 0085b960,4,literal,__real@c1400000
 0085b968,8,literal,__real@3f999999a0000000
@@ -1927,8 +1933,10 @@ address,size,kind,symbol
 0085bbe4,4,literal,__real@41f00000
 0085bbf0,8,literal,__real@4060e00000000000
 0085bc00,4,literal,__real@c28c0000
+0085bc08,8,literal,__real@4058000000000000
 0085bc10,4,literal,__real@420c0000
 0085bc14,4,literal,__real@c20c0000
+0085bc18,8,literal,__real@404b800000000000
 0085bc20,8,literal,__real@4050400000000000
 0085bc28,8,literal,__real@4051800000000000
 0085bc30,4,literal,__real@40f00000
@@ -1939,6 +1947,7 @@ address,size,kind,symbol
 0085bc58,4,literal,__real@3ee66666
 0085bc5c,4,literal,__real@c1600000
 0085bc60,4,literal,__real@41780000
+0085bc64,4,literal,__real@c1480000
 0085bc68,4,literal,__real@3eb33333
 0085bc6c,4,literal,__real@3f19999a
 0085bc70,4,literal,__real@c0800000
@@ -2118,11 +2127,13 @@ address,size,kind,symbol
 0085cb18,4,literal,__real@42100000
 0085cb20,8,literal,__real@4036000000000000
 0085cb28,4,literal,__real@42fa0000
+0085cb80,8,literal,__real@4055800000000000
 0085cb90,8,literal,__real@406cc00000000000
 0085cb98,8,literal,__real@c044000000000000
 0085cba0,8,literal,__real@4077c00000000000
 0085cba8,4,literal,__real@c2be0000
 0085cbb0,8,literal,__real@c01c000000000000
+0085cbc8,8,literal,__real@4067c00000000000
 0085cbe0,8,literal,__real@4060a00000000000
 0085cbf0,8,literal,__real@4047800000000000
 0085cc18,8,literal,__real@3fe51eb860000000
@@ -2159,9 +2170,16 @@ address,size,kind,symbol
 0085d0a0,4,literal,__real@44bb8000
 0085d0c4,4,literal,__real@435c0000
 0085d0c8,4,literal,__real@3f8ccccd
+0085d110,8,literal,__real@c060e00000000000
 0085d118,8,literal,__real@4053000000000000
+0085d120,4,literal,__real@422a0000
+0085d124,4,literal,__real@41c40000
+0085d128,8,literal,__real@406c600000000000
+0085d130,8,literal,__real@c04b800000000000
 0085d138,4,literal,__real@c2820000
 0085d140,8,literal,__real@3ff4000000000000
+0085d148,4,literal,__real@c1b00000
+0085d14c,4,literal,__real@c1780000
 0085d150,4,literal,__real@c0e00000
 0085d19c,,reference,??_7?$CharacterObjectEx@VRemilia@@VRemiliaObject@@@@6B@
 0085d1ec,,reference,??_7?$CHandleManagerEx@VRemiliaObject@@@@6B@

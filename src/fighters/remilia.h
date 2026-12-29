@@ -17,9 +17,10 @@ public:
     virtual void StoryInput();
     virtual bool HandleCustomEvent(int id);
 
-    short effect_timer;
+    short drain_time;
 };
 
+TH123_OFFSET(Remilia, drain_time, 0x890);
 TH123_SIZE(Remilia, 0x894);
 
 class RemiliaObject : public CharacterObjectEx<Remilia, RemiliaObject> {

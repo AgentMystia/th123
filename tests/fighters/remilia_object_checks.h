@@ -229,6 +229,56 @@ void TestDissolve(Remilia& actor, Manager& pool) {
     pool.ClearObjects();
 }
 
+void TestDrainAura(Remilia& actor, Manager& pool) {
+    actor.drain_time = 1;
+    actor.position.x = 400;
+    actor.position.y = 50;
+    RemiliaObject& aura = Spawn(actor, 858, 0);
+    aura.duration = 100;
+    aura.Update();
+    assert(aura.channels.alpha == 10 && !aura.action_data[0]);
+    assert(aura.position.x == 400 && aura.position.y == 50);
+
+    // The last tick still follows the fighter. The next one starts fading.
+    actor.drain_time = 0;
+    actor.position.x = 420;
+    actor.position.y = 80;
+    aura.channels.alpha = 246;
+    aura.Update();
+    assert(aura.channels.alpha == 255 && aura.action_data[0] == 1);
+    actor.position.x = 500;
+    for (int step = 1; step <= 51; ++step) {
+        aura.Update();
+        assert(aura.lifetime && aura.channels.alpha == 255 - step * 5);
+        assert(aura.position.x == 420 && aura.position.y == 80);
+    }
+    aura.Update();
+    assert(!aura.lifetime && aura.sequence_time == 53);
+    pool.ClearObjects();
+}
+
+void TestArcAfterimage(Remilia& actor, Manager& pool) {
+    // Actions 530 and 531 pass four values, but the afterimage gets a fresh
+    // three-value array. Give the fourth slot a defined, distinctive value.
+    actor.action = 530;
+    float args[] = {0, 42, 0, 17};
+    RemiliaObject& shot = CreateAtTestPoint<RemiliaObject>(actor, 817, args);
+    shot.duration = 10;
+    shot.Update();
+    assert(shot.position.x == 58 && shot.position.y == 60);
+    assert(shot.parameters[3] == 17 && pool.Active().size() == 2);
+    const CharacterObject& image = *pool.Active().back();
+    assert(image.action == 817 && image.sequence == 2);
+    assert(image.position.x == 100 && image.position.y == 60);
+    assert(!image.parameters[0] && !image.parameters[1] && image.parameters[2] == 2);
+    shot.Update();
+    assert(shot.position.x == 16 && pool.Active().size() == 2);
+    shot.Update();
+    assert(shot.position.x == -26 && pool.Active().size() == 3);
+    assert(pool.Active().back()->position.x == 16);
+    pool.ClearObjects();
+}
+
 void Run() {
     ObjectFixture<Remilia, RemiliaObject> test(kRemilia, 11);
     TestChildren(test.actor, test.pool);
@@ -238,6 +288,8 @@ void Run() {
     TestAttachments(test.actor, test.pool);
     TestDelayedShot(test.actor, test.pool);
     TestDissolve(test.actor, test.pool);
+    TestDrainAura(test.actor, test.pool);
+    TestArcAfterimage(test.actor, test.pool);
 }
 
 } // namespace RemiliaObjects

@@ -10,6 +10,6 @@ Remilia::Remilia(PlayerInfo* player) : CharacterEx(player) {
 
 void Remilia::ResetRound() {
     shadow_offset = -6.0f;
-    effect_timer = 0;
+    drain_time = 0;
     CharacterEx::ResetRound();
 }

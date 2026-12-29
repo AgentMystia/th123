@@ -554,6 +554,7 @@ include = [
     "fighters/youmu.obj", "fighters/youmu_actions.obj", "fighters/youmu_update.obj",
     "fighters/aya.obj", "fighters/aya_actions.obj", "fighters/aya_update.obj",
     "fighters/sanae.obj", "fighters/sanae_actions.obj", "fighters/sanae_update.obj",
+    "fighters/remilia.obj", "fighters/remilia_actions.obj", "fighters/remilia_update.obj",
     "fighters/marisa.obj", "fighters/marisa_actions.obj", "fighters/marisa_update.obj",
     "fighters/meirin.obj", "fighters/meirin_actions.obj", "fighters/meirin_update.obj",
 ]

@@ -16,24 +16,29 @@ __forceinline bool EnteredFrame(const Character& fighter, short frame) {
     return !fighter.frame_time && fighter.frame == frame;
 }
 
-__forceinline void GuardEffect(CharacterEx& fighter, int offset, int standing,
-                               int crouching, int airborne) {
+__forceinline void GuardEffect(CharacterEx& fighter, int standing_x, int standing,
+                               int crouching_x, int crouching, int airborne_x, int airborne) {
     if (fighter.action > Character::kLastHit && fighter.action < 159 &&
         !fighter.guard_effect_active) {
         fighter.guard_effect_active = 1;
         if (fighter.action > Character::kLastHit && fighter.action < 154) {
-            fighter.Spawn(998, fighter.position.x + offset * fighter.direction,
+            fighter.Spawn(998, fighter.position.x + standing_x * fighter.direction,
                           fighter.position.y + standing, fighter.direction, 1, 0, 0);
         }
         if (fighter.action > 153 && fighter.action < 158) {
-            fighter.Spawn(998, fighter.position.x + offset * fighter.direction,
+            fighter.Spawn(998, fighter.position.x + crouching_x * fighter.direction,
                           fighter.position.y + crouching, fighter.direction, 1, 0, 0);
         }
         if (fighter.action == Character::kAirGuardAction) {
-            fighter.Spawn(998, fighter.position.x + offset * fighter.direction,
+            fighter.Spawn(998, fighter.position.x + airborne_x * fighter.direction,
                           fighter.position.y + airborne, fighter.direction, 1, 0, 0);
         }
     }
+}
+
+__forceinline void GuardEffect(CharacterEx& fighter, int offset, int standing,
+                               int crouching, int airborne) {
+    GuardEffect(fighter, offset, standing, offset, crouching, offset, airborne);
 }
 
 __forceinline void FaceAfterWakeup(Character& fighter) {

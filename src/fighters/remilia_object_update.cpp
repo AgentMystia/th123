@@ -1414,7 +1414,7 @@ void RemiliaObject::Update() {
                 }
                 position.x = fighter->position.x;
                 position.y = fighter->position.y;
-                if (fighter->effect_timer <= 0) {
+                if (fighter->drain_time <= 0) {
                     action_data[0] = 1;
                 }
             } else {

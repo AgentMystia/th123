@@ -5,8 +5,10 @@
 
 namespace story {
 
-__forceinline void Dash(CharacterEx& fighter) {
-    fighter.CheckLedge();
+__forceinline void Dash(CharacterEx& fighter, bool check_ledge = true) {
+    if (check_ledge) {
+        fighter.CheckLedge();
+    }
     if (fighter.speed.x > 12) {
         fighter.speed.x -= 0.5f;
         if (fighter.speed.x < 12) {
@@ -33,8 +35,9 @@ __forceinline void Dash(CharacterEx& fighter) {
     }
 }
 
-__forceinline void Backstep(CharacterEx& fighter, bool anticipate_landing) {
-    if (!fighter.sequence || fighter.sequence == 2) {
+__forceinline void Backstep(CharacterEx& fighter, bool anticipate_landing,
+                            bool check_ledge = true) {
+    if (check_ledge && (!fighter.sequence || fighter.sequence == 2)) {
         fighter.CheckLedge();
     }
     if (fighter.sequence == 2) {
