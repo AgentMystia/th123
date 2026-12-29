@@ -955,6 +955,7 @@ address,size,kind,symbol
 00633f10,9292,function,?HandleInput@Udonge@@UAEXXZ
 00641310,12552,function,?InitializeAction@UdongeObject@@UAEXXZ
 00644420,1157,function,?HandleCustomEvent@Udonge@@UAE_NH@Z
+006448b0,73104,function,?Update@Komachi@@UAEXXZ
 00656640,1700,function,?StoryInput@Komachi@@UAEXXZ
 00656cf0,37,function,?ResetRound@Komachi@@UAEXXZ
 00656d20,2656,function,?InitializeAction@Komachi@@UAEXXZ
@@ -2282,6 +2283,7 @@ address,size,kind,symbol
 0085d784,,reference,??_7?$CharacterObjectManager@VYukari@@VYukariObject@@@@6B?$TObjectManagerBase@VYukariObject@@VCharacterObject@@@@@
 0085d78c,,reference,??_7?$CharacterObjectManager@VYukari@@VYukariObject@@@@6BICharacterObjectManager@@@
 0085d7bc,,reference,??_7Yukari@@6B@
+0085d87c,4,literal,__real@c3160000
 0085d8a0,4,literal,__real@c37a0000
 0085d8a4,4,literal,__real@c3660000
 0085d8e8,4,literal,__real@42240000
@@ -2333,6 +2335,8 @@ address,size,kind,symbol
 0085dd2c,,reference,??_7?$CharacterObjectManager@VUdonge@@VUdongeObject@@@@6BICharacterObjectManager@@@
 0085dd5c,,reference,??_7Udonge@@6B@
 0085de28,4,literal,__real@3f35c28f
+0085de70,8,literal,__real@4042c00000000000
+0085de78,4,literal,__real@40100000
 0085dec4,,reference,??_7?$CharacterObjectEx@VKomachi@@VKomachiObject@@@@6B@
 0085df14,,reference,??_7?$CHandleManagerEx@VKomachiObject@@@@6B@
 0085df1c,,reference,??_7KomachiObject@@6B@
