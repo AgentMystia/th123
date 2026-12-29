@@ -466,6 +466,7 @@ address,size,kind,symbol
 00527120,343,function,?ReturnToOwner@AliceObject@@IAE_NXZ
 0053ce80,16000,function,?InitializeAction@AliceObject@@UAEXXZ
 00540d00,1413,function,?HandleCustomEvent@Alice@@UAE_NH@Z
+00541290,77439,function,?Update@Patchouli@@UAEXXZ
 00554110,2908,function,?StoryInput@Patchouli@@UAEXXZ
 00554c70,110,function,?ResetRound@Patchouli@@UAEXXZ
 00554ce0,3530,function,?InitializeAction@Patchouli@@UAEXXZ
@@ -1952,6 +1953,7 @@ address,size,kind,symbol
 0085bbd8,8,literal,__real@4052c00000000000
 0085bbe0,4,literal,__real@42820000
 0085bbe4,4,literal,__real@41f00000
+0085bbe8,8,literal,__real@405d400000000000
 0085bbf0,8,literal,__real@4060e00000000000
 0085bbf8,8,literal,__real@4063c00000000000
 0085bc00,4,literal,__real@c28c0000
@@ -2150,13 +2152,20 @@ address,size,kind,symbol
 0085cb18,4,literal,__real@42100000
 0085cb20,8,literal,__real@4036000000000000
 0085cb28,4,literal,__real@42fa0000
+0085cb70,8,literal,__real@4082200000000000
+0085cb78,4,literal,__real@432f0000
 0085cb80,8,literal,__real@4055800000000000
+0085cb88,8,literal,__real@4067800000000000
 0085cb90,8,literal,__real@406cc00000000000
 0085cb98,8,literal,__real@c044000000000000
 0085cba0,8,literal,__real@4077c00000000000
 0085cba8,4,literal,__real@c2be0000
 0085cbb0,8,literal,__real@c01c000000000000
+0085cbb8,4,literal,__real@80000000
+0085cbbc,4,literal,__real@42dc0000
+0085cbc0,8,literal,__real@c080000000000000
 0085cbc8,8,literal,__real@4067c00000000000
+0085cbd0,8,literal,__real@404f800000000000
 0085cbd8,8,literal,__real@c049000000000000
 0085cbe0,8,literal,__real@4060a00000000000
 0085cbe8,8,literal,__real@405e800000000000

@@ -5,6 +5,7 @@
 #include "core/random.h"
 #include "fighters/action_start.h"
 #include "fighters/action_update.h"
+#include "fighters/flight_recovery.h"
 #include "fighters/flight_update.h"
 #include "fighters/iku_shots.h"
 #include "fighters/iku_skills.h"
@@ -91,51 +92,6 @@ __forceinline void HighJump(Iku& fighter, float x, float y) {
         fighter.gravity.y = 0.5f;
         fighter.preserve_speed = false;
         fighter.CreateEffect(63, fighter.position.x, fighter.position.y, fighter.direction, 1);
-    }
-}
-
-__forceinline void RecoverPose(Iku& fighter, short pose) {
-    fighter.action_data[0] = fighter.frame;
-    if (fighter.direction == 1) {
-        if (fighter.position.x > fighter.opponent->position.x) {
-            fighter.direction = -fighter.direction;
-            fighter.speed.x = -fighter.speed.x;
-            fighter.SetSequence(pose);
-            fighter.SetFrame(fighter.action_data[0]);
-        } else {
-            fighter.SetSequence(pose);
-            fighter.SetFrame(fighter.action_data[0]);
-        }
-    } else {
-        if (fighter.position.x < fighter.opponent->position.x) {
-            fighter.direction = -fighter.direction;
-            fighter.speed.x = -fighter.speed.x;
-            fighter.SetSequence(pose);
-            fighter.SetFrame(fighter.action_data[0]);
-        } else {
-            fighter.SetSequence(pose);
-            fighter.SetFrame(fighter.action_data[0]);
-        }
-    }
-}
-
-// Forward, vertical and backward flight use different recovery sequences.
-// Preserve the frame when braking halfway through a change of pose.
-__forceinline void RecoverFlight(Iku& fighter) {
-    if (fighter.sequence == 1 || fighter.sequence == 2) {
-        flight_update::Recover(fighter, 9, 9);
-    }
-    if (fighter.sequence == 3) {
-        RecoverPose(fighter, 9);
-    }
-    if (fighter.sequence == 4 || fighter.sequence == 5) {
-        flight_update::Recover(fighter, 10, 10);
-    }
-    if (fighter.sequence == 6 || fighter.sequence == 7) {
-        flight_update::Recover(fighter, 11, 11);
-    }
-    if (fighter.sequence == 8) {
-        RecoverPose(fighter, 11);
     }
 }
 
@@ -552,33 +508,9 @@ void Iku::Update() {
 
     // Flight and guard escapes
     case kFlight:
-        if (Advance()) {
-            SetAction(kFalling);
+        if (!flight_update::AdvancePose(*this)) {
             return;
         }
-        if (EnteredSequence(*this, 1)) {
-            PlayCommonSound(31);
-            if (action_values[1] >= 135 || action_values[1] <= -135) {
-                SetSequence(6);
-                return;
-            }
-            if (action_values[1] > 45 || action_values[1] < -45) {
-                SetSequence(4);
-                return;
-            }
-        }
-        if (EnteredSequence(*this, 9)) {
-            SetSequence(5);
-        }
-        if (EnteredSequence(*this, 10)) {
-            SetAction(kFalling);
-            return;
-        }
-        if (EnteredSequence(*this, 11)) {
-            SetAction(kFalling);
-            return;
-        }
-        flight_update::ReadDirection(*this);
         if (sequence == 9 || sequence == 10 || sequence == 11) {
             speed.y -= gravity.y;
         } else {
@@ -616,7 +548,7 @@ void Iku::Update() {
                 }
             }
             if (flight_update::CanRecover(*this, 10)) {
-                RecoverFlight(*this);
+                flight_update::RecoverFlight(*this);
                 return;
             }
         }

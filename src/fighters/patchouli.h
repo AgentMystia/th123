@@ -17,12 +17,22 @@ public:
     virtual void StoryInput();
     virtual bool HandleCustomEvent(int id);
 
-    short unknown_890;
+    short spell_605_time;
     short unknown_892;
-    short unknown_894[8];
-    float unknown_8a4;
+    short unknown_894[4];
+    short shard_redirect_time;
+    short bubble_count;
+    short armor_time;
+    short spell_606_time;
+    float push_strength;
 };
 
+TH123_OFFSET(Patchouli, spell_605_time, 0x890);
+TH123_OFFSET(Patchouli, shard_redirect_time, 0x89c);
+TH123_OFFSET(Patchouli, bubble_count, 0x89e);
+TH123_OFFSET(Patchouli, armor_time, 0x8a0);
+TH123_OFFSET(Patchouli, spell_606_time, 0x8a2);
+TH123_OFFSET(Patchouli, push_strength, 0x8a4);
 TH123_SIZE(Patchouli, 0x8a8);
 
 class PatchouliObject : public CharacterObjectEx<Patchouli, PatchouliObject> {
