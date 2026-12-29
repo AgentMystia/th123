@@ -80,7 +80,7 @@ void Udonge::HandleInput() {
                     case 107: PlaySkill(*this, lock, 3, 567); return;
                     case 109: PlaySkill(*this, lock, 1, 532); return;
                     case 111:
-                        if (skill_levels[11] >= 2 && !unknown_8b4) {
+                        if (skill_levels[11] >= 2 && !air_image_dash_used) {
                             PlaySkill(*this, lock, 3, 572);
                             return;
                         }
@@ -107,12 +107,12 @@ void Udonge::HandleInput() {
                     if (skill_levels[5] >= 1 && TrySkill(*this, lock, 1, 527)) return;
                 }
                 if (skill_commands & k2N2C) {
-                    if (!unknown_8b4 && skill_levels[11] >= 3 &&
+                    if (!air_image_dash_used && skill_levels[11] >= 3 &&
                         TrySkill(*this, lock, 3, 573)) return;
                     if (skill_levels[7] >= 1 && TrySkill(*this, lock, 3, 568)) return;
                 }
                 if (skill_commands & k2N2B) {
-                    if (!unknown_8b4 && skill_levels[11] >= 3 &&
+                    if (!air_image_dash_used && skill_levels[11] >= 3 &&
                         TrySkill(*this, lock, 3, 572)) return;
                     if (skill_levels[7] >= 1 && TrySkill(*this, lock, 3, 567)) return;
                 }

@@ -562,7 +562,7 @@ void UdongeObject::InitializeAction() {
             break;
         case 4:
             channels.alpha = static_cast<unsigned char>(
-                static_cast<unsigned char>(fighter->unknown_8a0) * 60);
+                static_cast<unsigned char>(fighter->boost_level) * 60);
             break;
         case 5:
             scale.x = 0.05f;

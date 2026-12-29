@@ -114,7 +114,7 @@ void TestBurst(Udonge& actor, Manager& pool) {
         }
     }
     assert(it == pool.Active().end());
-    actor.unknown_8a0 = 3;
+    actor.boost_level = 3;
     assert(Spawn(actor, 859, 4).channels.alpha == 180);
     pool.ClearObjects();
 }

@@ -13,16 +13,16 @@ void Udonge::ResetRound() {
     unknown_890 = 0;
     opacity = 255;
     opacity_scale = 1.0f;
-    unknown_8a0 = 0;
-    unknown_8a4 = 0;
-    unknown_89c = 0.0f;
-    unknown_898 = 0;
-    unknown_89a = 0;
-    unknown_8ac = 200.0f;
-    unknown_8a8 = 0;
-    unknown_8b0 = 0;
-    unknown_8b2 = 0;
-    unknown_8b4 = false;
+    boost_level = 0;
+    boost_frame = 0;
+    cone_angle = 0.0f;
+    fade_time = 0;
+    image_time = 0;
+    image_spacing = 200.0f;
+    image_count = 0;
+    image_spell_time = 0;
+    fade_spell_time = 0;
+    air_image_dash_used = false;
     CharacterEx::ResetRound();
 }
 
