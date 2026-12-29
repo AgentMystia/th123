@@ -20,13 +20,13 @@ void Yukari::ResetRound() {
     target_timer = 0;
     edge_timer = 0;
     ring_tick = 0;
-    unknown_890 = 0;
+    hit_effect_active = 0;
     unknown_892 = 0;
     unknown_894 = false;
     unknown_895 = false;
     skill_111_count = 0;
     for (int i = 0; i < 3; ++i) {
-        unknown_8b8[i] = 0.0f;
-        unknown_8c4[i] = 0.0f;
+        saved_x[i] = 0.0f;
+        saved_y[i] = 0.0f;
     }
 }

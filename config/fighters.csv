@@ -280,6 +280,7 @@ address,size,kind,symbol
 00483d60,,reference,?ReduceCardWeather@CharacterEx@@QAEXXZ
 00483db0,,reference,?AdvanceWeather@CharacterEx@@QAEXXZ
 00483f40,,reference,?UpdateCommonAction@CharacterEx@@QAEXXZ
+00486fa0,,reference,_sqrtf
 00486fc0,,reference,?OverrideCameraX@CharacterEx@@QAEX_NM@Z
 00486fe0,,reference,?OverrideCameraY@CharacterEx@@QAEX_NM@Z
 00487000,,reference,?OverrideCameraScale@CharacterEx@@QAEX_NM@Z
@@ -488,6 +489,7 @@ address,size,kind,symbol
 005563a0,30,compiler,??_G?$CharacterObjectManager@VPatchouli@@VPatchouliObject@@@@UAEPAXI@Z
 005563c0,126,function,??0Patchouli@@QAE@PAUPlayerInfo@@@Z
 00556440,10616,function,?HandleInput@Patchouli@@UAEXXZ
+00558dc0,,reference,?ClearMask@AnimationObject@@QAEXXZ
 005689e0,15676,function,?InitializeAction@PatchouliObject@@UAEXXZ
 0056c720,1201,function,?HandleCustomEvent@Patchouli@@UAE_NH@Z
 0056cbe0,51152,function,?Update@Youmu@@UAEXXZ
@@ -680,6 +682,7 @@ address,size,kind,symbol
 005b97e0,8980,function,?HandleInput@Yuyuko@@UAEXXZ
 005c6da0,14063,function,?InitializeAction@YuyukoObject@@UAEXXZ
 005ca490,1181,function,?HandleCustomEvent@Yuyuko@@UAE_NH@Z
+005ca930,71416,function,?Update@Yukari@@UAEXXZ
 005dc030,4260,function,?StoryInput@Yukari@@UAEXXZ
 005dd0e0,168,function,?ResetRound@Yukari@@UAEXXZ
 005dd190,4737,function,?InitializeAction@Yukari@@UAEXXZ
@@ -1930,8 +1933,15 @@ address,size,kind,symbol
 0085bb50,4,literal,__real@43af0000
 0085bb54,4,literal,__real@42480000
 0085bb58,4,literal,__real@c1c00000
+0085bb5c,4,literal,__real@483a5400
+0085bb60,4,literal,__real@43d20000
+0085bb64,4,literal,__real@47fafa00
+0085bb68,4,literal,__real@43a50000
 0085bb6c,4,literal,__real@42e60000
+0085bb70,4,literal,__real@477e0100
+0085bb74,4,literal,__real@c2e60000
 0085bb78,4,literal,__real@43610000
+0085bb7c,4,literal,__real@4713c100
 0085bb80,4,literal,__real@c2700000
 0085bb84,4,literal,__real@c1f00000
 0085bbb0,8,literal,__real@4037000000000000
@@ -1943,6 +1953,7 @@ address,size,kind,symbol
 0085bbe0,4,literal,__real@42820000
 0085bbe4,4,literal,__real@41f00000
 0085bbf0,8,literal,__real@4060e00000000000
+0085bbf8,8,literal,__real@4063c00000000000
 0085bc00,4,literal,__real@c28c0000
 0085bc08,8,literal,__real@4058000000000000
 0085bc10,4,literal,__real@420c0000
@@ -2203,6 +2214,7 @@ address,size,kind,symbol
 0085d254,,reference,??_7?$CharacterObjectManager@VRemilia@@VRemiliaObject@@@@6BICharacterObjectManager@@@
 0085d284,,reference,??_7Remilia@@6B@
 0085d328,4,literal,__real@44aa0000
+0085d3a8,8,literal,__real@4072200000000000
 0085d3c4,4,literal,__real@447a0000
 0085d3c8,8,literal,__real@4063a00000000000
 0085d408,8,literal,__real@4084500000000000
@@ -2217,6 +2229,13 @@ address,size,kind,symbol
 0085d5c8,8,literal,__real@409d600000000000
 0085d5d8,8,literal,__real@3fa1eb8520000000
 0085d648,4,literal,__real@43c80000
+0085d650,8,literal,__real@4061a00000000000
+0085d658,8,literal,__real@4063000000000000
+0085d660,8,literal,__real@406c800000000000
+0085d668,8,literal,__real@c05cc00000000000
+0085d670,4,literal,__real@44750000
+0085d678,8,literal,__real@4074f00000000000
+0085d680,8,literal,__real@406c000000000000
 0085d6c8,4,literal,__real@44660000
 0085d6d4,,reference,??_7?$CharacterObjectEx@VYukari@@VYukariObject@@@@6B@
 0085d724,,reference,??_7?$CHandleManagerEx@VYukariObject@@@@6B@
@@ -2416,6 +2435,7 @@ address,size,kind,symbol
 008943b8,,reference,___security_cookie
 00896b4c,,reference,?g_Renderer@@3VCRenderer@@A
 008971c0,,reference,?g_WeatherId@@3HA
+008971cc,,reference,?g_WeatherTimer@@3FA
 008971d0,,reference,?g_VisibleWeather@@3HA
 008971d4,,reference,?g_Difficulty@@3HA
 008985d8,,reference,?g_BattleFrame@@3IA

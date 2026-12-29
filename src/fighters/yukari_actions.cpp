@@ -105,8 +105,8 @@ void Yukari::InitializeAction() {
             CreateEffect(201, position.x, position.y + 100, direction, 1);
         }
         // The round reset clears the one-shot flag for object 999.
-        if (!unknown_890) {
-            unknown_890 = 1;
+        if (!hit_effect_active) {
+            hit_effect_active = 1;
             Spawn(999, position.x, position.y, direction, 1, 0, 0);
         }
         CreateEffect(58, position.x, 0, direction, -1);

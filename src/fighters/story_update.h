@@ -11,19 +11,23 @@ __forceinline void AdvanceStory(CharacterEx& fighter) {
     }
 }
 
+__forceinline void StartCard(CharacterEx& fighter) {
+    fighter.story_card_captured = true;
+    fighter.ShowStoryCard(-1);
+    fighter.SetSpellBackground(2, -1);
+    fighter.RestoreHealth();
+    fighter.counters[4] = 0;
+    fighter.counters[kStep] = 1;
+    fighter.counters[1] = 0;
+    fighter.counters[kTimer] = 0;
+    fighter.counters[0] = 0;
+    fighter.PlayCommonSound(23);
+}
+
 __forceinline void ShowCard(CharacterEx& fighter, short frame = 7) {
     AdvanceStory(fighter);
     if (!fighter.sequence && action_update::EnteredFrame(fighter, frame)) {
-        fighter.story_card_captured = true;
-        fighter.ShowStoryCard(-1);
-        fighter.SetSpellBackground(2, -1);
-        fighter.RestoreHealth();
-        fighter.counters[4] = 0;
-        fighter.counters[kStep] = 1;
-        fighter.counters[1] = 0;
-        fighter.counters[kTimer] = 0;
-        fighter.counters[0] = 0;
-        fighter.PlayCommonSound(23);
+        StartCard(fighter);
     }
 }
 
