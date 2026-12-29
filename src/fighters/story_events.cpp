@@ -746,7 +746,7 @@ bool Iku::HandleCustomEvent(int id) {
         parameters[0] = 0;
         parameters[1] = 0;
         parameters[2] = 0;
-        unknown_89c[2] = 32;
+        entrance_tint = 32;
         Spawn(995, 0, 0, 1, 1, parameters, 3);
         return false;
     case 135:
@@ -764,8 +764,8 @@ bool Iku::HandleCustomEvent(int id) {
         action_data[4] = kStoryIdle;
         unknown_824[0] = 255;
         SetWeather(13);
-        unknown_8a4 = 300;
-        SetBackgroundOffset(0, unknown_8a4);
+        background_y = 300;
+        SetBackgroundOffset(0, background_y);
         return false;
     case 139:
         position.x = kStageWidth;
@@ -777,8 +777,8 @@ bool Iku::HandleCustomEvent(int id) {
         action_data[4] = kStoryIdle;
         unknown_824[0] = 255;
         SetWeather(13);
-        unknown_8a4 = 300;
-        SetBackgroundOffset(0, unknown_8a4);
+        background_y = 300;
+        SetBackgroundOffset(0, background_y);
         return false;
     default:
         return true;

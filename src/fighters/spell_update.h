@@ -11,8 +11,7 @@ __forceinline void SpendSpellCard(CharacterEx& fighter) {
 }
 
 // The effect is placed relative to the fighter's facing direction.
-__forceinline void CastSpell(CharacterEx& fighter, int offset, int height) {
-    fighter.pending_time_stop = 40;
+__forceinline void SpellFlash(CharacterEx& fighter, int offset, int height) {
     fighter.PlayCommonSound(23);
     if (offset > 0) {
         fighter.CreateEffect(115, fighter.position.x + offset * fighter.direction,
@@ -24,6 +23,18 @@ __forceinline void CastSpell(CharacterEx& fighter, int offset, int height) {
         fighter.CreateEffect(115, fighter.position.x, fighter.position.y + height,
                              fighter.direction, 1);
     }
+}
+
+__forceinline void CastSpell(CharacterEx& fighter, int offset, int height) {
+    fighter.pending_time_stop = 40;
+    SpellFlash(fighter, offset, height);
+    SpendSpellCard(fighter);
+}
+
+// These casts call SetTimeStop even though the setter only writes pending_time_stop.
+__forceinline void CastWithTimeStop(CharacterEx& fighter, int offset, int height) {
+    fighter.SetTimeStop(40);
+    SpellFlash(fighter, offset, height);
     SpendSpellCard(fighter);
 }
 

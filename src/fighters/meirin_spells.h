@@ -559,7 +559,7 @@ __forceinline void CounterSpell(Meirin& fighter) {
                       fighter.direction, 1, parameters, 3);
         fighter.forced_counters = 256;
         fighter.counter_time = 480;
-        fighter.unknown_7fc = 0;
+        fighter.counter_tint_angle = 0;
     }
 }
 

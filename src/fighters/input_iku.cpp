@@ -8,7 +8,7 @@ namespace {
 // The interrupt spends one card without checking the type at the front.
 // It can interrupt one more guard action in the air than on the ground.
 __forceinline bool TryGuardCard(Iku& p, short lock, bool air) {
-    if (p.unknown_89c[1] > 0 &&
+    if (p.counter_time > 0 &&
         ((p.input.buttons[5] > 0 && p.input.buttons[5] < 3) || p.buffered.buttons[5] > 0) &&
         p.cards > 0 && lock <= p.ActionLock(696) && p.action >= Character::kFirstGuard &&
         p.action <= (air ? Character::kAirGuardAction : Character::kLastGroundGuard)) {

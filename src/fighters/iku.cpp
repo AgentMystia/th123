@@ -10,8 +10,8 @@ Iku::Iku(PlayerInfo* player) : CharacterEx(player) {
 }
 
 void Iku::ResetRound() {
-    unknown_8a4 = 0.0f;
-    unknown_89c[2] = unknown_89c[1] = unknown_89c[0] = 0;
+    background_y = 0.0f;
+    entrance_tint = counter_time = evasion_time = 0;
     unknown_890[2] = unknown_890[1] = unknown_890[0] = 0;
     CharacterEx::ResetRound();
 }

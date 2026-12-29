@@ -18,10 +18,16 @@ public:
     virtual bool HandleCustomEvent(int id);
 
     int unknown_890[3];
-    short unknown_89c[3];
-    float unknown_8a4;
+    short evasion_time;
+    short counter_time;
+    short entrance_tint;
+    float background_y;
 };
 
+TH123_OFFSET(Iku, evasion_time, 0x89c);
+TH123_OFFSET(Iku, counter_time, 0x89e);
+TH123_OFFSET(Iku, entrance_tint, 0x8a0);
+TH123_OFFSET(Iku, background_y, 0x8a4);
 TH123_SIZE(Iku, 0x8a8);
 
 class IkuObject : public CharacterObjectEx<Iku, IkuObject> {

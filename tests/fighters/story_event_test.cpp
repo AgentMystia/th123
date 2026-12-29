@@ -460,7 +460,7 @@ void TestIkuEntrance() {
     assert(!actor.HandleCustomEvent(131) && actor.action_data[0] == 1);
     assert(!actor.HandleCustomEvent(132) && actor.action_data[0] == 3);
     assert(!actor.HandleCustomEvent(134) && actor.action == 781);
-    assert(actor.unknown_89c[2] == 32 && actor.objects->Active().size() == 1);
+    assert(actor.entrance_tint == 32 && actor.objects->Active().size() == 1);
     assert(actor.objects->Active().front()->action == 995);
     assert(!actor.HandleCustomEvent(135) && actor.sequence == 1);
 }

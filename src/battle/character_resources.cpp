@@ -54,7 +54,7 @@ void CharacterEx::ResetRound() {
         action_values[1] = action_values[0] = 0;
     charging = 0;
     distance_phase = 0;
-    unknown_7fc = 0;
+    counter_tint_angle = 0;
     counters[1] = 0;
     counters[2] = 0;
     counters[0] = 0;

@@ -690,22 +690,7 @@ void Aya::Update() {
         }
         return;
     case 310:
-        RenewContact(*this);
-        if (sequence == 1) {
-            if (sequence_time == 0) {
-                speed.x = 15;
-            }
-            if (sequence_time % 8 == 0) {
-                PlayCommonSound(27);
-            }
-            // The active rush advances the contact timer twice per tick.
-            RenewContact(*this);
-            if (sequence_time > 30) {
-                NextSequence();
-                speed.y = 6;
-                speed.x *= 0.5f;
-            }
-        }
+        UpdateRushContact(*this, 15);
         if (sequence == 2) {
             speed.y -= gravity.y;
             if (position.y + speed.y <= GroundHeight() &&

@@ -33,7 +33,8 @@ __forceinline void ReadDirection(CharacterEx& fighter) {
     }
 }
 
-__forceinline void Steer(CharacterEx& fighter, float turn, float weather_turn) {
+__forceinline void Steer(CharacterEx& fighter, float turn, float weather_turn,
+                         bool wrap_heading = false) {
     ++fighter.action_data[3];
     fighter.action_data[2] = fighter.action_data[1] - static_cast<short>(fighter.action_values[1]);
     if (fighter.action_data[2] > 180) {
@@ -41,6 +42,16 @@ __forceinline void Steer(CharacterEx& fighter, float turn, float weather_turn) {
     }
     if (fighter.action_data[2] < -180) {
         fighter.action_data[2] += 360;
+    }
+    // Iku also uses the absolute bearing to pick a flight pose. Wrap it
+    // after computing the turn so a boundary crossing keeps its sign.
+    if (wrap_heading) {
+        if (fighter.action_values[1] > 180) {
+            fighter.action_values[1] -= 360;
+        }
+        if (fighter.action_values[1] < -180) {
+            fighter.action_values[1] += 360;
+        }
     }
     if (fighter.action_data[2] > 0) {
         if (fighter.weather == Character::kFreeGuardEscape) {

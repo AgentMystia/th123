@@ -11,9 +11,9 @@ __forceinline void AdvanceStory(CharacterEx& fighter) {
     }
 }
 
-__forceinline void ShowCard(CharacterEx& fighter) {
+__forceinline void ShowCard(CharacterEx& fighter, short frame = 7) {
     AdvanceStory(fighter);
-    if (!fighter.sequence && action_update::EnteredFrame(fighter, 7)) {
+    if (!fighter.sequence && action_update::EnteredFrame(fighter, frame)) {
         fighter.story_card_captured = true;
         fighter.ShowStoryCard(-1);
         fighter.SetSpellBackground(2, -1);

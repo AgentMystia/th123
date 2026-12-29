@@ -271,7 +271,7 @@ __forceinline void CounterStance(Meirin& fighter, int duration) {
         if (fighter.forced_counters <= 1) {
             fighter.forced_counters = 1;
             fighter.counter_time = (fighter.skill_levels[9] + 4) * duration;
-            fighter.unknown_7fc = 0;
+            fighter.counter_tint_angle = 0;
         }
     }
     if (fighter.sequence == 1 && fighter.sequence_time % 10 == 0) {

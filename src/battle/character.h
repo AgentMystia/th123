@@ -451,7 +451,7 @@ public:
     char unknown_7f6;
     char limit_shown;
     short card_gain_lock;
-    float unknown_7fc;
+    float counter_tint_angle;
     // One flag per skill column, set outside skill-chain weather.
     char skill_used[5];
     float distance_phase;
@@ -502,6 +502,7 @@ TH123_OFFSET(CharacterEx, charging, 0x7f4);
 TH123_OFFSET(CharacterEx, guard_effect_active, 0x7f5);
 TH123_OFFSET(CharacterEx, limit_shown, 0x7f7);
 TH123_OFFSET(CharacterEx, card_gain_lock, 0x7f8);
+TH123_OFFSET(CharacterEx, counter_tint_angle, 0x7fc);
 TH123_OFFSET(CharacterEx, skill_used, 0x800);
 TH123_OFFSET(CharacterEx, distance_phase, 0x808);
 TH123_OFFSET(CharacterEx, weather_bounce, 0x80c);

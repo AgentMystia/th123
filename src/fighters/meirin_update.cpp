@@ -94,9 +94,9 @@ __forceinline void UpdateCounter(Meirin& fighter) {
             if (fighter.render_mode == kNormal) {
                 fighter.render_mode = kColor;
             }
-            fighter.unknown_7fc += 8;
+            fighter.counter_tint_angle += 8;
             fighter.mode_color.green = fighter.mode_color.red =
-                static_cast<unsigned char>(64 - Cos(fighter.unknown_7fc) * 64);
+                static_cast<unsigned char>(64 - Cos(fighter.counter_tint_angle) * 64);
         }
     } else if (fighter.yellow_tint_time <= 0 && fighter.rainbow_time <= 0 &&
                fighter.render_mode != kGrayscale && fighter.render_mode != kNormal) {

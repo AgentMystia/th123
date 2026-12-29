@@ -40,7 +40,7 @@ void CheckMeirinCounter(int skill, int level) {
     fighter.hit_stop = 1;
     fighter.Update();
     assert(fighter.counter_time == duration - 1 && !fighter.sequence_time);
-    assert(fighter.render_mode == kColor && fighter.unknown_7fc == 8);
+    assert(fighter.render_mode == kColor && fighter.counter_tint_angle == 8);
     assert(fighter.mode_color.green == fighter.mode_color.red && !fighter.mode_color.red);
     const float bonus = fighter.counter_damage_scale - (level >= 2 ? 1 + (level - 1) * 0.1f : 1);
     assert(bonus > -0.00001f && bonus < 0.00001f);

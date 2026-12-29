@@ -532,7 +532,7 @@ void TestIkuGuard() {
     p.hand[0].id = 200;
     p.hand[1].id = 201;
     p.cards = 2;
-    p.unknown_89c[1] = 1;
+    p.counter_time = 1;
     p.input.buttons[5] = 1;
     p.action = Character::kAirGuardAction;
     p.HandleInput();

@@ -264,7 +264,7 @@ __forceinline void RenewContact(CharacterEx& fighter) {
     }
 }
 
-__forceinline void AirRush(CharacterEx& fighter, float speed) {
+__forceinline void UpdateRushContact(CharacterEx& fighter, float speed) {
     RenewContact(fighter);
     if (fighter.sequence == 1) {
         if (fighter.sequence_time == 0) {
@@ -281,6 +281,10 @@ __forceinline void AirRush(CharacterEx& fighter, float speed) {
             fighter.speed.x *= 0.5f;
         }
     }
+}
+
+__forceinline void AirRush(CharacterEx& fighter, float speed) {
+    UpdateRushContact(fighter, speed);
     if (fighter.sequence == 2) {
         fighter.speed.y -= fighter.gravity.y;
         if (fighter.position.y + fighter.speed.y <= fighter.GroundHeight()) {

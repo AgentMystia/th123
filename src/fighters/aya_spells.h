@@ -10,24 +10,6 @@ namespace aya_update {
 
 using namespace action_update;
 
-// Aya uses the timer setter here, even for the same 40-frame flash that
-// other fighters write directly in CastSpell.
-__forceinline void Cast(Aya& fighter, int offset, int height) {
-    fighter.SetTimeStop(40);
-    fighter.PlayCommonSound(23);
-    if (offset > 0) {
-        fighter.CreateEffect(115, fighter.position.x + offset * fighter.direction,
-                             fighter.position.y + height, fighter.direction, 1);
-    } else if (offset < 0) {
-        fighter.CreateEffect(115, fighter.position.x - (-offset) * fighter.direction,
-                             fighter.position.y + height, fighter.direction, 1);
-    } else {
-        fighter.CreateEffect(115, fighter.position.x, fighter.position.y + height,
-                             fighter.direction, 1);
-    }
-    SpendSpellCard(fighter);
-}
-
 __forceinline void WindSpell(Aya& fighter, short object) {
     fighter.CheckLedge();
     fighter.SetSpellBackground(2, 2);
@@ -63,7 +45,7 @@ __forceinline void WindSpell(Aya& fighter, short object) {
     }
     if (!fighter.sequence) {
         if (EnteredFrame(fighter, 3)) {
-            Cast(fighter, 44, 138);
+            CastWithTimeStop(fighter, 44, 138);
         }
         if (EnteredFrame(fighter, 6)) {
             if (object == 850) {
@@ -113,7 +95,7 @@ __forceinline void RisingColumn(Aya& fighter) {
         fighter.SetAction(Character::kFalling);
     }
     if (EnteredSequence(fighter, 1)) {
-        Cast(fighter, 0, 120);
+        CastWithTimeStop(fighter, 0, 120);
     }
     if (EnteredSequence(fighter, 3)) {
         fighter.PlayCharacterSound(24);
@@ -167,7 +149,7 @@ __forceinline void GustFan(Aya& fighter) {
     }
     if (!fighter.sequence) {
         if (EnteredFrame(fighter, 2)) {
-            Cast(fighter, 8, 176);
+            CastWithTimeStop(fighter, 8, 176);
         }
         if (EnteredFrame(fighter, 5)) {
             fighter.action_data[0] = 1;
@@ -425,7 +407,7 @@ __forceinline void FeatherSpell(Aya& fighter, bool air, bool boost) {
     }
     if (!fighter.sequence) {
         if (EnteredFrame(fighter, 2)) {
-            Cast(fighter, 32, 144);
+            CastWithTimeStop(fighter, 32, 144);
         }
         if (EnteredFrame(fighter, 8)) {
             if (boost) {
@@ -484,7 +466,7 @@ __forceinline void FallingFlock(Aya& fighter, bool air) {
         fighter.SetAction(Character::kFalling);
     }
     if (!fighter.sequence && EnteredFrame(fighter, 4)) {
-        Cast(fighter, 21, 142);
+        CastWithTimeStop(fighter, 21, 142);
         fighter.action_data[0] = 1;
         fighter.action_data[1] = 0;
     }
@@ -534,7 +516,7 @@ __forceinline void SpellRush(Aya& fighter, bool air) {
     }
     AdvanceOrIdle(fighter);
     if (!fighter.sequence && EnteredFrame(fighter, 3)) {
-        Cast(fighter, air ? 0 : -77, air ? 115 : 144);
+        CastWithTimeStop(fighter, air ? 0 : -77, air ? 115 : 144);
     }
     if (EnteredSequence(fighter, 1)) {
         float args[2] = {0, 0};
