@@ -11,7 +11,7 @@ Suika::Suika(PlayerInfo* player) : CharacterEx(player) {
 void Suika::ResetRound() {
     shadow_offset = -6.0f;
     CharacterEx::ResetRound();
-    unknown_890 = 0;
-    unknown_892 = 0;
-    unknown_894 = false;
+    spirit_drain_time = 0;
+    giant_time = 0;
+    mist_active = false;
 }

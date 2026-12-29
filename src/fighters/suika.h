@@ -17,12 +17,15 @@ public:
     virtual void StoryInput();
     virtual bool HandleCustomEvent(int id);
 
-    short unknown_890;
-    short unknown_892;
-    bool unknown_894;
+    short spirit_drain_time;
+    short giant_time;
+    bool mist_active;
 };
 
 TH123_SIZE(Suika, 0x898);
+TH123_OFFSET(Suika, spirit_drain_time, 0x890);
+TH123_OFFSET(Suika, giant_time, 0x892);
+TH123_OFFSET(Suika, mist_active, 0x894);
 
 class SuikaObject : public CharacterObjectEx<Suika, SuikaObject> {
 public:

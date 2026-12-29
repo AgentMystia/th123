@@ -224,6 +224,7 @@ address,size,kind,symbol
 00463530,,reference,?IsGrounded@Character@@QAE_NXZ
 004636b0,,reference,?Stop@Character@@QAEXXZ
 004639f0,,reference,?RestoreHealth@Character@@QAEXXZ
+00463a00,,reference,?BreakOrbs@Character@@QAEXD@Z
 00464980,,reference,?PlayCharacterSound@AttackObject@@QAEXI@Z
 004649b0,,reference,?ApplyDamage@AttackObject@@QAEXHHF_N@Z
 00466670,,reference,?SetMask@AttackObject@@QAEXF@Z
@@ -752,6 +753,7 @@ address,size,kind,symbol
 005dee20,10320,function,?HandleInput@Yukari@@UAEXXZ
 005eb920,10008,function,?InitializeAction@YukariObject@@UAEXXZ
 005ee040,1492,function,?HandleCustomEvent@Yukari@@UAE_NH@Z
+005ee620,103008,function,?Update@Suika@@UAEXXZ
 00607880,3568,function,?StoryInput@Suika@@UAEXXZ
 00608670,44,function,?ResetRound@Suika@@UAEXXZ
 006086a0,3439,function,?InitializeAction@Suika@@UAEXXZ
@@ -2195,6 +2197,7 @@ address,size,kind,symbol
 0085cd2c,,reference,??_7Patchouli@@6B@
 0085cdd4,4,literal,__real@44910000
 0085cde0,8,literal,__real@3fee147ae0000000
+0085cdf0,4,literal,__real@437a0000
 0085cdf8,8,literal,__real@c051800000000000
 0085ce38,4,literal,__real@3d99999a
 0085ce7c,4,literal,__real@439d8000
@@ -2271,9 +2274,23 @@ address,size,kind,symbol
 0085d8a0,4,literal,__real@c37a0000
 0085d8a4,4,literal,__real@c3660000
 0085d8e8,4,literal,__real@42240000
+0085d8ec,4,literal,__real@42a20000
+0085d8f0,4,literal,__real@42f20000
 0085d8f8,8,literal,__real@4061e00000000000
+0085d900,4,literal,__real@c2a40000
+0085d908,8,literal,__real@407cc00000000000
+0085d910,4,literal,__real@3eaa7efa
+0085d914,4,literal,__real@44098000
+0085d918,8,literal,__real@4097700000000000
+0085d920,8,literal,__real@4046000000000000
+0085d928,8,literal,__real@4048000000000000
 0085d930,4,literal,__real@c1900000
+0085d938,8,literal,__real@4064c00000000000
 0085d940,8,literal,__real@4061c00000000000
+0085d948,4,literal,__real@41840000
+0085d94c,4,literal,__real@be4ccccd
+0085d950,4,literal,__real@443b8000
+0085d954,4,literal,__real@43fa0000
 0085d99c,,reference,??_7?$CharacterObjectEx@VSuika@@VSuikaObject@@@@6B@
 0085d9ec,,reference,??_7?$CHandleManagerEx@VSuikaObject@@@@6B@
 0085d9f4,,reference,??_7SuikaObject@@6B@
@@ -2453,6 +2470,7 @@ address,size,kind,symbol
 00871544,4,literal,__real@42c80000
 0087154c,4,literal,__real@44610000
 00871554,4,literal,__real@4f800000
+00871558,4,literal,__real@3ea8f5c3
 0087fbc4,,reference,__TI3?AVout_of_range@std@@
 0087fc00,,reference,__TI3?AVlength_error@std@@
 0087fc38,,reference,__TI2?AVbad_alloc@std@@

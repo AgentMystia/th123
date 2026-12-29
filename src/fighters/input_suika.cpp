@@ -45,7 +45,7 @@ void Suika::HandleInput() {
                     case 102: PlaySkill(*this, lock, 2, 542); return;
                     case 104: PlaySkill(*this, lock, 0, 507); return;
                     case 106:
-                        if (!unknown_894) {
+                        if (!mist_active) {
                             PlaySkill(*this, lock, 2, 547);
                             return;
                         }
@@ -64,11 +64,13 @@ void Suika::HandleInput() {
                 if ((skill_commands & k623B) && DefaultSkill(*this, 1) &&
                     TrySkill(*this, lock, 1, 522)) return;
                 if (skill_commands & k214C) {
-                    if (!unknown_894 && skill_levels[6] >= 1 && TrySkill(*this, lock, 2, 548)) return;
+                    if (!mist_active && skill_levels[6] >= 1 &&
+                        TrySkill(*this, lock, 2, 548)) return;
                     if (skill_levels[2] >= 1 && TrySkill(*this, lock, 2, 543)) return;
                 }
                 if (skill_commands & k214B) {
-                    if (!unknown_894 && skill_levels[6] >= 1 && TrySkill(*this, lock, 2, 547)) return;
+                    if (!mist_active && skill_levels[6] >= 1 &&
+                        TrySkill(*this, lock, 2, 547)) return;
                     if (skill_levels[2] >= 1 && TrySkill(*this, lock, 2, 542)) return;
                 }
                 if (skill_commands & k236C) {
