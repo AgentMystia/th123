@@ -552,6 +552,7 @@ include = [
     "fighters/alice.obj", "fighters/alice_actions.obj", "fighters/alice_update.obj",
     "fighters/youmu.obj", "fighters/youmu_actions.obj", "fighters/youmu_update.obj",
     "fighters/aya.obj", "fighters/aya_actions.obj", "fighters/aya_update.obj",
+    "fighters/sanae.obj", "fighters/sanae_actions.obj", "fighters/sanae_update.obj",
 ]
 
 [tests.youmu_object_update_test]

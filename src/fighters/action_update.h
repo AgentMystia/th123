@@ -98,7 +98,7 @@ __forceinline void Jump(CharacterEx& fighter, float x, float y, float gravity) {
 }
 
 // Story opponents return to their scripted idle with three ticks of protection.
-__forceinline bool FinishWakeup(Character& fighter) {
+__forceinline bool FinishWakeup(Character& fighter, short stance = Character::kIdle) {
     if (fighter.Advance()) {
         if (fighter.control_mode == Character::kStoryOpponent) {
             fighter.SetAction(Character::kStoryIdle);
@@ -106,7 +106,7 @@ __forceinline bool FinishWakeup(Character& fighter) {
             fighter.projectile_immunity = 3;
             return true;
         }
-        fighter.SetAction(Character::kIdle);
+        fighter.SetAction(stance);
         if (fighter.input.vertical > 0) {
             fighter.SetAction(Character::kStartCrouch);
         }
