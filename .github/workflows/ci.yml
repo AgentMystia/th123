@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  tools-tests:
+    name: Python tool tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: python3 -m pip install --upgrade pip pefile pytest capstone
+
+      - name: Run Python tests
+        run: make test-tools PYTHON=python3
+
+  build-and-test-cpp:
+    name: MSVC8 reproducible build & x86 tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TH123_DEV: ${{ github.workspace }}/../th123-dev
+      TH123_ORIGINAL: ${{ github.workspace }}/../th123-original
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Wine32, archive tools, and Japanese locale
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            wine wine32:i386 cabextract p7zip-full msitools locales
+          sudo locale-gen ja_JP.UTF-8
+
+      - name: Install Python dependencies
+        run: python3 -m pip install --upgrade pip pefile pytest capstone
+
+      - name: Cache MSVC8 / PlatformSDK / DXSDK toolchain
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/../th123-dev/tools
+          key: toolchain-v1-${{ hashFiles('tools/ci/setup_toolchain.sh', 'project.toml') }}
+          restore-keys: |
+            toolchain-v1-
+
+      - name: Provision toolchain and Wine prefix
+        run: ./tools/ci/setup_toolchain.sh
+
+      - name: Cache compiled SP1 objects
+        uses: actions/cache@v4
+        with:
+          path: build/sp1
+          key: build-sp1-${{ hashFiles('src/**', 'config/**', 'project.toml', 'tools/build.py', 'tools/build_plan.py') }}
+          restore-keys: |
+            build-sp1-
+
+      - name: Compile all modules with pinned VC2005 SP1
+        run: make compile PYTHON=python3
+
+      - name: Run x86 behavioral tests
+        run: make test-cpp PYTHON=python3
+
+      - name: Verify byte-matching against original th123.exe (when secret configured)
+        env:
+          ORIGINAL_URL: ${{ secrets.TH123_ORIGINAL_EXE_URL }}
+        run: |
+          if [ -z "$ORIGINAL_URL" ]; then
+            echo "TH123_ORIGINAL_EXE_URL secret not configured; skipping retail byte comparison."
+            exit 0
+          fi
+          mkdir -p "$TH123_ORIGINAL"
+          curl -fSL --retry 3 -o "$TH123_ORIGINAL/th123.exe" "$ORIGINAL_URL"
+          echo "f0db93660ceb8635a1921e0ba4686fcfbd5c492311dee6ef7061b7bada16731e  $TH123_ORIGINAL/th123.exe" | sha256sum -c -
+          make match PYTHON=python3
+          make check-link PYTHON=python3
+          make progress PYTHON=python3
+          git diff --exit-code docs/progress.md

@@ -4,8 +4,11 @@ MODULE_FLAGS = $(foreach module,$(MODULES),--module $(module))
 MATCH_FLAGS = --compiler $(COMPILER) $(MODULE_FLAGS)
 CANDIDATE ?= build/$(COMPILER)/th123.exe
 
-.PHONY: check-inputs progress all match rebuild report list diff test test-tools test-cpp test-retail check check-exe check-link
+.PHONY: check-inputs progress all compile match rebuild report list diff test test-tools test-cpp test-retail check check-exe check-link
 all: match
+
+compile:
+	$(PYTHON) tools/compile.py $(MATCH_FLAGS)
 
 match:
 	$(PYTHON) tools/match.py $(MATCH_FLAGS)
