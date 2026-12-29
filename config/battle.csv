@@ -624,6 +624,7 @@ address,size,kind,symbol
 0047d030,,reference,?_Incsize@?$list@HV?$allocator@H@std@@@std@@IAEXI@Z
 0047d030,160,library,?_Incsize@?$list@PAVEffectObjectBase@@V?$allocator@PAVEffectObjectBase@@@std@@@std@@IAEXI@Z
 0047d030,160,library,?_Incsize@?$list@PAVSystemEffectObjectBase@@V?$allocator@PAVSystemEffectObjectBase@@@std@@@std@@IAEXI@Z
+0047d030,,reference,?_Incsize@?$list@PAVAttackObject@@V?$allocator@PAVAttackObject@@@std@@@std@@IAEXI@Z
 0047d6f0,168,function,?Update@CInfoManager@@UAEXXZ
 0047d7a0,1221,function,?Render@CInfoManager@@UAEXXZ
 0047dc70,15,compiler,??1CardBanner@@QAE@XZ
@@ -738,6 +739,7 @@ address,size,kind,symbol
 0048a700,2290,function,?TrySystemCard@CharacterEx@@QAE_NH@Z
 0048b000,528,function,?ResetRound@CharacterEx@@UAEXXZ
 0048b210,5176,function,?InitializeCommonAction@CharacterEx@@QAEXXZ
+0050ced0,71,function,?AttachCollision@AttackObject@@QAEXPAV1@@Z
 0057a500,94,library,?erase@?$list@PAVAttackObject@@V?$allocator@PAVAttackObject@@@std@@@std@@QAE?AV?$_Iterator@$00@12@V312@@Z
 0059bdb0,77,function,??$ForEach@D@?$TObjectManagerBase@VCSelectObject@@VEffectObjectBase@@@@QAEXP8EffectObjectBase@@AEXD@ZD@Z
 0059bdb0,77,function,??$ForEach@D@?$TObjectManagerBase@VEffectObject@@VEffectObjectBase@@@@QAEXP8EffectObjectBase@@AEXD@ZD@Z
@@ -775,6 +777,7 @@ address,size,kind,symbol
 006fb680,,reference,?_Buynode@?$list@HV?$allocator@H@std@@@std@@IAEPAU_Node@?$_List_nod@HV?$allocator@H@std@@@2@PAU342@0ABH@Z
 006fb680,51,library,?_Buynode@?$list@PAVEffectObjectBase@@V?$allocator@PAVEffectObjectBase@@@std@@@std@@IAEPAU_Node@?$_List_nod@PAVEffectObjectBase@@V?$allocator@PAVEffectObjectBase@@@std@@@2@PAU342@0ABQAVEffectObjectBase@@@Z
 006fb680,51,library,?_Buynode@?$list@PAVSystemEffectObjectBase@@V?$allocator@PAVSystemEffectObjectBase@@@std@@@std@@IAEPAU_Node@?$_List_nod@PAVSystemEffectObjectBase@@V?$allocator@PAVSystemEffectObjectBase@@@std@@@2@PAU342@0ABQAVSystemEffectObjectBase@@@Z
+006fb680,,reference,?_Buynode@?$list@PAVAttackObject@@V?$allocator@PAVAttackObject@@@std@@@std@@IAEPAU_Node@?$_List_nod@PAVAttackObject@@V?$allocator@PAVAttackObject@@@std@@@2@PAU342@0ABQAVAttackObject@@@Z
 0071a5d0,15,library,_fabsf
 0072db10,72,library,?_Tidy@?$list@PAVAttackObject@@V?$allocator@PAVAttackObject@@@std@@@std@@IAEXXZ
 0072db10,72,library,?_Tidy@?$list@PAVEffectObjectBase@@V?$allocator@PAVEffectObjectBase@@@std@@@std@@IAEXXZ

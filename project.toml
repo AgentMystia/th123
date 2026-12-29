@@ -439,18 +439,18 @@ include = [
     "fighters/object_trail.obj", "fighters/object_trail_setup.obj", "fighters/character_object.obj",
 ]
 
-[tests.remilia_object_test]
+[tests.object_setup_test]
 group = "character"
 include = [
-    "fighters/character_object.obj", "fighters/remilia.obj", "fighters/remilia_object_setup.obj",
-    "fighters/object_trail.obj", "fighters/object_trail_setup.obj", "fighters/common_object.obj",
-]
-
-[tests.yuyuko_object_test]
-group = "character"
-include = [
-    "fighters/character_object.obj", "fighters/yuyuko.obj", "fighters/yuyuko_object_setup.obj",
-    "fighters/object_trail.obj", "fighters/object_trail_setup.obj", "fighters/common_object.obj",
+    "battle/character_setup.obj", "battle/contact.obj", "fighters/character_object.obj",
+    "fighters/common_object.obj", "fighters/object_trail.obj", "fighters/object_trail_setup.obj",
+    "fighters/remilia.obj", "fighters/remilia_object_setup.obj",
+    "fighters/yuyuko.obj", "fighters/yuyuko_object_setup.obj",
+    "fighters/iku.obj", "fighters/iku_object_setup.obj",
+    "fighters/tenshi.obj", "fighters/tenshi_object_setup.obj",
+    "fighters/patchouli.obj", "fighters/patchouli_object_setup.obj",
+    "fighters/spawn.obj", "fighters/suwako.obj", "fighters/suwako_object_setup.obj",
+    "fighters/udonge.obj", "fighters/udonge_object_setup.obj",
 ]
 
 [tests.object_pool_test]
@@ -491,15 +491,27 @@ include = [
 
 [tests.action_test]
 group = "character"
+modules = ["io"]
 include = [
     "battle/common_init.obj", "battle/character_setup.obj",
     "battle/action_cost.obj", "battle/skill_cards.obj",
-    "fighters/character_object.obj", "fighters/spawn.obj",
+    "fighters/character_object.obj", "fighters/spawn.obj", "io/ini.obj",
     "fighters/alice.obj", "fighters/alice_actions.obj",
     "fighters/aya.obj", "fighters/aya_actions.obj",
+    "fighters/chirno.obj", "fighters/chirno_actions.obj",
+    "fighters/iku.obj", "fighters/iku_actions.obj",
     "fighters/komachi.obj", "fighters/komachi_actions.obj",
+    "fighters/marisa.obj", "fighters/marisa_actions.obj",
     "fighters/meirin.obj", "fighters/meirin_actions.obj",
+    "fighters/namazu.obj", "fighters/namazu_actions.obj",
+    "fighters/patchouli.obj", "fighters/patchouli_actions.obj",
+    "fighters/remilia.obj", "fighters/remilia_actions.obj",
+    "fighters/sakuya.obj", "fighters/sakuya_actions.obj",
     "fighters/sanae.obj", "fighters/sanae_actions.obj",
+    "fighters/suika.obj", "fighters/suika_actions.obj",
+    "fighters/utsuho.obj", "fighters/utsuho_actions.obj",
+    "fighters/youmu.obj", "fighters/youmu_actions.obj",
+    "fighters/yuyuko.obj", "fighters/yuyuko_actions.obj",
 ]
 
 [tests.fighter_input_test]
@@ -507,12 +519,21 @@ group = "character"
 modules = ["game", "graphics", "io"]
 include = [
     "fighters/reimu.obj", "fighters/input_reimu.obj",
+    "fighters/marisa.obj", "fighters/input_marisa.obj",
     "fighters/sakuya.obj", "fighters/input_sakuya.obj",
+    "fighters/alice.obj", "fighters/input_alice.obj",
     "fighters/patchouli.obj", "fighters/input_patchouli.obj",
+    "fighters/youmu.obj", "fighters/input_youmu.obj",
+    "fighters/remilia.obj", "fighters/input_remilia.obj",
     "fighters/yuyuko.obj", "fighters/input_yuyuko.obj",
+    "fighters/yukari.obj", "fighters/input_yukari.obj",
     "fighters/suika.obj", "fighters/input_suika.obj",
+    "fighters/udonge.obj", "fighters/input_udonge.obj",
+    "fighters/aya.obj", "fighters/input_aya.obj",
     "fighters/komachi.obj", "fighters/input_komachi.obj",
+    "fighters/iku.obj", "fighters/input_iku.obj",
     "fighters/tenshi.obj", "fighters/input_tenshi.obj",
+    "fighters/sanae.obj", "fighters/input_sanae.obj",
     "fighters/chirno.obj", "fighters/input_chirno.obj",
     "fighters/meirin.obj", "fighters/input_meirin.obj",
     "fighters/utsuho.obj", "fighters/input_utsuho.obj",

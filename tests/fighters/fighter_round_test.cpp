@@ -172,9 +172,9 @@ void TestDelayedPose() {
         fighter.position.x = static_cast<float>(i);
         fighter.position.y = -fighter.position.x;
         fighter.direction = i & 1 ? 1 : -1;
-        fighter.current_pose.unknown_29 = i == 64;
+        fighter.current_pose.collision_limit = i == 64 ? 6 : 0;
         fighter.UpdateState();
-        assert(!fighter.current_pose.unknown_29);
+        assert(!fighter.current_pose.collision_limit);
     }
     assert(fighter.poses.size() == 60);
     const Youmu::Pose& recent = fighter.poses.front();
@@ -183,7 +183,7 @@ void TestDelayedPose() {
     assert(recent.center.x == 7 && recent.center.y == -3);
     assert(recent.scale.x == 0.5f && recent.scale.y == 2);
     assert(recent.rotation.x == 10 && recent.rotation.y == 20 && recent.rotation.z == 30);
-    assert(recent.unknown_29 && !fighter.poses[1].unknown_29);
+    assert(recent.collision_limit == 6 && !fighter.poses[1].collision_limit);
     assert(fighter.poses.back().position.x == 5 && fighter.poses.back().direction == 1);
 
     // The round hook invalidates the live pose without clearing the deque.

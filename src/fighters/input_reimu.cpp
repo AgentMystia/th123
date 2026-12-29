@@ -1,5 +1,5 @@
 #include "fighters/reimu.h"
-#include "fighters/input_actions.h"
+#include "fighters/input_locked_shots.h"
 
 using namespace fighter_input;
 
@@ -29,86 +29,6 @@ __forceinline bool Try236(Reimu& p, short lock, short base, bool ground) {
     if (p.skill_levels[8] >= 1 && TrySkill(p, lock, 0, base + 10)) return true;
     if (p.skill_levels[4] >= 1 && TrySkill(p, lock, 0, base + 5)) return true;
     return (ground || DefaultSkill(p, 0)) && TrySkill(p, lock, 0, base, ground ? 500 : 502);
-}
-
-__forceinline bool CanShootB(CharacterEx& p, short lock, short id) {
-    return lock <= p.ActionLock(id) && p.spirit >= Character::kOrbCapacity;
-}
-
-__forceinline void ResolveReimuShots(Reimu& p, short lock) {
-    if (AttackPressed(p, 1)) {
-        if (p.IsGrounded()) {
-            if (p.action == Character::kDashForward && !p.input.vertical && Forward(p) &&
-                lock <= p.ActionLock(408)) {
-                Attack(p, 408);
-                return;
-            }
-            if (CanCancelAction(p)) {
-                if (Down(p) && Forward(p) && CanShootB(p, lock, 402)) {
-                    Attack(p, 402);
-                    return;
-                }
-                if (Down(p) && CanShootB(p, lock, 402)) {
-                    Attack(p, 402);
-                    return;
-                }
-                if (!p.input.vertical && Forward(p) && CanShootB(p, lock, 401)) {
-                    Attack(p, 401);
-                    return;
-                }
-                if (CanShootB(p, lock, 400) && CanCancelAction(p)) {
-                    Attack(p, 400);
-                    return;
-                }
-            }
-        } else if (CanCancelAction(p)) {
-            if (Down(p) && CanShootB(p, lock, 406)) {
-                Attack(p, 406);
-                return;
-            }
-            if (CanShootB(p, lock, 404) && CanCancelAction(p)) {
-                Attack(p, 404);
-                return;
-            }
-        }
-    }
-
-    if (AttackPressed(p, 2)) {
-        if (p.IsGrounded()) {
-            if (p.action == Character::kDashForward && !p.input.vertical && Forward(p) &&
-                lock <= p.ActionLock(418)) {
-                Attack(p, 418);
-                return;
-            }
-            if (p.spirit >= Character::kOrbCapacity && CanCancelAction(p)) {
-                if (Down(p) && Forward(p) && lock <= p.ActionLock(412)) {
-                    Attack(p, 412);
-                    return;
-                }
-                if (Down(p) && lock <= p.ActionLock(412)) {
-                    Attack(p, 412);
-                    return;
-                }
-                if (!p.input.vertical && Forward(p) && lock <= p.ActionLock(410)) {
-                    Attack(p, 410);
-                    return;
-                }
-                if (lock <= p.ActionLock(410) && CanCancelAction(p)) {
-                    Attack(p, 410);
-                    return;
-                }
-            }
-        } else if (p.spirit >= Character::kOrbCapacity && CanCancelAction(p)) {
-            if (Down(p) && lock <= p.ActionLock(416)) {
-                Attack(p, 416);
-                return;
-            }
-            if (lock <= p.ActionLock(414) && CanCancelAction(p)) {
-                Attack(p, 414);
-                return;
-            }
-        }
-    }
 }
 
 } // namespace
@@ -212,5 +132,5 @@ void Reimu::HandleInput() {
         }
     }
     if (TryStrikes(*this, lock, 120.0, 322, kRepeatBack | kRequireAttack)) return;
-    ResolveReimuShots(*this, lock);
+    ResolveLockedShots(*this, lock, kForwardB);
 }

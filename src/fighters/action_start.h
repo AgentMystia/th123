@@ -61,8 +61,7 @@ __forceinline void Slow(CharacterEx& fighter, float factor) {
     fighter.speed.y *= factor;
 }
 
-__forceinline void Flight(CharacterEx& fighter, float speed, float center_y) {
-    fighter.Reset();
+__forceinline void FlightMotion(CharacterEx& fighter, float speed, float center_y) {
     fighter.speed.x = 0;
     fighter.action_data[3] = 0;
     fighter.speed.y = 0;
@@ -71,6 +70,34 @@ __forceinline void Flight(CharacterEx& fighter, float speed, float center_y) {
     fighter.center.y = center_y;
     fighter.action_values[0] = speed;
     fighter.action_values[4] = 0;
+}
+
+__forceinline void Flight(CharacterEx& fighter, float speed, float center_y) {
+    fighter.Reset();
+    FlightMotion(fighter, speed, center_y);
+}
+
+// Yuyuko and Namazu share the first two variants of their first skill.
+// Starting the aerial version keeps one fifth of each velocity component.
+__forceinline void StartSkillShot(CharacterEx& fighter, char slot, bool in_air) {
+    fighter.skill_index = slot;
+    if (in_air) {
+        Slow(fighter, 0.2f);
+        fighter.gravity.y = 0;
+    } else {
+        fighter.Stop();
+    }
+    fighter.preserve_speed = false;
+    fighter.action_data[0] = 0;
+    fighter.collision = AttackObject::kHitContact;
+}
+
+__forceinline void StartSkillStrike(CharacterEx& fighter, char slot) {
+    fighter.skill_index = slot;
+    fighter.collision_limit = 1;
+    fighter.collision = AttackObject::kNoContact;
+    fighter.Stop();
+    fighter.unknown_7f4[0] = 1;
 }
 
 __forceinline void StopAttack(CharacterEx& fighter, int contact) {

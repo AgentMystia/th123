@@ -455,6 +455,7 @@ address,size,kind,symbol
 0085225b,38,eh_code+11,__ehhandler$??0?$TObjectManagerBase@VSakuyaObject@@VCharacterObject@@@@QAE@XZ
 00852296,49,eh_code+22,__ehhandler$??1?$TObjectManagerBase@VSakuyaObject@@VCharacterObject@@@@UAE@XZ
 008522d3,46,eh_code+19,__ehhandler$??0?$CharacterObjectManager@VSakuya@@VSakuyaObject@@@@QAE@PAVSakuya@@@Z
+008522fb,38,eh_code+11,__ehhandler$?SetTrail@CharacterObjectExBase@@QAEXFFMHHW4BlendMode@@@Z
 0085232b,38,eh_code+11,__ehhandler$??0?$TObjectManagerBase@VAliceObject@@VCharacterObject@@@@QAE@XZ
 00852366,49,eh_code+22,__ehhandler$??1?$TObjectManagerBase@VAliceObject@@VCharacterObject@@@@UAE@XZ
 008523a3,46,eh_code+19,__ehhandler$??0?$CharacterObjectManager@VAlice@@VAliceObject@@@@QAE@PAVAlice@@@Z
@@ -1062,6 +1063,7 @@ address,size,kind,symbol
 0087d37c,44,eh_data+8,__ehfuncinfo$??0?$TObjectManagerBase@VSakuyaObject@@VCharacterObject@@@@QAE@XZ
 0087d3b0,52,eh_data+16,__ehfuncinfo$??1?$TObjectManagerBase@VSakuyaObject@@VCharacterObject@@@@UAE@XZ
 0087d3e4,52,eh_data+16,__ehfuncinfo$??0?$CharacterObjectManager@VSakuya@@VSakuyaObject@@@@QAE@PAVSakuya@@@Z
+0087d410,44,eh_data+8,__ehfuncinfo$?SetTrail@CharacterObjectExBase@@QAEXFFMHHW4BlendMode@@@Z
 0087d43c,44,eh_data+8,__ehfuncinfo$??0?$TObjectManagerBase@VAliceObject@@VCharacterObject@@@@QAE@XZ
 0087d470,52,eh_data+16,__ehfuncinfo$??1?$TObjectManagerBase@VAliceObject@@VCharacterObject@@@@UAE@XZ
 0087d4a4,52,eh_data+16,__ehfuncinfo$??0?$CharacterObjectManager@VAlice@@VAliceObject@@@@QAE@PAVAlice@@@Z

@@ -457,6 +457,14 @@ void TestSanaeCues() {
 void TestYukariSequence() {
     Setup setup(kYukari);
     Performer<Yukari> actor(&setup);
+    actor.skill_106_count = 2;
+    actor.skill_111_count = 3;
+    actor.scatter_timer = actor.scatter_delay = actor.target_timer = 7;
+    actor.edge_timer = actor.edge_step = actor.ring_tick = 5;
+    actor.ResetRound();
+    assert(!actor.skill_106_count && !actor.skill_111_count);
+    assert(!actor.scatter_timer && !actor.scatter_delay && !actor.target_timer);
+    assert(!actor.edge_timer && !actor.edge_step && !actor.ring_tick);
     assert(!actor.HandleCustomEvent(155) && actor.action == 794);
     assert(actor.HandleCustomEvent(156));
     actor.sequence = 1;

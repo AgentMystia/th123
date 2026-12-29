@@ -191,6 +191,10 @@ public:
     void LoadFrame();
     void PlayCharacterSound(unsigned int id);
 
+    // Join the source's collision group once, before the first contact.
+    // The source must be alive and this object must not have a parent yet.
+    void AttachCollision(AttackObject* source);
+
     // Register a hit across a parent and its children. CopyCollision transfers
     // the number of hits consumed, retaining each object's own starting limit.
     void RegisterCollision(int value);

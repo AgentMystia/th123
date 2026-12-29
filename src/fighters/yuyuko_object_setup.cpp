@@ -1,24 +1,10 @@
 #include "fighters/yuyuko.h"
 #include "core/math.h"
-#include "core/random.h"
+#include "fighters/object_setup.h"
 
 namespace {
 
 typedef YuyukoObject Object;
-
-// Some effects round the product before adding an offset. Others keep
-// extended precision until assignment, so they use the expression directly.
-__forceinline float RandomStep(unsigned int count, float step) {
-    return static_cast<float>(RandomRange(count) * step);
-}
-
-__forceinline void SelectSequence(Object& object) {
-    object.SetSequence(static_cast<short>(object.parameters[2]));
-}
-
-__forceinline void StartMotion(Object& object) {
-    object.SetVelocity(object.parameters[0], object.parameters[1]);
-}
 
 __forceinline void CreateLinked(Object& object, short id, char layer, int sequence) {
     float args[3] = {0, 0, static_cast<float>(sequence)};
@@ -26,14 +12,14 @@ __forceinline void CreateLinked(Object& object, short id, char layer, int sequen
 }
 
 __forceinline void StartDrift(Object& object) {
-    object.action_values[0] = RandomStep(100, 0.1f) - 5;
-    StartMotion(object);
+    object.action_values[0] = ObjectSetup::RandomStep(100, 0.1f) - 5;
+    ObjectSetup::StartMotion(object);
     object.scale.y = object.scale.x = RandomRange(10) * 0.1f + 0.5f;
 }
 
 __forceinline void RerollDrift(Object& object) {
     // The initial sample is replaced before motion begins. Both draws count.
-    object.action_values[0] = RandomStep(100, 0.1f) - 5;
+    object.action_values[0] = ObjectSetup::RandomStep(100, 0.1f) - 5;
     StartDrift(object);
 }
 
@@ -52,7 +38,7 @@ __forceinline void CreateFan(Object& object) {
 __forceinline void SetupFan(Object& object) {
     object.rotation.z = object.parameters[0];
     object.skill_index = 4;
-    SelectSequence(object);
+    ObjectSetup::SelectSequence(object);
     if (object.sequence >= 0 && object.sequence <= 3) {
         CreateLinked(object, 811, 1, object.sequence + 8);
     }
@@ -86,7 +72,7 @@ __forceinline void SetupLinkedBurst(Object& object) {
     object.collision_limit = 1;
     object.skill_index = 5;
     object.rotation.z = object.parameters[0];
-    SelectSequence(object);
+    ObjectSetup::SelectSequence(object);
     if (object.sequence >= 0 && object.sequence <= 3) {
         object.scale.y = object.scale.x = RandomRange(4) * 0.1f + 0.8f;
         CreateLinked(object, 816, -1, object.sequence + 8);
@@ -95,7 +81,7 @@ __forceinline void SetupLinkedBurst(Object& object) {
         RerollDrift(object);
     }
     if (object.sequence == 12) {
-        StartMotion(object);
+        ObjectSetup::StartMotion(object);
         float args[3];
         // Sequence 13 scales and fades independently. Its pattern must loop
         // until removal. The pool copies these slots as bytes, and only the
@@ -120,12 +106,12 @@ __forceinline void SetupLinkedBurst(Object& object) {
 
 __forceinline void RandomizeSprite(Object& object) {
     object.rotation.z = static_cast<float>(RandomRange(360));
-    object.scale.y = object.scale.x = RandomStep(50, 0.01f) + 1;
+    object.scale.y = object.scale.x = ObjectSetup::RandomStep(50, 0.01f) + 1;
 }
 
 __forceinline void SetupBurst(Object& object, short action) {
     object.collision_limit = 1;
-    SelectSequence(object);
+    ObjectSetup::SelectSequence(object);
     if (object.sequence >= 0 && object.sequence <= 3) {
         CreateLinked(object, action, 1, object.sequence + 8);
         object.parameters[0] += 30;
@@ -159,21 +145,13 @@ __forceinline void StartOrbit(Object& object, int sequence) {
 } // namespace
 
 void YuyukoObject::InitializeAction() {
-    speed.y = speed.x = 0;
-    action_values[4] = action_values[3] = action_values[2] =
-        action_values[1] = action_values[0] = 0;
-    graze_count = 0;
-    cancel_count = 0;
-    collision_limit = 0;
-    counter_damage_scale = 1;
-    action_data[4] = action_data[3] = action_data[2] = action_data[1] = action_data[0] = 0;
-    forced_counters = 0;
+    ObjectSetup::ResetActionState(*this);
 
     switch (action) {
     case 800:
         collision_limit = 1;
         rotation.z = parameters[0];
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence >= 0 && sequence <= 3) {
             scale.y = scale.x = 0.1f;
             CreateLinked(*this, 800, -1, sequence + 8);
@@ -186,9 +164,9 @@ void YuyukoObject::InitializeAction() {
         }
         break;
     case 801:
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 1) {
-            StartMotion(*this);
+            ObjectSetup::StartMotion(*this);
             collision_limit = 1;
         }
         if (sequence == 2) {
@@ -202,7 +180,7 @@ void YuyukoObject::InitializeAction() {
             speed.y = 2;
         }
         if (sequence == 5) {
-            StartMotion(*this);
+            ObjectSetup::StartMotion(*this);
             collision_limit = 1;
         }
         break;
@@ -210,7 +188,7 @@ void YuyukoObject::InitializeAction() {
         collision_limit = 1;
         rotation.z = parameters[0];
         skill_index = 0;
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence >= 0 && sequence <= 3) {
             CreateLinked(*this, 810, -1, sequence + 8);
         }
@@ -227,7 +205,7 @@ void YuyukoObject::InitializeAction() {
     case 812:
         rotation.z = parameters[0];
         skill_index = 8;
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 1 || sequence == 4 || sequence == 5) {
             collision_limit = 1;
         }
@@ -241,7 +219,7 @@ void YuyukoObject::InitializeAction() {
     case 815:
         collision_limit = 5;
         skill_index = 1;
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence >= 1 && sequence <= 3) {
             scale.x = 10;
             scale.y = 0.1f;
@@ -251,7 +229,7 @@ void YuyukoObject::InitializeAction() {
         SetupLinkedBurst(*this);
         break;
     case 817:
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         skill_index = 9;
         if (sequence == 1) {
             action_data[0] = 1;
@@ -260,16 +238,16 @@ void YuyukoObject::InitializeAction() {
             collision_limit = 1;
         }
         if (sequence == 2) {
-            StartMotion(*this);
+            ObjectSetup::StartMotion(*this);
             scale.y = scale.x = RandomRange(75) * 0.01f + 0.75f;
         }
         if (sequence == 3) {
-            StartMotion(*this);
+            ObjectSetup::StartMotion(*this);
             speed.y += 2;
         }
         break;
     case 820:
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         skill_index = 2;
         collision_limit = 3;
         action_values[0] = fighter->position.x + direction * 50;
@@ -293,23 +271,23 @@ void YuyukoObject::InitializeAction() {
         break;
     case 821:
         skill_index = 6;
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 0) {
-            StartMotion(*this);
+            ObjectSetup::StartMotion(*this);
         }
         if (sequence == 1) {
             action_values[0] = 255;
             collision_limit = 1;
-            StartMotion(*this);
+            ObjectSetup::StartMotion(*this);
         }
         if (sequence == 3) {
             position.x = linked_parent->position.x + Cos(parameters[0]) * parameters[1];
             position.y = linked_parent->position.y + Sin(parameters[0]) * parameters[1];
-            scale.y = scale.x = RandomStep(10, 0.1f) + 0.5f;
+            scale.y = scale.x = ObjectSetup::RandomStep(10, 0.1f) + 0.5f;
         }
         break;
     case 822:
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 0) {
             channels.alpha = 0;
         }
@@ -321,7 +299,7 @@ void YuyukoObject::InitializeAction() {
         }
         break;
     case 825:
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 0) {
             rotation.x = 40;
             rotation.y = static_cast<float>(direction * -40);
@@ -337,8 +315,8 @@ void YuyukoObject::InitializeAction() {
         }
         if (sequence == 2) {
             rotation.z = static_cast<float>(RandomRange(360));
-            action_values[0] = RandomStep(100, 0.1f) - 5;
-            StartMotion(*this);
+            action_values[0] = ObjectSetup::RandomStep(100, 0.1f) - 5;
+            ObjectSetup::StartMotion(*this);
             scale.y = scale.x = RandomRange(150) * 0.01f + 1.5f;
             speed.y *= 0.1f;
             if (speed.y < 0) {
@@ -351,7 +329,7 @@ void YuyukoObject::InitializeAction() {
     case 826:
         rotation.z = parameters[0];
         skill_index = 7;
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 0 || sequence == 5) {
             for (int i = 0; i < 8; ++i) {
                 float args[3];
@@ -367,14 +345,14 @@ void YuyukoObject::InitializeAction() {
     case 827:
         rotation.z = parameters[0];
         skill_index = 11;
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 1) {
             RerollDrift(*this);
         }
         break;
     case 848:
         rotation.z = parameters[0];
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 3) {
             rotation.x = static_cast<float>(direction * 60);
         }
@@ -388,7 +366,7 @@ void YuyukoObject::InitializeAction() {
             speed.y = -3;
         }
         if (sequence == 11) {
-            scale.y = scale.x = RandomStep(5, 0.1f) + 0.75f;
+            scale.y = scale.x = ObjectSetup::RandomStep(5, 0.1f) + 0.75f;
         }
         if (sequence == 12) {
             rotation.x = static_cast<float>(direction * 60);
@@ -398,13 +376,13 @@ void YuyukoObject::InitializeAction() {
         SetupBurst(*this, 850);
         break;
     case 851:
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 1) {
             SetTrail(990, 20, 10, 1, kBlendAdd);
             speed.x = parameters[1];
             collision_limit = 1;
             sequence_time = static_cast<short>(RandomRange(360));
-            scale.y = scale.x = RandomStep(50, 0.01f) + 1;
+            scale.y = scale.x = ObjectSetup::RandomStep(50, 0.01f) + 1;
             action_values[1] = static_cast<float>(RandomRange(5)) + 3;
         }
         if (sequence == 2) {
@@ -416,7 +394,7 @@ void YuyukoObject::InitializeAction() {
         }
         break;
     case 852:
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 0) {
             collision_limit = 1;
         }
@@ -427,10 +405,10 @@ void YuyukoObject::InitializeAction() {
             RandomizeSprite(*this);
         }
         if (sequence == 3) {
-            scale.y = scale.x = RandomStep(100, 0.01f) + 1;
+            scale.y = scale.x = ObjectSetup::RandomStep(100, 0.01f) + 1;
             action_data[0] = static_cast<short>(RandomRange(180) + 60);
             action_values[0] = static_cast<float>(RandomRange(360));
-            action_values[1] = RandomStep(20, 0.1f) + 1;
+            action_values[1] = ObjectSetup::RandomStep(20, 0.1f) + 1;
             if (RandomRange(100) < 50) {
                 action_values[1] *= -1;
             }
@@ -444,7 +422,7 @@ void YuyukoObject::InitializeAction() {
         SetupBurst(*this, 853);
         break;
     case 854:
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 1) {
             const float width = RandomRange(10) + 10.0f;
             const int length = RandomRange(10) + 5;
@@ -452,7 +430,7 @@ void YuyukoObject::InitializeAction() {
             speed.y = parameters[1];
             collision_limit = 1;
             sequence_time = static_cast<short>(RandomRange(360));
-            scale.y = scale.x = RandomStep(100, 0.01f) + 1;
+            scale.y = scale.x = ObjectSetup::RandomStep(100, 0.01f) + 1;
             action_values[1] = static_cast<float>(RandomRange(5)) + 3;
         }
         if (sequence == 2) {
@@ -480,7 +458,7 @@ void YuyukoObject::InitializeAction() {
         }
         break;
     case 855:
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 0) {
             collision_limit = 1;
         }
@@ -492,7 +470,7 @@ void YuyukoObject::InitializeAction() {
         }
         if (sequence == 3) {
             action_values[0] = static_cast<float>(RandomRange(360));
-            action_values[1] = RandomStep(20, 0.1f) + 1;
+            action_values[1] = ObjectSetup::RandomStep(20, 0.1f) + 1;
             action_values[2] = 200;
             action_values[3] = static_cast<float>(RandomRange(360));
             if (RandomRange(100) < 50) {
@@ -507,22 +485,22 @@ void YuyukoObject::InitializeAction() {
             StartDrift(*this);
         }
         if (sequence == 6) {
-            StartMotion(*this);
+            ObjectSetup::StartMotion(*this);
             scale.y = scale.x = RandomRange(10) * 0.1f + 0.5f;
         }
         if (sequence == 7) {
             collision_limit = 1;
         }
         if (sequence == 9) {
-            action_values[0] = RandomStep(100, 0.1f) - 5;
-            StartMotion(*this);
+            action_values[0] = ObjectSetup::RandomStep(100, 0.1f) - 5;
+            ObjectSetup::StartMotion(*this);
             scale.y = scale.x = RandomRange(15) * 0.1f + 1;
         }
         break;
     case 856:
         collision_limit = 1;
         rotation.z = parameters[0];
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence >= 0 && sequence <= 3) {
             CreateLinked(*this, 856, -1, sequence + 8);
         }
@@ -536,7 +514,7 @@ void YuyukoObject::InitializeAction() {
     case 857:
         collision_limit = 1;
         rotation.z = parameters[0];
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence >= 0 && sequence <= 3) {
             scale.y = scale.x = RandomRange(4) * 0.1f + 0.8f;
             CreateLinked(*this, 816, -1, sequence + 8);
@@ -545,7 +523,7 @@ void YuyukoObject::InitializeAction() {
             RerollDrift(*this);
         }
         if (sequence == 12) {
-            StartMotion(*this);
+            ObjectSetup::StartMotion(*this);
             float args[3];
             for (float i = 0; i < 6; ++i) {
                 args[0] = parameters[0] + RandomRange(20) - 10;
@@ -568,7 +546,7 @@ void YuyukoObject::InitializeAction() {
         }
         break;
     case 858:
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 1) {
             action_values[2] = 1;
             action_values[0] = position.x;
@@ -587,17 +565,17 @@ void YuyukoObject::InitializeAction() {
         break;
     case 859:
         rotation.z = parameters[0];
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 0) {
             scale.y = scale.x = RandomRange(40) * 0.01f + 0.8f;
         }
         if (sequence == 1) {
             action_values[0] = RandomRange(7) * 0.1f + 0.3f;
-            StartMotion(*this);
+            ObjectSetup::StartMotion(*this);
             rotation.z = static_cast<float>(RandomRange(360));
             scale.y = scale.x = RandomRange(25) * 0.1f + 0.5f;
             channels.alpha = 0;
-            StartMotion(*this);
+            ObjectSetup::StartMotion(*this);
         }
         if (sequence == 2) {
             channels.alpha = 0;
@@ -605,7 +583,7 @@ void YuyukoObject::InitializeAction() {
         break;
     case 869:
         rotation.z = parameters[0];
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 1 || sequence == 3) {
             scale.y = scale.x = 0.1f;
         }
@@ -626,7 +604,7 @@ void YuyukoObject::InitializeAction() {
         action_values[0] = fighter->position.x + direction * 50;
         action_values[1] = fighter->position.y + 170;
         action_values[2] = 1;
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 0) {
             channels.alpha = 0;
         }
@@ -643,7 +621,7 @@ void YuyukoObject::InitializeAction() {
     case 901:
         collision_limit = 1;
         rotation.z = parameters[0];
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 3) {
             speed.y = 5;
         }
@@ -653,7 +631,7 @@ void YuyukoObject::InitializeAction() {
         break;
     case 902:
         rotation.z = parameters[0];
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence >= 0 && sequence <= 3) {
             collision_limit = 1;
             CreateLinked(*this, 902, -1, sequence + 8);
@@ -664,7 +642,7 @@ void YuyukoObject::InitializeAction() {
         break;
     case 920:
         rotation.z = parameters[0];
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 0) {
             action_values[0] = position.x;
             action_values[1] = position.y;
@@ -674,7 +652,7 @@ void YuyukoObject::InitializeAction() {
         }
         break;
     case 922:
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 0) {
             scale.y = scale.x = 0.05f;
             center.x = 0;

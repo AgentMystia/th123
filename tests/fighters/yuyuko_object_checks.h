@@ -1,28 +1,13 @@
-#include "object_setup_fixture.h"
-#include "fighters/yuyuko.h"
+#pragma once
 
-template CHandleManagerEx<YuyukoObject>::~CHandleManagerEx();
-
-// No battle tick or device is needed to initialize the objects.
-void Yuyuko::Update() { assert(false); }
-void Yuyuko::InitializeAction() { assert(false); }
-void Yuyuko::HandleInput() { assert(false); }
-void Yuyuko::CpuInput() { assert(false); }
-void Yuyuko::StoryInput() { assert(false); }
-bool Yuyuko::HandleCustomEvent(int) { assert(false); return false; }
-void YuyukoObject::Update() { assert(false); }
-
-namespace {
+namespace YuyukoObjects {
 
 typedef CharacterObjectManager<Yuyuko, YuyukoObject> Manager;
 
 YuyukoObject& Spawn(Yuyuko& actor, short action, int sequence, float angle = 0,
                     char direction = -1) {
     float args[] = {angle, 4, static_cast<float>(sequence), 30};
-    CharacterObject* object = actor.objects->Create(0, &actor, action, 100, 60, direction, 1,
-                                                   args, 4);
-    assert(object->action == action && object->owner == &actor);
-    return *static_cast<YuyukoObject*>(object);
+    return CreateAtTestPoint<YuyukoObject>(actor, action, args, direction);
 }
 
 void TestFan(Yuyuko& actor, Manager& pool) {
@@ -134,19 +119,12 @@ void TestDrift(Yuyuko& actor, Manager& pool) {
     pool.ClearObjects();
 }
 
-} // namespace
-
-int main() {
-    ObjectPatterns<17> patterns(13);
-    PlayerInfo player;
-    SetupPlayer(player, kYuyuko);
-    Yuyuko actor(&player);
-    actor.opponent = &actor;
-    Manager& pool = *static_cast<Manager*>(actor.objects);
-    TestFan(actor, pool);
-    TestOrbit(actor, pool);
-    TestLayers(actor, pool);
-    TestDrift(actor, pool);
-    assert(pool.pool.free_slots.size() == 256);
-    return 0;
+void Run() {
+    ObjectFixture<Yuyuko, YuyukoObject> test(kYuyuko, 17, 816, 13);
+    TestFan(test.actor, test.pool);
+    TestOrbit(test.actor, test.pool);
+    TestLayers(test.actor, test.pool);
+    TestDrift(test.actor, test.pool);
 }
+
+} // namespace YuyukoObjects

@@ -1,0 +1,47 @@
+#include "object_setup_fixture.h"
+#include "fighters/iku.h"
+#include "fighters/remilia.h"
+#include "fighters/tenshi.h"
+#include "fighters/patchouli.h"
+#include "fighters/suwako.h"
+#include "fighters/udonge.h"
+#include "fighters/yuyuko.h"
+
+#define OBJECT_FIXTURE(Fighter, Object)                                         \
+    template CHandleManagerEx<Object>::~CHandleManagerEx();                      \
+    void Fighter::Update() { assert(false); }                                   \
+    void Fighter::InitializeAction() { assert(false); }                         \
+    void Fighter::HandleInput() { assert(false); }                              \
+    void Fighter::CpuInput() { assert(false); }                                 \
+    void Fighter::StoryInput() { assert(false); }                               \
+    bool Fighter::HandleCustomEvent(int) { assert(false); return false; }        \
+    void Object::Update() { assert(false); }
+
+OBJECT_FIXTURE(Remilia, RemiliaObject)
+OBJECT_FIXTURE(Yuyuko, YuyukoObject)
+OBJECT_FIXTURE(Iku, IkuObject)
+OBJECT_FIXTURE(Udonge, UdongeObject)
+OBJECT_FIXTURE(Tenshi, TenshiObject)
+OBJECT_FIXTURE(Patchouli, PatchouliObject)
+OBJECT_FIXTURE(Suwako, SuwakoObject)
+#undef OBJECT_FIXTURE
+
+#include "remilia_object_checks.h"
+#include "yuyuko_object_checks.h"
+#include "iku_object_checks.h"
+#include "udonge_object_checks.h"
+#include "tenshi_object_checks.h"
+#include "patchouli_object_checks.h"
+#include "suwako_object_checks.h"
+
+int main() {
+    RemiliaObjects::Run();
+    YuyukoObjects::Run();
+    IkuObjects::Run();
+    UdongeObjects::Run();
+    TenshiObjects::Run();
+    PatchouliObjects::Run();
+    SuwakoObjects::Run();
+    assert(g_CommonCharacterPatterns.empty() && g_CommonCharacterTextures.empty());
+    return 0;
+}

@@ -59,8 +59,10 @@ public:
     // scaling and a clockwise rotation in transformed_angle and transformed_length.
     void TransformPolar(float angle, float length, float rotation, float scale_x, float scale_y);
     void SetHue(int hue);
-    // Use frame zero of an existing action. Its texture must outlive the trail.
+    // The action and frame must exist. Its texture must outlive the trail.
     void SetTrail(short id, float half_width, int length, int subdivisions, BlendMode mode);
+    void SetTrail(short id, short frame, float half_width, int length, int subdivisions,
+                  BlendMode mode);
     void UpdateParticles();
     void InitializeParticles();
     // Steer parameters[0] toward the opponent, adjusting by at most step degrees.

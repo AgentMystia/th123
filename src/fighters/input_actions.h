@@ -16,12 +16,12 @@ enum Command {
 };
 
 static __forceinline bool TryMovement(CharacterEx& p, short lock, unsigned jump,
-                                    int back_sequence) {
+                                    int back_sequence, bool wall_dash) {
     if (static_cast<bool>(p.OnGround() & !p.airborne)) {
         if (jump && lock >= 10 && p.TryHighJump()) return true;
         if (p.TryGuardEscape()) return true;
         if (p.TryJumpCancel(lock, jump)) return true;
-        if (p.TryDash(lock, jump)) return true;
+        if (wall_dash ? p.TryWallDash(lock, jump) : p.TryDash(lock, jump)) return true;
     } else {
         if (p.TryAirGuardEscape()) return true;
         const int limit = 2 + (p.weather == Character::kExtraAirMove);
@@ -34,7 +34,8 @@ static __forceinline bool TryMovement(CharacterEx& p, short lock, unsigned jump,
 
 // Card cycling has priority even when the frame cannot cancel. A jump cancel
 // alone permits movement and story cues (700..799), but blocks later attacks.
-static __forceinline bool BeginInput(CharacterEx& p, short lock, int back_sequence = 2) {
+static __forceinline bool BeginInput(CharacterEx& p, short lock, int back_sequence = 2,
+                                     bool wall_dash = false) {
     const unsigned cancel = p.attack_frame->frame_flags & CharacterFrameData::kCanCancel;
     const unsigned jump = p.attack_frame->frame_flags & CharacterFrameData::kCanJumpCancel;
     if (p.TryCycleCard()) return false;
@@ -45,7 +46,7 @@ static __forceinline bool BeginInput(CharacterEx& p, short lock, int back_sequen
             return false;
         }
     }
-    if ((cancel || jump) && TryMovement(p, lock, jump, back_sequence)) return false;
+    if ((cancel || jump) && TryMovement(p, lock, jump, back_sequence, wall_dash)) return false;
     return !p.grayscale_time && cancel;
 }
 
@@ -198,7 +199,10 @@ enum StrikeOption {
     kRepeatCrouch = 2,
     kAirDownForward = 4,
     kRequireAttack = 8,
-    kDirectionalCombo = 16
+    kDirectionalCombo = 16,
+    kSkipFirstCombo = 32,
+    kFacingRelativeUp = 64,
+    kRemiliaChain = 128
 };
 
 static __forceinline bool FinishDirectionalCombo(CharacterEx& p) {
@@ -217,12 +221,85 @@ static __forceinline bool FinishDirectionalCombo(CharacterEx& p) {
 // Range is a parameter so the comparison keeps the original floating-point
 // precision. Some fighters use a double constant and others use a float.
 template <class Range>
+static __forceinline bool TryGroundChain(CharacterEx& p, short lock, Range range,
+                                       int last_combo, unsigned options) {
+    if (CanCancelAction(p) && p.input.vertical >= 0 && Back(p) &&
+        (lock <= p.ActionLock(330) || ((options & kRepeatBack) && p.action == 330))) {
+        Attack(p, 330);
+        return true;
+    }
+    if ((!(options & kRequireAttack) || p.action > Character::kLastNormal) &&
+        p.collision != Character::kNoContact && p.collision != Character::kParried) {
+        if (last_combo >= 323 && p.action == 322) {
+            Attack(p, 323);
+            return true;
+        }
+        if (last_combo >= 322 && p.action == 321 &&
+            (!(options & kRemiliaChain) || p.frame >= 8)) {
+            if (options & kDirectionalCombo) return FinishDirectionalCombo(p);
+            Attack(p, 322);
+            return true;
+        }
+        if (p.action == 320) {
+            Attack(p, 321);
+            return true;
+        }
+        if (p.action == 300) {
+            Attack(p, (options & kSkipFirstCombo) ? 321 : 320);
+            return true;
+        }
+    }
+    if (fabs(p.position.x - p.opponent->position.x) > range && lock <= p.ActionLock(301) &&
+        CanCancelAction(p)) {
+        Attack(p, 301);
+        return true;
+    }
+    if (lock <= p.ActionLock(300) && CanCancelAction(p)) {
+        Attack(p, 300);
+        return true;
+    }
+    return false;
+}
+
+static __forceinline bool TryAirStrike(CharacterEx& p, short lock, unsigned options) {
+    if (!CanCancelAction(p)) return false;
+    if (Up(p) && ((options & kFacingRelativeUp) ?
+        p.direction * p.input.horizontal == 0 : !p.input.horizontal) &&
+        lock <= p.ActionLock(309)) {
+        Attack(p, 309);
+        return true;
+    }
+    if ((options & kAirDownForward) && Down(p) && Forward(p) &&
+        lock <= p.ActionLock(308)) {
+        Attack(p, 308);
+        return true;
+    }
+    if (Down(p) && lock <= p.ActionLock(308)) {
+        Attack(p, 308);
+        return true;
+    }
+    if (!p.input.vertical && Forward(p) && lock <= p.ActionLock(307)) {
+        Attack(p, 307);
+        return true;
+    }
+    if ((options & kRemiliaChain) && p.action == 306) {
+        Attack(p, 325);
+        return true;
+    }
+    if (lock <= p.ActionLock(306) && CanCancelAction(p)) {
+        Attack(p, 306);
+        return true;
+    }
+    return false;
+}
+
+template <class Range>
 static __forceinline bool TryStrikes(CharacterEx& p, short lock, Range range,
                                    int last_combo, unsigned options = 0) {
     if (AttackPressed(p, 0)) {
         if (p.IsGrounded()) {
-            if (p.action == Character::kDashForward && !p.input.vertical && Forward(p) &&
-                lock <= p.ActionLock(305)) {
+            if (!(options & kRemiliaChain) && p.action == Character::kDashForward &&
+                !p.input.vertical && Forward(p) && lock <= p.ActionLock(305)) {
                 Attack(p, 305);
                 return true;
             }
@@ -248,58 +325,9 @@ static __forceinline bool TryStrikes(CharacterEx& p, short lock, Range range,
                     return true;
                 }
             }
-            if (CanCancelAction(p) && p.input.vertical >= 0 && Back(p) &&
-                (lock <= p.ActionLock(330) || ((options & kRepeatBack) && p.action == 330))) {
-                Attack(p, 330);
-                return true;
-            }
-            if ((!(options & kRequireAttack) || p.action > Character::kLastNormal) &&
-                p.collision != Character::kNoContact && p.collision != Character::kParried) {
-                if (last_combo >= 322 && p.action == 321) {
-                    if (options & kDirectionalCombo) return FinishDirectionalCombo(p);
-                    Attack(p, 322);
-                    return true;
-                }
-                if (p.action == 320) {
-                    Attack(p, 321);
-                    return true;
-                }
-                if (p.action == 300) {
-                    Attack(p, 320);
-                    return true;
-                }
-            }
-            if (fabs(p.position.x - p.opponent->position.x) > range && lock <= p.ActionLock(301) &&
-                CanCancelAction(p)) {
-                Attack(p, 301);
-                return true;
-            }
-            if (lock <= p.ActionLock(300) && CanCancelAction(p)) {
-                Attack(p, 300);
-                return true;
-            }
-        } else if (CanCancelAction(p)) {
-            if (Up(p) && !p.input.horizontal && lock <= p.ActionLock(309)) {
-                Attack(p, 309);
-                return true;
-            }
-            if ((options & kAirDownForward) && Down(p) && Forward(p) &&
-                lock <= p.ActionLock(308)) {
-                Attack(p, 308);
-                return true;
-            }
-            if (Down(p) && lock <= p.ActionLock(308)) {
-                Attack(p, 308);
-                return true;
-            }
-            if (!p.input.vertical && Forward(p) && lock <= p.ActionLock(307)) {
-                Attack(p, 307);
-                return true;
-            }
-            if (lock <= p.ActionLock(306) && CanCancelAction(p)) {
-                Attack(p, 306);
-                return true;
-            }
+            if (TryGroundChain(p, lock, range, last_combo, options)) return true;
+        } else if (TryAirStrike(p, lock, options)) {
+            return true;
         }
     }
     return false;
@@ -313,68 +341,82 @@ enum ShotOption {
     kUseInitialCancelC = 16,
     kAirNeutralBFirst = 32, // Sakuya checks forward + B before down + B.
     kRecordBackC = 64, // Suika also uses action 414 for down + C.
-    kBackB = 128 // Separate back shots on the ground and in the air.
+    kBackB = 128, // Separate back shots on the ground and in the air.
+    kDownBackC = 256,
+    kForwardC = 512, // Used by the fighters in input_locked_shots.h.
+    kNoDashShots = 1024
 };
 
-static __forceinline void ResolveShots(CharacterEx& p, short lock, unsigned options = 0) {
+static __forceinline bool TryGroundB(CharacterEx& p, short lock, unsigned options) {
+    if (!(options & kNoDashShots) && p.action == Character::kDashForward &&
+        !p.input.vertical && Forward(p)) {
+        Attack(p, 408);
+        return true;
+    }
+    if (CanCancelAction(p)) {
+        if (Down(p) && Forward(p) && CanShoot(p, lock, 402)) {
+            Attack(p, 402);
+            return true;
+        }
+        if (Down(p) && CanShoot(p, lock, 402)) {
+            Attack(p, 402);
+            return true;
+        }
+        if ((options & kBackB) && !p.input.vertical && Back(p) && CanShoot(p, lock, 407)) {
+            Attack(p, 407);
+            return true;
+        }
+        const short forward = (options & kForwardB) ? 401 : 400;
+        if (!p.input.vertical && Forward(p) && CanShoot(p, lock, forward)) {
+            Attack(p, forward);
+            return true;
+        }
+        if (CanShoot(p, lock, 400) && CanCancelAction(p)) {
+            Attack(p, 400);
+            return true;
+        }
+    }
+    return false;
+}
+
+static __forceinline bool TryBShot(CharacterEx& p, short lock, unsigned options = 0) {
     if (AttackPressed(p, 1)) {
         if (p.IsGrounded()) {
-            if (p.action == Character::kDashForward && !p.input.vertical && Forward(p)) {
-                Attack(p, 408);
-                return;
-            }
-            if (CanCancelAction(p)) {
-                if (Down(p) && Forward(p) && CanShoot(p, lock, 402)) {
-                    Attack(p, 402);
-                    return;
-                }
-                if (Down(p) && CanShoot(p, lock, 402)) {
-                    Attack(p, 402);
-                    return;
-                }
-                if ((options & kBackB) && !p.input.vertical && Back(p) && CanShoot(p, lock, 407)) {
-                    Attack(p, 407);
-                    return;
-                }
-                const short forward = (options & kForwardB) ? 401 : 400;
-                if (!p.input.vertical && Forward(p) && CanShoot(p, lock, forward)) {
-                    Attack(p, forward);
-                    return;
-                }
-                if (CanShoot(p, lock, 400) && CanCancelAction(p)) {
-                    Attack(p, 400);
-                    return;
-                }
-            }
+            if (TryGroundB(p, lock, options)) return true;
         } else if (CanCancelAction(p)) {
             if ((options & kAirNeutralBFirst) && !p.input.vertical && Forward(p) &&
                 CanShoot(p, lock, 404)) {
                 Attack(p, 404);
-                return;
+                return true;
             }
             if (Down(p) && CanShoot(p, lock, 406)) {
                 Attack(p, 406);
-                return;
+                return true;
             }
             if ((options & kBackB) && !p.input.vertical && Back(p) && CanShoot(p, lock, 409)) {
                 Attack(p, 409);
-                return;
+                return true;
             }
             if ((options & kAirForwardB) &&
                 ((options & kAllowUpForwardB) ? p.input.vertical <= 0 : !p.input.vertical) &&
                 Forward(p) && CanShoot(p, lock, 405)) {
                 Attack(p, 405);
-                return;
+                return true;
             }
             if (CanShoot(p, lock, 404) && CanCancelAction(p)) {
                 Attack(p, 404);
-                return;
+                return true;
             }
         }
     }
+    return false;
+}
+
+static __forceinline void ResolveCShot(CharacterEx& p, short lock, unsigned options) {
     if (AttackPressed(p, 2)) {
         if (p.IsGrounded()) {
-            if (p.action == Character::kDashForward && !p.input.vertical && Forward(p)) {
+            if (!(options & kNoDashShots) && p.action == Character::kDashForward &&
+                !p.input.vertical && Forward(p)) {
                 Attack(p, 418);
                 return;
             }
@@ -410,9 +452,16 @@ static __forceinline void ResolveShots(CharacterEx& p, short lock, unsigned opti
                     return;
                 }
                 const short down = (options & kRecordBackC) ? 414 : 416;
-                if (!(options & kNoAirDownC) && p.input.vertical > 0 && CanShoot(p, lock, down)) {
-                    Attack(p, down);
-                    return;
+                if (!(options & kNoAirDownC) && p.input.vertical > 0) {
+                    if ((options & kDownBackC) && p.direction * p.input.horizontal < 0) {
+                        if (CanShoot(p, lock, 417)) {
+                            Attack(p, 417);
+                            return;
+                        }
+                    } else if (CanShoot(p, lock, down)) {
+                        Attack(p, down);
+                        return;
+                    }
                 }
             }
             if (CanShoot(p, lock, 414) && CanCancelAction(p)) {
@@ -425,6 +474,10 @@ static __forceinline void ResolveShots(CharacterEx& p, short lock, unsigned opti
             }
         }
     }
+}
+
+static __forceinline void ResolveShots(CharacterEx& p, short lock, unsigned options = 0) {
+    if (!TryBShot(p, lock, options)) ResolveCShot(p, lock, options);
 }
 
 } // namespace fighter_input

@@ -83,7 +83,10 @@ int main() {
     assert(owner.trail->uv_width == 1 && owner.trail->uv_height == 1);
     assert(owner.trail->radius == 2 && owner.trail->blend == kBlendAlpha);
 
-    // Replace an existing strip. The new action uses only its first frame.
+    // Select the larger second frame, then use the default first frame.
+    owner.SetTrail(991, 1, 5, 120, 1, kBlendAdd);
+    assert(owner.trail->uv_width == 1 && owner.trail->uv_height == 1);
+    assert(owner.trail->radius == 5 && owner.trail->max_samples == 120);
     owner.SetTrail(991, 1, 3, 2, kBlendAdd);
     ObjectTrail& trail = *owner.trail;
     assert(trail.owner == &owner && trail.max_samples == 3 && trail.steps == 2);

@@ -1,23 +1,19 @@
 #include "fighters/remilia.h"
-#include "core/random.h"
+#include "fighters/object_setup.h"
 
 namespace {
-
-__forceinline void SelectSequence(RemiliaObject& object) {
-    object.SetSequence(static_cast<short>(object.parameters[2]));
-}
 
 // Some variants keep the sequence supplied by SetAction when the argument is zero.
 __forceinline void SelectNonzeroSequence(RemiliaObject& object) {
     if (object.parameters[2] != 0) {
-        SelectSequence(object);
+        ObjectSetup::SelectSequence(object);
     }
 }
 
 // The two products round to single precision before the addition.
 __forceinline void RandomizeScale(RemiliaObject& object) {
-    object.scale.x = static_cast<float>(RandomRange(200) * 0.01f) + 1;
-    object.scale.y = static_cast<float>(RandomRange(100) * 0.01f) + 1;
+    object.scale.x = ObjectSetup::RandomStep(200, 0.01f) + 1;
+    object.scale.y = ObjectSetup::RandomStep(100, 0.01f) + 1;
 }
 
 __forceinline void RandomizeTilt(RemiliaObject& object) {
@@ -141,19 +137,11 @@ __forceinline void SetupAction901(RemiliaObject& object) {
 } // namespace
 
 void RemiliaObject::InitializeAction() {
-    speed.y = speed.x = 0;
-    action_values[4] = action_values[3] = action_values[2] =
-        action_values[1] = action_values[0] = 0;
-    graze_count = 0;
-    cancel_count = 0;
-    collision_limit = 0;
-    counter_damage_scale = 1;
-    action_data[4] = action_data[3] = action_data[2] = action_data[1] = action_data[0] = 0;
-    forced_counters = 0;
+    ObjectSetup::ResetActionState(*this);
 
     switch (action) {
     case 800:
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 0) {
             collision_limit = 1;
             SetVelocity(parameters[0], parameters[1]);
@@ -172,7 +160,7 @@ void RemiliaObject::InitializeAction() {
         }
         break;
     case 801:
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 0) {
             collision_limit = 10;
             SetVelocity(parameters[0], parameters[1]);
@@ -191,11 +179,11 @@ void RemiliaObject::InitializeAction() {
         // Fall through.
     case 811:
     case 820:
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         break;
     case 810:
         skill_index = 0;
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 0) {
             RandomizeStart(*this);
         }
@@ -204,7 +192,7 @@ void RemiliaObject::InitializeAction() {
         collision_limit = 1;
         rotation.z = parameters[0];
         skill_index = 1;
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 0) {
             rotation.y = 70;
             action_values[0] = 1;
@@ -231,7 +219,7 @@ void RemiliaObject::InitializeAction() {
     case 816:
         rotation.z = parameters[0];
         skill_index = 5;
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence <= 4) {
             collision_limit = 1;
         }
@@ -243,7 +231,7 @@ void RemiliaObject::InitializeAction() {
         collision_limit = 1;
         rotation.z = parameters[0];
         skill_index = 9;
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 0) {
             SetVelocity(parameters[0], parameters[1]);
         }
@@ -251,7 +239,7 @@ void RemiliaObject::InitializeAction() {
     case 821:
         skill_index = 6;
         rotation.z = parameters[0];
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 0) {
             collision_limit = 4;
         }
@@ -264,7 +252,7 @@ void RemiliaObject::InitializeAction() {
         break;
     case 825:
         skill_index = 3;
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 0) {
             center.x = 0;
             center.y = 80;
@@ -273,12 +261,12 @@ void RemiliaObject::InitializeAction() {
         break;
     case 826:
         skill_index = 7;
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         SetupAction826(*this);
         break;
     case 827:
         skill_index = 11;
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 0 || sequence == 5) {
             SetVelocity(parameters[0], parameters[1]);
             collision_limit = 3;
@@ -299,7 +287,7 @@ void RemiliaObject::InitializeAction() {
         break;
     case 848:
         rotation.z = parameters[0];
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         break;
     case 850:
         ignore_time_stop = 1;
@@ -338,7 +326,7 @@ void RemiliaObject::InitializeAction() {
             action_values[0] = 1;
         }
         if (sequence == 6) {
-            scale.x = static_cast<float>(RandomRange(100) * 0.01f) + 0.25f;
+            scale.x = ObjectSetup::RandomStep(100, 0.01f) + 0.25f;
             SetMask(990);
             mask->scale.x = 10;
             mask->scale.y = 10;
@@ -386,16 +374,16 @@ void RemiliaObject::InitializeAction() {
     case 857:
         collision_limit = 1;
         rotation.z = parameters[0];
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         break;
     case 858:
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 0) {
             channels.alpha = 0;
         }
         break;
     case 859:
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 1) {
             scale.y = scale.x = 0.5f;
         }
@@ -411,14 +399,14 @@ void RemiliaObject::InitializeAction() {
     case 900:
         collision_limit = 1;
         rotation.z = parameters[0];
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         break;
     case 901:
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         SetupAction901(*this);
         break;
     case 902:
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 0 || sequence == 5) {
             collision_limit = 1;
             rotation.z = parameters[0];
@@ -438,7 +426,7 @@ void RemiliaObject::InitializeAction() {
         }
         break;
     case 903:
-        SelectSequence(*this);
+        ObjectSetup::SelectSequence(*this);
         if (sequence == 0) {
             rotation.z = parameters[0];
         }

@@ -1,5 +1,10 @@
 #include "battle/attack_object.h"
 
+void AttackObject::AttachCollision(AttackObject* source) {
+    parent = source;
+    source->children.push_back(this);
+}
+
 void AttackObject::RegisterCollision(int value) {
     if (parent) {
         parent->RegisterCollision(value);

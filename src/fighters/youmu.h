@@ -27,11 +27,12 @@ public:
         Vec2 scale;
         Vec3 rotation;
         char direction;
-        bool unknown_29;
+        char collision_limit;
     };
+    TH123_OFFSET(Pose, collision_limit, 0x29);
     Pose current_pose;
     std::deque<Pose> poses;
-    bool unknown_8d0;
+    bool companion_spawned;
     bool unknown_8d1;
     short unknown_8d2[4];
     float unknown_8dc[3];
@@ -39,9 +40,9 @@ public:
 };
 
 TH123_SIZE(Youmu, 0x8ec);
-TH123_OFFSET(Youmu, unknown_8d0, 0x8d0);
 TH123_OFFSET(Youmu, current_pose, 0x890);
 TH123_OFFSET(Youmu, poses, 0x8bc);
+TH123_OFFSET(Youmu, companion_spawned, 0x8d0);
 
 class YoumuObject : public CharacterObjectEx<Youmu, YoumuObject> {
 public:

@@ -11,8 +11,8 @@ Youmu::Youmu(PlayerInfo* player) : CharacterEx(player) {
 void Youmu::ResetRound() {
     shadow_offset = -6.0f;
     current_pose.frame = 0;
-    current_pose.unknown_29 = false;
-    unknown_8d0 = false;
+    current_pose.collision_limit = 0;
+    companion_spawned = false;
     unknown_8d1 = false;
     unknown_8d2[3] = unknown_8d2[2] = unknown_8d2[1] = unknown_8d2[0] = 0;
     unknown_8dc[2] = unknown_8dc[1] = unknown_8dc[0] = 0.0f;
@@ -36,6 +36,6 @@ void Youmu::UpdateState() {
     poses.push_front(current_pose);
     if (poses.size() > 60)
         poses.pop_back();
-    current_pose.unknown_29 = false;
+    current_pose.collision_limit = 0;
     CharacterEx::UpdateState();
 }

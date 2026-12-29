@@ -3,19 +3,29 @@
 #include "../support/hud_design.h"
 
 #include "battle/battle_manager.h"
+#include "battle/character_object_manager.h"
 #include "battle/player_info.h"
 #include "core/character_id.h"
+#include "fighters/alice.h"
+#include "fighters/aya.h"
 #include "fighters/chirno.h"
+#include "fighters/iku.h"
 #include "fighters/komachi.h"
+#include "fighters/marisa.h"
 #include "fighters/meirin.h"
 #include "fighters/namazu.h"
 #include "fighters/object_trail.h"
 #include "fighters/patchouli.h"
 #include "fighters/reimu.h"
+#include "fighters/remilia.h"
 #include "fighters/sakuya.h"
+#include "fighters/sanae.h"
 #include "fighters/suika.h"
 #include "fighters/tenshi.h"
+#include "fighters/udonge.h"
 #include "fighters/utsuho.h"
+#include "fighters/youmu.h"
+#include "fighters/yukari.h"
 #include "fighters/yuyuko.h"
 #include "input/profile.h"
 #include "input/progress.h"
@@ -34,12 +44,21 @@
     void Object::Update() { assert(false); }
 
 INPUT_FIXTURE(Reimu, ReimuObject)
+INPUT_FIXTURE(Marisa, MarisaObject)
 INPUT_FIXTURE(Sakuya, SakuyaObject)
+INPUT_FIXTURE(Alice, AliceObject)
 INPUT_FIXTURE(Patchouli, PatchouliObject)
+INPUT_FIXTURE(Youmu, YoumuObject)
+INPUT_FIXTURE(Remilia, RemiliaObject)
 INPUT_FIXTURE(Yuyuko, YuyukoObject)
+INPUT_FIXTURE(Yukari, YukariObject)
 INPUT_FIXTURE(Suika, SuikaObject)
+INPUT_FIXTURE(Udonge, UdongeObject)
+INPUT_FIXTURE(Aya, AyaObject)
 INPUT_FIXTURE(Komachi, KomachiObject)
+INPUT_FIXTURE(Iku, IkuObject)
 INPUT_FIXTURE(Tenshi, TenshiObject)
+INPUT_FIXTURE(Sanae, SanaeObject)
 INPUT_FIXTURE(Chirno, ChirnoObject)
 INPUT_FIXTURE(Meirin, MeirinObject)
 INPUT_FIXTURE(Utsuho, UtsuhoObject)
@@ -102,6 +121,11 @@ public:
         this->sequence = 0;
         back_at_start = this->action_data[0];
         ++attempts;
+    }
+
+    virtual void SetAction(short action, short sequence) {
+        SetAction(action);
+        SetSequence(sequence);
     }
 
     virtual void SetSequence(short sequence) {
@@ -261,6 +285,260 @@ void TestAlternateLocks() {
     (*p.patterns)[543] = &blocked;
     p.HandleInput();
     assert(p.action == 543);
+}
+
+void TestAyaChain() {
+    Setup setup(kAya);
+    Player<Aya> p(&setup);
+    p.action = 500;
+    p.collision = Character::kHitContact;
+    p.active.move_lock = 101;
+    p.position.y = 200;
+    p.skill_commands = 0x2000;
+    p.skill_levels[7] = 1;
+    p.skill_levels[3] = 0;
+    p.skill_used[2] = 1;
+    p.HandleInput();
+    assert(p.action == 500 && !p.attempts);
+    p.skill_used[2] = 0;
+    p.HandleInput();
+    assert(p.action == 567 && !p.skill_used[2] && p.skill_used[3]);
+    p.action = Character::kFalling;
+    p.active.move_lock = 0;
+    p.position.y = 481;
+    p.skill_commands = 0x40000000;
+    p.HandleInput();
+    assert(p.action == Character::kFalling);
+    p.position.y = 480;
+    p.HandleInput();
+    assert(p.action == 540);
+}
+
+void TestAliceStock() {
+    Setup setup(kAlice);
+    Player<Alice> p(&setup);
+    p.skill_levels[7] = 1;
+    p.skill_commands = 0x20000000;
+    p.unknown_890[0] = 2;
+    p.HandleInput();
+    assert(p.action == 568);
+    p.action = Character::kIdle;
+    p.unknown_890[0] = 3;
+    p.HandleInput();
+    assert(p.action == 566);
+
+    p.action = Character::kIdle;
+    p.skill_commands = 0x40000000;
+    p.unknown_890[0] = 1;
+    p.HandleInput();
+    assert(p.action == 565);
+    p.position.y = 50;
+    p.action = Character::kFalling;
+    p.HandleInput();
+    assert(p.action == 567);
+    p.action = Character::kFalling;
+    p.unknown_890[0] = 0;
+    p.HandleInput();
+    assert(p.action == Character::kFalling);
+}
+
+void TestYukariStock() {
+    Setup setup(kYukari);
+    Player<Yukari> p(&setup);
+    p.skill_commands = 0x2000; // 421B
+    p.skill_levels[11] = 1;
+    p.skill_111_count = 1;
+    p.HandleInput();
+    assert(!p.attempts);
+    p.skill_levels[11] = 2;
+    p.HandleInput();
+    assert(p.action == 570);
+    p.action = Character::kFalling;
+    p.position.y = 50;
+    p.skill_111_count = 2;
+    p.skill_levels[11] = 3;
+    p.HandleInput();
+    assert(p.attempts == 1);
+    p.skill_levels[11] = 4;
+    p.HandleInput();
+    assert(p.action == 572);
+
+    p.action = Character::kFalling;
+    p.skill_commands = 0x4000; // 421C needs an existing object.
+    p.skill_111_count = 0;
+    p.HandleInput();
+    assert(p.attempts == 2);
+    p.skill_111_count = 1;
+    p.HandleInput();
+    assert(p.action == 573);
+
+    p.action = Character::kFalling;
+    p.skill_commands = 0x40;
+    p.skill_levels[6] = 1;
+    p.skill_106_count = 2;
+    p.HandleInput();
+    assert(p.attempts == 3);
+    p.skill_106_count = 1;
+    p.HandleInput();
+    assert(p.action == 548);
+}
+
+void TestYoumuFollowUp() {
+    Setup setup(kYoumu);
+    Player<Youmu> p(&setup);
+    p.action = 541;
+    p.spirit = 0;
+    p.skill_commands = 0x20;
+    p.AnimationObject::frame = 6;
+    p.HandleInput();
+    assert(!p.attempts);
+    p.AnimationObject::frame = 7;
+    p.HandleInput();
+    assert(p.action == 540 && p.sequence == 1 && p.attempts == 1);
+
+    p.AnimationObject::frame = 6;
+    p.HandleInput();
+    assert(p.action == 540 && p.sequence == 2 && p.attempts == 2);
+    p.sequence = 1;
+    p.skill_commands = 0x40;
+    p.skill_levels[2] = 2;
+    p.HandleInput();
+    assert(p.action == 540 && p.sequence == 6 && p.attempts == 3);
+}
+
+void TestRemiliaTiming() {
+    Setup setup(kRemilia), right(kNamazu);
+    Player<Remilia> p(&setup);
+    Player<Namazu> other(&right);
+    p.opponent = &other;
+    p.action = 321;
+    p.collision = Character::kHitContact;
+    p.input.buttons[0] = 2;
+    p.AnimationObject::frame = 7;
+    p.HandleInput();
+    assert(p.action == 300);
+    p.action = 321;
+    ++p.AnimationObject::frame;
+    p.HandleInput();
+    assert(p.action == 322);
+    p.action = 306;
+    p.collision = Character::kHitContact;
+    p.position.y = 60;
+    p.HandleInput();
+    assert(p.action == 325);
+}
+
+void TestMarisaShots() {
+    Setup setup(kMarisa);
+    Player<Marisa> p(&setup);
+    p.unknown_890[1] = 1;
+    p.input.buttons[1] = 2;
+    p.HandleInput();
+    assert(p.action == 420 && p.attempts == 2);
+    p.action = Character::kIdle;
+    p.input.buttons[1] = 0;
+    p.input.buttons[2] = 2;
+    p.HandleInput();
+    assert(p.action == 430 && p.attempts == 3);
+    p.action = Character::kIdle;
+    p.unknown_890[0] = 50;
+    p.HandleInput();
+    assert(p.action == 410 && p.attempts == 4);
+}
+
+void TestSanaeCooldowns() {
+    Setup setup(kSanae);
+    Player<Sanae> p(&setup);
+    p.assist_cooldowns[0] = 1;
+    p.assist_cooldowns[1] = 0;
+    p.input.buttons[2] = 2;
+    p.input.horizontal = 1;
+    p.HandleInput();
+    assert(p.action == 410);
+    p.action = Character::kIdle;
+    p.input.horizontal = -1;
+    p.HandleInput();
+    assert(p.action == 413);
+    p.action = Character::kFalling;
+    p.position.y = 80;
+    p.HandleInput();
+    assert(p.action == 417);
+
+    p.action = Character::kFalling;
+    p.input.buttons[2] = 0;
+    p.skill_commands = 0x400;
+    p.HandleInput();
+    assert(p.attempts == 3);
+    p.assist_cooldowns[0] = 0;
+    p.HandleInput();
+    assert(p.action == 543);
+}
+
+void TestUdongeCopies() {
+    Setup setup(kUdonge);
+    Player<Udonge> p(&setup);
+    p.action = 320;
+    p.collision = Character::kHitContact;
+    p.AnimationObject::frame = 6;
+    p.input.buttons[0] = 2;
+    p.HandleInput();
+    assert(p.action == 321 && !p.opacity);
+    assert(p.objects->Active().size() == 1);
+    CharacterObject* first = p.objects->Active().front();
+    assert(first->action == 848 && first->parameters[1] == 6 && first->parameters[2] == 1);
+    p.AnimationObject::frame = 3;
+    p.HandleInput();
+    assert(p.action == 322 && p.objects->Active().size() == 2);
+    CharacterObject* next = p.objects->Active().back();
+    assert(next->parameters[1] == 3 && next->parameters[2] == 2);
+
+    p.action = Character::kFalling;
+    p.position.y = 50;
+    p.skill_levels[4] = 1;
+    p.skill_commands = 4;
+    p.HandleInput();
+    assert(p.action == 508 && p.skill_used[1] && !p.skill_used[0]);
+}
+
+void TestIkuGuard() {
+    Hud hud;
+    g_InfoManager = &hud;
+    Setup setup(kIku);
+    Player<Iku> p(&setup);
+    p.hand.resize(2);
+    p.hand[0].cost = p.hand[1].cost = 5;
+    p.hand[0].id = 200;
+    p.hand[1].id = 201;
+    p.cards = 2;
+    p.unknown_89c[1] = 1;
+    p.input.buttons[5] = 1;
+    p.action = Character::kAirGuardAction;
+    p.HandleInput();
+    assert(p.cards == 2 && !p.attempts);
+    p.action = Character::kLastGroundGuard;
+    p.HandleInput();
+    assert(p.cards == 1 && p.hand.front().id == 201);
+    assert(p.action == 608 && p.sequence == 3);
+    p.action = Character::kAirGuardAction;
+    p.position.y = 50;
+    p.HandleInput();
+    assert(!p.cards && p.hand.empty());
+    assert(p.action == 608 && p.sequence == 4);
+
+    // Even an unsupported spell blocks a simultaneous air motion.
+    p.hand.resize(1);
+    p.hand[0].cost = 1;
+    p.hand[0].id = 201;
+    p.cards = 1;
+    p.action = Character::kFalling;
+    p.skill_levels[5] = 1;
+    p.skill_commands = 0x400;
+    p.HandleInput();
+    assert(p.action == Character::kFalling && p.cards == 1);
+    p.input.buttons[5] = 0;
+    p.HandleInput();
+    assert(p.action == 528);
+    g_InfoManager = 0;
 }
 
 void TestFifthColumn() {
@@ -471,7 +749,8 @@ void TestStrikes(int id, float reach, short last_combo) {
 
     p.collision = Character::kHitContact;
     p.released[0] = 2;
-    for (short action = 320; action <= last_combo; ++action) {
+    p.AnimationObject::frame = 8;
+    for (short action = id == kIku ? 321 : 320; action <= last_combo; ++action) {
         p.HandleInput();
         assert(p.action == action);
     }
@@ -529,13 +808,16 @@ void TestShots(int id, short forward_b, short forward_c, short down_c = 416) {
 int main() {
     CharacterPatternData available;
     available.action_lock = 100;
-    // Utsuho creates a background object in ResetRound.
+    // Include the background objects and gauges created in ResetRound,
+    // plus the poses Udonge spawns during her A chain.
     available.frames.resize(1);
     available.frames[0].width = available.frames[0].height = 32;
     available.frames[0].duration = 5;
     available.previous = available.next = 0;
     available.loop = false;
     g_CommonCharacterPatterns[990] = &available;
+    g_CommonCharacterPatterns[996] = &available;
+    g_CommonCharacterPatterns[848] = &available;
     g_CommonCharacterTextures.push_back(111);
     for (int i = 0; i <= 799; ++i) {
         g_CommonCharacterPatterns[i] = &available;
@@ -543,23 +825,41 @@ int main() {
     TestMovement();
     TestPriority();
     TestAirDashes<Reimu>(kReimu, 2);
+    TestAirDashes<Marisa>(kMarisa, 2);
     TestAirDashes<Sakuya>(kSakuya, 2);
+    TestAirDashes<Alice>(kAlice, 2);
     TestAirDashes<Patchouli>(kPatchouli, 2);
+    TestAirDashes<Youmu>(kYoumu, 2);
+    TestAirDashes<Remilia>(kRemilia, 2);
     TestAirDashes<Yuyuko>(kYuyuko, 1);
+    TestAirDashes<Yukari>(kYukari, 2);
     TestAirDashes<Suika>(kSuika, 2);
+    TestAirDashes<Udonge>(kUdonge, 2);
+    TestAirDashes<Aya>(kAya, 2);
     TestAirDashes<Komachi>(kKomachi, 2);
+    TestAirDashes<Iku>(kIku, 2);
     TestAirDashes<Tenshi>(kTenshi, 2);
+    TestAirDashes<Sanae>(kSanae, 2);
     TestAirDashes<Chirno>(kChirno, 2);
     TestAirDashes<Meirin>(kMeirin, 2);
     TestAirDashes<Utsuho>(kUtsuho, 2);
     TestAirDashes<Namazu>(kNamazu, 1);
     TestQuarterCircle<Reimu>(kReimu, 1, 501);
+    TestQuarterCircle<Marisa>(kMarisa, 1, 561);
     TestQuarterCircle<Sakuya>(kSakuya, 1, 541);
+    TestQuarterCircle<Alice>(kAlice, -1, 501);
     TestQuarterCircle<Patchouli>(kPatchouli, -1, 501);
+    TestQuarterCircle<Youmu>(kYoumu, -1, 500);
+    TestQuarterCircle<Remilia>(kRemilia, 1, 501);
     TestQuarterCircle<Yuyuko>(kYuyuko, -1, 521);
+    TestQuarterCircle<Yukari>(kYukari, -1, 501);
     TestQuarterCircle<Suika>(kSuika, 1, 501);
+    TestQuarterCircle<Udonge>(kUdonge, -1, 501);
+    TestQuarterCircle<Aya>(kAya, 1, 500);
     TestQuarterCircle<Komachi>(kKomachi, 1, 501);
+    TestQuarterCircle<Iku>(kIku, 1, 501);
     TestQuarterCircle<Tenshi>(kTenshi, 1, 541);
+    TestQuarterCircle<Sanae>(kSanae, 1, 501);
     TestQuarterCircle<Chirno>(kChirno, -1, 501);
     TestQuarterCircle<Meirin>(kMeirin, -1, 561);
     TestQuarterCircle<Utsuho>(kUtsuho, -1, 521);
@@ -571,26 +871,53 @@ int main() {
     TestAirSpell();
     TestGroundVariant();
     TestFifthColumn();
+    TestAliceStock();
+    TestYukariStock();
+    TestYoumuFollowUp();
+    TestRemiliaTiming();
+    TestMarisaShots();
+    TestSanaeCooldowns();
+    TestUdongeCopies();
+    TestIkuGuard();
+    TestAyaChain();
     TestBackShot();
     TestCards();
     TestStrikes<Reimu>(kReimu, 120, 322);
+    TestStrikes<Marisa>(kMarisa, 90, 322);
     TestStrikes<Sakuya>(kSakuya, 90, 322);
+    TestStrikes<Alice>(kAlice, 140, 322);
     TestStrikes<Patchouli>(kPatchouli, 120, 321);
+    TestStrikes<Youmu>(kYoumu, 90, 323);
+    TestStrikes<Remilia>(kRemilia, 90, 322);
     TestStrikes<Yuyuko>(kYuyuko, 180, 321);
+    TestStrikes<Yukari>(kYukari, 120, 322);
     TestStrikes<Suika>(kSuika, 160, 322);
+    TestStrikes<Udonge>(kUdonge, 90, 322);
+    TestStrikes<Aya>(kAya, 90, 322);
     TestStrikes<Komachi>(kKomachi, 140, 322);
+    TestStrikes<Iku>(kIku, 120, 323);
     TestStrikes<Tenshi>(kTenshi, 140, 321);
+    TestStrikes<Sanae>(kSanae, 120, 322);
     TestStrikes<Chirno>(kChirno, 60, 322);
     TestStrikes<Meirin>(kMeirin, 110, 322);
     TestStrikes<Utsuho>(kUtsuho, 180, 322);
     TestStrikes<Namazu>(kNamazu, 180, 321);
     TestShots<Reimu>(kReimu, 401, 410);
+    TestShots<Marisa>(kMarisa, 401, 411);
     TestShots<Sakuya>(kSakuya, 401, 411);
+    TestShots<Alice>(kAlice, 401, 411);
     TestShots<Patchouli>(kPatchouli, 401, 411);
+    TestShots<Youmu>(kYoumu, 401, 411);
+    TestShots<Remilia>(kRemilia, 401, 410);
     TestShots<Yuyuko>(kYuyuko, 400, 411);
+    TestShots<Yukari>(kYukari, 400, 411);
     TestShots<Suika>(kSuika, 401, 411, 414);
+    TestShots<Udonge>(kUdonge, 401, 411);
+    TestShots<Aya>(kAya, 401, 411);
     TestShots<Komachi>(kKomachi, 401, 411);
+    TestShots<Iku>(kIku, 401, 411);
     TestShots<Tenshi>(kTenshi, 401, 411);
+    TestShots<Sanae>(kSanae, 401, 411);
     TestShots<Chirno>(kChirno, 401, 411);
     TestShots<Meirin>(kMeirin, 401, 411, 414);
     TestShots<Utsuho>(kUtsuho, 401, 411);

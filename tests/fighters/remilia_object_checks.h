@@ -1,26 +1,12 @@
-#include "object_setup_fixture.h"
-#include "fighters/remilia.h"
+#pragma once
 
-template CHandleManagerEx<RemiliaObject>::~CHandleManagerEx();
-
-// No battle tick or device is needed to initialize the objects.
-void Remilia::Update() { assert(false); }
-void Remilia::InitializeAction() { assert(false); }
-void Remilia::HandleInput() { assert(false); }
-void Remilia::CpuInput() { assert(false); }
-void Remilia::StoryInput() { assert(false); }
-bool Remilia::HandleCustomEvent(int) { assert(false); return false; }
-void RemiliaObject::Update() { assert(false); }
-
-namespace {
+namespace RemiliaObjects {
 
 typedef CharacterObjectManager<Remilia, RemiliaObject> Manager;
 
 RemiliaObject& Spawn(Remilia& actor, short action, int sequence, float extra = 0) {
     float args[] = {0, 4, static_cast<float>(sequence), 0, extra};
-    CharacterObject* object = actor.objects->Create(0, &actor, action, 100, 60, -1, 1, args, 5);
-    assert(object->action == action && object->owner == &actor);
-    return *static_cast<RemiliaObject*>(object);
+    return CreateAtTestPoint<RemiliaObject>(actor, action, args);
 }
 
 void TestChildren(Remilia& actor, Manager& pool) {
@@ -94,18 +80,11 @@ void TestRotation(Remilia& actor, Manager& pool) {
     pool.ClearObjects();
 }
 
-} // namespace
-
-int main() {
-    ObjectPatterns<11> patterns;
-    PlayerInfo player;
-    SetupPlayer(player, kRemilia);
-    Remilia actor(&player);
-    actor.opponent = &actor;
-    Manager& pool = *static_cast<Manager*>(actor.objects);
-    TestChildren(actor, pool);
-    TestVariants(actor, pool);
-    TestRotation(actor, pool);
-    assert(pool.pool.free_slots.size() == 256);
-    return 0;
+void Run() {
+    ObjectFixture<Remilia, RemiliaObject> test(kRemilia, 11);
+    TestChildren(test.actor, test.pool);
+    TestVariants(test.actor, test.pool);
+    TestRotation(test.actor, test.pool);
 }
+
+} // namespace RemiliaObjects
