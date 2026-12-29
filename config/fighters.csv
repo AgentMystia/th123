@@ -81,6 +81,7 @@ address,size,kind,symbol
 00438ce0,,reference,?CreateEffect@AnimationObject@@QAEPAVEffectObjectBase@@FMMDD@Z
 00438d20,,reference,?Render@AnimationObject@@UAEXXZ
 00438fc0,,reference,?SetRect@AnimationObject@@QAEXMMMM@Z
+00439020,,reference,?SetUV@AnimationObject@@QAEXMM@Z
 00439040,,reference,?Draw@AnimationObject@@UAEXXZ
 004393b0,,reference,?WallDirection@AnimationObject@@QAEDXZ
 00439470,,reference,?ShakeCamera@AnimationObject@@QAEXM@Z
@@ -1074,6 +1075,8 @@ address,size,kind,symbol
 0069c580,36,compiler,??_GYukari@@UAEPAXI@Z
 0069c580,36,compiler,??_GYuyuko@@UAEPAXI@Z
 0069c5b0,9208,function,?HandleInput@Iku@@UAEXXZ
+0069e9b0,27,function,?SetTrailSampling@IkuObject@@QAEX_ND@Z
+0069e9d0,41156,function,?Update@IkuObject@@UAEXXZ
 006a8aa0,8515,function,?InitializeAction@IkuObject@@UAEXXZ
 006aabf0,1799,function,?HandleCustomEvent@Iku@@UAE_NH@Z
 006bacc0,16541,function,?CpuInput@Iku@@UAEXXZ
@@ -1827,6 +1830,7 @@ address,size,kind,symbol
 0085a25c,4,literal,__real@449b0000
 0085a280,8,literal,__real@3fd3333340000000
 0085a288,8,literal,__real@3fe6666660000000
+0085a290,8,literal,__real@3fed9999a0000000
 0085a298,8,literal,__real@3feb333340000000
 0085a2e4,4,literal,??_C@_03MPGLNPDK@etc?$AA@
 0085a2e8,6,literal,??_C@_05GADAOHMC@limit?$AA@
@@ -2016,6 +2020,7 @@ address,size,kind,symbol
 0085bff0,8,literal,__real@3fefd70a40000000
 0085c000,4,literal,__real@c2200000
 0085c004,4,literal,__real@3c23d70a
+0085c008,8,literal,__real@3feeb851e0000000
 0085c010,4,literal,__real@3f866666
 0085c020,8,literal,__real@c034000000000000
 0085c038,8,literal,__real@409a400000000000
@@ -2312,6 +2317,7 @@ address,size,kind,symbol
 0085da54,,reference,??_7?$CharacterObjectManager@VSuika@@VSuikaObject@@@@6BICharacterObjectManager@@@
 0085da84,,reference,??_7Suika@@6B@
 0085db58,4,literal,__real@42160000
+0085db60,8,literal,__real@3faeb851e0000000
 0085db88,4,literal,__real@be19999a
 0085dbcc,4,literal,__real@40300000
 0085dbd0,4,literal,__real@449ae000
@@ -2376,6 +2382,12 @@ address,size,kind,symbol
 0085e46c,,reference,??_7?$CharacterObjectManager@VIku@@VIkuObject@@@@6B?$TObjectManagerBase@VIkuObject@@VCharacterObject@@@@@
 0085e474,,reference,??_7?$CharacterObjectManager@VIku@@VIkuObject@@@@6BICharacterObjectManager@@@
 0085e4a4,,reference,??_7Iku@@6B@
+0085e548,8,literal,__real@3f847ae147ae147b
+0085e550,8,literal,__real@3feffbe760000000
+0085e558,8,literal,__real@4079500000000000
+0085e560,4,literal,__real@44d20000
+0085e568,8,literal,__real@3ff051eb80000000
+0085e570,8,literal,__real@4043000000000000
 0085e5b8,4,literal,__real@44974000
 0085e628,4,literal,__real@3f0e38e4
 0085e634,,reference,??_7?$CharacterObjectEx@VTenshi@@VTenshiObject@@@@6B@

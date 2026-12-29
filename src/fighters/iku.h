@@ -34,6 +34,8 @@ class IkuObject : public CharacterObjectEx<Iku, IkuObject> {
 public:
     virtual void Update();
     virtual void InitializeAction();
+
+    void SetTrailSampling(bool sample, char decay);
 };
 
 TH123_SIZE(IkuObject, 0x3ac);

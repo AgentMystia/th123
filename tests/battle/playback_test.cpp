@@ -55,6 +55,7 @@ void TestPlayback() {
     assert(capture.x == 7 && capture.y == 9 && capture.width == 32 && capture.height == 28);
     effect.SetRect(0, 0, 32, 28);
     effect.SetUV(32, 28);
+    assert(capture.uv_updates == 1 && capture.uv_x == 32 && capture.uv_y == 28);
     assert(!effect.Advance());
     assert(effect.frame == 0 && effect.frame_time == 1 && effect.sequence_time == 1);
     assert(!effect.Advance());

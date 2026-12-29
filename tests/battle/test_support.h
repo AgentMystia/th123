@@ -28,6 +28,9 @@ struct Capture {
     StencilCall stencil[8];
     int stencil_count;
     int draws;
+    int uv_updates;
+    float uv_x;
+    float uv_y;
     bool record_tint;
     int tints;
     float tint[4];
@@ -413,7 +416,9 @@ void CSpriteEx::SetRect(float, float, float, float, float origin_x, float origin
 }
 
 void CSpriteEx::SetUV(float x, float y) {
-    assert(x == 32 && y == 28);
+    ++capture.uv_updates;
+    capture.uv_x = x;
+    capture.uv_y = y;
 }
 
 void CSpriteEx::ResetTransform() {

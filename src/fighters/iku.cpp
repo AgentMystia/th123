@@ -1,6 +1,7 @@
 #include "fighters/iku.h"
 
 #include "fighters/object_pool_impl.h"
+#include "fighters/object_trail.h"
 
 template class CharacterObjectManager<Iku, IkuObject>;
 
@@ -14,4 +15,12 @@ void Iku::ResetRound() {
     entrance_tint = counter_time = evasion_time = 0;
     unknown_890[2] = unknown_890[1] = unknown_890[0] = 0;
     CharacterEx::ResetRound();
+}
+
+void IkuObject::SetTrailSampling(bool sample, char decay) {
+    ObjectTrail* strip = trail;
+    if (strip) {
+        strip->sampling = sample;
+        strip->decay = decay;
+    }
 }
