@@ -81,7 +81,7 @@ int CBattleManager::UpdateMatchEnd() {
     }
     FinishFrame();
     if (phase_frame > 360) {
-        if (ReplayMode() == 2)
+        if (ReplayMode() == kReplayPlayback)
             return 2;
         SetPhase(kResults);
     }

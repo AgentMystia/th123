@@ -39,7 +39,7 @@ CTitle::CTitle() {
     cursor.Bind(MenuInput(), MenuCursor::kVertical, kCommandCount);
     state = kOpening;
     slide = 0;
-    if (ReplayMode() == 2 && GameMode() != kSpectatorMode) {
+    if (ReplayMode() == kReplayPlayback && GameMode() != kSpectatorMode) {
         cursor.index = kReplay;
     } else {
         switch (GameMode()) {

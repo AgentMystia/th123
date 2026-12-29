@@ -26,6 +26,7 @@ void TestPlayback() {
     FrameData frame;
     PatternData first;
     PatternData last;
+    assert(first.frames.empty() && last.frames.empty());
     SetFrameFields(frame, 2, 0);
     first.frames.push_back(frame);
     SetFrameFields(frame, 1, 1);

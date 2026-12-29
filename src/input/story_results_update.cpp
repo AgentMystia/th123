@@ -4,6 +4,7 @@
 #include "input/direct_input.h"
 #include "battle/match_setup.h"
 #include "game/match.h"
+#include "game/mode.h"
 #include "core/sound.h"
 
 bool CMenuResult::Update() {
@@ -26,7 +27,7 @@ bool CMenuResult::UpdateCards() {
     if (held.buttons[0] == 1) {
         if (results[character].cards[card_cursor.index] >= 0) {
             PlaySystemSound(kMenuConfirm);
-            BeginMatch(kScenarioMode, 1);
+            BeginMatch(kScenarioMode, kReplayRecord);
             GetMatchSetup()->players[0].character = character;
             GetMatchSetup()->difficulty = results[character].difficulties[card_cursor.index];
             GetMatchSetup()->players[1].character = results[character].opponents[card_cursor.index];

@@ -3,7 +3,7 @@
 #include "game/mode.h"
 
 void GameProgress::RecordStoryCard(int opponent_id, int player_id, int card_id) {
-    if (GameMode() != kStoryMode || ReplayMode() == 2) {
+    if (GameMode() != kStoryMode || ReplayMode() == kReplayPlayback) {
         return;
     }
     for (StoryCards::iterator it = story_cards[opponent_id].begin();
@@ -16,7 +16,7 @@ void GameProgress::RecordStoryCard(int opponent_id, int player_id, int card_id) 
 }
 
 void GameProgress::CompleteStoryCard(int opponent_id, int player_id, int card_id, int time) {
-    if (GameMode() != kStoryMode || ReplayMode() == 2) {
+    if (GameMode() != kStoryMode || ReplayMode() == kReplayPlayback) {
         return;
     }
     for (StoryCards::iterator it = story_cards[opponent_id].begin();

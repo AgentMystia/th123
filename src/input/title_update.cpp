@@ -9,6 +9,7 @@
 #include "input/story_results.h"
 #include "core/sound.h"
 #include "game/match.h"
+#include "game/mode.h"
 #include "replay/replay.h"
 #include "sound/track.h"
 
@@ -16,22 +17,22 @@ int CTitle::Update() {
     Animate();
     switch (g_RequestedMenu) {
     case kSceneSelectSV:
-        BeginMatch(kHostMode, 1);
+        BeginMatch(kHostMode, kReplayRecord);
         return kSceneSelectSV;
     case kSceneSelectCL:
-        BeginMatch(kClientMode, 1);
+        BeginMatch(kClientMode, kReplayRecord);
         return kSceneSelectCL;
     case kSceneLoadingWatch:
-        BeginMatch(kSpectatorMode, 2);
+        BeginMatch(kSpectatorMode, kReplayPlayback);
         return kSceneLoadingWatch;
     case kSceneLoading:
         if (g_ActiveMenu != 7) {
             if (CurrentReplay()->header.mode == kStoryMode) {
-                BeginMatch(kStoryMode, 2);
+                BeginMatch(kStoryMode, kReplayPlayback);
             } else if (CurrentReplay()->header.mode == kScenarioMode) {
-                BeginMatch(kScenarioMode, 2);
+                BeginMatch(kScenarioMode, kReplayPlayback);
             } else {
-                BeginMatch(kVersusPlayerMode, 2);
+                BeginMatch(kVersusPlayerMode, kReplayPlayback);
             }
         }
         FadeOutStageTrack(1000, 0);
@@ -83,22 +84,22 @@ int CTitle::Update() {
         PlaySystemSound(61);
         switch (cursor.index) {
         case kStory:
-            BeginMatch(kStoryMode, 1);
+            BeginMatch(kStoryMode, kReplayRecord);
             return kSceneSelectScenario;
         case kArcade:
-            BeginMatch(kArcadeMode, 0);
+            BeginMatch(kArcadeMode, kReplayOff);
             return kSceneSelectScenario;
         case kVersusComputer:
-            BeginMatch(kVersusCpuMode, 1);
+            BeginMatch(kVersusCpuMode, kReplayRecord);
             return kSceneSelect;
         case kVersusPlayer:
-            BeginMatch(kVersusPlayerMode, 1);
+            BeginMatch(kVersusPlayerMode, kReplayRecord);
             return kSceneSelect;
         case kConnect:
             OpenMenu(new CMenuConnect);
             break;
         case kPractice:
-            BeginMatch(kPracticeMode, 0);
+            BeginMatch(kPracticeMode, kReplayOff);
             return kSceneSelect;
         case kReplay:
             OpenMenu(new CMenuReplay);

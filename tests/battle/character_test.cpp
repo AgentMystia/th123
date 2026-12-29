@@ -1309,6 +1309,7 @@ void TestSystemCards() {
 #include "hud_checks.h"
 #include "move_checks.h"
 #include "phase_checks.h"
+#include "load_character.h"
 #include "system_checks.h"
 #include "common_checks.h"
 #include "state_checks.h"
@@ -1349,6 +1350,7 @@ int main() {
     TestCardActions();
     TestSharedCollision();
     TestCharacterSetup();
+    TestCharacterLoad();
     TestStoryCards();
     TestCardCosts();
     TestWeatherAnnounce();

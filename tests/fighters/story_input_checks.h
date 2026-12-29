@@ -419,3 +419,286 @@ void TestPatchouliStoryInput() {
     assert(actor.objects->Active().front()->action == 941);
     g_Difficulty = saved;
 }
+
+void TestAliceStoryInput() {
+    Setup left(kAlice), right(kPatchouli);
+    Performer<Alice> actor(&left);
+    Performer<Patchouli> rival(&right);
+    PreparePattern(actor, rival, 0, 1);
+    SeedRandom(123);
+    actor.StoryInput();
+    assert(actor.action == 711 && actor.counters[3] == 2 && actor.counters[2] == 725);
+    actor.action = Character::kStoryIdle;
+    SeedRandom(123);
+    actor.StoryInput();
+    assert(actor.action == 701 && actor.story_jump_speed.x == 13);
+    assert(actor.story_jump_speed.y == 10.5f && actor.story_jump_gravity == 0.5f);
+    actor.action = Character::kStoryIdle;
+    actor.StoryInput();
+    assert(actor.action == 710 && actor.counters[2] == 723);
+
+    const int saved = g_Difficulty;
+    const short limits[] = {8, 19, 26, 36};
+    for (int level = 0; level < 4; ++level) {
+        g_Difficulty = level;
+        PreparePattern(actor, rival, 4, 1);
+        actor.unknown_89a = limits[level] - 1;
+        actor.StoryInput();
+        assert(actor.action == 720 && actor.counters[3] == 2);
+
+        PreparePattern(actor, rival, 4, 1);
+        actor.unknown_89a = limits[level];
+        SeedRandom(123);
+        actor.StoryInput();
+        assert(actor.action == Character::kStoryIdle && actor.counters[3] == 2);
+        assert(actor.counters[2] == 143);
+        actor.StoryInput();
+        assert(actor.action == 701 && actor.counters[3] == 1);
+    }
+    g_Difficulty = saved;
+
+    PreparePattern(actor, rival, 12, 0);
+    actor.action_data[0] = actor.action_data[1] = 1;
+    actor.StoryInput();
+    assert(actor.action == 771 && !actor.action_data[0] && !actor.action_data[1]);
+    PreparePattern(actor, rival, 16, 0);
+    actor.StoryInput();
+    assert(actor.action == 750 && actor.counters[2] == 0 && actor.counters[3] == 1);
+}
+
+void TestMeirinStoryInput() {
+    Setup left(kMeirin), right(kReimu);
+    Performer<Meirin> actor(&left);
+    Performer<Reimu> rival(&right);
+    PreparePattern(actor, rival, 0, 1);
+    rival.position.x = 700.75f;
+    SeedRandom(41);
+    actor.StoryInput();
+    assert(actor.counters[3] == 20 && actor.action == Character::kStoryIdle);
+    SeedRandom(123);
+    actor.StoryInput();
+    assert(actor.action == 708 && actor.counters[3] == 2);
+    assert(actor.story_jump_speed.x == -13 && actor.story_jump_speed.y == 6);
+
+    // A roll of 25 selects the first attack unless it was just used.
+    actor.action = Character::kStoryIdle;
+    SeedRandom(41);
+    actor.StoryInput();
+    assert(actor.counters[3] == 10 && actor.counters[5] == 10);
+    actor.StoryInput();
+    assert(actor.action == 710 && actor.counters[3] == 1);
+    actor.action = Character::kStoryIdle;
+    actor.counters[3] = 2;
+    SeedRandom(41);
+    actor.StoryInput();
+    assert(actor.counters[3] == 11 && actor.counters[5] == 11);
+    actor.StoryInput();
+    assert(actor.action == 711 && actor.counters[3] == 1);
+
+    PreparePattern(actor, rival, 0, 1);
+    SeedRandom(2);
+    actor.StoryInput();
+    assert(actor.counters[3] == 21 && actor.story_walk_speed[0] == 20);
+    SeedRandom(123);
+    actor.StoryInput();
+    assert(actor.action == 707 && actor.story_jump_speed.x == 13);
+
+    // The last far-range choice starts in this tick instead of the next.
+    PreparePattern(actor, rival, 0, 1);
+    rival.position.x = 1001;
+    SeedRandom(123);
+    actor.StoryInput();
+    assert(actor.action == 712 && actor.counters[3] == 1 && actor.counters[5] == 12);
+    PreparePattern(actor, rival, 4, 1);
+    actor.StoryInput();
+    assert(actor.action == 720 && actor.counters[3] == 2 && actor.counters[2] == 60);
+    actor.action = Character::kStoryIdle;
+    actor.StoryInput();
+    assert(actor.action == 721 && actor.counters[3] == 1 && actor.counters[2] == 60);
+}
+
+void TestIkuStoryInput() {
+    Setup left(kIku), right(kSuwako);
+    Performer<Iku> actor(&left);
+    Performer<Suwako> rival(&right);
+    const int saved = g_Difficulty;
+    PreparePattern(actor, rival, 4, 1);
+    g_Difficulty = 0;
+    SeedRandom(2);
+    actor.StoryInput();
+    assert(actor.action == 701 && actor.counters[4] == 0 && actor.story_jump_speed.x == 1);
+    PreparePattern(actor, rival, 4, 1);
+    g_Difficulty = 3;
+    rival.position.x = 401;
+    SeedRandom(2);
+    actor.StoryInput();
+    assert(actor.action == 701 && actor.counters[4] == 1 && actor.story_jump_speed.x == 10);
+
+    PreparePattern(actor, rival, 12, 0);
+    actor.action = 730;
+    actor.StoryInput();
+    assert(actor.strike_immunity == 2 && actor.projectile_immunity == 2);
+    actor.action = Character::kStoryIdle;
+    actor.StoryInput();
+    assert(actor.action == 740 && actor.counters[3] == 1);
+    actor.sounds[0] = 96;
+    actor.unknown_890[0] = 239;
+    actor.unknown_890[1] = actor.unknown_890[2] = 0;
+    SeedRandom(123);
+    played_sound = 0;
+    actor.StoryInput();
+    std::list<CharacterObject*>& objects = actor.objects->Active();
+    assert(objects.size() == 24 && played_sound == 96);
+    int index = 0;
+    for (std::list<CharacterObject*>::iterator it = objects.begin(); it != objects.end(); ++it) {
+        CharacterObject* object = *it;
+        assert(object->action == 930 && object->position.x == 400 && object->position.y == 100);
+        assert(object->parameters[0] == index % 12 * 30 + (index < 12 ? 20 : 35));
+        assert(object->parameters[1] == (index < 12 ? 4 : 6));
+        assert(!object->parameters[2]);
+        ++index;
+    }
+
+    g_Difficulty = 0;
+    actor.unknown_890[0] = 59;
+    SeedRandom(123);
+    actor.StoryInput();
+    assert(objects.size() == 26 && actor.unknown_890[1] == 2 && actor.unknown_890[2] == 1);
+    std::list<CharacterObject*>::reverse_iterator it = objects.rbegin();
+    CharacterObject* offset = *it++;
+    assert((*it)->parameters[2] == 4);
+    assert(!(*it)->parameters[0] && !(*it)->parameters[1]);
+    assert(offset->parameters[0] == 250 && offset->parameters[1] == 362);
+    assert(offset->parameters[2] == 2);
+    assert(offset->position.x > 275 && offset->position.x < 277);
+    assert(offset->position.y > -25 && offset->position.y < -23);
+    for (int frame = 0; frame < 16; ++frame) {
+        actor.StoryInput();
+    }
+    assert(objects.size() == 30 && !actor.unknown_890[1] && actor.unknown_890[2] == 17);
+    g_Difficulty = saved;
+}
+
+void TestTenshiStoryInput() {
+    Setup left(kTenshi), right(kReimu);
+    Performer<Tenshi> actor(&left);
+    Performer<Reimu> rival(&right);
+    PreparePattern(actor, rival, 0, 1);
+    actor.StoryInput();
+    assert(actor.action == 710 && actor.counters[3] == 2);
+    actor.action = Character::kStoryIdle;
+    SeedRandom(123);
+    actor.StoryInput();
+    assert(actor.action == 701 && actor.counters[3] == 1);
+    assert(actor.story_jump_speed.x == 8 && actor.story_jump_speed.y == 14);
+
+    PreparePattern(actor, rival, 8, 1);
+    const int saved = g_Difficulty;
+    const int periods[] = {120, 80, 60, 50};
+    std::list<CharacterObject*>& objects = actor.objects->Active();
+    for (int level = 0; level < 4; ++level) {
+        g_Difficulty = level;
+        actor.action = 731;
+        actor.unknown_920[2] = periods[level] - 1;
+        actor.StoryInput();
+        assert(actor.unknown_920[2] == periods[level] && objects.size() == level);
+        SeedRandom(123);
+        actor.StoryInput();
+        CharacterObject* drop = objects.back();
+        assert(drop->action == 920 && drop->position.x == 832 && drop->position.y == 900);
+        assert(drop->parameters[0] == 97 && drop->parameters[1] == 6 && drop->parameters[2] == 9);
+    }
+
+    PreparePattern(actor, rival, 16, 0);
+    actor.StoryInput();
+    assert(actor.action == 771);
+    actor.action = 750;
+    actor.sequence = 1;
+    actor.action_data[3] = 1;
+    actor.hp = 2500;
+    actor.StoryInput();
+    assert(actor.action_data[3] == 4 && actor.counters[3] == 1 && actor.counters[2] == 180);
+    assert(actor.strike_immunity == 180 && actor.projectile_immunity == 180);
+    assert(actor.action_values[4] == 2 && objects.size() == 7);
+    CharacterObject* burst = objects.back();
+    assert(burst->action == 940 && burst->position.x == 430 && burst->position.y == 120);
+    assert(!burst->parameters[0] && !burst->parameters[1] && burst->parameters[2] == 18);
+    actor.counters[2] = 1;
+    actor.StoryInput();
+    assert(actor.counters[3] == 4 && actor.counters[2] == 180);
+    actor.counters[2] = 1;
+    actor.StoryInput();
+    assert(actor.counters[3] == 5 && actor.action_data[4] == 5);
+    actor.counters[2] = 1;
+    actor.StoryInput();
+    assert(actor.counters[3] == 6 && !actor.action_data[4]);
+    actor.counters[2] = 1;
+    actor.StoryInput();
+    assert(actor.counters[3] == 1 && actor.counters[2] == 120);
+    actor.hp = 2499;
+    actor.counters[2] = 1;
+    actor.StoryInput();
+    assert(actor.counters[3] == 7 && actor.counters[2] == 60);
+    actor.counters[2] = 1;
+    actor.StoryInput();
+    assert(actor.counters[3] == 8 && actor.action_data[4] == 6);
+    actor.counters[2] = 1;
+    actor.StoryInput();
+    assert(actor.counters[3] == 1 && actor.counters[2] == 30);
+    g_Difficulty = saved;
+}
+
+void TestSuikaStoryInput() {
+    Setup left(kSuika), right(kReimu);
+    Performer<Suika> actor(&left);
+    Performer<Reimu> rival(&right);
+    PreparePattern(actor, rival, 0, 1);
+    actor.StoryInput();
+    assert(actor.action == 710 && actor.counters[3] == 2);
+    actor.action = Character::kStoryIdle;
+    SeedRandom(123);
+    actor.StoryInput();
+    assert(actor.action == 701 && actor.counters[3] == 3);
+    assert(actor.story_jump_speed.x == -1 && actor.story_jump_speed.y == 10);
+    actor.action = Character::kStoryIdle;
+    actor.StoryInput();
+    assert(actor.action == 711 && actor.counters[3] == 4);
+
+    PreparePattern(actor, rival, 8, 2);
+    actor.action = 730;
+    actor.sequence = 1;
+    SeedRandom(1);
+    actor.StoryInput();
+    assert(actor.counters[3] == 3 && actor.sequence == 2 && actor.counters[2] == 119);
+    actor.counters[2] = 1;
+    actor.speed.x = 8;
+    actor.collision = AttackObject::kClashLost;
+    SeedRandom(22);
+    actor.StoryInput();
+    assert(actor.speed.x == 0 && actor.counters[3] == 4 && actor.sequence == 3);
+    assert(!actor.collision && actor.collision_limit == 1);
+
+    actor.sequence = 1;
+    rival.position.y = 200;
+    SeedRandom(22);
+    actor.StoryInput();
+    assert(actor.counters[3] == 2 && actor.sequence == 9);
+    actor.counters[3] = 5;
+    actor.position.x = 1251;
+    actor.StoryInput();
+    assert(actor.counters[3] == 2 && actor.sequence == 7);
+
+    PreparePattern(actor, rival, 16, 1);
+    actor.StoryInput();
+    assert(actor.counters[3] == 2 && actor.action == 750);
+    actor.action = Character::kStoryIdle;
+    actor.position.x = 960;
+    SeedRandom(123);
+    actor.StoryInput();
+    assert(actor.counters[3] == 1 && actor.action == 701);
+    assert(actor.story_jump_speed.x == -2 && actor.story_jump_speed.y == 14);
+    actor.action = Character::kFirstHit;
+    actor.channels.alpha = 60;
+    actor.StoryInput();
+    assert(!actor.counters[3] && actor.channels.alpha == 255);
+}

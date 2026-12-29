@@ -19,6 +19,10 @@ CharacterPatternData::~CharacterPatternData() {
     frames.clear();
 }
 
+PatternData::PatternData() {
+    frames.clear();
+}
+
 PatternData::~PatternData() {
     frames.clear();
 }

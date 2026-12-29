@@ -83,7 +83,7 @@ bool CMenuContinue::Update() {
             break;
         case kDialogNo:
         case kDialogCanceled:
-            SetReplayMode(0);
+            SetReplayMode(kReplayOff);
             OpenMenu(new CMenuEnd(battle));
             break;
         }
@@ -148,7 +148,7 @@ bool CMenuEnd::Update() {
         if (MenuCounters()->buttons[0] == 1 || MenuCounters()->buttons[1] == 1 ||
             KeyPressed(DIK_ESCAPE)) {
             PlaySystemSound(kMenuConfirm);
-            if (ReplayMode() == 1) {
+            if (ReplayMode() == kReplayRecord) {
                 if (PromptForReplay()) {
                     state = kAskSave;
                 } else {

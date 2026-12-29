@@ -36,6 +36,14 @@ class Entry:
     def is_code(self) -> bool:
         return self.kind in CODE_KINDS
 
+    @property
+    def selectable(self) -> bool:
+        # In different translation units VC8 may emit either a call to the
+        # destructor or its inline body in a scalar deleting destructor.
+        return self.kind == "library" or (
+            self.kind == "compiler" and self.symbol.startswith("??_G")
+        )
+
 
 def read_entries(paths: list[Path], image: Retail) -> dict[str, Entry]:
     entries = {}
@@ -247,7 +255,7 @@ def relocate(definition: Definition, entry: Entry, entries: dict[str, Entry],
 def select_definitions(entry: Entry, definitions: list[Definition],
                        owners: dict[str, str]) -> list[Definition]:
     """Model reviewed SELECT_ANY decisions, never search for a matching version."""
-    if entry.kind != "library" or entry.symbol not in owners or not definitions:
+    if not entry.selectable or entry.symbol not in owners or not definitions:
         return definitions
     owner = owners[entry.symbol]
     if definitions[0].source != owner:

@@ -77,6 +77,21 @@ static void TestImeEditing() {
     g_Ime.caret = 1;
     CommitImeComposition();
     assert(!*g_Ime.composition && !strcmp(g_Ime.ReadText(), "a") && g_Ime.caret == 1);
+
+    // The last retained byte alone decides whether the limit splits a character.
+    const unsigned char values[] = { 0x80, 0x81, 0x9f, 0xa0, 0xdf, 0xe0, 0xfe, 0xff };
+    const bool truncated[] = { false, true, true, false, false, true, true, false };
+    for (int i = 0; i < 8; ++i) {
+        char result[] = { 'a', static_cast<char>(values[i]), 'b', 0 };
+        g_Ime.SetText("");
+        ime_result = result;
+        CommitImeComposition();
+        assert(g_Ime.text_changed && !*g_Ime.composition && g_Ime.caret == 0);
+        const char* text = g_Ime.ReadText();
+        assert(text[0] == 'a' && !text[2]);
+        assert(text[1] == (truncated[i] ? 0 : result[1]));
+    }
+    ime_result = NULL;
     g_Ime.SetActive(false);
 }
 

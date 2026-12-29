@@ -19,6 +19,7 @@ TH123_SIZE(CObjectBase, 0x08);
 
 class PatternData {
 public:
+    PatternData();
     virtual ~PatternData();
 
     std::vector<FrameData> frames;

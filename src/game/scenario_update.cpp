@@ -30,7 +30,7 @@ static __forceinline Character* ResolveActor(CScenarioData::Portraits::iterator 
 }
 
 static __forceinline void RecordFrame() {
-    if (ReplayMode() == 1) {
+    if (ReplayMode() == kReplayRecord) {
         const unsigned short frame = static_cast<unsigned short>(g_BattleFrame);
         CurrentReplay()->PushInput(frame);
     }
@@ -78,7 +78,7 @@ signed char CScenarioData::Update() {
     for (portrait = portraits.begin(); portrait != portraits.end(); ++portrait) {
         if (!portrait->second.waiting_for_action)
             continue;
-        if (ReplayMode() == 2) {
+        if (ReplayMode() == kReplayPlayback) {
             if (!OnReplayFrame())
                 return 1;
             if (!g_CharacterManager->IsActive(portrait->second.side)) {
@@ -102,7 +102,7 @@ signed char CScenarioData::Update() {
 
     // The panel owns the input for its entire animation, including fade-out.
     if (results.Update()) {
-        if (ReplayMode() == 2) {
+        if (ReplayMode() == kReplayPlayback) {
             if (OnReplayFrame())
                 results.Dismiss();
         } else if (input->held.buttons[0] == 1 || input->held.buttons[2]) {
@@ -134,7 +134,7 @@ signed char CScenarioData::Update() {
                 paused = false;
             return 1;
         }
-        if (ReplayMode() == 2) {
+        if (ReplayMode() == kReplayPlayback) {
             unsigned short frame;
             if (static_cast<unsigned short>(g_BattleFrame) != CurrentReplay()->PeekInput(&frame))
                 return 1;

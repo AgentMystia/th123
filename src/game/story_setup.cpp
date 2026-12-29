@@ -17,9 +17,9 @@
 #include "replay/replay.h"
 
 void CBattleManagerStory::Load(MatchSetup* match) {
-    if (GameMode() == kStoryMode && !ReplayMode())
-        SetReplayMode(1);
-    if (ReplayMode() == 2)
+    if (GameMode() == kStoryMode && ReplayMode() == kReplayOff)
+        SetReplayMode(kReplayRecord);
+    if (ReplayMode() == kReplayPlayback)
         CurrentReplay()->RestoreRound(0, match);
 
     info = static_cast<CInfoManagerStory*>(g_InfoManager);
@@ -28,7 +28,7 @@ void CBattleManagerStory::Load(MatchSetup* match) {
         g_StoryManager->PrepareOpponent(&match->players[1]);
     }
 
-    if (ReplayMode() == 1) {
+    if (ReplayMode() == kReplayRecord) {
         if (g_StoryManager) {
             signed char count = g_StoryManager->count;
             CurrentReplay()->Initialize(count, GameMode());
@@ -65,10 +65,10 @@ void CBattleManagerStory::Load(MatchSetup* match) {
 }
 
 void CBattleManagerStory::StartOpponent() {
-    if (ReplayMode() == 2) {
+    if (ReplayMode() == kReplayPlayback) {
         signed char sequence = g_StoryManager->sequence;
         CurrentReplay()->RestoreRound(sequence, GetMatchSetup());
-    } else if (ReplayMode() == 1) {
+    } else if (ReplayMode() == kReplayRecord) {
         signed char sequence = g_StoryManager->sequence;
         CurrentReplay()->CaptureRound(sequence, GetMatchSetup());
     }
@@ -94,7 +94,7 @@ void CBattleManagerStory::StartOpponent() {
 }
 
 void CBattleManagerStory::RestartAfterContinue() {
-    SetReplayMode(0);
+    SetReplayMode(kReplayOff);
     players[0]->ResetRound();
     players[1]->ResetRound();
     g_Camera.Update();

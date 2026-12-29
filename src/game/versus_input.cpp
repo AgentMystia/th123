@@ -11,7 +11,7 @@
 #include "replay/replay.h"
 
 void CBattleManager::UpdateInputs() {
-    if (ReplayMode() == 2)
+    if (ReplayMode() == kReplayPlayback)
         CurrentReplay()->PlayFrame();
 
     // Manual practice playback replaces the second controller before either
@@ -32,7 +32,7 @@ void CBattleManager::UpdateInputs() {
     players[0]->UpdateInput();
     players[1]->UpdateInput();
     // Only a fresh press of the pause button opens a menu.
-    if (!CurrentNetwork() && ReplayMode() != 2) {
+    if (!CurrentNetwork() && ReplayMode() != kReplayPlayback) {
         for (int i = 0; i < 2; ++i) {
             if (players[i]->input_device && players[i]->input_device->manager->held.buttons[6] == 1) {
                 PlaySystemSound(kMenuCancel);
@@ -45,7 +45,7 @@ void CBattleManager::UpdateInputs() {
     }
 
     g_PracticeSettings->HandleShortcuts();
-    if (ReplayMode() == 1)
+    if (ReplayMode() == kReplayRecord)
         CurrentReplay()->RecordFrame();
 
     if (GameMode() == kPracticeMode && g_PracticeSettings->stance == PracticeSettings::kManual &&

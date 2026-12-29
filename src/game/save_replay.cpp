@@ -5,7 +5,7 @@
 #include "replay/replay.h"
 
 void SaveCurrentReplay() {
-    if (g_ReplayMode == 1) {
+    if (g_ReplayMode == kReplayRecord) {
         char path[MAX_PATH];
         if (g_Network) {
             g_Replay.MakePath(path, g_Network->names[0], g_Network->names[1]);

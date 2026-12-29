@@ -19,7 +19,7 @@ int CBattleManager::Update() {
         }
     } else if (KeyPressed(DIK_ESCAPE)) {
         PlaySystemSound(kMenuCancel);
-        if (ReplayMode() == 2)
+        if (ReplayMode() == kReplayPlayback)
             return 2;
         if (GameMode() == kPracticeMode)
             OpenMenu(new CMenuPractice(this));
@@ -28,11 +28,12 @@ int CBattleManager::Update() {
         return 0;
     }
 
-    if (ReplayMode() == 2) {
+    if (ReplayMode() == kReplayPlayback) {
         // The last held speed control wins, even over the pause button.
         if (MenuInput()->held.buttons[0])
             steps = 0;
-        if (CurrentReplay()->Finished() || KeyPressed(DIK_ESCAPE) || MenuInput()->held.buttons[1] == 1)
+        if (CurrentReplay()->Finished() || KeyPressed(DIK_ESCAPE) ||
+            MenuInput()->held.buttons[1] == 1)
             return 2;
         if (MenuInput()->held.buttons[2])
             steps = 2;

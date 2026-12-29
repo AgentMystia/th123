@@ -4,18 +4,27 @@
 #include "texture/palette.h"
 #include <windows.h>
 
+static bool BeginStandChange(CSelect& scene, int player, int character) {
+    if (character == CSelect::kRandom) {
+        return false;
+    }
+    scene.unknown_22c4[player] = false;
+    return true;
+}
+
 void CSelect::RefreshStand(int player, int character, int palette, bool restart) {
-    if (character == kRandom) {
+    EffectObjectBase*& stand = stands[player];
+    if (!BeginStandChange(*this, player, character)) {
         return;
     }
-    unknown_22c4[player] = false;
+
     // A palette swap preserves the pose. Selecting a new character restarts it.
     int frame = 0;
     int time = 0;
     char path[MAX_PATH];
-    if (stands[player] && !restart) {
-        frame = stands[player]->frame;
-        time = stands[player]->frame_time;
+    if (stand && !restart) {
+        frame = stand->frame;
+        time = stand->frame_time;
     } else if (restart) {
         g_TextureManager.Release(circle_textures[player]);
         unsigned int width, height;
@@ -29,8 +38,8 @@ void CSelect::RefreshStand(int player, int character, int palette, bool restart)
     g_AssetMode.LoadPalette(path, &g_Palette, 16);
     wsprintfA(path, "data/scene/select/character/%s/stand.pat", CharacterName(character));
     effects[player].Load(path, 0);
-    stands[player] = effects[player].Create(0, stand_anchors[player]->position.x,
-                                          stand_anchors[player]->position.y, 1, 0, NULL);
-    stands[player]->SetFrame(static_cast<short>(frame));
-    stands[player]->frame_time = static_cast<short>(time);
+    stand = effects[player].Create(0, stand_anchors[player]->position.x,
+                                   stand_anchors[player]->position.y, 1, 0, NULL);
+    stand->SetFrame(static_cast<short>(frame));
+    stand->frame_time = static_cast<short>(time);
 }

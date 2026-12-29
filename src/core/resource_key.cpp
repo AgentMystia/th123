@@ -1,4 +1,5 @@
 #include "core/resource_key.h"
+#include <cstring>
 
 extern "C" const unsigned long* get_crc_table();
 
@@ -29,4 +30,8 @@ unsigned int ResourceKey(const char* name, int length) {
     for (; length; --length)
         key = UpdateKey(key, *name++, table);
     return ~key;
+}
+
+unsigned int ResourceKey(const char* name) {
+    return ResourceKey(name, std::strlen(name));
 }

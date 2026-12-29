@@ -24,8 +24,9 @@ int CBattleManagerStory::UpdateMatchEnd() {
     FinishFrame();
     if (phase_frame <= 300)
         return 0;
-    if (ReplayMode() == 2 && (!g_StoryManager || players[0]->hold_down ||
-                              g_StoryManager->sequence >= g_StoryManager->count))
+    if (ReplayMode() == kReplayPlayback &&
+        (!g_StoryManager || players[0]->hold_down ||
+         g_StoryManager->sequence >= g_StoryManager->count))
         return 2;
     if (GameMode() == kScenarioMode) {
         if (!GetGameConfig()->replay_save_mode || GetGameConfig()->replay_save_mode == 1) {

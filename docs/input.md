@@ -81,9 +81,13 @@ opacity and resets the speed.
   `DIPH_BYID`. Values from −500 through 500 inclusive are neutral. `0040d9a0` skips
   null devices. If `Poll` fails it calls `Acquire` once and still asks for the state
   when reacquisition fails.
-- `0040a950` updates the watched keyboard scan codes independently of the player
-  bindings. `0040aa60` accepts a key on frame one. Each requested modifier can be
-  held on either side and extra modifiers are allowed.
+- `0040a910` resets all 256 key counters, the modifier flags and the watch list.
+  `0040aac0` adds scan codes in registration order and ignores duplicates, so
+  `0040a950` counts each held key once per frame. The [keyboard tests](../tests/input/input_test.cpp)
+  register all 256 codes twice, clear them, and watch Escape alone.
+- The watch list is independent of player bindings. `0040aa60` accepts a key on
+  frame one. Each requested modifier can be held on either side and extra
+  modifiers are allowed.
 - `0040a160` copies a binding map. A pad index beyond the enumerated devices resets
   the map and selects `kNoDevice` (−2). `kKeyboardDevice` (−1) selects the keyboard.
 
@@ -197,10 +201,13 @@ During conversion, composition tiles cover the corresponding columns of the main
 Attributes choose an underline or a filled rectangle. The caret is visible for the
 first 30 frames of each 60-frame period.
 
-Two implementations remain references. `00452890` (create dialog) compiles to 520
-bytes instead of 464 because VC8 duplicates the return path. At `0040ead0` the compiler
-merges the two writes that terminate the committed string, yielding 375 of the
-expected 383 bytes.
+When committing a composition, `0040ead0` checks the last byte that fits in
+the field. A byte from `81–9F` or `E0–FE` gets replaced with NUL, and the next
+byte is always cleared. The [IME tests](../tests/input/ime_checks.h) cover both
+ends of these ranges and their neighboring values.
+
+The create dialog at `00452890` remains a reference. Its 520-byte output exceeds
+the original 464 bytes because VC8 duplicates the return path.
 
 ## Replay browser
 
@@ -501,5 +508,7 @@ sprites in the recovered code.
 
 The seven-row stage draw and the character draw match, including the extra
 pass for wheel shadows and the vertical sweep of deck icon 2.
-`RefreshStand` at `0041fe60` remains a tested reference. Its 497 bytes differ
-in the operand order of a single indexed flag store.
+[RefreshStand](../src/input/select_stand.cpp) at `0041fe60` leaves the random
+slot untouched. A palette change restores the current animation frame and
+elapsed time after loading the new stand. A character change reloads the
+circle texture and starts the stand animation at frame zero.

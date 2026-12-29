@@ -46,6 +46,9 @@ struct Capture {
     int skies_loaded;
     int skies_released;
     int skies_bound;
+    int spell_backgrounds;
+    int spell_requests;
+    bool story_deck;
     int sounds_released;
     int sound_count;
     unsigned int sound;
@@ -134,6 +137,19 @@ void CFont::SetStyle(const FontStyle& config) {
 }
 
 TextureHandle CTextureManager::Load(const char* path, unsigned int* width, unsigned int* height) {
+    if (!strcmp(path, "data/character/sample/face/face000.bmp")) {
+        assert(width && height);
+        *width = 144;
+        *height = 192;
+        return TextureHandle(222);
+    }
+    if (!strncmp(path, "data/character/sample/back/", 27)) {
+        assert(!width && !height);
+        char expected[64];
+        wsprintfA(expected, "data/character/sample/back/spell%03d.bmp", capture.spell_requests);
+        assert(!strcmp(path, expected));
+        return TextureHandle(capture.spell_requests++ < capture.spell_backgrounds ? 222 : 0);
+    }
     if (!strncmp(path, "data/weather/", 13)) {
         char expected[64];
         wsprintfA(expected, "data/weather/%02d.bmp", capture.skies_loaded);
@@ -242,7 +258,9 @@ static void SetCard(CardCatalog& catalog, int id, char type, unsigned short cost
 // Exercise both load paths without opening game assets or creating textures.
 void CardReader::ReadDeck(const char* name, const char* path, CardTextures* pool,
                           CardMap* map, const CardDeck& deck) {
-    assert(strcmp(name, "sample") == 0 && strcmp(path, "data/csv/sample/spellcard.csv") == 0);
+    capture.story_deck = !strcmp(path, "data/csv/sample/storySpell.csv");
+    assert(!strcmp(name, "sample"));
+    assert(capture.story_deck || !strcmp(path, "data/csv/sample/spellcard.csv"));
     assert(pool && map);
     pool->push_back(222);
     for (CardDeck::const_iterator it = deck.begin(); it != deck.end(); ++it) {

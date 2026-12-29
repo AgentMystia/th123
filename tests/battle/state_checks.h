@@ -86,6 +86,31 @@ void TestStateWeather() {
     player.UpdateState();
     assert(player.card_gain_scale == 2);
 
+    player.weather = Character::kSkillChain;
+    player.action = 499;
+    player.UpdateState();
+    for (int i = 0; i < 5; ++i) {
+        assert(!player.skill_used[i]);
+    }
+    player.skill_used[2] = 1;
+    player.skill_chain_count = 1;
+    player.action = 500;
+    player.UpdateState();
+    assert(player.skill_used[2] && !player.skill_used[1] && player.skill_chain_count == 1);
+    player.action = 599;
+    player.UpdateState();
+    assert(player.skill_used[2] && player.skill_chain_count == 1);
+    player.action = 600;
+    player.UpdateState();
+    assert(!player.skill_used[2] && !player.skill_chain_count);
+    player.action = Character::kIdle;
+    player.weather = Character::kExtraAirMove;
+    player.UpdateState();
+    assert(player.horizontal_scale == 1.4f);
+    for (int i = 0; i < 5; ++i) {
+        assert(player.skill_used[i]);
+    }
+
     player.weather = Character::kGrazeStrikes;
     player.UpdateState();
     assert(player.can_graze_strikes && !player.break_wrong_guard);

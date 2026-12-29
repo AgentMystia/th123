@@ -112,6 +112,7 @@ address,size,kind,symbol
 00423540,73,library,?_Tidy@?$vector@VFrameData@@V?$allocator@VFrameData@@@std@@@std@@IAEXXZ
 00423940,135,function,??1PatternData@@UAE@XZ
 004239d0,30,compiler,??_GPatternData@@UAEPAXI@Z
+00423c20,131,function,??0PatternData@@QAE@XZ
 00423cb0,434,function,?Allocate@?$CHandleManagerEx@VCSelectObject@@@@QAEPAVCSelectObject@@PAUResourceHandle@@@Z
 00423e70,75,function,??$ForEach@PAVAnimationObject@@@?$TObjectManagerBase@VCSelectObject@@VEffectObjectBase@@@@QAEXP8EffectObjectBase@@AEXPAVAnimationObject@@@Z0@Z
 00423e70,75,function,??$ForEach@PAVAnimationObject@@@?$TObjectManagerBase@VEffectObject@@VEffectObjectBase@@@@QAEXP8EffectObjectBase@@AEXPAVAnimationObject@@@Z0@Z
@@ -817,6 +818,7 @@ address,size,kind,symbol
 0084ce96,,reference,__ehhandler$??1?$TObjectManagerBase@VCSelectObject@@VEffectObjectBase@@@@UAE@XZ
 0084cf18,,reference,__ehhandler$??0AnimationObjectBase@@QAE@XZ
 0084cf7b,,reference,__ehhandler$??1PatternData@@UAE@XZ
+0084cffb,,reference,__ehhandler$??0PatternData@@QAE@XZ
 0084d044,,reference,__ehhandler$?Allocate@?$CHandleManagerEx@VCSelectObject@@@@QAEPAVCSelectObject@@PAUResourceHandle@@@Z
 0084d044,,reference,__ehhandler$?Allocate@?$CHandleManagerEx@VInfoEffectObject@@@@QAEPAVInfoEffectObject@@PAUResourceHandle@@@Z
 0084d071,,reference,__ehhandler$??$_Construct@VCharacterPatternData@@V1@@std@@YAXPAVCharacterPatternData@@ABV1@@Z

@@ -243,7 +243,7 @@ include = [
 group = "character"
 modules = ["graphics", "game", "fighters"]
 include = [
-    "battle/hud_update.obj", "game/mode.obj",
+    "battle/hud_update.obj", "game/mode.obj", "game/character_load.obj",
     "battle/practice_reset.obj", "battle/weather_reset.obj",
     "battle/common_init.obj", "battle/common_update.obj", "fighters/spawn.obj",
     "battle/character_state.obj",
@@ -297,6 +297,11 @@ partial = true
 ]
 "input/input_ltcg.obj" = [
     "?clear@?$vector@IV?$allocator@I@std@@@std@@QAEXXZ",  # 0040e030
+]
+
+# A visible base destructor lets VC8 inline it into the deleting destructor.
+"input/input_manager.obj" = [
+    "??_GCInputManager@@UAEPAXI@Z",  # 0040a130
 ]
 
 [ltcg.sound]
@@ -384,6 +389,26 @@ include = [
     "graphics/basic_sprite.obj", "graphics/number.obj", "texture/texture_ltcg.obj",
 ]
 
+[tests.startup_test]
+modules = ["io", "input", "core", "graphics"]
+include = [
+    "game/initialize.obj", "game/shutdown.obj", "game/initial_tables.obj", "game/scene.obj",
+    "game/mode.obj", "game/controls_state.obj", "io/profile.obj",
+    "io/config_lifetime.obj", "io/game_config.obj", "io/system.obj", "io/version.obj", "io/file.obj",
+    "input/profile_lifetime.obj", "input/profile_setup.obj", "input/progress_lifetime.obj",
+    "input/input_lifetime.obj", "input/input_manager.obj", "input/playback.obj", "direct_input.obj",
+    "input_ltcg.obj", "graphics/renderer.obj", "graphics/render_state.obj", "graphics/sprite.obj",
+    "graphics/basic_sprite.obj", "core/math.obj", "core/critical_section.obj", "core_ltcg.obj",
+    "core/character_name.obj", "core/resource_key.obj", "core/crc_table.obj", "core/worker_thread.obj",
+]
+
+# Both providers must precede the variants in the other translation units.
+[tests.startup_test.providers]
+"profile.obj" = [
+    "?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z",
+]
+"input_manager.obj" = ["??_GCInputManager@@UAEPAXI@Z"]
+
 [tests.match_test]
 modules = ["io", "input", "core", "graphics", "replay"]
 include = [
@@ -430,6 +455,8 @@ include = [
     "fighters/story_events.obj", "fighters/story_sequences.obj", "fighters/story_ai.obj",
     "fighters/story_actions.obj", "fighters/story_movement.obj",
     "fighters/story_patterns.obj", "fighters/story_flight.obj", "fighters/story_final_phase.obj",
+    "fighters/story_meirin.obj", "fighters/story_iku.obj",
+    "fighters/story_tenshi.obj", "fighters/story_suika.obj",
     "fighters/spawn.obj", "fighters/character_object.obj",
     "fighters/reimu.obj", "fighters/marisa.obj", "fighters/sakuya.obj", "fighters/alice.obj",
     "fighters/patchouli.obj", "fighters/youmu.obj", "fighters/remilia.obj", "fighters/yuyuko.obj",

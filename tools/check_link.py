@@ -1,4 +1,4 @@
-"""Use the VC8 map file to check the selected providers of duplicate STL routines."""
+"""Check the selected library and deleting destructor providers in VC8 LINK maps."""
 
 import argparse
 import shutil
@@ -34,17 +34,17 @@ def verify(version: str) -> None:
     participants = set()
     expected = {}
     for symbol in owners:
-        if symbol not in entries or entries[symbol].kind != "library":
-            raise ValueError(f"orphaned library selection for {symbol} in project.toml")
+        if symbol not in entries or not entries[symbol].selectable:
+            raise ValueError(f"invalid COMDAT selection for {symbol} in project.toml")
         entry = entries[symbol]
         definitions = index.get(entry.symbol, [])
         if not definitions:
-            raise ValueError(f"missing library definition for {entry.symbol}")
+            raise ValueError(f"missing COMDAT definition for {entry.symbol}")
         selected, = select_definitions(entry, definitions, owners)
         expected[entry.symbol] = selected.path
         participants.update(d.path for d in definitions)
     if not expected:
-        print("No explicit library selections to verify")
+        print("No explicit COMDAT selections to verify")
         return
 
     folder = ROOT / "build" / version / "link"
@@ -73,7 +73,7 @@ def verify(version: str) -> None:
                 raise ValueError(f"wrong or missing provider of {symbol} in {map_path}")
             print(f"OK {entries[symbol].address:08x} {path.relative_to(folder.parent)} "
                   f"({len(index[symbol])} definitions)")
-    print(f"{len(expected)} selected library providers verified by VC8 LINK")
+    print(f"{len(expected)} selected COMDAT providers verified by VC8 LINK")
 
 
 def main() -> int:

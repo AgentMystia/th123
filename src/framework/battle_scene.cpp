@@ -22,7 +22,7 @@ void CBattle::Leave(int) {
 int CBattle::Update() {
     switch (g_BattleManager->Update()) {
     case 1:
-        if (ReplayMode() == 2) {
+        if (ReplayMode() == kReplayPlayback) {
             return kSceneTitle;
         }
         if (GameMode() == 0 || GameMode() == 1) {

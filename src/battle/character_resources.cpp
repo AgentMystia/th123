@@ -76,7 +76,7 @@ void CharacterEx::ResetRound() {
     unknown_7f4[1] = 0;
     limit_shown = 0;
     unknown_7f4[2] = 0;
-    unknown_800[4] = unknown_800[3] = unknown_800[2] = unknown_800[1] = unknown_800[0] = 0;
+    skill_used[4] = skill_used[3] = skill_used[2] = skill_used[1] = skill_used[0] = 0;
     skill_chain_count = 0;
     spawn_effect = false;
     guard_escape_locked = false;

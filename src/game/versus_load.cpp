@@ -10,9 +10,9 @@
 #include "sound/track.h"
 
 void CBattleManager::Load(MatchSetup* match) {
-    if (ReplayMode() == 2) {
+    if (ReplayMode() == kReplayPlayback) {
         CurrentReplay()->RestoreRound(0, match);
-    } else if (ReplayMode() == 1) {
+    } else if (ReplayMode() == kReplayRecord) {
         CurrentReplay()->Initialize(1, GameMode());
         CurrentReplay()->CaptureRound(0, match);
     }

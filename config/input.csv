@@ -45,6 +45,7 @@ address,size,kind,symbol
 004087b0,251,library,?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z
 004088b0,,reference,??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z
 00408970,165,library,??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@0@Z
+00408be0,,reference,?LoadPalette@AssetMode@@QAE_NPBDPAUPalette@@E@Z
 00409580,,reference,?Sin@@YAMM@Z
 004095f0,,reference,?Cos@@YAMM@Z
 004096a0,,reference,?Sin@@YAMH@Z
@@ -64,9 +65,15 @@ address,size,kind,symbol
 0040a4f0,1003,function,?Update@CInputManagerCluster@@UAEXXZ
 0040a8e0,4,function,?ActiveDevice@CInputManagerCluster@@QBECXZ
 0040a8f0,23,public,??0Keyboard@@QAE@XZ
+0040a910,54,public,?Reset@Keyboard@@QAEXXZ
 0040a950,266,public,?Update@Keyboard@@QAEXXZ
 0040aa60,69,public,?Pressed@Keyboard@@QBE_NE_N00@Z
 0040aab0,16,public,?SetHeld@Keyboard@@QAEXEE@Z
+0040aac0,202,public,?Watch@Keyboard@@QAEXE@Z
+0040ab90,87,public_library,?ClearWatched@@YGXAAV?$vector@EV?$allocator@E@std@@@std@@@Z
+0040abf0,126,library,?insert@?$vector@EV?$allocator@E@std@@@std@@QAE?AV?$_Vector_iterator@EV?$allocator@E@std@@@2@V32@ABE@Z
+0040ac70,37,library,?_Ufill@?$vector@EV?$allocator@E@std@@@std@@IAEPAEPAEIABE@Z
+0040aca0,,reference,?_Insert_n@?$vector@EV?$allocator@E@std@@@std@@IAEXV?$_Vector_iterator@EV?$allocator@E@std@@@2@IABE@Z
 0040aec0,,reference,??0CCriticalSection@@QAE@XZ
 0040af50,,reference,??1CSprite@@UAE@XZ
 0040b0c0,,reference,??0CSprite@@QAE@XZ
@@ -103,7 +110,7 @@ address,size,kind,symbol
 0040e940,91,function,??0ImeState@@QAE@XZ
 0040ea10,77,function,?SetActive@ImeState@@QAEX_N@Z
 0040ea60,112,function,?UpdateImeComposition@@YAXXZ
-0040ead0,,reference,?CommitImeComposition@@YAXXZ
+0040ead0,383,function,?CommitImeComposition@@YAXXZ
 0040ec50,300,function,?InsertImeByte@@YGXD@Z
 0040ed80,11,function,?ReadText@ImeState@@QAEPBDXZ
 0040ed90,26,function,?ReadComposition@ImeState@@QAEPBDXZ
@@ -176,7 +183,7 @@ address,size,kind,symbol
 0041fbf0,117,function,?Update@MenuCursor@@QAE_NXZ
 0041fc70,30,function,?Update@MenuGrid@@QAEEXZ
 0041fd80,215,function,?RefreshPortrait@CSelect@@AAEXHH@Z
-0041fe60,,reference,?RefreshStand@CSelect@@AAEXHHH_N@Z
+0041fe60,497,function,?RefreshStand@CSelect@@AAEXHHH_N@Z
 00420060,793,function,?DrawStages@CSelect@@AAEXXZ
 00420380,43,library,??A?$vector@W4CharacterId@@V?$allocator@W4CharacterId@@@std@@@std@@QAEAAW4CharacterId@@I@Z
 004203b0,99,library,?_Inc@const_iterator@?$_Tree@V?$_Tmap_traits@HHU?$less@H@std@@V?$allocator@U?$pair@$$CBHH@std@@@2@$0A@@std@@@std@@QAEXXZ
@@ -920,6 +927,9 @@ address,size,kind,symbol
 008577f4,31,literal,??_C@_0BP@GDCKHINO@data?1scene?1opening?1opening?4txt?$AA@
 00857838,,reference,??_7IEffectManager@@6B@
 0085785c,61,literal,??_C@_0DN@LOGNBLGI@data?1scene?1select?1character?109b_@
+0085789c,41,literal,??_C@_0CJ@MHKLPJFN@data?1scene?1select?1character?1?$CFs?1s@
+008578c8,34,literal,??_C@_0CC@LABPPHIL@data?1character?1?$CFs?1palette?$CF03d?4bm@
+008578ec,55,literal,??_C@_0DH@DMMKIJLN@data?1scene?1select?1character?108b_@
 00857928,8,literal,__real@406fe00000000000
 00857930,8,literal,__real@4018000000000000
 00857938,8,literal,__real@4054000000000000
@@ -1323,6 +1333,7 @@ address,size,kind,symbol
 00882ed4,27,rtti,??_R0?AVCProfileMenu@@@8
 008943b8,,reference,___security_cookie
 00896b4c,,reference,?g_Renderer@@3VCRenderer@@A
+00896b88,,reference,?g_Palette@@3UPalette@@A
 00896d6c,28,rtti,??_R0?AVCInputManager@@@8
 00897000,,reference,?g_CardHeight@@3IA
 00897004,,reference,?g_CardWidth@@3IA
@@ -1373,6 +1384,7 @@ address,size,kind,symbol
 0089aaac,,reference,?g_DoorTextures@@3PAUTextureHandle@@A
 0089ff08,,reference,?g_TextureManager@@3VCTextureManager@@A
 0089ff90,,reference,?g_Application@@3VApplication@@A
+008a0048,,reference,?g_AssetMode@@3UAssetMode@@A
 008a0088,,reference,?g_System@@3VCSystem@@A
 008a0198,,reference,?g_DirectInput@@3VDirectInput@@A
 008a02f0,,reference,?g_Ime@@3UImeState@@A

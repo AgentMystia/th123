@@ -85,10 +85,12 @@ public:
         kFreeGuardEscape = 0,
         kShortenOnCardUse = 1,
         kCheaperCards = 2,
+        kSkillChain = 3,
         kFastRecharge = 4,
         kGrazeStrikes = 5,
         kShortenOnCardLoss = 7,
         kFastRepair = 8,
+        kExtraAirMove = 10,
         kEndOnCardUse = 11,
         kRandomWeather = 19,
         kNoWeather = 21
@@ -445,7 +447,8 @@ public:
     char limit_shown;
     short card_gain_lock;
     float unknown_7fc;
-    char unknown_800[5];
+    // One flag per skill column, set outside skill-chain weather.
+    char skill_used[5];
     float distance_phase;
     char weather_bounce;
     bool spawn_effect;
@@ -490,6 +493,7 @@ TH123_OFFSET(CharacterEx, action_data, 0x7d0);
 TH123_OFFSET(CharacterEx, aim_angle, 0x7f0);
 TH123_OFFSET(CharacterEx, limit_shown, 0x7f7);
 TH123_OFFSET(CharacterEx, card_gain_lock, 0x7f8);
+TH123_OFFSET(CharacterEx, skill_used, 0x800);
 TH123_OFFSET(CharacterEx, distance_phase, 0x808);
 TH123_OFFSET(CharacterEx, weather_bounce, 0x80c);
 TH123_OFFSET(CharacterEx, guard_escape_locked, 0x80e);

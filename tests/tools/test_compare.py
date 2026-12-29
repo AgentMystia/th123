@@ -151,6 +151,27 @@ def test_order_restricted_to_reviewed_library_comdats(image):
     assert not result[0].matches
 
 
+def test_deleting_destructor_uses_the_first_linked_definition(image):
+    name = "??_GInput@@UAEPAXI@Z"
+    first = function()
+    second = function(b"diff", source="test/second.obj")
+    index = {name: [first, second]}
+    entries = {name: entry(name, 4, 0x401020, "compiler"), "run": entry()}
+    index["run"] = [first]
+    owners = {name: first.source}
+    result = next(row for row in compare(entries, index, image, owners) if row.entry.symbol == name)
+    assert result.matches and result.discarded == (second.source,)
+    assert not entry(name, kind="function").selectable
+    assert not entry("??1Input@@UAE@XZ", kind="compiler").selectable
+    # Selection must never look ahead for a better match.
+    index[name].reverse()
+    with pytest.raises(ValueError, match="link order"):
+        compare(entries, index, image, owners)
+    result = next(row for row in compare(entries, index, image, {name: second.source})
+                  if row.entry.symbol == name)
+    assert not result.matches
+
+
 def test_identical_code_folding_does_not_share_provider_rules(image):
     first = function()
     second = function(b"diff", source="test/second.obj")

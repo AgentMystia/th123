@@ -80,7 +80,7 @@ bool CMenuBattle::Update() {
                 break;
             case kSelect:
             case kTitle:
-                if (ReplayMode() == 1) {
+                if (ReplayMode() == kReplayRecord) {
                     if (GetGameConfig()->replay_save_mode == 0 ||
                         GetGameConfig()->replay_save_mode == 1) {
                         SaveCurrentReplay();

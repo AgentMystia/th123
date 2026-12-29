@@ -56,6 +56,9 @@ Several instantiations have identical machine code and share an address.
 - `AnimationObject` initializes its scalar state and embedded sprite without
   allocation. The nonthrowing constructor declaration lets VC8 omit the
   construction cleanup path on the two implicitly constructed effect types.
+- The [pattern constructor](../src/battle/effect_object.cpp) at `00423c20`
+  clears the frame vector. The loader fills in the loop flag and the links
+  between sequences before playback.
 - `Reserve` acquires enough objects to reach its target and then releases the
   entire list. `Create` installs the owner's pointer and the pattern table
   before selecting an action. Only the update pass collects expired objects.
@@ -450,6 +453,39 @@ each value in `action_data[0]` for 60 ticks, then clears that slot
 but keeps the previous value in `action_data[1]`. The full period
 ranges from 420 frames on Easy to 300 on Lunatic.
 
+Alice shares Patchouli's alternating cycle on cards 12 through 15.
+She opens it with 771. For cards 4 to 7, a separate count at offset
+`89a` controls whether she uses action 720 or schedules a jump. At
+equality she schedules the jump. As with Yuyuko, the limit is only
+defined on the four story difficulties.
+
+[Meirin](../src/fighters/story_meirin.cpp) truncates horizontal
+distance before testing the 300 and 600 unit thresholds. A previously
+chosen attack loses ten points on its next roll. Each option draws a
+fresh random number. The final long-range option starts in the same
+tick, while the other choices record the next step for a later tick.
+
+[Iku](../src/fighters/story_iku.cpp) rolls for a jump before applying
+the difficulty override. Her tracking jump subtracts 3 from an
+unsigned roll. Values below 3 therefore reach the positive speed cap.
+The final pattern uses a counter for periodic rings and a separate
+four-frame cadence for the offset objects. On Lunatic a second ring
+fills the angular gaps in the first.
+
+[Tenshi](../src/fighters/story_tenshi.cpp) drops object 920 every
+120, 80, 60 or 50 ticks depending on difficulty. Action 750 checks
+three HP thresholds in order. A single tick can start several phases
+and spawn one object 940 for each. At exactly 2500 HP the final phase
+starts, but the timer still selects the same pattern as at 2501 HP.
+Only below 2500 HP does the short final cycle take over.
+
+[Suika](../src/fighters/story_suika.cpp) turns before picking the
+direction of each jump and returns to step 2 after sequences 7 and 9.
+When choosing between these sequences, she takes the absolute value
+of the comparison result. The horizontal test is therefore asymmetric.
+An opponent 500 units to the right passes the distance test, but one
+351 units to the left does not. The x86 fixture exercises both cases.
+
 ## Practice controls
 
 [Practice settings](../src/battle/practice.h) contain a recorded input
@@ -465,6 +501,12 @@ keeps the current position. Two byte flags at `48` and `4a` are cleared
 individually. The adjacent bytes retain their values.
 
 ## Character tick
+
+In skill-chain weather (ID 3), a column used during actions 500
+through 599 stays marked until the chain ends. Leaving that action
+range resets all five columns. Other weather or active weather
+immunity keeps all columns marked and resets the chain count.
+Weather 10 also scales horizontal movement by 1.4.
 
 | Region | Behavior |
 | --- | --- |

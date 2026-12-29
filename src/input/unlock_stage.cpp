@@ -2,7 +2,7 @@
 #include "game/mode.h"
 
 void GameProgress::UnlockStage(int stage) {
-    if (ReplayMode() != 2 && !CurrentNetwork()) {
+    if (ReplayMode() != kReplayPlayback && !CurrentNetwork()) {
         stages.insert(stage);
     }
 }

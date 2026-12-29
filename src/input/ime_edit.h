@@ -3,13 +3,15 @@
 #include "input/ime.h"
 #include "io/text.h"
 
-// Limit includes only bytes of text. Leave room for the trailing NUL.
+// Limit counts text bytes. A lead byte at the boundary also gets a NUL
+// because the following byte has no room in the field.
 static __forceinline void TrimImeText() {
-    if (IsSjisLeadByte(g_Ime.text[g_Ime.limit - 1])) {
-        g_Ime.text[g_Ime.limit - 1] = 0;
+    char* last = &g_Ime.text[g_Ime.limit - 1];
+    if (IsSjisLeadByte(*last)) {
+        *last = 0;
         g_Ime.text[g_Ime.limit] = 0;
     } else {
-        g_Ime.text[g_Ime.limit] = 0;
+        last[1] = 0;
     }
 }
 

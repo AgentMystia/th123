@@ -44,10 +44,10 @@ __forceinline void DrawName(int side, float center, float offset) {
                            112 : std::strlen(CurrentNetwork()->names[side]) * 7.0f;
             CurrentNetwork()->name_sprites[side].Draw(
                 center - static_cast<float>(width * 0.5), 8 - offset);
-        } else if (side || ReplayMode() != 2) {
+        } else if (side || ReplayMode() != kReplayPlayback) {
             double width = ProfileNameLength(side) * 7.0f > 112 ?
                            112 : ProfileNameLength(side) * 7.0f;
-            if (!side || ReplayMode() != 2) {
+            if (!side || ReplayMode() != kReplayPlayback) {
                 Profile(side)->name_sprite.Draw(
                     center - static_cast<float>(width * 0.5), 8 - offset);
             }

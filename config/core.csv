@@ -14,6 +14,7 @@ address,size,kind,symbol
 004098d0,279,public,?RandomU32@@YAIXZ
 004099f0,27,public,?RandomRange@@YAII@Z
 00409b50,293,function,?ResourceKey@@YAIPBDH@Z
+00409c80,39,function,?ResourceKey@@YAIPBD@Z
 0040aec0,23,function,??0CCriticalSection@@QAE@XZ
 0040aee0,41,compiler,??_GCCriticalSection@@UAEPAXI@Z
 0040af10,17,function,??1CCriticalSection@@UAE@XZ

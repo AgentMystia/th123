@@ -7,7 +7,9 @@
 class Keyboard {
 public:
     Keyboard();
+    void Reset();
     void Update();
+    void Watch(unsigned char key);
     bool Pressed(unsigned char key, bool need_shift, bool need_alt, bool need_control) const;
     void SetHeld(unsigned char key, unsigned char frames);
 

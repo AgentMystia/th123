@@ -25,6 +25,8 @@ int main() {
     assert(ResourceKey("abcdefghi", 9) == 0xc96b9640u);
     const char name[] = "data/test/SAMPLE.bin";
     assert(ResourceKey(name, strlen(name)) == 0x3d8ce76au);
+    assert(ResourceKey(name) == 0x3d8ce76au && ResourceKey("") == 0);
+    assert(ResourceKey("abcdefg\0ignored") == ResourceKey("abcdefg", 7));
     assert(ResourceKey(name, strlen(name)) == ResourceKey("DATA/TEST/sample.BIN", 20));
     // The comparison also folds punctuation, control bytes and non-ASCII bytes.
     assert(ResourceKey("/", 1) == ResourceKey("\x0f", 1));

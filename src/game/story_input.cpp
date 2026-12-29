@@ -9,11 +9,11 @@
 #include "replay/replay.h"
 
 void CBattleManagerStory::UpdateInputs() {
-    if (ReplayMode() == 2)
+    if (ReplayMode() == kReplayPlayback)
         CurrentReplay()->PlayFrame();
     players[0]->UpdateInput();
     players[1]->UpdateInput();
-    if (!CurrentNetwork() && ReplayMode() != 2) {
+    if (!CurrentNetwork() && ReplayMode() != kReplayPlayback) {
         for (int i = 0; i < 2; ++i) {
             if (players[i]->input_device &&
                 players[i]->input_device->manager->held.buttons[6] == 1) {
@@ -23,7 +23,7 @@ void CBattleManagerStory::UpdateInputs() {
         }
     }
     g_PracticeSettings->HandleShortcuts();
-    if (ReplayMode() == 1)
+    if (ReplayMode() == kReplayRecord)
         CurrentReplay()->RecordFrame();
     if (phase != kFight && phase != kRoundEnd) {
         if (phase != kRoundStart)
@@ -38,14 +38,14 @@ int CBattleManagerStory::Update() {
     if (HasVisibleMenu())
         return outcome;
     if (KeyPressed(DIK_ESCAPE)) {
-        if (ReplayMode() == 2)
+        if (ReplayMode() == kReplayPlayback)
             return 2;
         PlaySystemSound(kMenuCancel);
         OpenMenu(new CMenuBattle(this));
         return 0;
     }
 
-    if (ReplayMode() == 2) {
+    if (ReplayMode() == kReplayPlayback) {
         while (true) {
             if (CurrentReplay()->Finished() || MenuInput()->held.buttons[1] == 2)
                 return 2;

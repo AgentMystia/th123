@@ -50,6 +50,7 @@ struct GameProgress {
 
     // Credit pending cards, build the display text and consume the pending set.
     int CollectRewards(std::string& text);
+    bool Load();
     void Save();
 
     bool loaded;

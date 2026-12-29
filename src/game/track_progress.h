@@ -7,6 +7,6 @@
 #include <cstring>
 
 static __forceinline void RegisterTrack(GameProgress& progress, const char* path) {
-    if (ReplayMode() != 2 && !CurrentNetwork())
+    if (ReplayMode() != kReplayPlayback && !CurrentNetwork())
         progress.heard_tracks.insert(ResourceKey(path, std::strlen(path)));
 }

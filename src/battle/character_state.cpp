@@ -272,12 +272,12 @@ __forceinline void UpdateLimitAndParticles(CharacterEx& player) {
 
 __forceinline void ResetModifiers(CharacterEx& player) {
     player.skill_index = -1;
-    if (player.weather != 3 || player.weather_immunity > 0) {
-        player.unknown_800[0] = 1;
-        player.unknown_800[1] = 1;
-        player.unknown_800[2] = 1;
-        player.unknown_800[3] = 1;
-        player.unknown_800[4] = 1;
+    if (player.weather != Character::kSkillChain || player.weather_immunity > 0) {
+        player.skill_used[0] = 1;
+        player.skill_used[1] = 1;
+        player.skill_used[2] = 1;
+        player.skill_used[3] = 1;
+        player.skill_used[4] = 1;
         player.skill_chain_count = 0;
     }
     if (player.weather != 11) {
@@ -347,13 +347,13 @@ __forceinline void ApplyWeather(CharacterEx& player) {
         case 2:
             player.card_gain_scale *= 2;
             break;
-        case 3:
+        case Character::kSkillChain:
             if (player.action <= 499 || player.action >= 600) {
-                player.unknown_800[0] = 0;
-                player.unknown_800[1] = 0;
-                player.unknown_800[2] = 0;
-                player.unknown_800[3] = 0;
-                player.unknown_800[4] = 0;
+                player.skill_used[0] = 0;
+                player.skill_used[1] = 0;
+                player.skill_used[2] = 0;
+                player.skill_used[3] = 0;
+                player.skill_used[4] = 0;
                 player.skill_chain_count = 0;
             }
             break;
@@ -445,7 +445,7 @@ __forceinline void ApplyItems(CharacterEx& player) {
     if (player.speed_bonus >= 4) {
         player.horizontal_scale = 1;
     }
-    if (!player.weather_immunity && player.weather == 10) {
+    if (!player.weather_immunity && player.weather == Character::kExtraAirMove) {
         player.horizontal_scale = 1.4f;
     }
     player.attack_scale *= player.power_level * 0.1f + 1;

@@ -173,9 +173,40 @@ static void TestDeviceAssignment() {
     ReleaseDevice(0);
 }
 
+static void TestWatchedKeys() {
+    Keyboard board;
+    board.Reset();
+
+    // Registering a key twice must not advance its counter twice in a frame.
+    unsigned char* keys = g_DirectInput.keyboard_state.keys;
+    memset(keys, 0x80, sizeof(g_DirectInput.keyboard_state.keys));
+    for (int i = 255; i >= 0; --i) {
+        board.Watch(static_cast<unsigned char>(i));
+        board.Watch(static_cast<unsigned char>(i));
+    }
+    assert(board.watched.size() == 256);
+    board.Update();
+    for (int i = 0; i < 256; ++i) {
+        assert(board.watched[i] == 255 - i);
+        assert(board.held[i] == 1);
+    }
+    assert(board.shift && board.alt && board.control);
+
+    board.Reset();
+    assert(board.watched.empty());
+    assert(!board.shift && !board.alt && !board.control);
+    for (int i = 0; i < 256; ++i)
+        assert(board.held[i] == 0);
+    board.Watch(DIK_ESCAPE);
+    board.Update();
+    assert(board.held[DIK_ESCAPE] == 1 && board.held[DIK_F1] == 0);
+    memset(keys, 0, sizeof(g_DirectInput.keyboard_state.keys));
+}
+
 static void TestChords() {
-    g_Keyboard.watched.push_back(DIK_F1);
-    g_Keyboard.watched.push_back(DIK_ESCAPE);
+    g_Keyboard.Reset();
+    g_Keyboard.Watch(DIK_F1);
+    g_Keyboard.Watch(DIK_ESCAPE);
     SetKeyHeld(DIK_F2, 7);
     unsigned char* keys = g_DirectInput.keyboard_state.keys;
     memset(keys, 0, sizeof(g_DirectInput.keyboard_state.keys));
@@ -371,8 +402,8 @@ static void TestMenuStack() {
 }
 
 static void TestInputTick() {
-    g_Keyboard.watched.clear();
-    g_Keyboard.watched.push_back(DIK_F1);
+    g_Keyboard.Reset();
+    g_Keyboard.Watch(DIK_F1);
     g_DirectInput.keyboard_state.keys[DIK_F1] = 0x80;
     SetKeyHeld(DIK_F1, 0);
     g_KeyboardInput.Clear();
@@ -415,6 +446,7 @@ int main() {
     TestKeyboardAndPlayback();
     TestGamepad();
     TestDeviceAssignment();
+    TestWatchedKeys();
     TestChords();
     TestMenuRepeat();
     TestMenuPaging();
