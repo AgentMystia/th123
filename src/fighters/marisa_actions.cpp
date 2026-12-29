@@ -7,7 +7,7 @@ __forceinline void GroundShot(Marisa& fighter) {
     fighter.collision = AttackObject::kNoContact;
     fighter.Stop();
     action_start::ResetShotCounters(fighter);
-    fighter.unknown_7f4[0] = 1;
+    fighter.charging = 1;
 }
 
 __forceinline void AirShot(Marisa& fighter) {
@@ -16,7 +16,7 @@ __forceinline void AirShot(Marisa& fighter) {
     action_start::Slow(fighter, 0.2f);
     fighter.action_data[0] = 0;
     fighter.action_data[1] = 0;
-    fighter.unknown_7f4[0] = 1;
+    fighter.charging = 1;
     fighter.action_data[3] = 0;
 }
 
@@ -78,7 +78,7 @@ void Marisa::InitializeAction() {
     case 309:
         collision_limit = 1;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 310:
         gravity.y = 0.5f;
@@ -117,11 +117,11 @@ void Marisa::InitializeAction() {
         break;
     case 410:
         StopAttack(*this, kNoContact);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 412:
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Stop();
         action_values[0] = 0;
         ResetCounters(*this);
@@ -132,7 +132,7 @@ void Marisa::InitializeAction() {
         ResetShotCounters(*this);
         Slow(*this, 0.2f);
         action_data[4] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 416:
         collision = kNoContact;
@@ -247,7 +247,7 @@ void Marisa::InitializeAction() {
         action_data[1] = 0;
         action_data[3] = 0;
         action_data[4] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 542:
     case 543:
@@ -259,7 +259,7 @@ void Marisa::InitializeAction() {
         action_data[1] = 0;
         action_data[3] = 0;
         action_data[4] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         shot_parameters[0] = 0;
         shot_parameters[1] = 0;
         shot_parameters[2] = 11;
@@ -269,28 +269,28 @@ void Marisa::InitializeAction() {
     case 546:
         skill_index = 6;
         StopAttack(*this, kNoContact);
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 547:
     case 548:
         skill_index = 6;
         collision = kNoContact;
         ResetCounters(*this);
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 550:
     case 551:
         skill_index = 10;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 552:
     case 553:
         skill_index = 10;
         collision = kNoContact;
         ResetCounters(*this);
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 560:
     case 561:
@@ -299,7 +299,7 @@ void Marisa::InitializeAction() {
         Stop();
         action_values[0] = 0;
         ResetShotCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 562:
     case 563:
@@ -308,7 +308,7 @@ void Marisa::InitializeAction() {
         gravity.y = 0;
         ResetShotCounters(*this);
         skill_index = 3;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.2f);
         break;
     case 565:
@@ -398,7 +398,7 @@ void Marisa::InitializeAction() {
         break;
     case 613:
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 614:
         collision = kNoContact;
@@ -406,7 +406,7 @@ void Marisa::InitializeAction() {
         break;
     case 615:
         StopAttack(*this, kHitContact);
-        unknown_7f4[0] = 1;
+        charging = 1;
         if (unknown_890[1] > 0) {
             NextSequence();
         }

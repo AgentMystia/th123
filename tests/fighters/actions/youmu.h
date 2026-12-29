@@ -47,14 +47,30 @@ void TestYoumu() {
         assert(fighter.sequence == 2 && fighter.duration == 7);
 
         MarkCounters(fighter);
+        fighter.charging = 0;
         fighter.SetAction(400);
+        assert(fighter.charging == 1);
         for (int i = 0; i < 5; ++i) {
             assert(fighter.action_data[i] == 0);
         }
         assert(fighter.objects->Active().size() == 1);
         assert(fighter.objects->Active().front() == &companion);
 
+        fighter.companion_busy = true;
+        fighter.companion_command = 8;
+        fighter.companion_delay = 1;
+        fighter.echo_time = 240;
+        fighter.suppress_card_gain = 1;
+        fighter.split_line_origin.x = 120;
+        fighter.split_line_origin.y = 70;
+        fighter.split_line_angle = 20;
+        fighter.split_line_active = true;
         fighter.ResetRound();
+        assert(!fighter.companion_busy && !fighter.companion_command && !fighter.companion_delay);
+        assert(!fighter.echo_time && !fighter.suppress_card_gain);
+        assert(!fighter.charging);
+        assert(!fighter.split_line_active && !fighter.split_line_angle);
+        assert(!fighter.split_line_origin.x && !fighter.split_line_origin.y);
         assert(fighter.companion_spawned && fighter.objects->Active().size() == 1);
         assert(fighter.objects->Active().front()->action == 899);
     }

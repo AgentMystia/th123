@@ -729,6 +729,7 @@ address,size,kind,symbol
 00487be0,55,function,?StartSkill@CharacterEx@@QAEXFFH@Z
 00487c20,116,function,?TurnKeepingSpeed@CharacterEx@@QAEXXZ
 00487ca0,493,function,?CheckLedge@CharacterEx@@QAE_NXZ
+00487e90,5,function,?CheckAttackTransition@CharacterEx@@QAE_N_N@Z
 00487ea0,73,function,?IsLanding@CharacterEx@@QAE_NXZ
 00487ef0,5916,function,?UpdateState@CharacterEx@@UAEXXZ
 00489610,78,function,?ActionLock@CharacterEx@@QAEFF@Z
@@ -745,6 +746,7 @@ address,size,kind,symbol
 0048b210,5176,function,?InitializeCommonAction@CharacterEx@@QAEXXZ
 004b0e40,163,function,?SetExtraBox@AttackObject@@QAEXHHHHFFF@Z
 0050ced0,71,function,?AttachCollision@AttackObject@@QAEXPAV1@@Z
+00558dc0,40,function,?ClearMask@AnimationObject@@QAEXXZ
 0057a500,94,library,?erase@?$list@PAVAttackObject@@V?$allocator@PAVAttackObject@@@std@@@std@@QAE?AV?$_Iterator@$00@12@V312@@Z
 0059bdb0,77,function,??$ForEach@D@?$TObjectManagerBase@VCSelectObject@@VEffectObjectBase@@@@QAEXP8EffectObjectBase@@AEXD@ZD@Z
 0059bdb0,77,function,??$ForEach@D@?$TObjectManagerBase@VEffectObject@@VEffectObjectBase@@@@QAEXP8EffectObjectBase@@AEXD@ZD@Z

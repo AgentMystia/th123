@@ -458,6 +458,9 @@ include = [
     "fighters/suika.obj", "fighters/suika_object_setup.obj",
     "fighters/namazu.obj", "fighters/namazu_object_setup.obj",
     "fighters/alice.obj", "fighters/alice_object_setup.obj",
+    "fighters/sakuya.obj", "fighters/sakuya_object_setup.obj",
+    "fighters/marisa.obj", "fighters/marisa_object_setup.obj",
+    "fighters/sanae.obj", "fighters/sanae_object_setup.obj",
     "fighters/udonge.obj", "fighters/udonge_object_setup.obj",
 ]
 
@@ -483,6 +486,7 @@ include = [
     "fighters/story_patterns.obj", "fighters/story_flight.obj", "fighters/story_final_phase.obj",
     "fighters/story_meirin.obj", "fighters/story_iku.obj",
     "fighters/story_tenshi.obj", "fighters/story_suika.obj",
+    "fighters/story_yukari.obj", "fighters/story_aya.obj",
     "fighters/cpu.obj",
     "fighters/cpu_reimu.obj", "fighters/cpu_marisa.obj",
     "fighters/cpu_alice.obj",

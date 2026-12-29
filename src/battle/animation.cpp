@@ -14,6 +14,10 @@ AnimationObject::AnimationObject() throw() {
 }
 
 AnimationObject::~AnimationObject() {
+    ClearMask();
+}
+
+void AnimationObject::ClearMask() {
     if (mask) {
         delete mask;
         mask = 0;

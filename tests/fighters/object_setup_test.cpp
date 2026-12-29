@@ -12,6 +12,9 @@
 #include "fighters/suika.h"
 #include "fighters/namazu.h"
 #include "fighters/alice.h"
+#include "fighters/sakuya.h"
+#include "fighters/marisa.h"
+#include "fighters/sanae.h"
 #include "fighters/udonge.h"
 #include "fighters/yuyuko.h"
 
@@ -40,6 +43,9 @@ OBJECT_FIXTURE(Meirin, MeirinObject)
 OBJECT_FIXTURE(Suika, SuikaObject)
 OBJECT_FIXTURE(Namazu, NamazuObject)
 OBJECT_FIXTURE(Alice, AliceObject)
+OBJECT_FIXTURE(Sakuya, SakuyaObject)
+OBJECT_FIXTURE(Marisa, MarisaObject)
+OBJECT_FIXTURE(Sanae, SanaeObject)
 #undef OBJECT_FIXTURE
 
 #include "remilia_object_checks.h"
@@ -57,6 +63,9 @@ OBJECT_FIXTURE(Alice, AliceObject)
 #include "suika_object_checks.h"
 #include "namazu_object_checks.h"
 #include "alice_object_checks.h"
+#include "sakuya_object_checks.h"
+#include "marisa_object_checks.h"
+#include "sanae_object_checks.h"
 
 int main() {
     RemiliaObjects::Run();
@@ -74,6 +83,9 @@ int main() {
     SuikaObjects::Run();
     NamazuObjects::Run();
     AliceObjects::Run();
+    SakuyaObjects::Run();
+    MarisaObjects::Run();
+    SanaeObjects::Run();
     assert(g_CommonCharacterPatterns.empty() && g_CommonCharacterTextures.empty());
     return 0;
 }

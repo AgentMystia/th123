@@ -74,7 +74,7 @@ void Youmu::StoryInput() {
             break;
         }
         if (counters[kStep] == 1 && opponent->hp > 0 && story::CanStart(*this)) {
-            story::JumpForward(*this);
+            story::JumpFromIdle(*this);
         } else if (counters[kStep] == 2) {
             if (opponent->hp <= 0) {
                 counters[kStep] = 1;
@@ -103,7 +103,7 @@ void Youmu::StoryInput() {
             break;
         }
         if (counters[kStep] == 1 && opponent->hp > 0 && story::CanStart(*this)) {
-            story::JumpForward(*this);
+            story::JumpFromIdle(*this);
         } else if (counters[kStep] == 2) {
             if (opponent->hp <= 0) {
                 counters[kStep] = 1;

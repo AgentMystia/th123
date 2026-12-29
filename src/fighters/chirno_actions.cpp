@@ -25,7 +25,7 @@ __forceinline void BeginIceShot(Chirno& fighter, bool in_air) {
     }
     fighter.collision = AttackObject::kNoContact;
     fighter.preserve_speed = false;
-    fighter.unknown_7f4[0] = 1;
+    fighter.charging = 1;
 }
 
 } // namespace
@@ -65,7 +65,7 @@ void Chirno::InitializeAction() {
         collision_limit = 1;
         collision = kNoContact;
         preserve_speed = false;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 304:
         StationaryStrike(*this);
@@ -84,7 +84,7 @@ void Chirno::InitializeAction() {
     case 307:
         collision_limit = 1;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         gravity.y = 0;
         Slow(*this, 0.2f);
         break;
@@ -94,14 +94,14 @@ void Chirno::InitializeAction() {
         collision = kNoContact;
         speed.x *= 0.5f;
         speed.y *= 0.2f;
-        unknown_7f4[0] = 1;
+        charging = 1;
         gravity.y = 0.2f;
         break;
     case 309:
         collision_limit = 1;
         collision = kNoContact;
         Slow(*this, 0.2f);
-        unknown_7f4[0] = 1;
+        charging = 1;
         gravity.y = 0.2f;
         break;
     case 310:
@@ -119,14 +119,14 @@ void Chirno::InitializeAction() {
         collision = kNoContact;
         Stop();
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 401:
     case 411:
         collision = kNoContact;
         Stop();
         ResetShotCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 402:
         collision = kNoContact;
@@ -138,13 +138,13 @@ void Chirno::InitializeAction() {
         collision = kNoContact;
         Slow(*this, 0.2f);
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 406:
     case 415:
         collision = kNoContact;
         ResetShotCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         gravity.y = 0;
         Slow(*this, 0.2f);
         break;
@@ -165,23 +165,23 @@ void Chirno::InitializeAction() {
         break;
     case 410:
         StopAttack(*this, kNoContact);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 412:
-        unknown_7f4[0] = 1;
+        charging = 1;
         StopAttack(*this, kNoContact);
         break;
     case 414:
         collision = kNoContact;
         gravity.y = 0;
         Slow(*this, 0.2f);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 416:
         collision = kNoContact;
         gravity.y = 0.05f;
         Slow(*this, 0.2f);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 418:
         speed.x = 15;
@@ -229,7 +229,7 @@ void Chirno::InitializeAction() {
         Stop();
         collision = kNoContact;
         preserve_speed = false;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 510:
     case 512:
@@ -246,7 +246,7 @@ void Chirno::InitializeAction() {
         action_data[0] = 0;
         preserve_speed = false;
         collision = kHitContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 525:
     case 526:
@@ -276,11 +276,11 @@ void Chirno::InitializeAction() {
         skill_index = 2;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 542:
         collision = kNoContact;
-        unknown_7f4[0] = 0;
+        charging = 0;
         skill_index = 2;
         collision_limit = 1;
         break;
@@ -289,13 +289,13 @@ void Chirno::InitializeAction() {
         skill_index = 6;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 547:
     case 548:
         skill_index = 6;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.1f);
         gravity.y = 0;
         break;
@@ -311,7 +311,7 @@ void Chirno::InitializeAction() {
         skill_index = 3;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 562:
     case 563:
@@ -326,14 +326,14 @@ void Chirno::InitializeAction() {
         collision = kNoContact;
         Stop();
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 567:
     case 568:
         skill_index = 7;
         collision = kNoContact;
         ResetShotCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         gravity.y = 0;
         Slow(*this, 0.2f);
         break;

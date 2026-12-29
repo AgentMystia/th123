@@ -24,7 +24,7 @@ __forceinline void StartSecondSkill(Sakuya& fighter, char index) {
     fighter.action_data[0] = 0;
     fighter.action_data[1] = 0;
     fighter.collision = AttackObject::kHitContact;
-    fighter.unknown_7f4[0] = 1;
+    fighter.charging = 1;
 }
 
 } // namespace
@@ -61,7 +61,7 @@ void Sakuya::InitializeAction() {
         collision = kNoContact;
         preserve_speed = false;
         collision_limit = 1;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 304:
         unknown_89c = true;
@@ -69,7 +69,7 @@ void Sakuya::InitializeAction() {
         collision_limit = 2;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 305:
         unknown_89c = true;
@@ -93,7 +93,7 @@ void Sakuya::InitializeAction() {
         unknown_89c = true;
         collision_limit = 1;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 308:
         Slow(*this, 0.2f);
@@ -101,7 +101,7 @@ void Sakuya::InitializeAction() {
         gravity.y = 0;
         collision_limit = 1;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 310:
         speed.x = 0;
@@ -125,7 +125,7 @@ void Sakuya::InitializeAction() {
     case 402:
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         action_data[0] = 0;
         action_data[1] = 0;
         action_data[2] = 0;
@@ -138,7 +138,7 @@ void Sakuya::InitializeAction() {
         Slow(*this, 0.2f);
         action_data[0] = 0;
         action_data[1] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         action_data[2] = 0;
         break;
     case 408:
@@ -164,13 +164,13 @@ void Sakuya::InitializeAction() {
         action_data[1] = 0;
         action_data[2] = 0;
         action_values[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 411:
         collision = kNoContact;
         Stop();
         ResetShotCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 412:
         collision = kNoContact;
@@ -185,7 +185,7 @@ void Sakuya::InitializeAction() {
         Slow(*this, 0.2f);
         action_data[1] = 0;
         action_data[2] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 415:
     case 416:
@@ -193,7 +193,7 @@ void Sakuya::InitializeAction() {
         collision = kNoContact;
         Slow(*this, 0.2f);
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         action_data[1] = 0;
         action_data[2] = 0;
         break;
@@ -259,13 +259,13 @@ void Sakuya::InitializeAction() {
         Stop();
         collision = kHitContact;
         preserve_speed = false;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 540:
     case 541:
         skill_index = 2;
         StopAttack(*this, kNoContact);
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 542:
     case 543:
@@ -273,14 +273,14 @@ void Sakuya::InitializeAction() {
         gravity.y = 0;
         collision = kNoContact;
         ResetCounters(*this);
-        unknown_7f4[0] = 0;
+        charging = 0;
         Slow(*this, 0.2f);
         break;
     case 545:
     case 546:
         skill_index = 6;
         StopAttack(*this, kNoContact);
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 547:
     case 548:
@@ -289,13 +289,13 @@ void Sakuya::InitializeAction() {
         Slow(*this, 0.2f);
         collision = kNoContact;
         ResetCounters(*this);
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 550:
     case 551:
         skill_index = 10;
         StopAttack(*this, kNoContact);
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 552:
     case 553:
@@ -303,7 +303,7 @@ void Sakuya::InitializeAction() {
         gravity.y = 0;
         collision = kNoContact;
         ResetCounters(*this);
-        unknown_7f4[0] = 0;
+        charging = 0;
         Slow(*this, 0.2f);
         break;
     case 560:
@@ -314,7 +314,7 @@ void Sakuya::InitializeAction() {
         collision = kNoContact;
         Stop();
         ResetShotCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 565:
     case 566:
@@ -324,7 +324,7 @@ void Sakuya::InitializeAction() {
         collision = kNoContact;
         Stop();
         ResetShotCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 570:
     case 571:
@@ -390,17 +390,17 @@ void Sakuya::InitializeAction() {
     case 612:
         collision = kHitContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 613:
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 615:
         collision = kHitContact;
         Stop();
         ResetCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
 
     // Story actions

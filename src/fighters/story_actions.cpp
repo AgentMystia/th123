@@ -1,4 +1,4 @@
-#include "fighters/story_input.h"
+#include "fighters/story_walk.h"
 
 #include "battle/environment.h"
 #include "core/random.h"
@@ -10,17 +10,7 @@ using story::kTimer;
 
 namespace {
 
-__forceinline void Walk(CharacterEx& fighter, bool forward, float speed,
-                        unsigned int range, short minimum) {
-    if (forward) {
-        fighter.SetAction(705);
-        fighter.story_walk_speed[0] = speed;
-    } else {
-        fighter.SetAction(706);
-        fighter.story_walk_speed[1] = -speed;
-    }
-    fighter.counters[kTimer] = static_cast<short>(RandomRange(range) + minimum);
-}
+using story::Walk;
 
 enum WalkChoice { kLeaveEdge, kAdvance, kRetreat };
 enum { kLeftEdge = 180, kRightEdge = 1100 };

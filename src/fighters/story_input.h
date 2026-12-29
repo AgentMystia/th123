@@ -100,9 +100,13 @@ __forceinline void JumpTowardCenter(CharacterEx& fighter, unsigned int range) {
     }
 }
 
-__forceinline void JumpForward(CharacterEx& self) {
+__forceinline void JumpFromIdle(CharacterEx& self, bool backward = false) {
     self.TurnKeepingSpeed();
-    self.story_jump_speed.x = RandomRange(20);
+    if (backward) {
+        self.story_jump_speed.x = -static_cast<float>(RandomRange(20));
+    } else {
+        self.story_jump_speed.x = RandomRange(20);
+    }
     self.story_jump_speed.y = RandomRange(4) + 10.0f;
     self.story_jump_gravity = 0.5f;
     self.SetAction(701);

@@ -576,6 +576,18 @@ void TestIkuStoryInput() {
         actor.StoryInput();
     }
     assert(objects.size() == 30 && !actor.unknown_890[1] && actor.unknown_890[2] == 17);
+    // The middle difficulties both emit one ring on tick 300.
+    // Hard increases the number of entries from ten to twelve.
+    for (int level = 1; level <= 2; ++level) {
+        g_Difficulty = level;
+        const size_t before = objects.size();
+        actor.unknown_890[0] = 299;
+        actor.unknown_890[1] = actor.unknown_890[2] = 0;
+        SeedRandom(123);
+        actor.StoryInput();
+        assert(objects.size() == before + (level == 1 ? 10 : 12));
+        assert(actor.unknown_890[0] == 300);
+    }
     g_Difficulty = saved;
 }
 
@@ -701,4 +713,186 @@ void TestSuikaStoryInput() {
     actor.channels.alpha = 60;
     actor.StoryInput();
     assert(!actor.counters[3] && actor.channels.alpha == 255);
+}
+
+void TestAyaStoryInput() {
+    Setup left(kAya), right(kKomachi);
+    Performer<Aya> actor(&left);
+    Performer<Komachi> rival(&right);
+    PreparePattern(actor, rival, 0, 1);
+    SeedRandom(123);
+    actor.StoryInput();
+    assert(actor.action == 701 && actor.counters[3] == 2);
+    assert(actor.story_jump_speed.x == -13 && actor.story_jump_speed.y == 12);
+    assert(actor.story_jump_gravity == 0.5f);
+    actor.action = Character::kStoryIdle;
+    actor.StoryInput();
+    assert(actor.action == 710 && actor.counters[3] == 1);
+
+    PreparePattern(actor, rival, 4, 1);
+    SeedRandom(79);
+    actor.StoryInput();
+    assert(actor.action == 721 && actor.counters[3] == 3);
+    actor.action = Character::kStoryIdle;
+    actor.StoryInput();
+    assert(actor.action == 701 && actor.story_jump_speed.x == 6.25f);
+    assert(actor.story_jump_speed.y == 16 && actor.counters[3] == 2);
+    assert(RandomU32() == 2010334282U);
+    PreparePattern(actor, rival, 8, 2);
+    actor.position.x = 640;
+    SeedRandom(7);
+    actor.StoryInput();
+    assert(actor.action == 703 && actor.story_jump_speed.x == -11);
+    assert(actor.story_jump_speed.y == 11 && actor.counters[3] == 1);
+    PreparePattern(actor, rival, 8, 2);
+    actor.position.x = 641;
+    SeedRandom(123);
+    actor.StoryInput();
+    assert(actor.action == 702 && actor.direction == -1);
+    assert(actor.story_jump_speed.x == 16 && actor.story_jump_speed.y == 9);
+    PreparePattern(actor, rival, 16, 0);
+    actor.StoryInput();
+    assert(actor.skill_commands == 750);
+    actor.action = 750;
+    actor.StoryInput();
+    assert(!actor.skill_commands);
+}
+
+void TestYukariWalk(Performer<Yukari>& actor, Performer<Reimu>& rival) {
+    PreparePattern(actor, rival, 8, 1);
+    actor.position.x = 179;
+    actor.scatter_delay = 2;
+    actor.scatter_timer = 0;
+    SeedRandom(123);
+    actor.StoryInput();
+    assert(actor.action == 705 && actor.story_walk_speed[0] == 5);
+    assert(actor.scatter_delay == 1 && actor.counters[2] == 50);
+    actor.StoryInput();
+    assert(actor.scatter_delay == 0 && actor.action == 730);
+    actor.action = 705;
+    actor.scatter_delay = 10;
+    actor.counters[2] = 1;
+    actor.StoryInput();
+    assert(actor.counters[3] == 2 && actor.action == Character::kStoryIdle);
+    SeedRandom(123);
+    actor.StoryInput();
+    assert(actor.counters[3] == 1 && actor.action == 702 && actor.direction == 1);
+    assert(actor.story_jump_speed.x == 8 && actor.story_jump_speed.y == 9);
+    assert(actor.story_jump_gravity == 0.2f);
+
+    for (int side = 0; side < 2; ++side) {
+        PreparePattern(actor, rival, 8, 2);
+        actor.position.x = 640.0f + side;
+        actor.scatter_delay = 10;
+        actor.scatter_timer = 0;
+        SeedRandom(123);
+        actor.StoryInput();
+        assert(actor.action == 702 && actor.direction == (side ? -1 : 1));
+        assert(actor.counters[3] == 1);
+    }
+
+    PreparePattern(actor, rival, 8, 1);
+    actor.action = 730;
+    actor.scatter_delay = 30;
+    const int intervals[] = {10, 9, 8, 6};
+    std::list<CharacterObject*>& objects = actor.objects->Active();
+    for (int level = 0; level < 4; ++level) {
+        g_Difficulty = level;
+        actor.scatter_timer = intervals[level] + 1;
+        actor.StoryInput();
+        assert(actor.scatter_timer == intervals[level] && objects.size() == level);
+        SeedRandom(123);
+        actor.StoryInput();
+        CharacterObject* drop = objects.back();
+        assert(drop->action == 920 && drop->layer == -1);
+        assert(drop->position.x == 287 && drop->position.y == 22);
+    }
+    // The owner check clears the timer before the divisibility test.
+    actor.hp = 0;
+    actor.StoryInput();
+    assert(actor.scatter_timer == -1 && objects.size() == 5);
+}
+
+void TestYukariTargets(Performer<Yukari>& actor, Performer<Reimu>& rival) {
+    PreparePattern(actor, rival, 12, 1);
+    actor.hp = 34;
+    actor.max_hp = 100;
+    actor.target_timer = actor.edge_timer = actor.counters[5] = 0;
+    actor.StoryInput();
+    assert(actor.action == 740 && actor.counters[3] == 2 && actor.counters[5] == 1);
+    actor.action = Character::kStoryIdle;
+    actor.counters[3] = 1;
+    actor.StoryInput();
+    assert(actor.action == 741 && actor.counters[5] == 2);
+    actor.hp = 33;
+    actor.action = Character::kStoryIdle;
+    actor.counters[3] = 1;
+    const int delays[] = {70, 70, 65, 60};
+    std::list<CharacterObject*>& objects = actor.objects->Active();
+    for (int level = 0; level < 4; ++level) {
+        g_Difficulty = level;
+        actor.target_timer = 0;
+        actor.StoryInput();
+        assert(actor.target_timer == delays[level] - 1);
+        assert(actor.action == 741 && actor.counters[5] == 3);
+        CharacterObject* marker = objects.back();
+        assert(marker->action == 930 && marker->position.x == 900 && marker->position.y == 100);
+    }
+
+    actor.sounds[22] = 55;
+    actor.direction = -1;
+    actor.edge_timer = 20;
+    actor.edge_step = 0;
+    actor.StoryInput();
+    assert(actor.edge_step == 1 && actor.edge_timer == 19 && played_sound == 55);
+    assert(objects.back()->position.x == 1280 && objects.back()->position.y == 100);
+    actor.edge_timer = 10;
+    actor.StoryInput();
+    assert(actor.edge_step == 2 && objects.back()->position.y == 25);
+    std::list<CharacterObject*>::reverse_iterator it = objects.rbegin();
+    ++it;
+    assert((*it)->position.x == 1280 && (*it)->position.y == 175);
+    assert((*it)->parameters[1] == 40 && (*it)->parameters[2] == 1);
+}
+
+void TestYukariStoryInput() {
+    Setup left(kYukari), right(kReimu);
+    Performer<Yukari> actor(&left);
+    Performer<Reimu> rival(&right);
+    PreparePattern(actor, rival, 0, 1);
+    actor.StoryInput();
+    assert(actor.action == 710 && actor.counters[3] == 1);
+    PreparePattern(actor, rival, 4, 1);
+    actor.StoryInput();
+    assert(actor.action == 720 && actor.counters[3] == 2);
+    actor.action = Character::kStoryIdle;
+    actor.StoryInput();
+    assert(actor.action == 721 && actor.counters[3] == 1);
+
+    const int saved = g_Difficulty;
+    TestYukariWalk(actor, rival);
+    TestYukariTargets(actor, rival);
+    PreparePattern(actor, rival, 16, 0);
+    actor.StoryInput();
+    assert(actor.action == 771 && actor.counters[3] == 1);
+    actor.sounds[53] = 56;
+    actor.action = 750;
+    actor.sequence = 2;
+    const int counts[] = {6, 6, 8, 10};
+    std::list<CharacterObject*>& objects = actor.objects->Active();
+    for (int level = 0; level < 4; ++level) {
+        g_Difficulty = level;
+        const size_t before = objects.size();
+        actor.ring_tick = 299;
+        actor.StoryInput();
+        assert(actor.ring_tick == 300 && objects.size() == before);
+        SeedRandom(123);
+        actor.StoryInput();
+        assert(actor.ring_tick == 301 && objects.size() == before + counts[level] + 1);
+        CharacterObject* end = objects.back();
+        assert(end->action == 940 && played_sound == 56);
+        assert(end->parameters[0] == 610 - 360 / counts[level]);
+        assert(end->parameters[1] == 360 / counts[level] && end->parameters[2] == 5);
+    }
+    g_Difficulty = saved;
 }

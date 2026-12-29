@@ -32,6 +32,8 @@ __forceinline void AliceDash(CharacterEx& actor, float dx, float dy) {
     }
 }
 
+// Actions 301, 304 and 308 use twice the usual roll range. A delayed
+// cancel also waits for a number of hits selected at first contact.
 __forceinline void AliceRoll(CharacterEx& actor, unsigned range, bool delayed = false) {
     if (actor.collision == AttackObject::kNoContact) {
         actor.counters[kAttack] = 0;
@@ -183,6 +185,9 @@ __forceinline void AliceAir(CharacterEx& actor, float dx, float dy) {
         }
     }
 }
+// These decisions run after the action-specific cancel checks. The
+// random tests must keep their order even when the selected move is
+// identical, because the next movement roll uses the same generator.
 __forceinline void AliceSelect(Alice& actor, float dx, float dy) {
     if (!actor.counters[kChoice]) {
         actor.counters[kChoice] = static_cast<short>(RandomRange(100));
@@ -300,6 +305,8 @@ __forceinline void AliceSelect(Alice& actor, float dx, float dy) {
     }
 }
 
+// The step roll leaves gaps and some ranges overlap near a wall.
+// A successful jump takes priority over the walking and dash ranges.
 __forceinline void AliceGroundMovement(CharacterEx& actor, float dx) {
     if (dx <= 110) {
         if (actor.counters[kStep] >= 0 && actor.counters[kStep] <= 2) {
@@ -616,6 +623,30 @@ __forceinline void PlanGround<kDolls>(CharacterEx& actor, float dx, float dy) {
     }
 }
 
+__forceinline void AliceFollowCard(CharacterEx& actor, float dx, int minimum) {
+    if (actor.counters[kAttack] >= minimum && actor.counters[kAttack] <= 100 && actor.cards > 0) {
+        switch (actor.hand[0].id) {
+        case 200:
+        case 201:
+        case 202:
+        case 203:
+        case 205:
+            actor.input.buttons[5] = 2;
+            break;
+        case 204:
+            if (dx < 540) {
+                actor.input.buttons[5] = 2;
+            }
+            break;
+        case 206:
+            if (dx > 320) {
+                actor.input.buttons[5] = 2;
+            }
+            break;
+        }
+    }
+}
+
 __forceinline void DecideAlice(Alice& actor) {
     actor.movement_commands = 0;
     actor.skill_commands = 0;
@@ -696,6 +727,8 @@ __forceinline void DecideAlice(Alice& actor) {
         }
         break;
     case 302:
+        // Within each action the intervals are inclusive. The first
+        // eligible choice wins at a boundary shared by two intervals.
         RollOnContact(actor);
         if (actor.counters[kAttack] >= 45 && actor.counters[kAttack] <= 55 && actor.spirit >= 400) {
             actor.input.buttons[1] = 2;
@@ -905,6 +938,8 @@ __forceinline void DecideAlice(Alice& actor) {
             case 204:
                 actor.input.buttons[5] = 2;
                 break;
+            // Case 205 repeats this test. Keeping the labels separate
+            // preserves the original shared exit with the next card table.
             case 202:
                 if (actor.collision == AttackObject::kHitContact) {
                     actor.input.buttons[5] = 2;
@@ -1118,27 +1153,7 @@ __forceinline void DecideAlice(Alice& actor) {
             actor.skill_commands = 64;
             break;
         }
-        if (actor.counters[kAttack] >= 95 && actor.counters[kAttack] <= 100 && actor.cards > 0) {
-            switch (actor.hand[0].id) {
-            case 200:
-            case 201:
-            case 202:
-            case 203:
-            case 205:
-                actor.input.buttons[5] = 2;
-                break;
-            case 204:
-                if (dx < 540) {
-                    actor.input.buttons[5] = 2;
-                }
-                break;
-            case 206:
-                if (dx > 320) {
-                    actor.input.buttons[5] = 2;
-                }
-                break;
-            }
-        }
+        AliceFollowCard(actor, dx, 95);
         break;
     case 402:
         RollOnContact(actor);
@@ -1170,27 +1185,7 @@ __forceinline void DecideAlice(Alice& actor) {
             actor.skill_commands = 64;
             break;
         }
-        if (actor.counters[kAttack] >= 95 && actor.counters[kAttack] <= 100 && actor.cards > 0) {
-            switch (actor.hand[0].id) {
-            case 200:
-            case 201:
-            case 202:
-            case 203:
-            case 205:
-                actor.input.buttons[5] = 2;
-                break;
-            case 204:
-                if (dx < 540) {
-                    actor.input.buttons[5] = 2;
-                }
-                break;
-            case 206:
-                if (dx > 320) {
-                    actor.input.buttons[5] = 2;
-                }
-                break;
-            }
-        }
+        AliceFollowCard(actor, dx, 95);
         break;
     case 404:
     case 405:
@@ -1236,27 +1231,7 @@ __forceinline void DecideAlice(Alice& actor) {
             actor.skill_commands = 64;
             break;
         }
-        if (actor.counters[kAttack] >= 95 && actor.counters[kAttack] <= 100 && actor.cards > 0) {
-            switch (actor.hand[0].id) {
-            case 200:
-            case 201:
-            case 202:
-            case 203:
-            case 205:
-                actor.input.buttons[5] = 2;
-                break;
-            case 204:
-                if (dx < 540) {
-                    actor.input.buttons[5] = 2;
-                }
-                break;
-            case 206:
-                if (dx > 320) {
-                    actor.input.buttons[5] = 2;
-                }
-                break;
-            }
-        }
+        AliceFollowCard(actor, dx, 95);
         break;
     case 410:
     case 411:
@@ -1274,27 +1249,7 @@ __forceinline void DecideAlice(Alice& actor) {
             actor.skill_commands = 16384;
             break;
         }
-        if (actor.counters[kAttack] >= 98 && actor.counters[kAttack] <= 100 && actor.cards > 0) {
-            switch (actor.hand[0].id) {
-            case 200:
-            case 201:
-            case 202:
-            case 203:
-            case 205:
-                actor.input.buttons[5] = 2;
-                break;
-            case 204:
-                if (dx < 540) {
-                    actor.input.buttons[5] = 2;
-                }
-                break;
-            case 206:
-                if (dx > 320) {
-                    actor.input.buttons[5] = 2;
-                }
-                break;
-            }
-        }
+        AliceFollowCard(actor, dx, 98);
         break;
     case 414:
     case 415:

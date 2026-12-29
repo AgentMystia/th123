@@ -13,10 +13,10 @@ void Youmu::ResetRound() {
     current_pose.frame = 0;
     current_pose.collision_limit = 0;
     companion_spawned = false;
-    unknown_8d1 = false;
-    unknown_8d2[3] = unknown_8d2[2] = unknown_8d2[1] = unknown_8d2[0] = 0;
-    unknown_8dc[2] = unknown_8dc[1] = unknown_8dc[0] = 0.0f;
-    unknown_8e8 = false;
+    companion_busy = false;
+    suppress_card_gain = echo_time = companion_delay = companion_command = 0;
+    split_line_angle = split_line_origin.y = split_line_origin.x = 0.0f;
+    split_line_active = false;
     CharacterEx::ResetRound();
 }
 

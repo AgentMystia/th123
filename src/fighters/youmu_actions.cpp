@@ -10,7 +10,7 @@ __forceinline void ResetShot(Youmu& fighter) {
     fighter.action_data[3] = 0;
     fighter.action_data[4] = 0;
     fighter.action_data[0] = 0;
-    fighter.unknown_7f4[0] = 1;
+    fighter.charging = 1;
 }
 
 __forceinline void StoryJump(Youmu& fighter) {
@@ -68,13 +68,13 @@ void Youmu::InitializeAction() {
         }
         collision = kNoContact;
         action_data[4] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         current_pose.collision_limit = collision_limit = 1;
         break;
     case 304:
         preserve_speed = false;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         current_pose.collision_limit = collision_limit = 1;
         Stop();
         break;
@@ -162,7 +162,7 @@ void Youmu::InitializeAction() {
     case 501:
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 505:
     case 506:
@@ -175,28 +175,28 @@ void Youmu::InitializeAction() {
         collision = kNoContact;
         Stop();
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 507:
     case 508:
         collision = kNoContact;
         Slow(*this, 0.1f);
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         gravity.y = 0.05f;
         break;
     case 510:
     case 511:
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 520:
     case 521:
         collision = kNoContact;
         current_pose.collision_limit = collision_limit = 1;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         if (skill_levels[1] >= 1) {
             strike_immunity = 2;
         }
@@ -206,7 +206,7 @@ void Youmu::InitializeAction() {
         collision = kNoContact;
         current_pose.collision_limit = collision_limit = 1;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         if (skill_levels[5] >= 2) {
             SetSequence(skill_levels[5]);
         }
@@ -214,7 +214,7 @@ void Youmu::InitializeAction() {
     case 529:
         preserve_speed = false;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         current_pose.collision_limit = collision_limit = 1;
         Stop();
         break;
@@ -223,7 +223,7 @@ void Youmu::InitializeAction() {
         collision = kNoContact;
         collision_limit = 0;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 540:
     case 541:
@@ -235,21 +235,21 @@ void Youmu::InitializeAction() {
         collision = kNoContact;
         current_pose.collision_limit = collision_limit = 1;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 546:
         collision = kNoContact;
         current_pose.collision_limit = collision_limit = 3;
         Stop();
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 572:
     case 573:
         gravity.y = 0;
         collision = kNoContact;
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.1f);
         break;
 

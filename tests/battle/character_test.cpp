@@ -669,6 +669,8 @@ void TestEscape() {
 
 void TestLedgeAndDirection() {
     Fighter fighter, other;
+    assert(!fighter.CheckAttackTransition(false) && !fighter.CheckAttackTransition(true));
+    assert(!fighter.action_changes);
     fighter.opponent = &other;
     fighter.horizontal_scale = 1.5f;
     fighter.speed_bonus = 3;

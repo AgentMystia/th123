@@ -32,6 +32,37 @@ void TestChirno() {
     assert(fighter.action_values[0] == 15);
     fighter.SetAction(733);
     assert(!fighter.action_values[0]);
+
+    fighter.direction = 1;
+    fighter.speed.x = 12;
+    fighter.speed.y = -1.5f;
+    fighter.input.horizontal = -1;
+    fighter.input.vertical = 0;
+    fighter.ControlDescent();
+    assert(fighter.speed.x == 12 && fighter.speed.y == -1.5f);
+    fighter.speed.y = -3;
+    fighter.ControlDescent();
+    assert(fighter.speed.x == -7 && fighter.speed.y == -1.5f);
+    fighter.direction = -1;
+    fighter.speed.y = -2;
+    fighter.ControlDescent();
+    assert(fighter.speed.x == 7);
+    fighter.speed.x = 12;
+    fighter.speed.y = -2;
+    fighter.ControlDescent();
+    assert(fighter.speed.x == 12);
+    fighter.input.horizontal = 0;
+    fighter.speed.x = 20;
+    fighter.speed.y = -2;
+    fighter.ControlDescent();
+    assert(fighter.speed.x == 19);
+    fighter.input.vertical = 1;
+    fighter.speed.y = 1;
+    fighter.ControlDescent();
+    assert(fighter.action == 733);
+    fighter.speed.y = 0;
+    fighter.ControlDescent();
+    assert(fighter.action == 11 && fighter.frame == 0);
 }
 
 } // namespace

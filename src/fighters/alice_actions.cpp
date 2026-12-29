@@ -31,7 +31,7 @@ void Alice::InitializeAction() {
         GroundAttack(*this, 1);
         break;
     case 302:
-        unknown_7f4[0] = 1;
+        charging = 1;
         // Fall through.
     case 301:
         if (!preserve_speed) {
@@ -91,7 +91,7 @@ void Alice::InitializeAction() {
         preserve_speed = false;
         collision = kNoContact;
         collision_limit = 1;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
 
     // Shots
@@ -102,7 +102,7 @@ void Alice::InitializeAction() {
     case 412:
     case 419:
         StopAttack(*this, kNoContact);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 402:
         StopAttack(*this, kNoContact);
@@ -113,7 +113,7 @@ void Alice::InitializeAction() {
         collision = kNoContact;
         Slow(*this, 0.2f);
         ResetCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         gravity.y = 0.6f;
         break;
     case 408:
@@ -135,7 +135,7 @@ void Alice::InitializeAction() {
         Slow(*this, 0.2f);
         gravity.y = 0.5f;
         ResetCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 418:
         collision = kNoContact;
@@ -187,13 +187,13 @@ void Alice::InitializeAction() {
     case 525:
     case 526:
         StopAttack(*this, kNoContact);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 530:
     case 531:
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 542:
     case 543:

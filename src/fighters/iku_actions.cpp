@@ -27,7 +27,7 @@ __forceinline void BeginAerialShot(Iku& fighter, float factor) {
     fighter.speed.x *= factor;
     fighter.action_data[1] = 0;
     fighter.action_data[0] = 0;
-    fighter.unknown_7f4[0] = 1;
+    fighter.charging = 1;
     fighter.speed.y *= factor;
 }
 
@@ -64,7 +64,7 @@ void Iku::InitializeAction() {
         collision_limit = 1;
         collision = kNoContact;
         preserve_speed = false;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 304:
         StationaryStrike(*this);
@@ -86,12 +86,12 @@ void Iku::InitializeAction() {
     case 308:
         collision_limit = 1;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 309:
         collision_limit = 4;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 310:
         speed.x = 0;
@@ -113,13 +113,13 @@ void Iku::InitializeAction() {
     case 402:
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 404:
     case 406:
         gravity.y = 0;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.2f);
         break;
     case 408:
@@ -144,7 +144,7 @@ void Iku::InitializeAction() {
         action_data[4] = 0;
         action_data[1] = 0;
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 411:
         collision = kNoContact;
@@ -152,7 +152,7 @@ void Iku::InitializeAction() {
         action_data[3] = 0;
         action_data[1] = 0;
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 412:
         collision = kNoContact;
@@ -169,7 +169,7 @@ void Iku::InitializeAction() {
         action_data[4] = 0;
         action_data[1] = 0;
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.2f);
         break;
     case 415:
@@ -214,7 +214,7 @@ void Iku::InitializeAction() {
         preserve_speed = false;
         action_data[0] = 0;
         collision = kHitContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 510:
     case 511:
@@ -223,7 +223,7 @@ void Iku::InitializeAction() {
         collision_limit = 0;
         preserve_speed = false;
         collision = kHitContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 520:
     case 521:
@@ -272,7 +272,7 @@ void Iku::InitializeAction() {
         skill_index = 2;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 545:
     case 546:
@@ -288,7 +288,7 @@ void Iku::InitializeAction() {
         break;
     case 547:
         collision = kNoContact;
-        unknown_7f4[0] = 0;
+        charging = 0;
         skill_index = 2;
         collision_limit = 1;
         break;
@@ -299,7 +299,7 @@ void Iku::InitializeAction() {
         collision_limit = 0;
         collision = kNoContact;
         preserve_speed = false;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 560:
     case 561:
@@ -308,7 +308,7 @@ void Iku::InitializeAction() {
         skill_index = 3;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 565:
     case 566:
@@ -318,7 +318,7 @@ void Iku::InitializeAction() {
         action_data[2] = 0;
         action_data[1] = 0;
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 567:
     case 568:
@@ -334,7 +334,7 @@ void Iku::InitializeAction() {
         skill_index = 11;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 599:
         collision = kHitContact;
@@ -411,11 +411,11 @@ void Iku::InitializeAction() {
         action_data[4] = 0;
         action_data[1] = 0;
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 613:
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
 
     // Story actions

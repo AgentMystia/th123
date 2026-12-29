@@ -46,7 +46,7 @@ void Komachi::InitializeAction() {
     case 309:
         collision_limit = 1;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 310:
         gravity.y = 0.5f;
@@ -71,7 +71,7 @@ void Komachi::InitializeAction() {
         action_data[1] = 0;
         action_values[2] = 0;
         action_data[2] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 404:
     case 405:
@@ -85,7 +85,7 @@ void Komachi::InitializeAction() {
         gravity.y = 0;
         collision = kHitContact;
         Slow(*this, 0.2f);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 408:
         speed.x = 17.5f;
@@ -100,16 +100,16 @@ void Komachi::InitializeAction() {
         break;
     case 410:
         StopAttack(*this, kHitContact);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 411:
         collision = kHitContact;
         Stop();
         ResetShotCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 412:
-        unknown_7f4[0] = 1;
+        charging = 1;
         collision = kNoContact;
         Stop();
         ResetCounters(*this);
@@ -119,14 +119,14 @@ void Komachi::InitializeAction() {
         ResetCounters(*this);
         Slow(*this, 0.2f);
         collision = kHitContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 415:
     case 416:
         gravity.y = 0;
         ResetShotCounters(*this);
         collision = kHitContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.2f);
         break;
     case 418:
@@ -150,7 +150,7 @@ void Komachi::InitializeAction() {
         collision_limit = 0;
         preserve_speed = false;
         collision = kHitContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 507:
     case 508:
@@ -159,7 +159,7 @@ void Komachi::InitializeAction() {
         skill_index = 4;
         collision = kHitContact;
         Slow(*this, 0.1f);
-        unknown_7f4[0] = 1;
+        charging = 1;
         gravity.y = 0;
         break;
     case 510:
@@ -213,14 +213,14 @@ void Komachi::InitializeAction() {
         action_data[4] = 0;
         collision = kHitContact;
         Stop();
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 545:
     case 546:
         skill_index = 6;
         collision = kHitContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 550:
         collision_limit = 1;
@@ -228,7 +228,7 @@ void Komachi::InitializeAction() {
         skill_index = 10;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 551:
         collision_limit = 1;
@@ -236,7 +236,7 @@ void Komachi::InitializeAction() {
         skill_index = 10;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 560:
     case 561:
@@ -247,7 +247,7 @@ void Komachi::InitializeAction() {
         action_data[1] = 0;
         action_data[2] = 0;
         action_data[3] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 565:
     case 566:
@@ -258,14 +258,14 @@ void Komachi::InitializeAction() {
         action_data[1] = 0;
         action_data[2] = 0;
         action_data[3] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 570:
     case 571:
         skill_index = 11;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 599:
         collision = kHitContact;
@@ -307,7 +307,7 @@ void Komachi::InitializeAction() {
     case 607:
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 611:
         collision_limit = 1;
@@ -317,11 +317,11 @@ void Komachi::InitializeAction() {
     case 612:
     case 615:
         StopAttack(*this, kHitContact);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 613:
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
 
     // Story actions

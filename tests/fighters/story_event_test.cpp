@@ -67,15 +67,7 @@ STORY_FIXTURE(Namazu, NamazuObject)
 
 static int cpu_calls;
 
-#define PASSIVE_INPUT(Fighter)                                                 \
-    void Fighter::CpuInput() { assert(false); }                                \
-    void Fighter::StoryInput() { assert(false); }
-
-void Aya::StoryInput() { assert(false); }
 void Chirno::StoryInput() { assert(false); }
-void Yukari::StoryInput() { assert(false); }
-#undef PASSIVE_INPUT
-
 
 void Utsuho::Draw() { assert(false); }
 void AttackObject::DrawCollision() { assert(false); }
@@ -747,6 +739,8 @@ int main() {
     TestIkuStoryInput();
     TestTenshiStoryInput();
     TestSuikaStoryInput();
+    TestAyaStoryInput();
+    TestYukariStoryInput();
     TestReimuStoryInput();
     TestYukariSequence();
     TestPan<Iku>(kIku, true);

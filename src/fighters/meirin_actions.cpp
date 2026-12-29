@@ -51,12 +51,12 @@ void Meirin::InitializeAction() {
     case 308:
         collision_limit = 1;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 309:
         collision_limit = 1;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Stop();
         break;
     case 310:
@@ -76,23 +76,23 @@ void Meirin::InitializeAction() {
     case 411:
         collision = kHitContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 402:
         collision = kHitContact;
         Stop();
         ResetShotCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 404:
         collision = kHitContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 405:
     case 406:
         collision = kHitContact;
         Slow(*this, 0.2f);
-        unknown_7f4[0] = 1;
+        charging = 1;
         gravity.y = 0;
         break;
     case 408:
@@ -115,12 +115,12 @@ void Meirin::InitializeAction() {
         gravity.y = 0;
         collision = kHitContact;
         Slow(*this, 0.2f);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 415:
         collision = kHitContact;
         gravity.y = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.2f);
         break;
     case 418:
@@ -168,7 +168,7 @@ void Meirin::InitializeAction() {
         collision = kNoContact;
         collision_limit = 0;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 520:
     case 521:
@@ -198,14 +198,14 @@ void Meirin::InitializeAction() {
         skill_index = 2;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 545:
     case 546:
         skill_index = 6;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 550:
     case 551:
@@ -221,7 +221,7 @@ void Meirin::InitializeAction() {
         skill_index = 3;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 565:
     case 566:
@@ -229,7 +229,7 @@ void Meirin::InitializeAction() {
         collision = kNoContact;
         Stop();
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 567:
     case 568:
@@ -237,7 +237,7 @@ void Meirin::InitializeAction() {
         collision = kNoContact;
         ResetShotCounters(*this);
         gravity.y = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.2f);
         break;
     case 570:
@@ -248,7 +248,7 @@ void Meirin::InitializeAction() {
         action_values[0] = 0;
         action_data[0] = 0;
         action_data[1] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 572:
     case 573:
@@ -258,7 +258,7 @@ void Meirin::InitializeAction() {
         action_data[0] = 0;
         action_data[1] = 0;
         gravity.y = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.2f);
         break;
     case 599:

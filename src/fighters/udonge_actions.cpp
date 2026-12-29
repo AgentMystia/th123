@@ -18,7 +18,7 @@ __forceinline void BeginSkill(Udonge& fighter, char slot) {
     fighter.Stop();
     fighter.collision = AttackObject::kNoContact;
     fighter.preserve_speed = false;
-    fighter.unknown_7f4[0] = 1;
+    fighter.charging = 1;
 }
 
 } // namespace
@@ -246,7 +246,7 @@ void Udonge::InitializeAction() {
         collision_limit = 1;
         collision = kNoContact;
         preserve_speed = false;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 304:
         action_data[0] = 0;
@@ -267,12 +267,12 @@ void Udonge::InitializeAction() {
         Slow(*this, 0.2f);
         collision_limit = 1;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         gravity.y = 0;
         break;
     case 308:
         gravity.y = 0.5f;
-        unknown_7f4[0] = 1;
+        charging = 1;
         collision_limit = 1;
         collision = kNoContact;
         opacity = 0;
@@ -284,7 +284,7 @@ void Udonge::InitializeAction() {
         action_data[0] = 0;
         break;
     case 309:
-        unknown_7f4[0] = 1;
+        charging = 1;
         collision_limit = 1;
         collision = kNoContact;
         break;
@@ -309,7 +309,7 @@ void Udonge::InitializeAction() {
         action_data[0] = 0;
         action_data[1] = 0;
         action_data[2] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 401:
     case 402:
@@ -317,14 +317,14 @@ void Udonge::InitializeAction() {
         collision = kNoContact;
         Stop();
         ResetShotCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 404:
     case 406:
         gravity.y = 0;
         collision = kNoContact;
         ResetShotCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.2f);
         break;
     case 408:
@@ -344,7 +344,7 @@ void Udonge::InitializeAction() {
         break;
     case 410:
         StopAttack(*this, kNoContact);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 412:
         collision = kNoContact;
@@ -355,7 +355,7 @@ void Udonge::InitializeAction() {
     case 416:
         ResetShotCounters(*this);
         collision = kHitContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.25f);
         gravity.y = 0;
         break;
@@ -379,7 +379,7 @@ void Udonge::InitializeAction() {
     case 508:
         collision = kHitContact;
         Slow(*this, 0.2f);
-        unknown_7f4[0] = 1;
+        charging = 1;
         gravity.y = 0;
         break;
     case 510:
@@ -407,7 +407,7 @@ void Udonge::InitializeAction() {
         Slow(*this, 0.1f);
         collision = kNoContact;
         preserve_speed = false;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 529:
         Stop();
@@ -424,7 +424,7 @@ void Udonge::InitializeAction() {
         Slow(*this, 0.2f);
         collision = kNoContact;
         preserve_speed = false;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 540:
     case 541:
@@ -434,7 +434,7 @@ void Udonge::InitializeAction() {
         action_data[0] = 0;
         action_data[1] = 0;
         action_data[2] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 545:
     case 546:
@@ -444,7 +444,7 @@ void Udonge::InitializeAction() {
         action_data[0] = 0;
         action_data[1] = 0;
         action_data[2] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 550:
     case 551:
@@ -455,7 +455,7 @@ void Udonge::InitializeAction() {
         action_data[1] = 0;
         action_data[2] = 0;
         action_data[3] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         if (skill_levels[10] >= 4) {
             graze_time = 2;
             action_data[3] = 1;
@@ -468,7 +468,7 @@ void Udonge::InitializeAction() {
         Stop();
         action_data[0] = 0;
         action_data[1] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 565:
     case 566:
@@ -480,7 +480,7 @@ void Udonge::InitializeAction() {
         action_values[0] = 0;
         action_data[0] = 0;
         action_values[1] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 570:
     case 571:
@@ -489,7 +489,7 @@ void Udonge::InitializeAction() {
         skill_index = 11;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
 
     // Spell cards
@@ -567,7 +567,7 @@ void Udonge::InitializeAction() {
         Stop();
         collision = kNoContact;
         preserve_speed = false;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 725:
         collision = kNoContact;

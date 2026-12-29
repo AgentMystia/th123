@@ -6,7 +6,11 @@
 
 [`AttackObject::SetAction`](../src/battle/playback.cpp) 的两个重载都先选择动作、序列和帧，再调用虚函数 `InitializeAction`。角色此时可以根据技能等级改选序列，也可以立即推进动画。各角色未覆盖的动作转入 [`CharacterEx::InitializeCommonAction`](../src/battle/common_init.cpp)。
 
-[通用操作](../src/fighters/action_start.h)区分几组容易混淆的状态。地面攻击只在 `preserve_speed` 未置位时停下。`ResetShotCounters` 清零槽位 0、1、3，`ResetCounters` 还清零槽位 4。两者都保留槽位 2。不同招式会单独写入其他槽位。`unknown_7f4[0]` 和爱丽丝的 `unknown_8bc` 可观察到多处读写，命名暂保留偏移。
+[通用操作](../src/fighters/action_start.h)区分几组容易混淆的状态。地面攻击只在 `preserve_speed` 未置位时停下。`ResetShotCounters` 清零槽位 0、1、3，`ResetCounters` 还清零槽位 4。两者都保留槽位 2。不同招式会单独写入其他槽位。`charging` 是按住攻击键的蓄力标志。妖梦的 302、304 在启动时置一，松开 A 后清零。爱丽丝的 `unknown_8bc` 暂保留偏移。
+
+`preserve_speed` 保留有符号字节类型。妖梦的动作 303 和 311 只对正值减速，
+同一函数中的动作 300 则只检查非零。依据分别是 `0056fba6`、`00570548` 和 `0056f71d` 附近的比较。
+这些读操作用于确认字段含义，角色逐帧更新的匹配情况仍以地址表为准。
 
 ## 已核对的角色
 
@@ -45,6 +49,13 @@
 ## 妖梦的延迟姿态
 
 [`Youmu::UpdateState`](../src/fighters/youmu.cpp) 把姿态入队，再清除当前姿态的命中上限。字段在姿态内偏移为 `0x29`，与角色本体的 `collision_limit` 分开保存。初始化动作会写入大于 1 的数，因而使用单字节计数器。切换到动作 310 时，本体上限变为 99，未入队的姿态保留前一个数值。每回合第一次初始化动作时，在角色后方 600、上方 100 的位置创建 899 号对象。测试覆盖两种朝向、连续切换动作和下一回合重新生成。
+
+[回合重置](../src/fighters/youmu.cpp)还要清除半灵的指令、倒计时和分裂线。
+动作 602 与 605 分别把 `echo_time` 设为 240 和 600，前者同时置位
+`suppress_card_gain`。两处写入分别见 `00575d99` 和 `00576b61` 开始的分支。
+930 号对象从 `00584d81` 开始记录分裂线的原点和转角，后续对象在
+`00584ef1` 开始用这条线判断分裂。[测试](../tests/fighters/actions/youmu.h)
+先写入非零值，再验证回合切换时的清理。这里只验证重置及其字段布局。
 
 ## 运行核验
 

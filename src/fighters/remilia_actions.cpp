@@ -74,7 +74,7 @@ void Remilia::InitializeAction() {
     case 309:
         collision_limit = 1;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 310:
         speed.x = 0;
@@ -101,13 +101,13 @@ void Remilia::InitializeAction() {
     case 411:
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 404:
     case 406:
         collision = kNoContact;
         gravity.y = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.2f);
         break;
     case 408:
@@ -129,20 +129,20 @@ void Remilia::InitializeAction() {
         collision = kNoContact;
         Slow(*this, 0.2f);
         ResetCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 415:
         collision = kNoContact;
         ResetShotCounters(*this);
         gravity.y = 0.025f;
         Slow(*this, 0.2f);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 416:
         collision = kNoContact;
         gravity.y = 0.025f;
         Slow(*this, 0.2f);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 418:
         speed.x = 17.5f;
@@ -166,7 +166,7 @@ void Remilia::InitializeAction() {
         collision = kNoContact;
         preserve_speed = false;
         collision_limit = 1;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 510:
     case 511:
@@ -186,7 +186,7 @@ void Remilia::InitializeAction() {
     case 520:
     case 521:
         skill_index = 1;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Stop();
         collision = kHitContact;
         preserve_speed = false;
@@ -197,7 +197,7 @@ void Remilia::InitializeAction() {
     case 528:
         skill_index = 5;
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Stop();
         preserve_speed = false;
         collision = kHitContact;
@@ -209,7 +209,7 @@ void Remilia::InitializeAction() {
         collision_limit = 0;
         preserve_speed = false;
         collision = kHitContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 540:
     case 541:
@@ -218,7 +218,7 @@ void Remilia::InitializeAction() {
         skill_index = 2;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         if (skill_levels[2] >= 1) {
             strike_immunity = 2;
         }
@@ -226,7 +226,7 @@ void Remilia::InitializeAction() {
     case 542:
     case 547:
         collision = kNoContact;
-        unknown_7f4[0] = 0;
+        charging = 0;
         skill_index = 2;
         collision_limit = 1;
         break;
@@ -234,7 +234,7 @@ void Remilia::InitializeAction() {
     case 546:
         skill_index = 6;
         StopAttack(*this, kNoContact);
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 550:
     case 551:
@@ -250,7 +250,7 @@ void Remilia::InitializeAction() {
         collision = kNoContact;
         Stop();
         ResetShotCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 565:
     case 566:
@@ -258,14 +258,14 @@ void Remilia::InitializeAction() {
         collision = kNoContact;
         Stop();
         collision_limit = 1;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 567:
         skill_index = 7;
         collision = kNoContact;
         ResetShotCounters(*this);
         gravity.y = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.2f);
         break;
     case 570:
@@ -273,7 +273,7 @@ void Remilia::InitializeAction() {
         skill_index = 11;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 599:
         StopAttack(*this, kHitContact);
@@ -335,11 +335,11 @@ void Remilia::InitializeAction() {
     case 612:
     case 615:
         StopAttack(*this, kHitContact);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 613:
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
 
     // Story actions

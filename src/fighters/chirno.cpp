@@ -13,3 +13,25 @@ void Chirno::ResetRound() {
     effect_timer = 0;
     CharacterEx::ResetRound();
 }
+
+void Chirno::ControlDescent() {
+    if (speed.y <= 0 && input.vertical > 0) {
+        SetAction(11);
+        return;
+    }
+    if (speed.y < -1.5f) {
+        speed.y = -1.5f;
+        int horizontal = direction * input.horizontal;
+        if (horizontal < 0) {
+            if (speed.x > -7) {
+                speed.x = -7;
+            }
+        } else if (horizontal > 0) {
+            if (speed.x < 7) {
+                speed.x = 7;
+            }
+        } else {
+            speed.x *= 0.95f;
+        }
+    }
+}

@@ -22,7 +22,7 @@ __forceinline void StartStationarySkill(Patchouli& fighter, char slot) {
     fighter.skill_index = slot;
     fighter.collision = AttackObject::kNoContact;
     fighter.Stop();
-    fighter.unknown_7f4[0] = 1;
+    fighter.charging = 1;
 }
 
 __forceinline void StoryDescent(Patchouli& fighter) {
@@ -62,7 +62,7 @@ void Patchouli::InitializeAction() {
     case 301:
     case 330:
         GroundAttack(*this, 1);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 302:
         CancelSlide(*this);
@@ -90,18 +90,18 @@ void Patchouli::InitializeAction() {
         Slow(*this, 0.2f);
         collision_limit = 1;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         gravity.y = 0;
         break;
     case 308:
         collision_limit = 1;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 309:
         collision_limit = 0;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 310:
         speed.x = 0;
@@ -127,7 +127,7 @@ void Patchouli::InitializeAction() {
         collision = kNoContact;
         Stop();
         ResetShotCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 404:
     case 406:
@@ -136,7 +136,7 @@ void Patchouli::InitializeAction() {
         collision = kNoContact;
         ResetShotCounters(*this);
         gravity.y = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.2f);
         break;
     case 408:
@@ -150,14 +150,14 @@ void Patchouli::InitializeAction() {
         break;
     case 410:
         StopAttack(*this, kNoContact);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 411:
         collision = kNoContact;
         Stop();
         action_data[0] = 0;
         action_data[1] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 412:
         StopAttack(*this, kHitContact);
@@ -169,7 +169,7 @@ void Patchouli::InitializeAction() {
         action_data[0] = 0;
         action_data[1] = 0;
         action_data[3] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         action_data[4] = 0;
         break;
     case 416:
@@ -187,7 +187,7 @@ void Patchouli::InitializeAction() {
     case 501:
     case 502:
     case 503:
-        unknown_7f4[0] = 1;
+        charging = 1;
         skill_index = 0;
         Stop();
         preserve_speed = false;
@@ -196,7 +196,7 @@ void Patchouli::InitializeAction() {
     case 505:
     case 506:
         skill_index = 5;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Stop();
         preserve_speed = false;
         action_data[0] = 0;
@@ -206,7 +206,7 @@ void Patchouli::InitializeAction() {
     case 508:
         skill_index = 5;
         gravity.y = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.2f);
         preserve_speed = false;
         action_data[0] = 0;
@@ -215,7 +215,7 @@ void Patchouli::InitializeAction() {
     case 510:
     case 511:
         skill_index = 10;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Stop();
         collision = kNoContact;
         preserve_speed = false;
@@ -270,13 +270,13 @@ void Patchouli::InitializeAction() {
     case 541:
         skill_index = 2;
         StopAttack(*this, kNoContact);
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 542:
         skill_index = 2;
         collision = kNoContact;
         collision_limit = 1;
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 545:
     case 546:
@@ -288,7 +288,7 @@ void Patchouli::InitializeAction() {
         Slow(*this, 0.1f);
         skill_index = 6;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         parameters[0] = 0;
         parameters[1] = 0;
         parameters[2] = 10;
@@ -303,7 +303,7 @@ void Patchouli::InitializeAction() {
         collision = kNoContact;
         Stop();
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 560:
     case 561:
@@ -313,7 +313,7 @@ void Patchouli::InitializeAction() {
         action_data[0] = 0;
         action_data[1] = 0;
         action_values[2] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 565:
     case 566:
@@ -324,13 +324,13 @@ void Patchouli::InitializeAction() {
         skill_index = 8;
         collision = kNoContact;
         gravity.y = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.2f);
         break;
     case 570:
     case 571:
         skill_index = 13;
-        unknown_7f4[0] = 1;
+        charging = 1;
         action_data[0] = 0;
         Stop();
         break;
@@ -342,7 +342,7 @@ void Patchouli::InitializeAction() {
         action_data[0] = 0;
         action_data[1] = 0;
         action_values[2] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 585:
     case 586:
@@ -401,7 +401,7 @@ void Patchouli::InitializeAction() {
         break;
     case 615:
         StopAttack(*this, kHitContact);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 690:
         // Patchouli has five command columns, including the extra starting skill.

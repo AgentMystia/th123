@@ -8,7 +8,7 @@ __forceinline void ResetSkillShot(Yukari& fighter) {
     fighter.action_data[1] = 0;
     fighter.action_data[3] = 0;
     fighter.action_data[0] = 0;
-    fighter.unknown_7f4[0] = 1;
+    fighter.charging = 1;
 }
 
 __forceinline void OpenGap(Yukari& fighter, float x) {
@@ -165,7 +165,7 @@ void Yukari::InitializeAction() {
         break;
     case 302:
         GroundAttack(*this, 1);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 304:
         speed.y = 0;
@@ -174,7 +174,7 @@ void Yukari::InitializeAction() {
         collision = kNoContact;
         Stop();
         preserve_speed = false;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 305:
         speed.x = 10;
@@ -221,7 +221,7 @@ void Yukari::InitializeAction() {
         action_data[0] = 0;
         action_data[1] = 0;
         action_data[2] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 402:
         collision = kNoContact;
@@ -239,7 +239,7 @@ void Yukari::InitializeAction() {
         action_data[4] = 0;
         Slow(*this, 0.2f);
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 406:
         action_values[1] = 0;
@@ -251,7 +251,7 @@ void Yukari::InitializeAction() {
         gravity.y = 0;
         Slow(*this, 0.1f);
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 408:
     case 418:
@@ -271,7 +271,7 @@ void Yukari::InitializeAction() {
         action_data[3] = 0;
         action_data[4] = 0;
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 414:
     case 415:
@@ -282,7 +282,7 @@ void Yukari::InitializeAction() {
         action_data[3] = 0;
         action_data[4] = 0;
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
 
     // Skills
@@ -293,7 +293,7 @@ void Yukari::InitializeAction() {
         skill_index = 0;
         collision = kHitContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 505:
     case 506:
@@ -347,7 +347,7 @@ void Yukari::InitializeAction() {
         collision_limit = 0;
         collision = kHitContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 527:
     case 528:
@@ -357,7 +357,7 @@ void Yukari::InitializeAction() {
         gravity.y = 0.025f;
         Slow(*this, 0.1f);
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 530:
     case 531:
@@ -365,7 +365,7 @@ void Yukari::InitializeAction() {
         collision_limit = 0;
         collision = kHitContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         action_data[0] = 0;
         break;
     case 540:
@@ -379,7 +379,7 @@ void Yukari::InitializeAction() {
         break;
     case 545:
     case 546:
-        unknown_7f4[0] = 1;
+        charging = 1;
         skill_index = 6;
         Stop();
         collision_limit = 1;
@@ -388,7 +388,7 @@ void Yukari::InitializeAction() {
         break;
     case 547:
     case 548:
-        unknown_7f4[0] = 1;
+        charging = 1;
         skill_index = 6;
         Stop();
         collision = kHitContact;
@@ -437,7 +437,7 @@ void Yukari::InitializeAction() {
         preserve_speed = false;
         collision = kNoContact;
         collision_limit = 10;
-        unknown_7f4[0] = 1;
+        charging = 1;
         center.y = 135;
         break;
     case 570:

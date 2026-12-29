@@ -9,7 +9,7 @@ __forceinline void StartRangedAttack(Suika& fighter) {
     fighter.action_data[3] = 0;
     fighter.action_data[0] = 0;
     fighter.action_data[1] = 0;
-    fighter.unknown_7f4[0] = 1;
+    fighter.charging = 1;
 }
 
 __forceinline void StartSecondSkill(Suika& fighter, char slot) {
@@ -43,7 +43,7 @@ void Suika::InitializeAction() {
     case 300:
     case 301:
     case 330:
-        unknown_7f4[0] = 1;
+        charging = 1;
         // Fall through.
     case 321:
     case 322:
@@ -54,11 +54,11 @@ void Suika::InitializeAction() {
         collision = kNoContact;
         preserve_speed = false;
         collision_limit = 1;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 303:
         GroundAttack(*this, 1);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 304:
         StationaryStrike(*this);
@@ -77,13 +77,13 @@ void Suika::InitializeAction() {
         collision_limit = 1;
         collision = kNoContact;
         gravity.y = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.2f);
         break;
     case 308:
         collision_limit = 1;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 309:
         collision_limit = 1;
@@ -94,7 +94,7 @@ void Suika::InitializeAction() {
         if (speed.x < -8) {
             speed.x = -8;
         }
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 310:
         speed.x = 0;
@@ -117,7 +117,7 @@ void Suika::InitializeAction() {
         action_data[0] = 0;
         action_data[1] = 0;
         action_data[2] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 401:
         collision = kNoContact;
@@ -136,7 +136,7 @@ void Suika::InitializeAction() {
         action_data[1] = 0;
         action_data[2] = 0;
         gravity.y = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.2f);
         break;
     case 408:
@@ -156,7 +156,7 @@ void Suika::InitializeAction() {
         collision = kNoContact;
         Stop();
         action_data[1] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 411:
     case 412:
@@ -164,14 +164,14 @@ void Suika::InitializeAction() {
         Stop();
         action_data[0] = 0;
         action_data[1] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 414:
         gravity.y = 0;
         collision = kNoContact;
         action_data[1] = 0;
         Slow(*this, 0.2f);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 415:
     case 416:
@@ -180,7 +180,7 @@ void Suika::InitializeAction() {
         collision = kNoContact;
         action_data[1] = 0;
         Slow(*this, 0.2f);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 418:
         speed.x = 10;
@@ -190,7 +190,7 @@ void Suika::InitializeAction() {
     // Skills
     case 500:
     case 501:
-        unknown_7f4[0] = 1;
+        charging = 1;
         skill_index = 0;
         Stop();
         stagger_scale = 0;
@@ -204,7 +204,7 @@ void Suika::InitializeAction() {
     case 505:
     case 506:
         skill_index = 4;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Stop();
         collision_limit = 0;
         collision = kHitContact;
@@ -215,7 +215,7 @@ void Suika::InitializeAction() {
     case 507:
     case 508:
         skill_index = 4;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.1f);
         gravity.y = 0.025f;
         collision_limit = 0;
@@ -228,7 +228,7 @@ void Suika::InitializeAction() {
     case 511:
     case 512:
     case 513:
-        unknown_7f4[0] = 1;
+        charging = 1;
         skill_index = 8;
         Stop();
         collision_limit = 1;
@@ -269,7 +269,7 @@ void Suika::InitializeAction() {
     case 541:
         skill_index = 2;
         StopAttack(*this, kNoContact);
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 542:
     case 543:
@@ -279,7 +279,7 @@ void Suika::InitializeAction() {
         speed.y *= 0.2f;
         speed.x *= 0.2f;
         ResetCounters(*this);
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 545:
     case 546:
@@ -292,7 +292,7 @@ void Suika::InitializeAction() {
         skill_index = 6;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 550:
     case 551:
@@ -301,14 +301,14 @@ void Suika::InitializeAction() {
         skill_index = 10;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 560:
     case 561:
         skill_index = 3;
         collision = kHitContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 565:
     case 566:
@@ -321,7 +321,7 @@ void Suika::InitializeAction() {
         collision = kNoContact;
         ResetShotCounters(*this);
         gravity.y = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.2f);
         break;
     case 570:
@@ -398,7 +398,7 @@ void Suika::InitializeAction() {
         break;
     case 613:
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 615:
         collision = kHitContact;
@@ -407,7 +407,7 @@ void Suika::InitializeAction() {
         action_data[3] = 0;
         action_data[0] = 0;
         action_data[1] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
 
     // Story actions

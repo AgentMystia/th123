@@ -195,6 +195,11 @@ bool CharacterEx::CheckLedge() {
     return true;
 }
 
+// In 1.10a both variants always allow the caller to continue.
+bool CharacterEx::CheckAttackTransition(bool) {
+    return false;
+}
+
 bool CharacterEx::IsLanding() {
     return position.y <= GroundHeight() && speed.y < 0 && !airborne;
 }

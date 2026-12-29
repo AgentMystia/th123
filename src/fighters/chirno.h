@@ -17,6 +17,9 @@ public:
     virtual void StoryInput();
     virtual bool HandleCustomEvent(int id);
 
+    // Holding down switches from the slow descent to action 11.
+    void ControlDescent();
+
     int effect_timer;
 };
 

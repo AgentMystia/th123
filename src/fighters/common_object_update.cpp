@@ -1,4 +1,5 @@
 #include "fighters/character_object.h"
+#include "fighters/object_motion.h"
 
 #include "battle/character.h"
 #include "battle/info_manager.h"
@@ -23,12 +24,9 @@ namespace {
 
 typedef CharacterObjectExBase Object;
 
-// Keep the read and write together. The same operation updates the sprite's
-// spin and the expanding counter scale.
-__forceinline float Accumulate(float& current, const float& change) {
-    current += change;
-    return current;
-}
+using ObjectMotion::Accumulate;
+using ObjectMotion::AdvanceLifetime;
+using ObjectMotion::Move;
 
 // The burst and the weight share a spin and speed decay. Their vertical
 // displacement is applied at different points in the two update paths.
@@ -42,17 +40,6 @@ __forceinline void Drift(Object& object, float& spin, float* parameters) {
 
 __forceinline CharacterEx* Source(Object& object) {
     return static_cast<CharacterEx*>(object.source);
-}
-
-__forceinline void Move(Object& object) {
-    object.position.x += object.direction * object.speed.x;
-    object.position.y += object.speed.y;
-}
-
-__forceinline void AdvanceLifetime(Object& object) {
-    if (object.Advance()) {
-        --object.lifetime;
-    }
 }
 
 __forceinline void UpdateGrayscale(Object& object) {

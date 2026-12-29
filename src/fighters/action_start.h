@@ -45,7 +45,7 @@ __forceinline void CancelSlide(CharacterEx& fighter) {
     fighter.collision = AttackObject::kNoContact;
     fighter.preserve_speed = false;
     fighter.collision_limit = 1;
-    fighter.unknown_7f4[0] = 1;
+    fighter.charging = 1;
 }
 
 __forceinline void StationaryStrike(CharacterEx& fighter) {
@@ -53,7 +53,7 @@ __forceinline void StationaryStrike(CharacterEx& fighter) {
     fighter.collision_limit = 1;
     fighter.collision = AttackObject::kNoContact;
     fighter.Stop();
-    fighter.unknown_7f4[0] = 1;
+    fighter.charging = 1;
 }
 
 __forceinline void Slow(CharacterEx& fighter, float factor) {
@@ -97,7 +97,7 @@ __forceinline void StartSkillStrike(CharacterEx& fighter, char slot) {
     fighter.collision_limit = 1;
     fighter.collision = AttackObject::kNoContact;
     fighter.Stop();
-    fighter.unknown_7f4[0] = 1;
+    fighter.charging = 1;
 }
 
 __forceinline void StopAttack(CharacterEx& fighter, int contact) {

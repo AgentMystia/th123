@@ -52,7 +52,7 @@ void Aya::InitializeAction() {
         collision = kNoContact;
         preserve_speed = false;
         collision_limit = 1;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 304:
         StationaryStrike(*this);
@@ -113,7 +113,7 @@ void Aya::InitializeAction() {
         collision = kNoContact;
         Stop();
         ResetShotCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 402:
         collision = kNoContact;
@@ -126,7 +126,7 @@ void Aya::InitializeAction() {
         Slow(*this, 0.25f);
         gravity.y = 0.5f;
         ResetShotCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 408:
         // This action alone advances its first animation tick on entry.
@@ -158,7 +158,7 @@ void Aya::InitializeAction() {
         collision = kNoContact;
         Stop();
         ResetShotCounters(*this);
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 414:
     case 416:
@@ -166,14 +166,14 @@ void Aya::InitializeAction() {
         collision = kNoContact;
         Slow(*this, 0.25f);
         ResetShotCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 415:
         gravity.y = 0.5f;
         collision = kNoContact;
         Slow(*this, 0.25f);
         ResetShotCounters(*this);
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 418:
         speed.y = 0;

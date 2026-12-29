@@ -201,7 +201,7 @@ public:
     CSprite portrait;
     SpellCutIn cut_in;
     short previous_hp;
-    unsigned char preserve_speed;
+    char preserve_speed;
     char air_moves;
     char air_dashes;
     char unknown_49d;
@@ -438,12 +438,16 @@ public:
     void TurnKeepingSpeed();
     // If the ground drops away, snap down small steps or begin a falling action.
     bool CheckLedge();
+    // Several ground attacks query this before advancing the animation.
+    bool CheckAttackTransition(bool variant);
     bool IsLanding();
 
     short action_data[5];
     float action_values[5];
     float aim_angle;
-    char unknown_7f4[3];
+    // Set at startup for moves which can charge while a button stays held.
+    char charging;
+    char unknown_7f5[2];
     char limit_shown;
     short card_gain_lock;
     float unknown_7fc;
@@ -491,6 +495,7 @@ public:
 TH123_SIZE(CharacterEx, 0x890);
 TH123_OFFSET(CharacterEx, action_data, 0x7d0);
 TH123_OFFSET(CharacterEx, aim_angle, 0x7f0);
+TH123_OFFSET(CharacterEx, charging, 0x7f4);
 TH123_OFFSET(CharacterEx, limit_shown, 0x7f7);
 TH123_OFFSET(CharacterEx, card_gain_lock, 0x7f8);
 TH123_OFFSET(CharacterEx, skill_used, 0x800);

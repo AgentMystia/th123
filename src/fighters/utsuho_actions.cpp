@@ -65,7 +65,7 @@ void Utsuho::InitializeAction() {
     case 301:
     case 302:
         GroundAttack(*this, 1);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 304:
         StationaryStrike(*this);
@@ -86,13 +86,13 @@ void Utsuho::InitializeAction() {
         Slow(*this, 0.2f);
         collision_limit = 1;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         gravity.y = 0;
         break;
     case 309:
         collision_limit = 1;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 310:
         gravity.y = 0.5f;
@@ -121,26 +121,26 @@ void Utsuho::InitializeAction() {
         action_data[3] = 0;
         action_data[0] = 0;
         action_data[1] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 401:
         collision = kHitContact;
         Stop();
         ResetShotCounters(*this);
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 402:
         collision = kHitContact;
         Stop();
         ResetShotCounters(*this);
         unknown_89c = false;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 404:
     case 406:
         action_data[3] = 0;
         unknown_89c = false;
-        unknown_7f4[0] = 1;
+        charging = 1;
         gravity.y = 0;
         action_data[1] = 0;
         collision = kHitContact;
@@ -149,7 +149,7 @@ void Utsuho::InitializeAction() {
         break;
     case 405:
         action_data[3] = 0;
-        unknown_7f4[0] = 0;
+        charging = 0;
         gravity.y = 0;
         action_data[1] = 0;
         collision = kHitContact;
@@ -169,7 +169,7 @@ void Utsuho::InitializeAction() {
         break;
     case 410:
         StopAttack(*this, kHitContact);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 411:
         collision = kHitContact;
@@ -177,11 +177,11 @@ void Utsuho::InitializeAction() {
         action_data[3] = 0;
         action_data[0] = 0;
         action_data[1] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 412:
         StopAttack(*this, kHitContact);
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 414:
         gravity.y = 0;
@@ -191,14 +191,14 @@ void Utsuho::InitializeAction() {
         action_data[3] = 0;
         action_data[0] = 0;
         action_data[1] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 415:
     case 416:
         collision = kHitContact;
         action_data[3] = 0;
         gravity.y = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         action_data[1] = 0;
         action_data[0] = 0;
         Slow(*this, 0.2f);
@@ -217,7 +217,7 @@ void Utsuho::InitializeAction() {
         Stop();
         preserve_speed = false;
         collision = kNoContact;
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 505:
     case 506:
@@ -231,7 +231,7 @@ void Utsuho::InitializeAction() {
         collision = kNoContact;
         preserve_speed = false;
         PlayCharacterSound(25);
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 510:
     case 512:
@@ -241,7 +241,7 @@ void Utsuho::InitializeAction() {
         collision_limit = 0;
         collision = kNoContact;
         preserve_speed = false;
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 520:
     case 521:
@@ -252,7 +252,7 @@ void Utsuho::InitializeAction() {
         collision = kNoContact;
         preserve_speed = false;
         action_data[0] = 0;
-        unknown_7f4[0] = 0;
+        charging = 0;
         collision_limit = 99;
         break;
     case 525:
@@ -261,7 +261,7 @@ void Utsuho::InitializeAction() {
         Stop();
         preserve_speed = false;
         collision = kNoContact;
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 530:
     case 531:
@@ -269,20 +269,20 @@ void Utsuho::InitializeAction() {
         Stop();
         preserve_speed = false;
         collision = kNoContact;
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 540:
     case 541:
         skill_index = 2;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 542:
     case 543:
         skill_index = 2;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.1f);
         gravity.y = 0.01f;
         break;
@@ -291,21 +291,21 @@ void Utsuho::InitializeAction() {
         skill_index = 6;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 550:
     case 551:
         skill_index = 11;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 552:
     case 553:
         skill_index = 11;
         gravity.y = 0;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.1f);
         break;
     case 560:
@@ -321,14 +321,14 @@ void Utsuho::InitializeAction() {
         action_values[3] = 0;
         action_data[0] = 0;
         action_data[1] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 565:
     case 566:
         skill_index = 7;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 567:
     case 568:
@@ -336,7 +336,7 @@ void Utsuho::InitializeAction() {
         collision = kNoContact;
         action_data[3] = 0;
         gravity.y = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         action_data[1] = 0;
         action_data[0] = 0;
         Slow(*this, 0.2f);
@@ -346,14 +346,14 @@ void Utsuho::InitializeAction() {
         skill_index = 11;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 572:
     case 573:
         gravity.y = 0;
         Slow(*this, 0.1f);
         collision = kNoContact;
-        unknown_7f4[0] = 0;
+        charging = 0;
         skill_index = 11;
         break;
 

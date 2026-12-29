@@ -61,7 +61,7 @@ void Sanae::InitializeAction() {
     case 309:
         collision_limit = 1;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 308:
         collision_limit = 1;
@@ -93,7 +93,7 @@ void Sanae::InitializeAction() {
         action_data[0] = 0;
         action_data[1] = 0;
         assist_active[0] = false;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 404:
     case 406:
@@ -103,7 +103,7 @@ void Sanae::InitializeAction() {
         action_data[1] = 0;
         action_data[0] = 0;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.2f);
         break;
     case 408:
@@ -121,13 +121,13 @@ void Sanae::InitializeAction() {
     case 411:
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 412:
         collision = kNoContact;
         Stop();
         assist_active[1] = false;
-        unknown_7f4[0] = 0;
+        charging = 0;
         action_data[0] = 0;
         break;
     case 413:
@@ -139,7 +139,7 @@ void Sanae::InitializeAction() {
         gravity.y = 0.05f;
         collision = kNoContact;
         Slow(*this, 0.2f);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 415:
         gravity.y = 0.05f;
@@ -151,7 +151,7 @@ void Sanae::InitializeAction() {
         collision = kNoContact;
         assist_active[1] = false;
         Slow(*this, 0.1f);
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 417:
         gravity.y = 0.05f;
@@ -199,7 +199,7 @@ void Sanae::InitializeAction() {
         Stop();
         preserve_speed = false;
         collision = kHitContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 512:
     case 513:
@@ -209,7 +209,7 @@ void Sanae::InitializeAction() {
         action_data[0] = 0;
         preserve_speed = false;
         collision = kHitContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 520:
     case 521:
@@ -260,13 +260,13 @@ void Sanae::InitializeAction() {
         skill_index = 6;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 547:
     case 548:
         gravity.y = 0;
         collision = kNoContact;
-        unknown_7f4[0] = 0;
+        charging = 0;
         Slow(*this, 0.2f);
         skill_index = 6;
         break;
@@ -277,21 +277,21 @@ void Sanae::InitializeAction() {
         skill_index = 10;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 560:
     case 561:
         skill_index = 3;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 562:
     case 563:
         skill_index = 3;
         gravity.y = 0;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.2f);
         break;
     case 565:
@@ -299,14 +299,14 @@ void Sanae::InitializeAction() {
         skill_index = 7;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 570:
     case 571:
         skill_index = 11;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 572:
     case 573:
@@ -316,7 +316,7 @@ void Sanae::InitializeAction() {
         action_data[1] = 0;
         action_data[0] = 0;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.2f);
         break;
     case 599:
@@ -374,11 +374,11 @@ void Sanae::InitializeAction() {
     case 612:
     case 615:
         StopAttack(*this, kHitContact);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 613:
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 619:
     case 730:

@@ -169,6 +169,15 @@ void TestAttackFrameAndMask() {
     assert(capture.stencil_count == 5 && g_StencilValue == 2);
     assert(capture.stencil[0].mode == kStencilClear);
     assert(capture.stencil[2].mode == kStencilWrite && capture.stencil[2].value == 2);
+
+    hit.ClearMask();
+    assert(!hit.mask);
+    hit.ClearMask();
+    capture.stencil_count = 0;
+    hit.Render();
+    assert(!capture.stencil_count);
+    hit.SetMask(300);
+    assert(hit.mask && hit.mask->sprite.texture == 123);
 }
 
 void TestPose() {

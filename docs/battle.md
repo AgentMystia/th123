@@ -217,6 +217,12 @@ a test against the counter plus one. `AnimationObject::Draw` at `00439040`
 dispatches between the ordinary and three shader paths. The checked 332 bytes
 include the alignment byte and four jump targets at `0043917c`.
 
+[`AnimationObject::ClearMask`](../src/battle/animation.cpp) at `00558dc0`
+deletes the owned mask and clears the pointer. The destructor uses the same
+operation. The [playback test](../tests/battle/playback_test.cpp) removes the
+mask twice, checks that the next render issues no stencil commands, and
+installs a mask again from the same animation.
+
 The trail routines at `004630c0` through `0046352f` retain copies of the last
 15 transformed sprites by default. A sampling interval of five draws entries
 4, 9 and 14, in that order. Each copy is tinted and moved into camera space
@@ -553,6 +559,30 @@ of the comparison result. The horizontal test is therefore asymmetric.
 An opponent 500 units to the right passes the distance test, but one
 351 units to the left does not. The x86 fixture exercises both cases.
 
+[Aya](../src/fighters/story_aya.cpp) jumps backward for cards 0 to 3. The
+next group may start action 721 and force a jump on the next decision.
+The horizontal component then carries her to the opponent's current x
+coordinate in 80 frames. For cards 16 to 19 she requests skill 750
+until the corresponding action starts.
+
+[Yukari](../src/fighters/story_yukari.cpp) alternates walking and jumping
+while the next pattern counts down. If her jump starts at the center
+of the screen, the edge-directed branch faces right. Action 750 creates
+a ring every 300 ticks in sequence 2. The four story difficulties
+produce 6, 6, 8 or 10 entries, then a closing object at the same angle
+as the last entry. Ring size and scatter spacing assume the story
+difficulty lies between 0 and 3.
+
+The story routines for Yukari, Iku, Yuyuko, Patchouli and Tenshi
+require the caller to supply a difficulty in `0..3`. The scenario
+selector has four choices and the story records likewise enumerate
+these four difficulties. The original code has no default assignment
+for some pattern settings. Debug assertions check this precondition,
+and the x86 tests cover all four values. The [replay setup](../src/replay/setup.cpp)
+copies its difficulty directly. External recordings must be validated
+before handing their setup to the story battle manager. The matched
+routines themselves do not validate a recording.
+
 ## Practice controls
 
 [Practice settings](../src/battle/practice.h) contain a recorded input
@@ -568,6 +598,10 @@ keeps the current position. Two byte flags at `48` and `4a` are cleared
 individually. The adjacent bytes retain their values.
 
 ## Character tick
+
+Basic attacks call [CheckAttackTransition](../src/battle/movement.cpp) after
+checking the ledge. Both argument values return false in 1.10a. The call is
+still present in the fighter updates. Its original purpose is unknown.
 
 In skill-chain weather (ID 3), a column used during actions 500
 through 599 stays marked until the chain ends. Leaving that action

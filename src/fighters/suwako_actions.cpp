@@ -16,13 +16,13 @@ __forceinline void StartMultiHit(Suwako& fighter) {
     }
     fighter.collision = AttackObject::kNoContact;
     fighter.Stop();
-    fighter.unknown_7f4[0] = 1;
+    fighter.charging = 1;
 }
 
 __forceinline void StartProjectile(Suwako& fighter) {
     fighter.collision = AttackObject::kNoContact;
     fighter.Stop();
-    fighter.unknown_7f4[0] = 1;
+    fighter.charging = 1;
     action_start::ResetShotCounters(fighter);
 }
 
@@ -61,7 +61,7 @@ void Suwako::InitializeAction() {
     case 301:
     case 330:
         GroundAttack(*this, 1);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 302:
         CancelSlide(*this);
@@ -74,7 +74,7 @@ void Suwako::InitializeAction() {
         collision_limit = 1;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         action_data[0] = 0;
         break;
     case 305:
@@ -103,7 +103,7 @@ void Suwako::InitializeAction() {
     case 309:
         collision_limit = 1;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Stop();
         break;
     case 310:
@@ -136,7 +136,7 @@ void Suwako::InitializeAction() {
     case 402:
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         action_data[0] = 0;
         break;
     case 401:
@@ -146,14 +146,14 @@ void Suwako::InitializeAction() {
         collision = kNoContact;
         Stop();
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 404:
         gravity.y = 0;
         collision = kNoContact;
         action_data[0] = 0;
         Slow(*this, 0.3f);
-        unknown_7f4[0] = 1;
+        charging = 1;
         return;
     case 405:
     case 406:
@@ -162,7 +162,7 @@ void Suwako::InitializeAction() {
         collision = kNoContact;
         Slow(*this, 0.2f);
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 408:
     case 418:
@@ -170,14 +170,14 @@ void Suwako::InitializeAction() {
         preserve_speed = false;
         speed.x = 9;
         collision_limit = 1;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 412:
         collision = kNoContact;
         Stop();
         action_data[0] = 0;
         unknown_891 = false;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 414:
         gravity.y = 0;
@@ -185,20 +185,20 @@ void Suwako::InitializeAction() {
         action_data[0] = 0;
         Slow(*this, 0.1f);
         unknown_891 = false;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 416:
         gravity.y = 0;
         collision = kNoContact;
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.1f);
         break;
 
     // Skills
     case 500:
     case 501:
-        unknown_7f4[0] = 0;
+        charging = 0;
         skill_index = 0;
         Stop();
         collision = kNoContact;
@@ -206,7 +206,7 @@ void Suwako::InitializeAction() {
         break;
     case 502:
     case 503:
-        unknown_7f4[0] = 1;
+        charging = 1;
         skill_index = 0;
         action_data[0] = 0;
         collision = kHitContact;
@@ -216,7 +216,7 @@ void Suwako::InitializeAction() {
         break;
     case 505:
     case 506:
-        unknown_7f4[0] = 0;
+        charging = 0;
         skill_index = 4;
         Stop();
         preserve_speed = false;
@@ -231,7 +231,7 @@ void Suwako::InitializeAction() {
         action_values[0] = 0;
         skill_index = 8;
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Stop();
         collision_limit = 0;
         collision = kNoContact;
@@ -239,7 +239,7 @@ void Suwako::InitializeAction() {
         break;
     case 520:
     case 522:
-        unknown_7f4[0] = 0;
+        charging = 0;
         skill_index = 1;
         Stop();
         collision = kNoContact;
@@ -248,7 +248,7 @@ void Suwako::InitializeAction() {
         collision_limit = 4;
         break;
     case 521:
-        unknown_7f4[0] = 0;
+        charging = 0;
         skill_index = 1;
         Stop();
         collision = kNoContact;
@@ -258,7 +258,7 @@ void Suwako::InitializeAction() {
         break;
     case 525:
     case 526:
-        unknown_7f4[0] = 0;
+        charging = 0;
         skill_index = 5;
         Stop();
         collision_limit = 10;
@@ -272,7 +272,7 @@ void Suwako::InitializeAction() {
     case 527:
     case 528:
         gravity.y = 0;
-        unknown_7f4[0] = 0;
+        charging = 0;
         collision = kNoContact;
         preserve_speed = false;
         action_data[0] = 0;
@@ -282,7 +282,7 @@ void Suwako::InitializeAction() {
         break;
     case 530:
     case 531:
-        unknown_7f4[0] = 0;
+        charging = 0;
         skill_index = 9;
         Stop();
         collision_limit = 0;
@@ -293,7 +293,7 @@ void Suwako::InitializeAction() {
     case 532:
     case 533:
         gravity.y = 0;
-        unknown_7f4[0] = 0;
+        charging = 0;
         skill_index = 9;
         speed.y *= 0.2f;
         speed.x *= 0.2f;
@@ -308,21 +308,21 @@ void Suwako::InitializeAction() {
         collision = kNoContact;
         collision_limit = 1;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 542:
     case 543:
         skill_index = 2;
         collision = kNoContact;
         collision_limit = 1;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 545:
     case 546:
         skill_index = 6;
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 547:
     case 548:
@@ -330,7 +330,7 @@ void Suwako::InitializeAction() {
         action_values[0] = 0;
         collision = kNoContact;
         gravity.y = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.2f);
         break;
     // The two pairs have identical limits but separate dispatch entries.
@@ -417,7 +417,7 @@ void Suwako::InitializeAction() {
         collision = kNoContact;
         Slow(*this, 0.2f);
         action_data[0] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 657:
         action_data[0] = 0;
@@ -454,12 +454,12 @@ void Suwako::InitializeAction() {
         break;
     case 613:
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 615:
         collision = kHitContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         ResetCounters(*this);
         break;
     case 619:

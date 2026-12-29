@@ -52,7 +52,7 @@ void CharacterEx::ResetRound() {
     action_data[4] = action_data[3] = action_data[2] = action_data[1] = action_data[0] = 0;
     action_values[4] = action_values[3] = action_values[2] =
         action_values[1] = action_values[0] = 0;
-    unknown_7f4[0] = 0;
+    charging = 0;
     distance_phase = 0;
     unknown_7fc = 0;
     counters[1] = 0;
@@ -73,9 +73,9 @@ void CharacterEx::ResetRound() {
     weather_immunity = 0;
     horizontal_scale = 1;
 
-    unknown_7f4[1] = 0;
+    unknown_7f5[0] = 0;
     limit_shown = 0;
-    unknown_7f4[2] = 0;
+    unknown_7f5[1] = 0;
     skill_used[4] = skill_used[3] = skill_used[2] = skill_used[1] = skill_used[0] = 0;
     skill_chain_count = 0;
     spawn_effect = false;

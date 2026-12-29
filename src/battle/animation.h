@@ -103,6 +103,7 @@ public:
     bool OnGround();
 
     void ApplyFrame();
+    void ClearMask();
     void SetRect(float x, float y, float width, float height);
     void SetUV(float x, float y);
 

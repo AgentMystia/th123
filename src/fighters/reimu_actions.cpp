@@ -14,7 +14,7 @@ __forceinline void BeginStrike(Reimu& fighter) {
 
 __forceinline void BeginShot(Reimu& fighter) {
     action_start::ResetShotCounters(fighter);
-    fighter.unknown_7f4[0] = 1;
+    fighter.charging = 1;
     fighter.unknown_8b4[2] = 1;
 }
 
@@ -182,7 +182,7 @@ void Reimu::InitializeAction() {
             Stop();
         }
         collision_limit = 1;
-        unknown_7f4[0] = 1;
+        charging = 1;
         preserve_speed = false;
         collision = kNoContact;
         unknown_8b4[2] = 0;
@@ -198,7 +198,7 @@ void Reimu::InitializeAction() {
     case 304:
         Stop();
         collision_limit = 1;
-        unknown_7f4[0] = 1;
+        charging = 1;
         preserve_speed = false;
         collision = kNoContact;
         unknown_8b4[2] = 0;
@@ -450,7 +450,7 @@ void Reimu::InitializeAction() {
         unknown_8b4[2] = 0;
         skill_index = 7;
         collision_limit = 1;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 570:
     case 571:
@@ -460,7 +460,7 @@ void Reimu::InitializeAction() {
         Stop();
         collision = kNoContact;
         unknown_8b4[2] = 1;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
 
     // Spell cards

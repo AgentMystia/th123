@@ -85,7 +85,7 @@ void Namazu::InitializeAction() {
         break;
     case 302:
         GroundAttack(*this, 1);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 304:
         StationaryStrike(*this);
@@ -105,12 +105,12 @@ void Namazu::InitializeAction() {
     case 309:
         collision_limit = 1;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 308:
         collision_limit = 4;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 310:
         speed.x = 0;
@@ -139,7 +139,7 @@ void Namazu::InitializeAction() {
         collision = kNoContact;
         Stop();
         ResetShotCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 402:
     case 410:
@@ -149,7 +149,7 @@ void Namazu::InitializeAction() {
         action_data[0] = 0;
         action_data[1] = 0;
         action_data[2] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 404:
     case 406:
@@ -159,7 +159,7 @@ void Namazu::InitializeAction() {
         action_data[0] = 0;
         Slow(*this, 0.2f);
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 408:
         speed.x = 14.5f;
@@ -179,7 +179,7 @@ void Namazu::InitializeAction() {
         Slow(*this, 0.2f);
         action_data[0] = 0;
         action_data[1] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         action_data[2] = 0;
         break;
     case 415:
@@ -189,7 +189,7 @@ void Namazu::InitializeAction() {
         action_data[0] = 0;
         Slow(*this, 0.2f);
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 418:
         speed.x = 15;
@@ -259,7 +259,7 @@ void Namazu::InitializeAction() {
     case 541:
         skill_index = 2;
         StopAttack(*this, kNoContact);
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 545:
     case 546:
@@ -267,13 +267,13 @@ void Namazu::InitializeAction() {
         collision = kNoContact;
         Stop();
         ResetCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 547:
         skill_index = 2;
         collision = kNoContact;
         collision_limit = 1;
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 560:
     case 561:
@@ -287,7 +287,7 @@ void Namazu::InitializeAction() {
         action_data[0] = 0;
         Slow(*this, 0.2f);
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 565:
     case 566:
@@ -341,11 +341,11 @@ void Namazu::InitializeAction() {
     case 612:
     case 615:
         StopAttack(*this, kHitContact);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 613:
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
 
     // Story actions

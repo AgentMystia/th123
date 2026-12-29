@@ -45,7 +45,7 @@ void Tenshi::InitializeAction() {
     case 302:
     case 330:
         GroundAttack(*this, 1);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 303:
     case 322:
@@ -69,18 +69,18 @@ void Tenshi::InitializeAction() {
         collision = kNoContact;
         action_data[0] = 0;
         collision_limit = 1;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 308:
         Stop();
         collision_limit = 1;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 309:
         collision_limit = 1;
         collision = kNoContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 310:
         gravity.y = 0.5f;
@@ -104,7 +104,7 @@ void Tenshi::InitializeAction() {
     case 400:
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         action_values[0] = 0;
         action_data[0] = 0;
         action_data[1] = 0;
@@ -114,19 +114,19 @@ void Tenshi::InitializeAction() {
         collision = kNoContact;
         Stop();
         ResetShotCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 402:
         collision = kNoContact;
         Stop();
         ResetShotCounters(*this);
-        unknown_7f4[0] = 0;
+        charging = 0;
         break;
     case 404:
         gravity.y = 0;
         collision = kNoContact;
         ResetShotCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.2f);
         SpawnTrail(*this, shot_parameters);
         break;
@@ -137,7 +137,7 @@ void Tenshi::InitializeAction() {
         Slow(*this, 0.2f);
         action_data[1] = 0;
         action_data[3] = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         action_data[0] = 0;
         SpawnTrail(*this);
         break;
@@ -160,7 +160,7 @@ void Tenshi::InitializeAction() {
     case 411:
         collision = kNoContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 412:
         collision = kNoContact;
@@ -169,14 +169,14 @@ void Tenshi::InitializeAction() {
     case 414:
         collision = kNoContact;
         gravity.y = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.2f);
         SpawnTrail(*this);
         break;
     case 415:
         collision = kNoContact;
         gravity.y = 0;
-        unknown_7f4[0] = 1;
+        charging = 1;
         Slow(*this, 0.2f);
         SpawnTrail(*this);
         break;
@@ -227,7 +227,7 @@ void Tenshi::InitializeAction() {
         collision_limit = 0;
         preserve_speed = false;
         collision = kHitContact;
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 514:
         rotation.z = 0;
@@ -299,7 +299,7 @@ void Tenshi::InitializeAction() {
     case 543:
         skill_index = 2;
         StopAttack(*this, kHitContact);
-        unknown_7f4[0] = 0;
+        charging = 0;
         if (action == 542 || action == 543) {
             SpawnTrail(*this);
         }
@@ -311,7 +311,7 @@ void Tenshi::InitializeAction() {
         skill_index = 6;
         collision = kHitContact;
         Stop();
-        unknown_7f4[0] = 1;
+        charging = 1;
         if (action == 547 || action == 548) {
             SpawnTrail(*this);
         }
@@ -330,7 +330,7 @@ void Tenshi::InitializeAction() {
         collision_limit = 1;
         Stop();
         ResetShotCounters(*this);
-        unknown_7f4[0] = 1;
+        charging = 1;
         break;
     case 565:
     case 566:
