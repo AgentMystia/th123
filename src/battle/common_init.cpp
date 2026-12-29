@@ -1,4 +1,5 @@
 #include "battle/character.h"
+#include "battle/hit_motion.h"
 
 namespace {
 
@@ -9,39 +10,12 @@ __forceinline void PrepareJump(CharacterEx& player) {
     player.gravity.y = 0;
 }
 
-__forceinline void ResetHitPose(CharacterEx& player) {
-    player.clamp_horizontal = true;
-    player.clamp_vertical = true;
-    player.rotation.z = 0;
-}
-
 __forceinline void GroundHit(CharacterEx& player, float speed) {
     player.speed.x = speed;
     player.speed.y = 0;
     player.knockback.x = 0;
     player.knockback.y = 0;
-    ResetHitPose(player);
-}
-
-__forceinline void Launch(CharacterEx& player, float gravity) {
-    player.speed.x = -player.knockback.x;
-    player.speed.y = player.knockback.y;
-    player.gravity.y = gravity;
-}
-
-__forceinline void ImpactEffects(CharacterEx& player) {
-    player.CreateEffect(38, player.position.x - 50 * player.direction, player.position.y + 100,
-                        player.direction, 1);
-    player.CreateEffect(59, player.position.x - 50 * player.direction, player.position.y + 100,
-                        player.direction, 1);
-}
-
-__forceinline void StopImpact(CharacterEx& player, float shake) {
-    player.speed.x = 0;
-    player.speed.y = 0;
-    player.gravity.y = 0;
-    player.ShakeCamera(shake);
-    player.PlayCommonSound(22);
+    hit_motion::ResetHitPose(player);
 }
 
 __forceinline void Guard(CharacterEx& player, float speed, bool allow_push) {
@@ -205,7 +179,7 @@ void CharacterEx::InitializeCommonAction() {
         GroundHit(*this, -20);
         break;
     case 70:
-        Launch(*this, 0.8f);
+        hit_motion::Launch(*this, 0.8f);
         clamp_horizontal = true;
         clamp_vertical = true;
         action_data[0] = 0;
@@ -219,16 +193,16 @@ void CharacterEx::InitializeCommonAction() {
         break;
     case 71:
         // Only the launch gravity differs from actions 73 and 88.
-        Launch(*this, 0.5f);
+        hit_motion::Launch(*this, 0.5f);
         goto finish_spin_launch;
     case 72:
-        Launch(*this, 1.3f);
-        ResetHitPose(*this);
+        hit_motion::Launch(*this, 1.3f);
+        hit_motion::ResetHitPose(*this);
         break;
     case 74:
     case 75:
-        Launch(*this, 0.8f);
-        ResetHitPose(*this);
+        hit_motion::Launch(*this, 0.8f);
+        hit_motion::ResetHitPose(*this);
         break;
     case 76:
         // The wall impact uses the upper contact point and pauses the fighter.
@@ -242,15 +216,15 @@ void CharacterEx::InitializeCommonAction() {
         center.x = center_x;
         center.y = center_y;
         hit_stop = 5;
-        ImpactEffects(*this);
-        StopImpact(*this, 2);
+        hit_motion::ImpactEffects(*this);
+        hit_motion::StopImpact(*this, 2);
         rotation.z = 0;
         break;
     case 77:
-        Launch(*this, 0.8f);
+        hit_motion::Launch(*this, 0.8f);
         center.x = center_x;
         center.y = center_y;
-        ResetHitPose(*this);
+        hit_motion::ResetHitPose(*this);
         break;
     case 78:
         // Ground contact puts the particles at foot level.
@@ -261,13 +235,13 @@ void CharacterEx::InitializeCommonAction() {
             CreateEffect(201, position.x, position.y, direction, 1);
         }
         ++action_data[0];
-        StopImpact(*this, 4);
-        ImpactEffects(*this);
+        hit_motion::StopImpact(*this, 4);
+        hit_motion::ImpactEffects(*this);
         rotation.z = 0;
         break;
     case 73:
     case 88:
-        Launch(*this, 0.8f);
+        hit_motion::Launch(*this, 0.8f);
     finish_spin_launch:
         clamp_horizontal = true;
         clamp_vertical = true;
@@ -328,14 +302,14 @@ void CharacterEx::InitializeCommonAction() {
         speed.x = -11;
         action_data[0] = 0;
         speed.y = 0;
-        ResetHitPose(*this);
+        hit_motion::ResetHitPose(*this);
         break;
     case 143:
     case 144:
         speed.x = -12;
         action_data[0] = 0;
         speed.y = 0;
-        ResetHitPose(*this);
+        hit_motion::ResetHitPose(*this);
         break;
     case 145:
         clamp_horizontal = true;

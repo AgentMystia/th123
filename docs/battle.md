@@ -371,6 +371,42 @@ skill slots after the base reset. Offset-qualified fields in the header mark
 state whose storage and reset width are known but whose gameplay role remains
 unconfirmed.
 
+## CPU opponents
+
+The [ordinary CPU](../src/fighters/cpu.cpp) at `006bacc0` is shared by
+Sakuya, Patchouli, Youmu, Remilia, Yuyuko, Yukari, Suika, Udonge, Komachi,
+Iku and Tenshi. `Character::UpdateInput` calls this virtual method before
+applying its difficulty filter. Each actor has a separate method and
+vtable entry. Their code folds to the same address. Aya's version at
+`00677a70` makes two extra [skill checks](../src/fighters/cpu_attack.h)
+beyond 320 units. The target's height selects the skill and the roll
+threshold.
+
+The six shorts starting at `+0x818` store an attack roll, a movement choice,
+a countdown, the last movement draw, an attack choice and a spirit check.
+Each frame clears the buttons and command masks, decrements the countdown
+and computes absolute distances by first truncating the coordinate
+differences to integers. A hit reaction clears the first five counters and
+can start recovery before the check for a defeated opponent.
+
+The [movement decisions](../src/fighters/cpu_movement.h) use separate
+ranges depending on which fighters are airborne. A zero movement slot
+selects a plan, and the next call starts holding that direction. A dash or
+flight ends early when its action no longer applies. Jump completion
+always consumes a roll against 100 before drawing a new delay. This
+seemingly redundant roll affects all later decisions.
+
+The cancel windows include both endpoints, so a failed spirit check can
+pass the same roll to the next candidate. Some spell card cases fall
+through to a less restrictive rule. In `SelectAttack`, the return after
+the first grounded B input keeps VC8's shared button writes in their
+original positions. Changing that return into an `else` changes which
+copies of those writes the compiler keeps.
+
+The [CPU checks](../tests/fighters/cpu_checks.h) exercise attack cancels,
+card selection, interrupted movement and recovery with fixed seeds.
+They also check both of Aya's skills and the next random value after a jump.
+
 ## Story opponent decisions
 
 `Character::UpdateInput` selects `StoryInput` for control mode 2. The

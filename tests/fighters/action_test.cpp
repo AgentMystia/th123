@@ -13,12 +13,16 @@
 #include "fighters/namazu.h"
 #include "fighters/object_trail.h"
 #include "fighters/patchouli.h"
+#include "fighters/reimu.h"
 #include "fighters/remilia.h"
 #include "fighters/sakuya.h"
 #include "fighters/sanae.h"
 #include "fighters/suika.h"
+#include "fighters/tenshi.h"
+#include "fighters/udonge.h"
 #include "fighters/utsuho.h"
 #include "fighters/youmu.h"
+#include "fighters/yukari.h"
 #include "fighters/yuyuko.h"
 
 #include <cstring>
@@ -44,12 +48,16 @@ ACTION_FIXTURE(Marisa, MarisaObject)
 ACTION_FIXTURE(Meirin, MeirinObject)
 ACTION_FIXTURE(Namazu, NamazuObject)
 ACTION_FIXTURE(Patchouli, PatchouliObject)
+ACTION_FIXTURE(Reimu, ReimuObject)
 ACTION_FIXTURE(Remilia, RemiliaObject)
 ACTION_FIXTURE(Sakuya, SakuyaObject)
 ACTION_FIXTURE(Sanae, SanaeObject)
 ACTION_FIXTURE(Suika, SuikaObject)
+ACTION_FIXTURE(Tenshi, TenshiObject)
+ACTION_FIXTURE(Udonge, UdongeObject)
 ACTION_FIXTURE(Utsuho, UtsuhoObject)
 ACTION_FIXTURE(Youmu, YoumuObject)
+ACTION_FIXTURE(Yukari, YukariObject)
 ACTION_FIXTURE(Yuyuko, YuyukoObject)
 #undef ACTION_FIXTURE
 
@@ -61,8 +69,9 @@ void ObjectTrail::Draw() { assert(false); }
 
 // Story-card presentation is checked independently in the battle tests.
 static int story_card_duration;
+static bool captured_at_display;
 void Character::ShowStoryCard(int duration) {
-    assert(story_card_captured);
+    captured_at_display = story_card_captured;
     story_card_duration = duration;
 }
 
@@ -135,6 +144,39 @@ void MarkCounters(CharacterEx& fighter) {
     }
 }
 
+// Replace rendering with a log of the last effect created by an action.
+struct EffectTrace : CEffectManager<EffectObject> {
+    EffectTrace() : previous(g_EffectManager), calls(0) { g_EffectManager = this; }
+    virtual ~EffectTrace() { g_EffectManager = previous; }
+
+    virtual EffectObjectBase* Create(short id, float x, float y, char direction, char layer,
+                                     AnimationObject* owner) {
+        ++calls;
+        last_id = id;
+        last_x = x;
+        last_y = y;
+        last_direction = direction;
+        last_layer = layer;
+        last_owner = owner;
+        return 0;
+    }
+
+    void Check(AnimationObject& owner, int id, float x, float y, int layer) const {
+        assert(calls && last_id == id && last_owner == &owner);
+        assert(last_x == x && last_y == y);
+        assert(last_direction == owner.direction && last_layer == layer);
+    }
+
+    IEffectManager* previous;
+    int calls;
+    int last_id;
+    float last_x;
+    float last_y;
+    char last_direction;
+    char last_layer;
+    AnimationObject* last_owner;
+};
+
 template <class Fighter>
 struct SequenceTrace : public Fighter {
     explicit SequenceTrace(PlayerInfo* player) : Fighter(player), count(0) {}
@@ -154,6 +196,7 @@ void Run(void (*test)()) {
     capture = Capture();
     played_sound = 0;
     story_card_duration = 0;
+    captured_at_display = false;
     SeedRandom(5489);
     test();
 }
@@ -169,12 +212,16 @@ void Run(void (*test)()) {
 #include "actions/meirin.h"
 #include "actions/namazu.h"
 #include "actions/patchouli.h"
+#include "actions/reimu.h"
 #include "actions/remilia.h"
 #include "actions/sakuya.h"
 #include "actions/sanae.h"
 #include "actions/suika.h"
+#include "actions/tenshi.h"
+#include "actions/udonge.h"
 #include "actions/utsuho.h"
 #include "actions/youmu.h"
+#include "actions/yukari.h"
 #include "actions/yuyuko.h"
 
 int main() {
@@ -190,12 +237,13 @@ int main() {
         patterns[i].next = i + 1 < count ? &patterns[i + 1] : 0;
     }
     const int ids[] = {
-        0, 4, 5, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 70, 89,
-        214, 216, 217, 300, 301, 304, 305, 308, 309, 310, 321, 400, 408, 414, 415, 416, 418,
-        420, 430, 500, 501, 502, 503, 504, 507, 510, 511, 520, 521, 525, 526, 530, 531, 542,
-        545, 546, 547, 550, 551, 562, 565, 566, 567, 570, 571, 600, 602, 603, 604, 608, 610,
-        615, 700, 721, 730, 731, 732, 733, 740, 797, 798, 820, 821, 853, 899, 970, 990, 996,
-        999, 1201, 1202
+        0, 4, 5, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 70, 76,
+        77, 89, 98, 99, 214, 216, 217, 300, 301, 304, 305, 308, 309, 310, 321, 330, 400, 404,
+        408, 414, 415, 416, 418, 420, 430, 500, 501, 502, 503, 504, 507, 510, 511, 514, 520,
+        521, 525, 526, 527, 530, 531, 540, 542, 545, 546, 547, 550, 551, 560, 561, 562, 565,
+        566, 567, 570, 571, 600, 602, 603, 604, 608, 609, 610, 615, 700, 720, 721, 730, 731,
+        732, 733, 740, 750, 760, 797, 798, 816, 820, 821, 848, 853, 899, 940, 951, 970, 990,
+        996, 999, 1201, 1202
     };
     for (size_t i = 0; i < sizeof(ids) / sizeof(ids[0]); ++i) {
         g_CommonCharacterPatterns[ids[i]] = &patterns[0];
@@ -210,12 +258,16 @@ int main() {
     Run(TestMeirin);
     Run(TestNamazu);
     Run(TestPatchouli);
+    Run(TestReimu);
     Run(TestRemilia);
     Run(TestSakuya);
     Run(TestSanae);
     Run(TestSuika);
+    Run(TestTenshi);
+    Run(TestUdonge);
     Run(TestUtsuho);
     Run(TestYoumu);
+    Run(TestYukari);
     Run(TestYuyuko);
     g_CommonCharacterPatterns.clear();
     g_CommonCharacterTextures.clear();

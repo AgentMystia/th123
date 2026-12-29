@@ -56,6 +56,7 @@ share a frame. `2N2` requires a neutral sample between the down inputs.
 | [Chirno](../src/fighters/input_chirno.cpp) | `006fb8b0` | 501 | 60 | 2 |
 | [Meirin](../src/fighters/input_meirin.cpp) | `0072e4f0` | 561 | 110 | 2 |
 | [Utsuho](../src/fighters/input_utsuho.cpp) | `007b79c0` | 521 | 180 | 2 |
+| [Suwako](../src/fighters/input_suwako.cpp) | `00784210` | 541 in stance 1 | 90 | 2 |
 | [Namazu](../src/fighters/input_namazu.cpp) | `007ec540` | 521 | 180 | 1 |
 
 Reimu tests `skill_106_active` at `+0x8ba` in both ground and air paths.
@@ -130,6 +131,17 @@ object receives her current frame number and a value of 1 or 2. The test
 checks the copied parameters in the real character object pool.
 Air 236B and 236C check the second column for a chain cancel. They only
 mark that column if the first is free.
+
+Suwako reads the stance from the first short at frame offset `+0xa0`.
+Her 623C starts action 520 while standing, action 522 with sequence 6 in
+stance 1, and action 522 with its default sequence on the leaf. The leaf
+jump starts at sequence 4. With skill 104 active, 214B gives 505 while
+standing and 507 on the leaf. Both forward C and neutral C on the leaf
+select 412. While dashing forward, sequence 1 can take priority and choose
+305, 408 or 418 for A, B or C. The test repeats C on sequence 2 and gets
+the ordinary leaf shot. The nested checks keep the direction and sequence
+tests separate from each action's lock lookup. With a single condition VC8
+changes the register allocation for the stance tests that follow.
 
 ## Verification
 

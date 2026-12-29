@@ -25,3 +25,9 @@ void Udonge::ResetRound() {
     unknown_8b4 = false;
     CharacterEx::ResetRound();
 }
+
+void Udonge::RestoreOpacity() {
+    opacity_scale = 1.0f;
+    opacity = 255;
+    channels.alpha = 255;
+}

@@ -2,21 +2,6 @@
 
 namespace {
 
-struct IkuEffects : CEffectManager<EffectObject> {
-    IkuEffects() : calls(0) {}
-
-    virtual EffectObjectBase* Create(short id, float x, float y, char direction, char layer,
-                                     AnimationObject* owner) {
-        assert(owner && id == 69 && layer == 1);
-        assert(x == owner->position.x && y == owner->position.y + 100);
-        assert(direction == owner->direction);
-        ++calls;
-        return 0;
-    }
-
-    int calls;
-};
-
 void TestIku() {
     Setup setup(kIku);
     SequenceTrace<Iku> fighter(&setup);
@@ -42,8 +27,7 @@ void TestIku() {
     assert(shot.layer == 1 && shot.direction == fighter.direction && shot.action == 821);
     assert(!shot.parameters[0] && !shot.parameters[1] && shot.parameters[2] == 4);
 
-    IkuEffects effects;
-    g_EffectManager = &effects;
+    EffectTrace effects;
     fighter.SetAction(608);
     assert(!fighter.pending_time_stop);
     assert(!effects.calls);
@@ -52,11 +36,11 @@ void TestIku() {
         fighter.pending_time_stop = 0;
         fighter.SetSequence(i);
         fighter.InitializeAction();
+        effects.Check(fighter, 69, fighter.position.x, fighter.position.y + 100, 1);
         assert(fighter.pending_time_stop == 10);
         assert(fighter.collision_limit == (i == 3 ? 1 : 4));
     }
     assert(effects.calls == 2);
-    g_EffectManager = 0;
 }
 
 } // namespace

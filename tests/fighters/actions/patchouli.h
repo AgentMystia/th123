@@ -39,7 +39,7 @@ void TestPatchouli() {
     fighter.counters[4] = 33;
     fighter.hp = 1;
     fighter.SetAction(730);
-    assert(story_card_duration == -1 && fighter.hp == fighter.max_hp);
+    assert(captured_at_display && story_card_duration == -1 && fighter.hp == fighter.max_hp);
     assert(fighter.background_index == 2 && fighter.background_time == -1);
     assert(background.textures[0] == 222 && background.textures[1] == 222);
     assert(fighter.counters[3] == 1 && fighter.counters[4] == 0);

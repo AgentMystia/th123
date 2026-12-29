@@ -4,6 +4,11 @@
 #include "fighters/tenshi.h"
 #include "fighters/patchouli.h"
 #include "fighters/suwako.h"
+#include "fighters/youmu.h"
+#include "fighters/aya.h"
+#include "fighters/komachi.h"
+#include "fighters/yukari.h"
+#include "fighters/meirin.h"
 #include "fighters/udonge.h"
 #include "fighters/yuyuko.h"
 
@@ -24,6 +29,11 @@ OBJECT_FIXTURE(Udonge, UdongeObject)
 OBJECT_FIXTURE(Tenshi, TenshiObject)
 OBJECT_FIXTURE(Patchouli, PatchouliObject)
 OBJECT_FIXTURE(Suwako, SuwakoObject)
+OBJECT_FIXTURE(Youmu, YoumuObject)
+OBJECT_FIXTURE(Aya, AyaObject)
+OBJECT_FIXTURE(Komachi, KomachiObject)
+OBJECT_FIXTURE(Yukari, YukariObject)
+OBJECT_FIXTURE(Meirin, MeirinObject)
 #undef OBJECT_FIXTURE
 
 #include "remilia_object_checks.h"
@@ -33,6 +43,11 @@ OBJECT_FIXTURE(Suwako, SuwakoObject)
 #include "tenshi_object_checks.h"
 #include "patchouli_object_checks.h"
 #include "suwako_object_checks.h"
+#include "youmu_object_checks.h"
+#include "aya_object_checks.h"
+#include "komachi_object_checks.h"
+#include "yukari_object_checks.h"
+#include "meirin_object_checks.h"
 
 int main() {
     RemiliaObjects::Run();
@@ -42,6 +57,11 @@ int main() {
     TenshiObjects::Run();
     PatchouliObjects::Run();
     SuwakoObjects::Run();
+    YoumuObjects::Run();
+    AyaObjects::Run();
+    KomachiObjects::Run();
+    YukariObjects::Run();
+    MeirinObjects::Run();
     assert(g_CommonCharacterPatterns.empty() && g_CommonCharacterTextures.empty());
     return 0;
 }

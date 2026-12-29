@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -72,6 +73,20 @@ def verify_test_providers(link_map: Path, providers: dict[str, list[str]],
             raise ValueError(f"{link_map.name}: expected {name} from {owner}, got {actual.get(name)}")
 
 
+def run_executable(exe: Path, work: Path, args: list[str]) -> None:
+    """Reject a Wine debugger exit even when the loader reports success."""
+    log = work / "test.log"
+    run("env", "-C", str(work), str(DEV / "wine-qemu-loader.sh"), str(exe), *args, log=log)
+    output = log.read_text(errors="replace")
+    if output:
+        print(output, end="", flush=True)
+    failure = re.search(
+        r"(?im)^[ \t]*(?:assertion failed\b|(?:wine:\s*)?unhandled (?:exception|page fault)\b"
+        r"|backtrace:)|\bstarting debugger\b", output)
+    if failure:
+        raise ValueError(f"{exe.name}: {failure.group().strip()}")
+
+
 def run_suite(module: str, version: str, retail: bool, selected_test: str | None) -> int:
     tests = sorted((ROOT / "tests" / module).glob("*_test.cpp"))
     if selected_test:
@@ -110,7 +125,7 @@ def run_suite(module: str, version: str, retail: bool, selected_test: str | None
                     raise ValueError(f"unexpected fixture contents in {original}")
                 (Path(work) / "fixture.bin").write_bytes(fixture)
                 args = ["--fixture"]
-            run("env", "-C", work, str(DEV / "wine-qemu-loader.sh"), str(exe), *args)
+            run_executable(exe, Path(work), args)
             if args:
                 if (Path(work) / "roundtrip.bin").read_bytes() != fixture:
                     raise ValueError(f"round trip differs for {original.name}")

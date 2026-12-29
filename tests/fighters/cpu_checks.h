@@ -1,0 +1,198 @@
+#pragma once
+
+// Keep the opponent down for planning checks so only movement consumes
+// random choices after the two per-frame rolls.
+void PrepareCpu(CharacterEx& actor, Character& rival) {
+    actor.opponent = &rival;
+    actor.position.x = 400;
+    actor.position.y = 0;
+    actor.action = Character::kIdle;
+    actor.direction = 1;
+    actor.hp = rival.hp = 1000;
+    actor.spirit = 1000;
+    actor.cards = 0;
+    actor.collision = AttackObject::kNoContact;
+    actor.movement_commands = actor.skill_commands = 0;
+    actor.input.horizontal = actor.input.vertical = 0;
+    std::memset(actor.counters, 0, sizeof(actor.counters));
+    rival.position.x = 500;
+    rival.position.y = 0;
+    rival.action = Character::kLastDown;
+}
+
+void TestCpuPlanning() {
+    Setup left(kSakuya), right(kRemilia);
+    Performer<Sakuya> actor(&left);
+    Performer<Remilia> rival(&right);
+    PrepareCpu(actor, rival);
+
+    // Distances are truncated before the branch at 90. Selection takes
+    // one frame, then the next frame holds the corresponding stick.
+    rival.position.x = 490.75f;
+    SeedRandom(86);
+    actor.Sakuya::CpuInput();
+    assert(actor.counters[5] == 202 && actor.counters[4] == 99);
+    assert(actor.counters[3] == 20 && actor.counters[1] == 5);
+    assert(!actor.input.horizontal && !actor.input.vertical);
+    actor.Sakuya::CpuInput();
+    assert(actor.input.horizontal == 1 && actor.input.vertical == -1);
+    assert(actor.counters[1] == 5);
+    actor.position.y = 1;
+    SeedRandom(3);
+    actor.Sakuya::CpuInput();
+    assert(actor.counters[1] == 0 && actor.counters[2] == 42);
+    assert(RandomU32() == 3607553667u);
+
+    PrepareCpu(actor, rival);
+    rival.position.x = 491;
+    SeedRandom(86);
+    actor.Sakuya::CpuInput();
+    assert(actor.counters[3] == 20 && !actor.counters[1] && actor.counters[2] == 9);
+
+    // The same roll jumps only when the airborne target is high enough.
+    PrepareCpu(actor, rival);
+    rival.position.x = 490;
+    rival.position.y = 199;
+    SeedRandom(180);
+    actor.Sakuya::CpuInput();
+    assert(actor.counters[3] == 9 && !actor.counters[1]);
+    rival.position.y = 200;
+    SeedRandom(180);
+    actor.Sakuya::CpuInput();
+    assert(actor.counters[1] == 7);
+    actor.Sakuya::CpuInput();
+    assert(actor.movement_commands == Character::kHighJump);
+
+    PrepareCpu(actor, rival);
+    actor.position.y = 120;
+    rival.position.x = 900;
+    SeedRandom(86);
+    actor.Sakuya::CpuInput();
+    assert(actor.counters[1] == 12 && actor.counters[2] == 47);
+    actor.action = Character::kFlight;
+    actor.Sakuya::CpuInput();
+    assert(!actor.input.horizontal && actor.input.vertical == -1);
+    assert(actor.input.buttons[3] == 1 && actor.counters[2] == 46);
+
+    PrepareCpu(actor, rival);
+    actor.position.y = 500;
+    rival.position.y = 100;
+    rival.position.x = 450;
+    SeedRandom(91);
+    actor.Sakuya::CpuInput();
+    assert(actor.counters[3] == 32 && actor.counters[1] == 18 && actor.counters[2] == 14);
+    actor.Sakuya::CpuInput();
+    assert(actor.input.horizontal == -1 && actor.input.vertical == 1);
+    assert(actor.input.buttons[3] == 1 && !actor.counters[1]);
+
+    // Airborne opponents use a shorter waiting range from distance 520 on.
+    PrepareCpu(actor, rival);
+    actor.position.y = rival.position.y = 120;
+    rival.position.x = 920;
+    SeedRandom(58);
+    actor.Sakuya::CpuInput();
+    assert(actor.counters[3] == 45 && !actor.counters[1] && actor.counters[2] == 26);
+}
+
+void TestCpuCommands() {
+    Setup left(kSakuya), right(kRemilia);
+    Performer<Sakuya> actor(&left);
+    Performer<Remilia> rival(&right);
+    PrepareCpu(actor, rival);
+    actor.counters[1] = 1;
+    actor.counters[2] = 1;
+    SeedRandom(3);
+    actor.Sakuya::CpuInput();
+    assert(actor.input.horizontal == 1 && !actor.counters[1] && actor.counters[2] == 42);
+    actor.counters[1] = 2;
+    actor.counters[2] = 1;
+    SeedRandom(123);
+    actor.Sakuya::CpuInput();
+    assert(actor.input.horizontal == -1 && !actor.counters[1] && !actor.counters[2]);
+    actor.counters[1] = 9;
+    actor.counters[2] = 6;
+    actor.direction = -1;
+    actor.action = Character::kAirDashForward;
+    actor.Sakuya::CpuInput();
+    assert(actor.counters[1] == 9 && actor.counters[2] == 5);
+    assert(actor.input.horizontal == -1 && actor.movement_commands == Character::kDoubleLeft);
+    actor.action = Character::kIdle;
+    actor.Sakuya::CpuInput();
+    assert(!actor.counters[1] && actor.counters[2] == 4);
+
+    actor.action = Character::kDashForward;
+    actor.counters[1] = 100;
+    actor.counters[2] = 3;
+    actor.Sakuya::CpuInput();
+    assert(actor.counters[1] == 100 && actor.input.buttons[0] == 2);
+    rival.position.x = 620;
+    actor.Sakuya::CpuInput();
+    assert(!actor.input.buttons[0]);
+
+    // A hit interrupts the old plan. The recovery check uses modulo while
+    // the direction and the final roll use the division-based range helper.
+    actor.action = Character::kFirstHit;
+    actor.input.buttons[5] = 2;
+    rival.hp = 0;
+    SeedRandom(18);
+    actor.Sakuya::CpuInput();
+    assert(actor.input.buttons[0] == 1 && !actor.input.buttons[5]);
+    assert(actor.input.horizontal == -1 && actor.counters[5] == 505);
+    for (int i = 0; i < 5; ++i) {
+        assert(actor.counters[i] == 0);
+    }
+}
+
+void TestCpuAttack() {
+    Setup left(kSakuya), right(kRemilia);
+    Performer<Sakuya> actor(&left);
+    Performer<Remilia> rival(&right);
+    PrepareCpu(actor, rival);
+    actor.action = 302;
+    actor.collision = AttackObject::kHitContact;
+    actor.counters[0] = 65;
+    actor.counters[2] = 8;
+    actor.Sakuya::CpuInput();
+    assert(actor.input.buttons[1] == 2 && actor.input.vertical == 1 && !actor.skill_commands);
+    actor.counters[0] = 66;
+    actor.Sakuya::CpuInput();
+    assert(actor.skill_commands == 2 && !actor.input.buttons[1]);
+    actor.counters[0] = 80;
+    actor.Sakuya::CpuInput();
+    assert(!actor.skill_commands);
+    actor.collision = AttackObject::kBlocked;
+    actor.Sakuya::CpuInput();
+    assert(actor.skill_commands == 32);
+
+    PrepareCpu(actor, rival);
+    actor.counters[2] = 5;
+    rival.action = Character::kIdle;
+    rival.position.x = 450;
+    SeedRandom(2);
+    actor.Sakuya::CpuInput();
+    assert(actor.input.buttons[0] == 2 && actor.input.vertical == 0);
+    actor.cards = 1;
+    actor.hand.resize(1);
+    actor.hand[0].id = 200;
+    rival.position.x = 550;
+    SeedRandom(54);
+    actor.Sakuya::CpuInput();
+    assert(actor.input.buttons[5] == 2 && !actor.input.buttons[0]);
+}
+
+void TestCpuWindSkills() {
+    Setup left(kAya), right(kSakuya);
+    Performer<Aya> actor(&left);
+    Performer<Sakuya> rival(&right);
+    PrepareCpu(actor, rival);
+    rival.action = Character::kIdle;
+    rival.position.x = 850;
+    actor.counters[2] = 5;
+    SeedRandom(9);
+    actor.Aya::CpuInput();
+    assert(actor.skill_commands == 1024);
+    rival.position.y = 120;
+    SeedRandom(54);
+    actor.Aya::CpuInput();
+    assert(actor.skill_commands == 512);
+}

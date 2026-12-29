@@ -21,6 +21,7 @@
 #include "fighters/sakuya.h"
 #include "fighters/sanae.h"
 #include "fighters/suika.h"
+#include "fighters/suwako.h"
 #include "fighters/tenshi.h"
 #include "fighters/udonge.h"
 #include "fighters/utsuho.h"
@@ -62,6 +63,7 @@ INPUT_FIXTURE(Sanae, SanaeObject)
 INPUT_FIXTURE(Chirno, ChirnoObject)
 INPUT_FIXTURE(Meirin, MeirinObject)
 INPUT_FIXTURE(Utsuho, UtsuhoObject)
+INPUT_FIXTURE(Suwako, SuwakoObject)
 INPUT_FIXTURE(Namazu, NamazuObject)
 #undef INPUT_FIXTURE
 
@@ -108,6 +110,7 @@ public:
         this->pattern = &active;
         this->attack_frame = &frame;
         frame.anchor_x = frame.anchor_y = 0;
+        frame.unknown_a0[0] = 0;
         this->opponent = 0;
         this->ResetRound();
         attempts = 0;
@@ -214,6 +217,7 @@ void TestQuarterCircle(int id, int direction, short expected) {
     setup.controller = &input;
     Player<Fighter> p(&setup);
     p.direction = static_cast<char>(direction);
+    if (id == kSuwako) p.frame.unknown_a0[0] = 1;
     const unsigned short forward = direction > 0 ? kInputRight : kInputLeft;
     controller.input = kInputDown;
     p.UpdateInput();
@@ -541,6 +545,65 @@ void TestIkuGuard() {
     g_InfoManager = 0;
 }
 
+void TestSuwakoStances() {
+    Setup setup(kSuwako);
+    Player<Suwako> p(&setup);
+    p.skill_commands = 0x400;
+    p.HandleInput();
+    assert(p.action == 520 && !p.sequence);
+    p.action = Character::kIdle;
+    p.frame.unknown_a0[0] = 1;
+    p.HandleInput();
+    assert(p.action == 522 && p.sequence == 6);
+    p.action = Character::kIdle;
+    p.frame.unknown_a0[0] = 2;
+    p.HandleInput();
+    assert(p.action == 522 && !p.sequence);
+    p.action = Character::kIdle;
+    p.input.vertical = -1;
+    p.HandleInput();
+    assert(p.action == Character::kJumpCancel && p.sequence == 4);
+
+    p.input.vertical = 0;
+    p.skill_commands = 0x20;
+    p.skill_levels[4] = 1;
+    p.action = Character::kIdle;
+    p.HandleInput();
+    assert(p.action == 507);
+    p.frame.unknown_a0[0] = 0;
+    p.action = Character::kIdle;
+    p.HandleInput();
+    assert(p.action == 505);
+
+    // In the leaf stance neutral and forward C both select 412.
+    p.skill_commands = 0;
+    p.input.buttons[2] = 2;
+    p.frame.unknown_a0[0] = 2;
+    p.action = Character::kIdle;
+    p.HandleInput();
+    assert(p.action == 412);
+    p.input.horizontal = 1;
+    p.action = Character::kIdle;
+    p.HandleInput();
+    assert(p.action == 412);
+
+    // Only dash sequence 1 takes priority over a leaf shot.
+    p.action = Character::kDashForward;
+    p.sequence = 2;
+    p.HandleInput();
+    assert(p.action == 412);
+    p.input.buttons[2] = 0;
+    const short dash_actions[] = {305, 408, 418};
+    for (int button = 0; button < 3; ++button) {
+        p.input.buttons[button] = 2;
+        p.action = Character::kDashForward;
+        p.sequence = 1;
+        p.HandleInput();
+        assert(p.action == dash_actions[button]);
+        p.input.buttons[button] = 0;
+    }
+}
+
 void TestFifthColumn() {
     Setup setup(kPatchouli);
     Player<Patchouli> p(&setup);
@@ -770,7 +833,7 @@ void TestStrikes(int id, float reach, short last_combo) {
     p.buffered.horizontal = -1;
     p.direction = -1;
     p.HandleInput();
-    assert(p.action == 304);
+    assert(p.action == (id == kSuwako ? 331 : 304));
     p.action = Character::kFalling;
     p.position.y = 200;
     p.input.buttons[0] = 2;
@@ -843,6 +906,7 @@ int main() {
     TestAirDashes<Chirno>(kChirno, 2);
     TestAirDashes<Meirin>(kMeirin, 2);
     TestAirDashes<Utsuho>(kUtsuho, 2);
+    TestAirDashes<Suwako>(kSuwako, 2);
     TestAirDashes<Namazu>(kNamazu, 1);
     TestQuarterCircle<Reimu>(kReimu, 1, 501);
     TestQuarterCircle<Marisa>(kMarisa, 1, 561);
@@ -863,6 +927,7 @@ int main() {
     TestQuarterCircle<Chirno>(kChirno, -1, 501);
     TestQuarterCircle<Meirin>(kMeirin, -1, 561);
     TestQuarterCircle<Utsuho>(kUtsuho, -1, 521);
+    TestQuarterCircle<Suwako>(kSuwako, -1, 541);
     TestQuarterCircle<Namazu>(kNamazu, -1, 521);
     TestSkillChain();
     TestAlternateLocks();
@@ -879,6 +944,7 @@ int main() {
     TestSanaeCooldowns();
     TestUdongeCopies();
     TestIkuGuard();
+    TestSuwakoStances();
     TestAyaChain();
     TestBackShot();
     TestCards();
@@ -901,6 +967,7 @@ int main() {
     TestStrikes<Chirno>(kChirno, 60, 322);
     TestStrikes<Meirin>(kMeirin, 110, 322);
     TestStrikes<Utsuho>(kUtsuho, 180, 322);
+    TestStrikes<Suwako>(kSuwako, 90, 321);
     TestStrikes<Namazu>(kNamazu, 180, 321);
     TestShots<Reimu>(kReimu, 401, 410);
     TestShots<Marisa>(kMarisa, 401, 411);
@@ -921,6 +988,7 @@ int main() {
     TestShots<Chirno>(kChirno, 401, 411);
     TestShots<Meirin>(kMeirin, 401, 411, 414);
     TestShots<Utsuho>(kUtsuho, 401, 411);
+    TestShots<Suwako>(kSuwako, 401, 411);
     TestShots<Namazu>(kNamazu, 400, 411);
     g_CommonCharacterPatterns.clear();
     g_CommonCharacterTextures.clear();

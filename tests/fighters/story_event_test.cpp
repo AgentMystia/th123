@@ -71,27 +71,17 @@ static int cpu_calls;
     void Fighter::CpuInput() { assert(false); }                                \
     void Fighter::StoryInput() { assert(false); }
 
-PASSIVE_INPUT(Aya)
+void Aya::StoryInput() { assert(false); }
 PASSIVE_INPUT(Chirno)
-PASSIVE_INPUT(Yukari)
+void Yukari::StoryInput() { assert(false); }
 #undef PASSIVE_INPUT
 
-void Youmu::CpuInput() { ++cpu_calls; }
-void Remilia::CpuInput() { ++cpu_calls; }
-void Sakuya::CpuInput() { ++cpu_calls; }
-void Komachi::CpuInput() { ++cpu_calls; }
 void Utsuho::CpuInput() { ++cpu_calls; }
 void Sanae::CpuInput() { ++cpu_calls; }
 void Marisa::CpuInput() { ++cpu_calls; }
-void Yuyuko::CpuInput() { ++cpu_calls; }
-void Udonge::CpuInput() { ++cpu_calls; }
 void Suwako::CpuInput() { ++cpu_calls; }
-void Patchouli::CpuInput() { ++cpu_calls; }
 void Alice::CpuInput() { ++cpu_calls; }
 void Meirin::CpuInput() { ++cpu_calls; }
-void Iku::CpuInput() { ++cpu_calls; }
-void Tenshi::CpuInput() { ++cpu_calls; }
-void Suika::CpuInput() { ++cpu_calls; }
 void Reimu::CpuInput() { ++cpu_calls; }
 
 void Utsuho::Draw() { assert(false); }
@@ -490,9 +480,16 @@ void TestIkuEntrance() {
     assert(!actor.HandleCustomEvent(135) && actor.sequence == 1);
 }
 
+// Count the virtual handoff while keeping the CPU checks separate.
+class FallbackProbe : public Performer<Youmu> {
+public:
+    explicit FallbackProbe(Setup* setup) : Performer<Youmu>(setup) {}
+    virtual void CpuInput() { ++cpu_calls; }
+};
+
 void TestStoryFallback() {
     Setup left(kYoumu), right(kRemilia);
-    Performer<Youmu> actor(&left);
+    FallbackProbe actor(&left);
     Performer<Remilia> opponent(&right);
     actor.opponent = &opponent;
     actor.input.horizontal = 1;
@@ -693,6 +690,7 @@ void TestReimuStoryInput() {
 }
 
 #include "story_input_checks.h"
+#include "cpu_checks.h"
 
 } // namespace
 
@@ -734,6 +732,10 @@ int main() {
     TestBossInput();
     TestBossPhase();
     TestStoryFallback();
+    TestCpuPlanning();
+    TestCpuCommands();
+    TestCpuAttack();
+    TestCpuWindSkills();
     TestStoryJump();
     TestSakuyaStoryInput();
     TestKomachiStoryInput();

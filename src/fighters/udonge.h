@@ -16,6 +16,7 @@ public:
     virtual void CpuInput();
     virtual void StoryInput();
     virtual bool HandleCustomEvent(int id);
+    void RestoreOpacity();
 
     short unknown_890;
     short opacity;
