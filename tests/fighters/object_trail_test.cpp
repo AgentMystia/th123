@@ -1,6 +1,6 @@
 #include "../battle/test_support.h"
 
-#include "battle/effect_object.h"
+#include "fighters/character_object.h"
 #include "fighters/object_trail.h"
 #include "../support/direct_input_stub.h"
 
@@ -10,10 +10,18 @@
 
 namespace {
 
-class Owner : public EffectObjectBase {
+class Owner : public CharacterObjectExBase {
 public:
     virtual void InitializeAction() { assert(false); }
     virtual void Update() { assert(false); }
+    virtual CharacterObject* Spawn(short, float, float, char, char, const float*, int) {
+        assert(false);
+        return 0;
+    }
+    virtual CharacterObject* SpawnChild(short, float, float, char, char, const float*, int) {
+        assert(false);
+        return 0;
+    }
 };
 
 static unsigned int draws;
@@ -49,19 +57,37 @@ void CRenderer::Draw(TextureHandle texture, D3DPRIMITIVETYPE type, unsigned int 
 
 int main() {
     std::vector<TextureHandle> textures;
+    CharacterPatternData full, cropped;
+    std::map<int, CharacterPatternData*> patterns;
     Owner owner;
-    FrameData frame;
     textures.push_back(0);
     textures.push_back(g_CardBannerTexture);
     owner.textures = &textures;
     owner.position.x = owner.position.y = 0;
+    CharacterFrameData frame;
     frame.texture = 1;
+    frame.width = 290;
+    frame.height = 40;
+    full.frames.push_back(frame);
     frame.width = 145;
     frame.height = 20;
+    cropped.frames.push_back(frame);
+    cropped.frames.push_back(full.frames[0]);
+    patterns[990] = &full;
+    patterns[991] = &cropped;
+    owner.patterns = &patterns;
 
-    ObjectTrail trail;
-    assert(!trail.vertices && !trail.texture);
-    trail.Initialize(&owner, &frame, 1, 3, 2, kBlendAdd);
+    assert(!owner.trail);
+    owner.SetTrail(990, 2, 4, 1, kBlendAlpha);
+    assert(owner.trail->owner == &owner && owner.trail->texture == g_CardBannerTexture);
+    assert(owner.trail->uv_width == 1 && owner.trail->uv_height == 1);
+    assert(owner.trail->radius == 2 && owner.trail->blend == kBlendAlpha);
+
+    // Replace an existing strip. The new action uses only its first frame.
+    owner.SetTrail(991, 1, 3, 2, kBlendAdd);
+    ObjectTrail& trail = *owner.trail;
+    assert(trail.owner == &owner && trail.max_samples == 3 && trail.steps == 2);
+    assert(trail.radius == 1 && trail.blend == kBlendAdd);
     assert(trail.path.size() == 1 && trail.points.size() == 2);
     assert(trail.uv_width == 0.5f && trail.uv_height == 0.5f);
     assert(trail.sampling && trail.decay == 0);

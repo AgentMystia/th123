@@ -21,6 +21,8 @@ The input tests use the same x86 objects as the comparison.
 
 - [input_test](../tests/input/input_test.cpp) exercises counters, every 16-bit input word,
   device ownership, navigation, screen fade limits, the menu stack and font gradients.
+- [Fighter input](fighter_input.md) follows a motion through the playback controller,
+  command decoder and character-specific action selection.
 - [Text rasterization](text.md) covers GDI masks, layout, inline tags and the outline pass.
 - [gamepad_test](../tests/input/gamepad_test.cpp) supplies DirectInput devices to
   check retry behavior and shutdown order without hardware.

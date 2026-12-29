@@ -18,7 +18,7 @@ make test-tools
 make test-retail
 ```
 
-`make check` 一次执行输入校验、全仓逐项比较、库函数提供者校验和常规测试。需要读取原版生成的文件样本时，再执行 `make test-retail`。所有构建和测试产物写入 `build/`。比较工具以只读方式访问外部原始文件，测试使用独立的临时目录。
+`make check` 一次执行输入校验、全仓逐项比较、链接来源校验和常规测试。需要读取原版生成的文件样本时，再执行 `make test-retail`。所有构建和测试产物写入 `build/`。比较工具以只读方式访问外部原始文件，测试使用独立的临时目录。
 
 | 任务 | 命令 |
 | --- | --- |
@@ -36,11 +36,11 @@ make test-retail
 
 | 模块 | 入口与验证 |
 | --- | --- |
-| [基础设施](docs/core.md) | 三角表、随机数、路径索引、角色目录名、临界区与资源句柄 |
+| [基础设施](docs/core.md) | 三角表、随机数、路径索引、压缩块、角色目录名、临界区与资源句柄 |
 | [全局对象](docs/startup.md) | 应用、帧计时线程和纹理句柄池的构造与析构 |
 | [应用框架](docs/framework.md) | Windows 入口、主消息循环、场景管理和加载线程 |
 | [比赛流程](docs/game.md) | 卡组与设备、解锁条件、出场名单、对战阶段、剧情对白与结算 |
-| [角色](docs/fighters.md) | 角色工厂、回合重置、姿态队列与对象池 |
+| [角色](docs/fighters.md) | 角色工厂、回合重置、[输入判定](docs/fighter_input.md)、[动作初始化](docs/actions.md)、姿态队列与对象池 |
 | [对战](docs/battle.md) | 动画、碰撞、角色状态、伤害与防御 |
 | [输入](docs/input.md) | 键盘、手柄、按键回放、配置与菜单 |
 | [文件](docs/io.md) | Win32 文件、配置、卡组、INI 和 CSV 字段 |
@@ -53,6 +53,8 @@ make test-retail
 | [音效](docs/sound.md) | DirectSound 缓冲区、系统音效、曲目切换与进度记录 |
 
 目录 `src/` 保存游戏实现，`tests/` 分开存放行为测试和工具回归。`config/` 按模块登记原版虚拟地址、完整长度、类别与修饰符号。跨模块的虚表、RTTI 与异常处理记录在全仓构建时单独核验。
+
+`src/core/zlib` 收录 [zlib 1.2.3](docs/core.md#库源码与复现) 的部分未修改源码。版权归 Jean-loup Gailly 与 Mark Adler 所有，许可见 [zlib.h](src/core/zlib/zlib.h)。
 
 ## 验收标准
 

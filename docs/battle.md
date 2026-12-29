@@ -911,8 +911,8 @@ A concrete fighter used only in tests
 records requested action IDs. The protected default constructors support
 these synthetic fighters. A second fixture exercises the real `PlayerInfo`
 constructor and checks resource ownership, both levels of round reset,
-manual controller clearing and timed and untimed story phases. Character-specific
-action initialization is still external.
+manual controller clearing and timed and untimed story phases. A separate [action test](../tests/fighters/action_test.cpp) calls the
+[character-specific initializers](actions.md) through the real animation dispatcher.
 
 The supplied character-frame constructor at `00466e20` writes its vtable pointer
 at `00466e63`, then clears all `a8` bytes at `00466e91`, including that pointer

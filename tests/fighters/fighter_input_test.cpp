@@ -1,0 +1,601 @@
+#include "../battle/test_support.h"
+#include "../support/direct_input_stub.h"
+#include "../support/hud_design.h"
+
+#include "battle/battle_manager.h"
+#include "battle/player_info.h"
+#include "core/character_id.h"
+#include "fighters/chirno.h"
+#include "fighters/komachi.h"
+#include "fighters/meirin.h"
+#include "fighters/namazu.h"
+#include "fighters/object_trail.h"
+#include "fighters/patchouli.h"
+#include "fighters/reimu.h"
+#include "fighters/sakuya.h"
+#include "fighters/suika.h"
+#include "fighters/tenshi.h"
+#include "fighters/utsuho.h"
+#include "fighters/yuyuko.h"
+#include "input/profile.h"
+#include "input/progress.h"
+#include "sound/track.h"
+
+// Use the real controllers, character constructors, card handlers and object
+// pools. Neither character scripts nor projectile updates run in this fixture.
+#define INPUT_FIXTURE(Fighter, Object)                                        \
+    template CHandleManagerEx<Object>::~CHandleManagerEx();                   \
+    void Fighter::Update() { assert(false); }                                 \
+    void Fighter::InitializeAction() { assert(false); }                       \
+    void Fighter::CpuInput() { assert(false); }                               \
+    void Fighter::StoryInput() { assert(false); }                             \
+    bool Fighter::HandleCustomEvent(int) { assert(false); return false; }     \
+    void Object::InitializeAction() { assert(attack_frame == frame_data); }   \
+    void Object::Update() { assert(false); }
+
+INPUT_FIXTURE(Reimu, ReimuObject)
+INPUT_FIXTURE(Sakuya, SakuyaObject)
+INPUT_FIXTURE(Patchouli, PatchouliObject)
+INPUT_FIXTURE(Yuyuko, YuyukoObject)
+INPUT_FIXTURE(Suika, SuikaObject)
+INPUT_FIXTURE(Komachi, KomachiObject)
+INPUT_FIXTURE(Tenshi, TenshiObject)
+INPUT_FIXTURE(Chirno, ChirnoObject)
+INPUT_FIXTURE(Meirin, MeirinObject)
+INPUT_FIXTURE(Utsuho, UtsuhoObject)
+INPUT_FIXTURE(Namazu, NamazuObject)
+#undef INPUT_FIXTURE
+
+void Utsuho::Draw() { assert(false); }
+void AttackObject::DrawCollision() { assert(false); }
+ObjectTrail::~ObjectTrail() { assert(false); }
+void ObjectTrail::Advance() { assert(false); }
+void ObjectTrail::Draw() { assert(false); }
+
+PlayerProfile* Profile(int) { assert(false); return 0; }
+CBattleManagerBase* g_BattleManager;
+std::map<unsigned int, short> g_TrackLabels;
+unsigned int CurrentTrackKey() { assert(false); return 0; }
+
+void Character::RemoveTopCard() { assert(false); }
+void SoundManager::Play(ResourceHandle) { assert(false); }
+ResourceHandle SoundManager::Load(const char*) { assert(false); return 0; }
+GameProgress* GetGameProgress() { assert(false); return 0; }
+void GameProgress::RecordStoryCard(int, int, int) { assert(false); }
+void GameProgress::CompleteStoryCard(int, int, int, int) { assert(false); }
+
+namespace {
+
+struct Setup : public PlayerInfo {
+    explicit Setup(int character_id) {
+        character = character_id;
+        palette = player_index = control_mode = 0;
+        controller = 0;
+    }
+};
+
+class Hud : public CInfoManagerBase {
+public:
+    virtual void Initialize() { assert(false); }
+    virtual void Update() { assert(false); }
+    virtual void Render() { assert(false); }
+    virtual void CreateSpiritEffect(int, int, int) { assert(false); }
+};
+
+template <class Fighter>
+class Player : public Fighter {
+public:
+    explicit Player(Setup* setup) : Fighter(setup), attempts(0), back_at_start(0) {
+        this->pattern = &active;
+        this->attack_frame = &frame;
+        frame.anchor_x = frame.anchor_y = 0;
+        this->opponent = 0;
+        this->ResetRound();
+        attempts = 0;
+        active.move_lock = 0;
+        frame.frame_flags = CharacterFrameData::kCanCancel;
+    }
+
+    // Stop at the point where the game would load the new animation.
+    virtual void SetAction(short action) {
+        this->action = action;
+        this->sequence = 0;
+        back_at_start = this->action_data[0];
+        ++attempts;
+    }
+
+    virtual void SetSequence(short sequence) {
+        this->sequence = sequence;
+    }
+
+    CharacterPatternData active;
+    CharacterFrameData frame;
+    int attempts;
+    short back_at_start;
+};
+
+void TestMovement() {
+    Setup setup(kReimu);
+    Player<Reimu> p(&setup);
+    p.active.move_lock = 10;
+    p.frame.frame_flags = CharacterFrameData::kCanJumpCancel;
+    p.input.vertical = -1;
+    p.input.horizontal = 1;
+    p.HandleInput();
+    assert(p.action == Character::kJumpCancelForward && p.attempts == 1);
+}
+
+void TestPriority() {
+    Setup setup(kReimu);
+    Player<Reimu> p(&setup);
+    p.hand.resize(2);
+    p.hand[0].id = 200;
+    p.hand[1].id = 201;
+    p.hand[0].cost = p.hand[1].cost = 1;
+    p.cards = 2;
+    p.input.buttons[4] = p.input.buttons[5] = 1;
+    p.skill_commands = 730;
+    p.HandleInput();
+    assert(p.hand.front().id == 201 && p.hand.back().id == 200);
+    assert(p.input.buttons[4] == 4 && p.attempts == 0);
+
+    p.HandleInput();
+    assert(p.action == 730 && p.attempts == 1);
+    p.frame.frame_flags = 0;
+    p.action = Character::kIdle;
+    p.HandleInput();
+    assert(p.action == Character::kIdle && p.attempts == 1);
+
+    p.frame.frame_flags = CharacterFrameData::kCanCancel;
+    p.skill_commands = 2;
+    p.grayscale_time = 1;
+    p.HandleInput();
+    assert(p.action == Character::kIdle && p.attempts == 1);
+    p.grayscale_time = 0;
+    p.HandleInput();
+    assert(p.action == 601 && p.attempts == 2);
+}
+
+template <class Fighter>
+void TestAirDashes(int id, int sequence) {
+    Setup setup(id);
+    Player<Fighter> p(&setup);
+    p.position.y = 120;
+    p.action = Character::kAirDashBack;
+    p.sequence = sequence - 1;
+    p.movement_commands = Character::kDoubleLeft;
+    p.HandleInput();
+    assert(!p.air_moves && !p.attempts);
+    p.sequence = sequence;
+    p.HandleInput();
+    assert(p.air_moves == 1 && p.attempts == 1);
+    p.action = Character::kFalling;
+    p.air_moves = 2;
+    p.weather = Character::kNoWeather;
+    p.HandleInput();
+    assert(p.action == Character::kFalling && p.air_moves == 2);
+    p.weather = Character::kExtraAirMove;
+    p.HandleInput();
+    assert(p.action == Character::kAirDashBack && p.air_moves == 3);
+}
+
+// Feed a full motion through playback and command recognition. The last
+// direction and button share one tick. Each fighter maps 236C independently.
+template <class Fighter>
+void TestQuarterCircle(int id, int direction, short expected) {
+    CInputManagerEx controller;
+    controller.playback = true;
+    BattleController input = {&controller, 0};
+    Setup setup(id);
+    setup.controller = &input;
+    Player<Fighter> p(&setup);
+    p.direction = static_cast<char>(direction);
+    const unsigned short forward = direction > 0 ? kInputRight : kInputLeft;
+    controller.input = kInputDown;
+    p.UpdateInput();
+    controller.input = kInputDown | forward;
+    p.UpdateInput();
+    controller.input = forward | (kInputFirstButton << 2);
+    p.UpdateInput();
+    assert(p.skill_commands == 4 && p.buffered.buttons[2] == 1);
+    p.HandleInput();
+    assert(p.action == expected && p.attempts == 1);
+    assert(p.skill_chain_count == 1 && p.rotation.z == 0);
+    assert(p.history.front() == (direction > 0 ? 66 : 65));
+    assert(p.history.back() == p.history.front());
+}
+
+void TestSkillChain() {
+    Setup setup(kNamazu);
+    Player<Namazu> p(&setup);
+    p.weather = Character::kSkillChain;
+    g_WeatherTimer = 100;
+    p.active.move_lock = 101;
+    p.action = 500;
+    p.skill_commands = 0x400 | 0x20;
+    p.collision = Character::kParried;
+    p.HandleInput();
+    assert(!p.attempts && g_WeatherTimer == 100);
+    p.collision = Character::kHitContact;
+    p.spirit = Character::kOrbCapacity - 1;
+    p.HandleInput();
+    assert(!p.attempts && g_WeatherTimer == 100);
+    ++p.spirit;
+    p.skill_levels[7] = 1;
+    p.HandleInput();
+    assert(p.action == 566 && p.skill_used[3] && !p.skill_used[0]);
+    // VC8 multiplies by the single-precision value 0.9f using x87 before truncating.
+    assert(p.skill_chain_count == 1 && g_WeatherTimer == 89 && (p.combo_flags & 8));
+    p.HandleInput();
+    assert(p.action == 500 && p.skill_used[0] && p.skill_chain_count == 2);
+    assert(g_WeatherTimer == 80 && p.attempts == 2);
+    p.HandleInput();
+    assert(p.attempts == 2 && p.skill_chain_count == 2);
+    p.active.move_lock = 100;
+    p.HandleInput();
+    assert(p.action == 566 && p.attempts == 3 && p.skill_chain_count == 2);
+    g_WeatherTimer = 0;
+}
+
+void TestAlternateLocks() {
+    Setup setup(kYuyuko);
+    Player<Yuyuko> p(&setup);
+    CharacterPatternData blocked;
+    blocked.action_lock = 0;
+    p.active.move_lock = 1;
+    p.skill_levels[11] = 1;
+    p.skill_commands = 0x400;
+
+    // The C version tests the B version's lock even though it starts 571.
+    (*p.patterns)[571] = &blocked;
+    p.HandleInput();
+    assert(p.action == 571);
+    (*p.patterns)[570] = &blocked;
+    p.action = Character::kIdle;
+    p.HandleInput();
+    assert(p.action == 561);
+    p.airborne = true;
+    p.action = Character::kIdle;
+    p.skill_commands = 0x4000;
+    p.skill_levels[2] = 1;
+    (*p.patterns)[543] = &blocked;
+    p.HandleInput();
+    assert(p.action == 543);
+}
+
+void TestFifthColumn() {
+    Setup setup(kPatchouli);
+    Player<Patchouli> p(&setup);
+    p.skill_commands = 0x4000; // 421C
+    p.skill_levels[9] = 1;
+    p.HandleInput();
+    assert(p.action == 585 && p.skill_used[4] && p.skill_chain_count == 1);
+    p.action = Character::kIdle;
+    p.skill_levels[14] = 1;
+    p.HandleInput();
+    assert(p.action == 591 && p.skill_chain_count == 1);
+
+    p.action = Character::kIdle;
+    p.skill_commands = 0;
+    p.input.buttons[1] = 2;
+    p.input.horizontal = -1;
+    p.HandleInput();
+    assert(p.action == 407);
+    p.action = Character::kFalling;
+    p.position.y = 50;
+    p.HandleInput();
+    assert(p.action == 409);
+}
+
+void TestGroundVariant() {
+    Setup setup(kSakuya);
+    Player<Sakuya> p(&setup);
+    CharacterPatternData blocked;
+    blocked.action_lock = 0;
+    p.active.move_lock = 1;
+    p.skill_levels[8] = 1;
+    p.skill_commands = 0x400;
+    p.HandleInput();
+    assert(p.action == 510);
+
+    // The 623C follow-up checks 510's lock regardless of which action starts.
+    p.action = Character::kIdle;
+    p.unknown_894[3] = 1;
+    (*p.patterns)[511] = &blocked;
+    p.HandleInput();
+    assert(p.action == 511);
+    p.action = Character::kIdle;
+    (*p.patterns)[510] = &blocked;
+    p.HandleInput();
+    assert(p.action == 501);
+}
+
+void TestBackShot() {
+    Setup setup(kSuika);
+    Player<Suika> p(&setup);
+    p.direction = 1;
+    p.input.horizontal = -1;
+    p.input.buttons[2] = 2;
+    p.action_data[0] = 0;
+    p.HandleInput();
+    assert(p.action == 410 && p.back_at_start == 0 && p.action_data[0] == 1);
+    p.action = Character::kFalling;
+    p.position.y = 50;
+    p.action_data[0] = 0;
+    p.HandleInput();
+    assert(p.action == 414 && p.back_at_start == 1 && p.action_data[0] == 1);
+}
+
+void TestAirSpell() {
+    Setup setup(kChirno);
+    Player<Chirno> p(&setup);
+    p.position.y = 50;
+    p.input.buttons[5] = 1;
+    p.hand.resize(1);
+    p.hand[0].id = 203;
+    p.hand[0].cost = 1;
+    p.cards = 1;
+    p.HandleInput();
+    assert(p.action == 603 && p.sequence == 2 && p.attempts == 1);
+}
+
+void TestDirectionalCombo() {
+    Setup setup(kMeirin);
+    Player<Meirin> p(&setup);
+    p.action = 321;
+    p.collision = Character::kHitContact;
+    p.input.buttons[0] = 2;
+    p.input.horizontal = 1;
+    p.active.move_lock = 101;
+    p.HandleInput();
+    assert(p.action == 323);
+
+    p.action = 321;
+    p.buffered.vertical = 1;
+    p.HandleInput();
+    assert(p.action == 324);
+    p.action = 303;
+    p.input.vertical = 1;
+    p.HandleInput();
+    assert(p.action == 303 && p.attempts == 3);
+}
+
+void TestTenshiSkill() {
+    Setup setup(kTenshi);
+    Player<Tenshi> p(&setup);
+    CharacterPatternData blocked;
+    blocked.action_lock = 0;
+    p.active.move_lock = 1;
+    p.skill_commands = 0x40000000; // Down, neutral, down + C
+    p.skill_levels[5] = 1;
+    p.HandleInput();
+    assert(p.action == 525);
+    p.action = Character::kIdle;
+    p.unknown_91a = 1;
+    p.HandleInput();
+    assert(p.action == 527);
+
+    // Even with the second stage active, a locked 527 falls back to 525.
+    p.action = Character::kIdle;
+    (*p.patterns)[527] = &blocked;
+    p.HandleInput();
+    assert(p.action == 525);
+    p.action = Character::kIdle;
+    p.position.y = 50;
+    p.HandleInput();
+    assert(p.action == 529);
+    p.action = Character::kIdle;
+    p.skill_levels[11] = 1;
+    p.skill_commands = 0x400;
+    p.unknown_92c = true;
+    p.HandleInput();
+    assert(p.action == Character::kIdle);
+    p.unknown_92c = false;
+    p.HandleInput();
+    assert(p.action == 573);
+}
+
+void TestCards() {
+    Setup setup(kReimu);
+    Player<Reimu> p(&setup);
+    Hud hud;
+    PatternData pattern;
+    CEffectManager<EffectObject> effects;
+    g_EffectManager = &effects;
+    g_InfoManager = &hud;
+    pattern.frames.resize(1);
+    effects.textures.push_back(222);
+    effects.patterns[71] = effects.patterns[131] = &pattern;
+    hud.card_banners[0].Initialize(&p.deck, 0);
+    SetCard(p.deck, 106, CardDefinition::kSkill, 1);
+    p.hand.resize(1);
+    p.hand[0].id = 106;
+    p.hand[0].cost = 1;
+    p.cards = 1;
+    p.input.buttons[5] = 1;
+    p.active.move_lock = 51;
+    p.HandleInput();
+    assert(p.cards == 1 && p.attempts == 0);
+    p.active.move_lock = 50;
+    p.HandleInput();
+    assert(!p.cards && p.hand.empty() && p.used_cards.back() == 106);
+    assert(p.action == 545 && p.skill_106_active && p.skill_used[2]);
+    assert(p.base_skill_levels[6] == 1 && p.skill_levels[6] == 1);
+    assert(effects.active.back()->action == 131);
+
+    p.action = Character::kIdle;
+    p.input.buttons[5] = 0;
+    p.skill_commands = 0x4000;
+    p.HandleInput();
+    assert(p.action == Character::kIdle);
+    p.ResetRound();
+    assert(!p.skill_106_active);
+    p.skill_commands = 0x4000;
+    p.skill_levels[6] = 1;
+    p.HandleInput();
+    assert(p.action == 546 && p.skill_106_active);
+
+    // An unknown spell clears Reimu's command history only on the ground.
+    p.action = Character::kIdle;
+    p.input.buttons[5] = 1;
+    p.skill_commands = 0;
+    p.hand.resize(1);
+    p.hand[0].id = 203;
+    p.hand[0].cost = 1;
+    p.cards = 1;
+    p.history.front() = 5;
+    p.airborne = true;
+    p.HandleInput();
+    assert(p.history.front() == 5 && p.action == Character::kIdle);
+    p.airborne = false;
+    p.HandleInput();
+    assert(!p.history.front() && p.action == Character::kIdle);
+    g_EffectManager = 0;
+    g_InfoManager = 0;
+}
+
+template <class Fighter>
+void TestStrikes(int id, float reach, short last_combo) {
+    Setup left(id), right(kNamazu);
+    Player<Fighter> p(&left);
+    Player<Namazu> other(&right);
+    p.opponent = &other;
+    p.timer_524 = 1;
+    p.skill_commands = 2;
+    other.position.x = p.position.x + reach;
+    p.buffered.buttons[0] = 1;
+    p.buffer_time = 4;
+    p.rotation.z = 20;
+    p.HandleInput();
+    assert(p.action == 300 && !p.buffered.buttons[0] && !p.buffer_time && !p.rotation.z);
+
+    p.collision = Character::kHitContact;
+    p.released[0] = 2;
+    for (short action = 320; action <= last_combo; ++action) {
+        p.HandleInput();
+        assert(p.action == action);
+    }
+    p.action = Character::kIdle;
+    other.position.x += 1;
+    p.released[0] = 3;
+    p.HandleInput();
+    assert(p.action == Character::kIdle);
+    p.input.buttons[0] = 2;
+    p.HandleInput();
+    assert(p.action == 301);
+
+    p.action = Character::kIdle;
+    p.input.buttons[0] = 0;
+    p.buffered.buttons[0] = 1;
+    p.buffered.vertical = 1;
+    p.buffered.horizontal = -1;
+    p.direction = -1;
+    p.HandleInput();
+    assert(p.action == 304);
+    p.action = Character::kFalling;
+    p.position.y = 200;
+    p.input.buttons[0] = 2;
+    p.input.vertical = -1;
+    p.HandleInput();
+    assert(p.action == 309);
+}
+
+template <class Fighter>
+void TestShots(int id, short forward_b, short forward_c, short down_c = 416) {
+    Setup setup(id);
+    Player<Fighter> p(&setup);
+    p.input.buttons[1] = 2;
+    p.input.horizontal = 1;
+    p.spirit = Character::kOrbCapacity - 1;
+    p.HandleInput();
+    assert(!p.attempts);
+    ++p.spirit;
+    p.HandleInput();
+    assert(p.action == forward_b);
+    p.action = Character::kIdle;
+    p.input.buttons[1] = 0;
+    p.input.buttons[2] = 2;
+    p.HandleInput();
+    assert(p.action == forward_c);
+    p.action = Character::kFalling;
+    p.position.y = 50;
+    p.input.vertical = 1;
+    p.HandleInput();
+    assert(p.action == down_c);
+}
+
+} // namespace
+
+int main() {
+    CharacterPatternData available;
+    available.action_lock = 100;
+    // Utsuho creates a background object in ResetRound.
+    available.frames.resize(1);
+    available.frames[0].width = available.frames[0].height = 32;
+    available.frames[0].duration = 5;
+    available.previous = available.next = 0;
+    available.loop = false;
+    g_CommonCharacterPatterns[990] = &available;
+    g_CommonCharacterTextures.push_back(111);
+    for (int i = 0; i <= 799; ++i) {
+        g_CommonCharacterPatterns[i] = &available;
+    }
+    TestMovement();
+    TestPriority();
+    TestAirDashes<Reimu>(kReimu, 2);
+    TestAirDashes<Sakuya>(kSakuya, 2);
+    TestAirDashes<Patchouli>(kPatchouli, 2);
+    TestAirDashes<Yuyuko>(kYuyuko, 1);
+    TestAirDashes<Suika>(kSuika, 2);
+    TestAirDashes<Komachi>(kKomachi, 2);
+    TestAirDashes<Tenshi>(kTenshi, 2);
+    TestAirDashes<Chirno>(kChirno, 2);
+    TestAirDashes<Meirin>(kMeirin, 2);
+    TestAirDashes<Utsuho>(kUtsuho, 2);
+    TestAirDashes<Namazu>(kNamazu, 1);
+    TestQuarterCircle<Reimu>(kReimu, 1, 501);
+    TestQuarterCircle<Sakuya>(kSakuya, 1, 541);
+    TestQuarterCircle<Patchouli>(kPatchouli, -1, 501);
+    TestQuarterCircle<Yuyuko>(kYuyuko, -1, 521);
+    TestQuarterCircle<Suika>(kSuika, 1, 501);
+    TestQuarterCircle<Komachi>(kKomachi, 1, 501);
+    TestQuarterCircle<Tenshi>(kTenshi, 1, 541);
+    TestQuarterCircle<Chirno>(kChirno, -1, 501);
+    TestQuarterCircle<Meirin>(kMeirin, -1, 561);
+    TestQuarterCircle<Utsuho>(kUtsuho, -1, 521);
+    TestQuarterCircle<Namazu>(kNamazu, -1, 521);
+    TestSkillChain();
+    TestAlternateLocks();
+    TestTenshiSkill();
+    TestDirectionalCombo();
+    TestAirSpell();
+    TestGroundVariant();
+    TestFifthColumn();
+    TestBackShot();
+    TestCards();
+    TestStrikes<Reimu>(kReimu, 120, 322);
+    TestStrikes<Sakuya>(kSakuya, 90, 322);
+    TestStrikes<Patchouli>(kPatchouli, 120, 321);
+    TestStrikes<Yuyuko>(kYuyuko, 180, 321);
+    TestStrikes<Suika>(kSuika, 160, 322);
+    TestStrikes<Komachi>(kKomachi, 140, 322);
+    TestStrikes<Tenshi>(kTenshi, 140, 321);
+    TestStrikes<Chirno>(kChirno, 60, 322);
+    TestStrikes<Meirin>(kMeirin, 110, 322);
+    TestStrikes<Utsuho>(kUtsuho, 180, 322);
+    TestStrikes<Namazu>(kNamazu, 180, 321);
+    TestShots<Reimu>(kReimu, 401, 410);
+    TestShots<Sakuya>(kSakuya, 401, 411);
+    TestShots<Patchouli>(kPatchouli, 401, 411);
+    TestShots<Yuyuko>(kYuyuko, 400, 411);
+    TestShots<Suika>(kSuika, 401, 411, 414);
+    TestShots<Komachi>(kKomachi, 401, 411);
+    TestShots<Tenshi>(kTenshi, 401, 411);
+    TestShots<Chirno>(kChirno, 401, 411);
+    TestShots<Meirin>(kMeirin, 401, 411, 414);
+    TestShots<Utsuho>(kUtsuho, 401, 411);
+    TestShots<Namazu>(kNamazu, 400, 411);
+    g_CommonCharacterPatterns.clear();
+    g_CommonCharacterTextures.clear();
+    return 0;
+}

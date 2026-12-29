@@ -1,4 +1,4 @@
-"""Verify the supplied toolchain trees and the unpacked retail files, read only."""
+"""Verify toolchains, bundled library sources and unpacked retail files, read only."""
 
 import hashlib
 import json
@@ -17,10 +17,10 @@ def file_hash(path: Path) -> str:
 def tree_hash(root: Path) -> dict:
     """Bind the case-sensitive path and SHA-256 of each file, in path order."""
     if not root.is_dir():
-        raise ValueError(f"missing tool directory {root}")
+        raise ValueError(f"missing input directory {root}")
     files = sorted(path for path in root.rglob("*") if path.is_file())
     if not files:
-        raise ValueError(f"empty tool directory {root}")
+        raise ValueError(f"empty input directory {root}")
     tree = hashlib.sha256()
     for path in files:
         tree.update(path.relative_to(root).as_posix().encode("utf-8") + b"\0")
@@ -38,6 +38,11 @@ def verify() -> None:
         actual = tree_hash(root)
         if actual != expected:
             raise ValueError(f"tool inputs changed under {root}: {actual}")
+        print(f"OK {relative} ({actual['files']} files)")
+    for relative, expected in lock["source_directories"].items():
+        actual = tree_hash(ROOT / relative)
+        if actual != expected:
+            raise ValueError(f"vendored inputs changed under {relative}: {actual}")
         print(f"OK {relative} ({actual['files']} files)")
     for relative, expected in lock["retail_files"].items():
         path = ORIGINAL / "full" / relative

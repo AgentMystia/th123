@@ -141,10 +141,10 @@ void TestNextRound(Manager& manager, Reimu& owner, Reimu& controller) {
     parent->SpawnChild(802, 0, 0, 1, 1, 0, 0);
     assert(manager.Active().size() == 2);
     owner.unknown_894[7] = 1.25f;
-    owner.unknown_8ba = true;
+    owner.skill_106_active = true;
     owner.ResetRound();
     assert(owner.action == Character::kIdle && owner.shadow_offset == -6);
-    assert(!owner.unknown_894[7] && !owner.unknown_8ba);
+    assert(!owner.unknown_894[7] && !owner.skill_106_active);
     assert(manager.Active().empty() && manager.pool.free_slots.size() == 256);
     assert(!owner.base_skill_levels[3] && owner.base_skill_levels[4] == -1);
 }

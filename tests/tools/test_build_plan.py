@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 import build_plan
-from build import ltcg_flags
+from build import dependencies, ltcg_flags
 from project import CONFIG, ROOT
 from test_cpp import select_objects, suite_options
 
@@ -30,6 +30,24 @@ def test_regular_and_ltcg_inputs_keep_their_order(sources):
     assert [obj.name for obj in module.objects()] == ["replay.obj", "setup.obj", "game_ltcg.obj"]
     assert module.output.parts[-3:] == ("build", "sp1", "game")
     assert module.select(set(module.objects())) == module
+
+
+def test_c_sources_keep_private_includes_and_flat_object_names(sources):
+    directory, _ = sources
+    vendor = directory / "vendor"
+    vendor.mkdir()
+    source = vendor / "codec.c"
+    header = vendor / "codec.h"
+    source.write_text('#include "codec.h"\n')
+    header.touch()
+    group, = build_plan.plan(["game"], "sp1")
+    assert group.regular[-1] == source
+    assert group.object_for(source) == group.output / "codec.obj"
+    assert dependencies(source) == [source, header]
+    # Native output names collide even when paths, case and extensions differ.
+    (directory / "Codec.cpp").touch()
+    with pytest.raises(ValueError, match="duplicate object"):
+        build_plan.plan(["game"], "sp1")
 
 
 def test_one_ltcg_object_requires_the_whole_group(sources):

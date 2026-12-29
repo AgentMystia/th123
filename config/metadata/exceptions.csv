@@ -448,6 +448,7 @@ address,size,kind,symbol
 008520eb,38,eh_code+11,__ehhandler$??0?$TObjectManagerBase@VReimuObject@@VCharacterObject@@@@QAE@XZ
 00852126,49,eh_code+22,__ehhandler$??1?$TObjectManagerBase@VReimuObject@@VCharacterObject@@@@UAE@XZ
 00852163,46,eh_code+19,__ehhandler$??0?$CharacterObjectManager@VReimu@@VReimuObject@@@@QAE@PAVReimu@@@Z
+0085218b,38,eh_code+11,__ehhandler$?SetTrail@CharacterObjectExBase@@QAEXFMHHW4BlendMode@@@Z
 008521bb,38,eh_code+11,__ehhandler$??0?$TObjectManagerBase@VMarisaObject@@VCharacterObject@@@@QAE@XZ
 008521f6,49,eh_code+22,__ehhandler$??1?$TObjectManagerBase@VMarisaObject@@VCharacterObject@@@@UAE@XZ
 00852233,46,eh_code+19,__ehhandler$??0?$CharacterObjectManager@VMarisa@@VMarisaObject@@@@QAE@PAVMarisa@@@Z
@@ -1054,6 +1055,7 @@ address,size,kind,symbol
 0087d228,44,eh_data+8,__ehfuncinfo$??0?$TObjectManagerBase@VReimuObject@@VCharacterObject@@@@QAE@XZ
 0087d25c,52,eh_data+16,__ehfuncinfo$??1?$TObjectManagerBase@VReimuObject@@VCharacterObject@@@@UAE@XZ
 0087d290,52,eh_data+16,__ehfuncinfo$??0?$CharacterObjectManager@VReimu@@VReimuObject@@@@QAE@PAVReimu@@@Z
+0087d2bc,44,eh_data+8,__ehfuncinfo$?SetTrail@CharacterObjectExBase@@QAEXFMHHW4BlendMode@@@Z
 0087d2e8,44,eh_data+8,__ehfuncinfo$??0?$TObjectManagerBase@VMarisaObject@@VCharacterObject@@@@QAE@XZ
 0087d31c,52,eh_data+16,__ehfuncinfo$??1?$TObjectManagerBase@VMarisaObject@@VCharacterObject@@@@UAE@XZ
 0087d350,52,eh_data+16,__ehfuncinfo$??0?$CharacterObjectManager@VMarisa@@VMarisaObject@@@@QAE@PAVMarisa@@@Z

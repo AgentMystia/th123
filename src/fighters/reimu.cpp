@@ -18,7 +18,7 @@ void Reimu::ResetRound() {
     entrance_effect_spawned = 0;
     unknown_894[3] = unknown_894[2] = unknown_894[1] = unknown_894[0] = 0.0f;
     unknown_894[7] = unknown_894[6] = unknown_894[5] = unknown_894[4] = 0.0f;
-    unknown_8ba = false;
+    skill_106_active = false;
     unknown_8b4[2] = unknown_8b4[1] = unknown_8b4[0] = 0;
     CharacterEx::ResetRound();
 }

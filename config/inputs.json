@@ -86,5 +86,11 @@
       "size": 8931,
       "sha256": "5243d86befffe02a65afb2675eb5c2f9da14d3fe6bb078db17f4c169a0a67c85"
     }
+  },
+  "source_directories": {
+    "src/core/zlib": {
+      "files": 19,
+      "sha256": "736ba86827677e6c5995ac25327e5e1a44080fec2348519e30ba33f9fc90de56"
+    }
   }
 }

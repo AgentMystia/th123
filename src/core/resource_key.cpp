@@ -1,7 +1,7 @@
 #include "core/resource_key.h"
-#include <cstring>
+#include "core/zlib/zlib.h"
 
-extern "C" const unsigned long* get_crc_table();
+#include <cstring>
 
 namespace {
 

@@ -64,7 +64,9 @@ def plan(modules: list[str], version: str) -> list[Module]:
     producers = {}
     for module in modules:
         directory = ROOT / "src" / module
-        sources = sorted(directory.glob("*.cpp"))
+        # Vendored C libraries keep their own header directory. CL selects
+        # the front end by extension and emits all objects in one directory.
+        sources = sorted([*directory.glob("*.cpp"), *directory.rglob("*.c")])
         if not sources:
             raise ValueError(f"no sources for {module}")
         linked = linked_sources(directory, sources)
@@ -79,7 +81,7 @@ def plan(modules: list[str], version: str) -> list[Module]:
         regular = tuple(source for source in sources if source not in producers)
         group = Module(ROOT / "build" / version / module, regular, linked)
         outputs = group.objects()
-        if len(outputs) != len(set(outputs)):
+        if len(outputs) != len({path.name.casefold() for path in outputs}):
             raise ValueError(f"duplicate object name in {module}")
         result.append(group)
     return result

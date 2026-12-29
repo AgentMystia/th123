@@ -20,6 +20,7 @@ sound = ["/fp:strict", "/fp:except-"]
 [compiler.sp1]
 version = "14.00.50727.762"
 "cl.exe" = "71c93ca5bddc9b2816d0e053cac2b952f926f6b9321fab6b1ab6e8603621324c"
+"c1.dll" = "be425bf69704a3717a0265574a357cc64e7daf42ae269c30ba5cda651e244254"
 "c1xx.dll" = "391b9d99bfd3566922623b156e38b7e3f780f2a18fdaa440982ad09961297b0d"
 "c2.dll" = "497d1ffe57f75db8b458167bdea475f3962829e139b355a2672a4ef51c716413"
 "link.exe" = "16beda175e8e83f45187c0cd18eed06d0ec26a401d0bbc3544074c57eeebaff5"
@@ -27,6 +28,7 @@ version = "14.00.50727.762"
 [compiler.rtm]
 version = "14.00.50727.42"
 "cl.exe" = "3cbf4306526c06a07d09fd4785ac290c7ac7b52355944e7b377e08f5d8e7ece7"
+"c1.dll" = "be84b91b22bf67435525904e63db3c33afa6ea64dae9200e73db23439804254a"
 "c1xx.dll" = "e4890058a1f928538b27246af1f5c6f95551fc0ad380639b1bf1d6b143b80d09"
 "c2.dll" = "ebca6ef587d6e028b50cc79fe71dd6155230ecb51014295399e8f00e8865ff86"
 "link.exe" = "3f14f86bf8e079f5c4af4ff54ffc682140eebad1ca2b911ac7f7726540d7bab4"
@@ -95,7 +97,7 @@ include = [
     "io/io_ltcg.obj", "io/config_lifetime.obj", "io/game_config.obj", "io/system.obj", "io/version.obj",
     "battle/cards.obj", "battle/card_reader.obj",
     "core/core_ltcg.obj", "core/critical_section.obj", "core/character_name.obj", "core/math.obj",
-    "core/resource_key.obj", "core/crc_table.obj",
+    "core/resource_key.obj", "core/crc32.obj",
     "graphics/renderer.obj", "graphics/render_state.obj", "graphics/sprite.obj",
     "graphics/basic_sprite.obj", "text/text_ltcg.obj",
 ]
@@ -376,7 +378,7 @@ include = ["core/character_name.obj"]
 modules = ["io", "core"]
 include = [
     "game/mode.obj", "game/unlocks.obj", "game/track_unlock.obj", "io/version.obj",
-    "core/resource_key.obj", "core/crc_table.obj",
+    "core/resource_key.obj", "core/crc32.obj",
 ]
 
 [tests.frame_rate_test]
@@ -399,7 +401,7 @@ include = [
     "input/input_lifetime.obj", "input/input_manager.obj", "input/playback.obj", "direct_input.obj",
     "input_ltcg.obj", "graphics/renderer.obj", "graphics/render_state.obj", "graphics/sprite.obj",
     "graphics/basic_sprite.obj", "core/math.obj", "core/critical_section.obj", "core_ltcg.obj",
-    "core/character_name.obj", "core/resource_key.obj", "core/crc_table.obj", "core/worker_thread.obj",
+    "core/character_name.obj", "core/resource_key.obj", "core/crc32.obj", "core/worker_thread.obj",
 ]
 
 # Both providers must precede the variants in the other translation units.
@@ -433,7 +435,23 @@ include = [
 
 [tests.object_trail_test]
 group = "character"
-include = ["fighters/object_trail.obj"]
+include = [
+    "fighters/object_trail.obj", "fighters/object_trail_setup.obj", "fighters/character_object.obj",
+]
+
+[tests.remilia_object_test]
+group = "character"
+include = [
+    "fighters/character_object.obj", "fighters/remilia.obj", "fighters/remilia_object_setup.obj",
+    "fighters/object_trail.obj", "fighters/object_trail_setup.obj", "fighters/common_object.obj",
+]
+
+[tests.yuyuko_object_test]
+group = "character"
+include = [
+    "fighters/character_object.obj", "fighters/yuyuko.obj", "fighters/yuyuko_object_setup.obj",
+    "fighters/object_trail.obj", "fighters/object_trail_setup.obj", "fighters/common_object.obj",
+]
 
 [tests.object_pool_test]
 group = "character"
@@ -471,6 +489,44 @@ include = [
     "game/mode.obj", "io/ini.obj",
 ]
 
+[tests.action_test]
+group = "character"
+include = [
+    "battle/common_init.obj", "battle/character_setup.obj",
+    "battle/action_cost.obj", "battle/skill_cards.obj",
+    "fighters/character_object.obj", "fighters/spawn.obj",
+    "fighters/alice.obj", "fighters/alice_actions.obj",
+    "fighters/aya.obj", "fighters/aya_actions.obj",
+    "fighters/komachi.obj", "fighters/komachi_actions.obj",
+    "fighters/meirin.obj", "fighters/meirin_actions.obj",
+    "fighters/sanae.obj", "fighters/sanae_actions.obj",
+]
+
+[tests.fighter_input_test]
+group = "character"
+modules = ["game", "graphics", "io"]
+include = [
+    "fighters/reimu.obj", "fighters/input_reimu.obj",
+    "fighters/sakuya.obj", "fighters/input_sakuya.obj",
+    "fighters/patchouli.obj", "fighters/input_patchouli.obj",
+    "fighters/yuyuko.obj", "fighters/input_yuyuko.obj",
+    "fighters/suika.obj", "fighters/input_suika.obj",
+    "fighters/komachi.obj", "fighters/input_komachi.obj",
+    "fighters/tenshi.obj", "fighters/input_tenshi.obj",
+    "fighters/chirno.obj", "fighters/input_chirno.obj",
+    "fighters/meirin.obj", "fighters/input_meirin.obj",
+    "fighters/utsuho.obj", "fighters/input_utsuho.obj",
+    "fighters/namazu.obj", "fighters/input_namazu.obj",
+    "fighters/spawn.obj", "fighters/character_object.obj",
+    "battle/action_cost.obj", "battle/movement_cancel.obj", "battle/skill_cards.obj",
+    "battle/story_cards.obj", "battle/system_card_use.obj", "battle/character_setup.obj",
+    "battle/combo.obj", "battle/hud_lifetime.obj", "battle/info_manager.obj",
+    "battle/player_gauge.obj", "battle/hud_render.obj", "battle/hud_story.obj",
+    "battle/hud_effects.obj", "battle/story_gauge.obj",
+    "graphics/design.obj", "graphics/design_elements.obj", "graphics/number.obj",
+    "game/mode.obj", "io/ini.obj",
+]
+
 [tests.fighter_round_test]
 group = "character"
 modules = ["io"]
@@ -480,13 +536,19 @@ include = [
     "fighters/utsuho.obj", "fighters/utsuho_draw.obj", "fighters/youmu.obj",
 ]
 
+[tests.compression_test]
+include = [
+    "compression.obj", "compress.obj", "adler32.obj", "crc32.obj", "deflate.obj", "inflate.obj",
+    "inffast.obj", "inftrees.obj", "trees.obj", "zutil.obj",
+]
+
 [tests.resource_key_test]
-include = ["core/crc_table.obj", "core/resource_key.obj"]
+include = ["core/crc32.obj", "core/resource_key.obj"]
 
 [tests.track_test]
 modules = ["core", "game"]
 include = [
-    "core/crc_table.obj", "core/resource_key.obj", "core/critical_section.obj", "core/worker_thread.obj",
+    "core/crc32.obj", "core/resource_key.obj", "core/critical_section.obj", "core/worker_thread.obj",
     "game/mode.obj", "game/track_unlock.obj", "sound/track.obj", "sound/track_controls.obj",
 ]
 
@@ -568,7 +630,7 @@ group = "character"
 modules = ["graphics"]
 include = [
     "game/common.obj", "game/common_managers.obj", "graphics/number.obj",
-    "core/resource_key.obj", "core/crc_table.obj",
+    "core/resource_key.obj", "core/crc32.obj",
 ]
 
 [tests.versus_test]
