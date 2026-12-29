@@ -18,17 +18,20 @@
 #include "fighters/udonge.h"
 #include "fighters/yuyuko.h"
 
-#define OBJECT_FIXTURE(Fighter, Object)                                         \
+#define FIGHTER_FIXTURE(Fighter, Object)                                        \
     template CHandleManagerEx<Object>::~CHandleManagerEx();                      \
     void Fighter::Update() { assert(false); }                                   \
     void Fighter::InitializeAction() { assert(false); }                         \
     void Fighter::HandleInput() { assert(false); }                              \
     void Fighter::CpuInput() { assert(false); }                                 \
     void Fighter::StoryInput() { assert(false); }                               \
-    bool Fighter::HandleCustomEvent(int) { assert(false); return false; }        \
+    bool Fighter::HandleCustomEvent(int) { assert(false); return false; }
+
+#define OBJECT_FIXTURE(Fighter, Object)                                         \
+    FIGHTER_FIXTURE(Fighter, Object)                                            \
     void Object::Update() { assert(false); }
 
-OBJECT_FIXTURE(Remilia, RemiliaObject)
+FIGHTER_FIXTURE(Remilia, RemiliaObject)
 OBJECT_FIXTURE(Yuyuko, YuyukoObject)
 OBJECT_FIXTURE(Iku, IkuObject)
 OBJECT_FIXTURE(Udonge, UdongeObject)
@@ -47,6 +50,7 @@ OBJECT_FIXTURE(Sakuya, SakuyaObject)
 OBJECT_FIXTURE(Marisa, MarisaObject)
 OBJECT_FIXTURE(Sanae, SanaeObject)
 #undef OBJECT_FIXTURE
+#undef FIGHTER_FIXTURE
 
 #include "remilia_object_checks.h"
 #include "yuyuko_object_checks.h"

@@ -14,7 +14,7 @@
 #pragma comment(lib, "d3dx9.lib")
 
 // Use real object creation, animation dispatch, collision links and trail setup.
-// The tests stop before the next tick or draw. Sound requests are recorded.
+// Movement tests also advance the pool. Record sounds and reject draw calls.
 void AttackObject::DrawCollision() { assert(false); }
 void CRenderer::Draw(TextureHandle, D3DPRIMITIVETYPE, unsigned int, const void*,
                      unsigned int, DWORD) {

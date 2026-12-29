@@ -608,6 +608,7 @@ address,size,kind,symbol
 0059bf70,30,compiler,??_G?$CharacterObjectManager@VRemilia@@VRemiliaObject@@@@UAEPAXI@Z
 0059bf90,126,function,??0Remilia@@QAE@PAUPlayerInfo@@@Z
 0059c010,8096,function,?HandleInput@Remilia@@UAEXXZ
+0059dfb0,23316,function,?Update@RemiliaObject@@UAEXXZ
 005a3ad0,6232,function,?InitializeAction@RemiliaObject@@UAEXXZ
 005a5330,1229,function,?HandleCustomEvent@Remilia@@UAE_NH@Z
 005b7ad0,1688,function,?StoryInput@Yuyuko@@UAEXXZ
@@ -1763,6 +1764,7 @@ address,size,kind,symbol
 00859910,8,literal,__real@4000000000000000
 0085992c,4,literal,__real@43c00000
 00859b00,8,literal,__real@4039000000000000
+00859ef8,8,literal,__real@403c000000000000
 00859f00,4,literal,__real@41800000
 00859f28,8,literal,__real@401e000000000000
 0085a280,8,literal,__real@3fd3333340000000
@@ -1808,6 +1810,8 @@ address,size,kind,symbol
 0085b94c,4,literal,__real@3fa00000
 0085b954,4,literal,__real@3fc00000
 0085b960,4,literal,__real@c1400000
+0085b968,8,literal,__real@3f999999a0000000
+0085b970,8,literal,__real@c069000000000000
 0085b978,8,literal,__real@3fef5c2900000000
 0085b980,4,literal,__real@c4160000
 0085b984,4,literal,__real@42b40000
@@ -1840,6 +1844,7 @@ address,size,kind,symbol
 0085ba6c,4,literal,__real@43160000
 0085ba70,8,literal,__real@3fc3333340000000
 0085bab8,4,literal,__real@44ac8000
+0085bac0,8,literal,__real@c059000000000000
 0085bae0,4,literal,__real@42960000
 0085bae4,4,literal,__real@41500000
 0085bae8,4,literal,__real@3e4ccccd
@@ -1905,9 +1910,13 @@ address,size,kind,symbol
 0085c004,4,literal,__real@3c23d70a
 0085c010,4,literal,__real@3f866666
 0085c020,8,literal,__real@c034000000000000
+0085c038,8,literal,__real@409a400000000000
+0085c040,4,literal,__real@44b90000
 0085c044,4,literal,__real@bdcccccd
+0085c058,8,literal,__real@c079000000000000
 0085c060,4,literal,__real@bfc00000
 0085c068,8,literal,__real@4042000000000000
+0085c070,8,literal,__real@3f947ae140000000
 0085c0b8,4,literal,__real@437f0000
 0085c0dc,4,literal,__real@44984000
 0085c108,8,literal,__real@3fa47ae140000000
@@ -1933,8 +1942,10 @@ address,size,kind,symbol
 0085c344,,reference,??_7?$CharacterObjectManager@VMarisa@@VMarisaObject@@@@6B?$TObjectManagerBase@VMarisaObject@@VCharacterObject@@@@@
 0085c34c,,reference,??_7?$CharacterObjectManager@VMarisa@@VMarisaObject@@@@6BICharacterObjectManager@@@
 0085c37c,,reference,??_7Marisa@@6B@
+0085c420,8,literal,__real@4060800000000000
 0085c440,8,literal,__real@c010000000000000
 0085c450,8,literal,__real@c03e000000000000
+0085c458,4,literal,__real@44848000
 0085c4d0,4,literal,__real@3fe66666
 0085c4d8,8,literal,__real@4029000000000000
 0085c500,4,literal,__real@428c0000
@@ -1956,6 +1967,7 @@ address,size,kind,symbol
 0085c6cc,,reference,??_7?$CharacterObjectManager@VSakuya@@VSakuyaObject@@@@6B?$TObjectManagerBase@VSakuyaObject@@VCharacterObject@@@@@
 0085c6d4,,reference,??_7?$CharacterObjectManager@VSakuya@@VSakuyaObject@@@@6BICharacterObjectManager@@@
 0085c704,,reference,??_7Sakuya@@6B@
+0085c7ac,4,literal,__real@44af0000
 0085c7b8,4,literal,__real@44340000
 0085c808,8,literal,__real@3ffb333340000000
 0085c850,4,literal,__real@44110000
@@ -1983,6 +1995,7 @@ address,size,kind,symbol
 0085cb18,4,literal,__real@42100000
 0085cb20,8,literal,__real@4036000000000000
 0085cb28,4,literal,__real@42fa0000
+0085cb90,8,literal,__real@406cc00000000000
 0085cb98,8,literal,__real@c044000000000000
 0085cba0,8,literal,__real@4077c00000000000
 0085cba8,4,literal,__real@c2be0000
@@ -1995,6 +2008,7 @@ address,size,kind,symbol
 0085ccf4,,reference,??_7?$CharacterObjectManager@VPatchouli@@VPatchouliObject@@@@6B?$TObjectManagerBase@VPatchouliObject@@VCharacterObject@@@@@
 0085ccfc,,reference,??_7?$CharacterObjectManager@VPatchouli@@VPatchouliObject@@@@6BICharacterObjectManager@@@
 0085cd2c,,reference,??_7Patchouli@@6B@
+0085cdd4,4,literal,__real@44910000
 0085cdf8,8,literal,__real@c051800000000000
 0085ce38,4,literal,__real@3d99999a
 0085ce7c,4,literal,__real@439d8000
@@ -2023,6 +2037,7 @@ address,size,kind,symbol
 0085d24c,,reference,??_7?$CharacterObjectManager@VRemilia@@VRemiliaObject@@@@6B?$TObjectManagerBase@VRemiliaObject@@VCharacterObject@@@@@
 0085d254,,reference,??_7?$CharacterObjectManager@VRemilia@@VRemiliaObject@@@@6BICharacterObjectManager@@@
 0085d284,,reference,??_7Remilia@@6B@
+0085d328,4,literal,__real@44aa0000
 0085d3c4,4,literal,__real@447a0000
 0085d408,8,literal,__real@4084500000000000
 0085d410,8,literal,__real@c014000000000000

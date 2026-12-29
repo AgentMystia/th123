@@ -16,6 +16,12 @@ __forceinline void Move(CharacterObjectExBase& object) {
     object.position.y += object.speed.y;
 }
 
+// Some callbacks decrease the counter in more than one branch of the same
+// update. Preserve each decrement even after the counter reaches zero.
+__forceinline void Retire(CObjectBase& object) {
+    --object.lifetime;
+}
+
 __forceinline void AdvanceLifetime(CharacterObjectExBase& object) {
     if (object.Advance()) {
         --object.lifetime;

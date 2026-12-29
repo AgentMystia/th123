@@ -444,7 +444,8 @@ group = "character"
 include = [
     "battle/character_setup.obj", "battle/contact.obj", "fighters/character_object.obj",
     "fighters/common_object.obj", "fighters/object_trail.obj", "fighters/object_trail_setup.obj",
-    "fighters/remilia.obj", "fighters/remilia_object_setup.obj",
+    "fighters/common_object_update.obj",
+    "fighters/remilia.obj", "fighters/remilia_object_setup.obj", "fighters/remilia_object_update.obj",
     "fighters/yuyuko.obj", "fighters/yuyuko_object_setup.obj",
     "fighters/iku.obj", "fighters/iku_object_setup.obj",
     "fighters/tenshi.obj", "fighters/tenshi_object_setup.obj",

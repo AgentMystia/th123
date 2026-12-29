@@ -80,11 +80,164 @@ void TestRotation(Remilia& actor, Manager& pool) {
     pool.ClearObjects();
 }
 
+void TestMovement(Remilia& actor, Manager& pool) {
+    actor.hp = 500;
+    actor.action = 500;
+    actor.time_stop = 0;
+    RemiliaObject& shot = Spawn(actor, 800, 0);
+    shot.duration = 40;
+    RemiliaObject* image = shot.linked_children.front();
+    pool.Update();
+    assert(shot.position.x == 96 && shot.position.y == 60 && shot.frame_time == 1);
+    assert(image->position.x == 92 && image->speed.x == 4 && image->frame_time == 1);
+    shot.frame_time = 25;
+    shot.Update();
+    assert(!shot.lifetime && pool.Active().size() == 8);
+    assert(pool.Active().back()->sequence == 3);
+    pool.ClearObjects();
+
+    actor.action = 525;
+    actor.sequence = 1;
+    actor.position.x = 100;
+    actor.position.y = 60;
+    actor.skill_levels[5] = 4;
+    RemiliaObject& link = Spawn(actor, 816, 1);
+    link.sequence_time = 1;
+    link.Update();
+    assert(pool.Active().size() == 3);
+    assert(fabs(link.action_values[2]) == 30);
+    CharacterObject* spark = pool.Active().back();
+    assert(spark->sequence == 3 && spark->position.x == 72 && spark->position.y == 60);
+    assert(spark->parameters[0] == link.action_values[2] && spark->parameters[3] == 1);
+    pool.ClearObjects();
+
+    actor.action = 607;
+    actor.sequence = 0;
+    RemiliaObject& last = Spawn(actor, 857, 1);
+    last.sequence_time = 1;
+    last.collision = RemiliaObject::kClashCanceled;
+    last.parameters[3] = 46;
+    last.Update();
+    assert(last.lifetime && pool.Active().size() == 1);
+    actor.sounds[17] = 38;
+    last.sequence_time = 30;
+    last.Update();
+    assert(!last.lifetime && pool.Active().back()->sequence == 4 && played_sound == 38);
+    pool.ClearObjects();
+
+    RemiliaObject& moving = Spawn(actor, 902, 0);
+    moving.duration = 200;
+    moving.Tick();
+    assert(moving.position.x == 95.75f && moving.trail && moving.trail->radius == 20);
+    assert(moving.parameters[1] == 4.25f && moving.sequence_time == 1);
+    moving.sequence_time = 120;
+    moving.Update();
+    assert(!moving.lifetime && pool.Active().back()->sequence == 4);
+    pool.ClearObjects();
+
+    actor.action = 741;
+    actor.action_data[0] = 2;
+    RemiliaObject& beam = Spawn(actor, 903, 0);
+    beam.duration = 20;
+    beam.Update();
+    assert(beam.action_data[0] == 1 && beam.channels.alpha == 250);
+    assert(beam.position.x == actor.position.x && beam.position.y == actor.position.y + 230);
+    assert(pool.Active().size() == 2 && pool.Active().back()->sequence == 1);
+    pool.ClearObjects();
+}
+
+void TestAttachments(Remilia& actor, Manager& pool) {
+    actor.position.x = 320;
+    actor.position.y = 85;
+    actor.direction = 1;
+    actor.action = 505;
+    actor.sequence = 0;
+    RemiliaObject& aura = Spawn(actor, 811, 0);
+    aura.Update();
+    assert(aura.position.x == 320 && aura.position.y == 85 && aura.direction == 1);
+    assert(aura.sequence == 1 && !aura.lifetime);
+
+    actor.action = 506;
+    actor.sequence = 1;
+    RemiliaObject& second = Spawn(actor, 811, 1);
+    second.Update();
+    assert(second.sequence == 1 && second.frame_time == 1 && second.lifetime);
+    second.Update();
+    assert(second.sequence == 2 && !second.lifetime);
+    pool.ClearObjects();
+
+    actor.action = 154;
+    actor.unknown_7f5[0] = 1;
+    RemiliaObject& guard = Spawn(actor, 998, 0);
+    guard.Update();
+    assert(guard.position.x == 375 && guard.position.y == 140 && actor.unknown_7f5[0]);
+    guard.SetSequence(10);
+    guard.frame_time = guard.duration - 1;
+    guard.Update();
+    assert(!guard.lifetime && !actor.unknown_7f5[0]);
+    pool.ClearObjects();
+}
+
+void TestDelayedShot(Remilia& actor, Manager& pool) {
+    actor.action = 520;
+    actor.sounds[1] = 62;
+    RemiliaObject& shot = Spawn(actor, 815, 0);
+    shot.parameters[3] = 1;
+    shot.duration = 8;
+    shot.Update();
+    assert(shot.position.x == 96.5f && shot.position.y == 60 && shot.speed.x == 14);
+    assert(shot.action_values[4] == 9.5f && shot.scale.x == 0 && shot.scale.y == 0);
+    shot.Update();
+    assert(!shot.lifetime && played_sound == 62 && pool.Active().size() == 4);
+    std::list<CharacterObject*>::const_iterator it = pool.Active().begin();
+    for (int i = 1; i <= 3; ++i) {
+        CharacterObject* part = *++it;
+        assert(part->sequence == i && part->parameters[1] == 15);
+        assert(part->position.x == 96.5f && part->position.y == 60);
+    }
+    pool.ClearObjects();
+}
+
+void TestDissolve(Remilia& actor, Manager& pool) {
+    actor.action = 711;
+    actor.sequence = 2;
+    actor.position.x = 200;
+    actor.position.y = 300;
+    RemiliaObject& chain = Spawn(actor, 900, 0);
+    chain.duration = 20;
+    chain.Update();
+    assert(chain.position.x == 200 && chain.position.y == 500);
+    actor.sequence = 3;
+    chain.channels.alpha = 30;
+    chain.Update();
+    assert(chain.channels.alpha == 0 && chain.lifetime && chain.sequence_time == 2);
+    chain.Update();
+    assert(!chain.lifetime && chain.sequence_time == 2);
+    pool.ClearObjects();
+
+    for (short id = 855; id <= 856; ++id) {
+        for (int mode = 0; mode <= 1; ++mode) {
+            RemiliaObject& flash = Spawn(actor, id, mode);
+            flash.duration = 12;
+            flash.channels.alpha = 10;
+            flash.Update();
+            assert(flash.channels.alpha == 0 && flash.lifetime && flash.sequence_time == 1);
+            flash.Update();
+            assert(!flash.lifetime && flash.sequence_time == 1);
+        }
+    }
+    pool.ClearObjects();
+}
+
 void Run() {
     ObjectFixture<Remilia, RemiliaObject> test(kRemilia, 11);
     TestChildren(test.actor, test.pool);
     TestVariants(test.actor, test.pool);
     TestRotation(test.actor, test.pool);
+    TestMovement(test.actor, test.pool);
+    TestAttachments(test.actor, test.pool);
+    TestDelayedShot(test.actor, test.pool);
+    TestDissolve(test.actor, test.pool);
 }
 
 } // namespace RemiliaObjects
