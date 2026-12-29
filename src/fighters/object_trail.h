@@ -22,6 +22,8 @@ public:
     // Call once before advancing. The owner and its texture outlive the strip.
     void Initialize(AnimationObject* object, FrameData* frame, float half_width, int length,
                     int subdivisions, BlendMode mode);
+    // Tint the entire allocated strip, including pairs that have not been sampled yet.
+    void SetColor(unsigned long color);
     void Advance();
     void Draw();
 

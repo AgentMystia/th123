@@ -64,6 +64,8 @@ public:
     void SetTrail(short id, short frame, float half_width, int length, int subdivisions,
                   BlendMode mode);
     void ClearTrail();
+    // Apply white with the given opacity to the active strip, if any.
+    void SetTrailAlpha(unsigned char alpha);
     void UpdateParticles();
     void InitializeParticles();
     // Steer parameters[0] toward the opponent, adjusting by at most step degrees.

@@ -31,3 +31,9 @@ void CharacterObjectExBase::ClearTrail() {
         trail = 0;
     }
 }
+
+void CharacterObjectExBase::SetTrailAlpha(unsigned char alpha) {
+    if (trail) {
+        trail->SetColor((static_cast<unsigned long>(alpha) << 24) | 0x00ffffff);
+    }
+}

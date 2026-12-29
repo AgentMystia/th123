@@ -185,3 +185,10 @@ void ObjectTrail::Advance() {
         }
     }
 }
+
+void ObjectTrail::SetColor(unsigned long color) {
+    const int count = steps * max_samples * 2 + 2;
+    for (int i = 0; i < count; ++i) {
+        vertices[i].color = color;
+    }
+}

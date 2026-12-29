@@ -54,6 +54,7 @@ address,size,kind,symbol
 0042be20,118,library,?_Xlen@?$vector@PAVYukariObject@@V?$allocator@PAVYukariObject@@@std@@@std@@KAXXZ
 0042be20,118,library,?_Xlen@?$vector@PAVYuyukoObject@@V?$allocator@PAVYuyukoObject@@@std@@@std@@KAXXZ
 0042f680,,reference,?CompleteStoryCard@GameProgress@@QAEXHHHH@Z
+004339c0,52,function,?SetColor@ObjectTrail@@QAEXK@Z
 00433a00,70,library,?front@?$deque@UD3DXVECTOR2@@V?$allocator@UD3DXVECTOR2@@@std@@@std@@QAEAAUD3DXVECTOR2@@XZ
 00433a50,104,library,?_Tidy@?$deque@UD3DXVECTOR2@@V?$allocator@UD3DXVECTOR2@@@std@@@std@@IAEXXZ
 00433a50,104,library,?_Tidy@?$deque@UPose@Youmu@@V?$allocator@UPose@Youmu@@@std@@@std@@IAEXXZ
@@ -353,6 +354,7 @@ address,size,kind,symbol
 004ae5d0,30,compiler,??_G?$CharacterObjectManager@VReimu@@VReimuObject@@@@UAEPAXI@Z
 004ae5f0,126,function,??0Reimu@@QAE@PAUPlayerInfo@@@Z
 004ae670,10184,function,?HandleInput@Reimu@@UAEXXZ
+004b0ef0,35,function,?SetTrailAlpha@CharacterObjectExBase@@QAEXE@Z
 004b0f20,43,function,?ClearTrail@CharacterObjectExBase@@QAEXXZ
 004b0f50,274,function,?SetTrail@CharacterObjectExBase@@QAEXFMHHW4BlendMode@@@Z
 004bad30,8136,function,?InitializeAction@ReimuObject@@UAEXXZ

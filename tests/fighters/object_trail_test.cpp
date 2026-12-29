@@ -78,6 +78,8 @@ int main() {
     owner.patterns = &patterns;
 
     assert(!owner.trail);
+    owner.SetTrailAlpha(0x7f);
+    assert(!owner.trail);
     owner.SetTrail(990, 2, 4, 1, kBlendAlpha);
     assert(owner.trail->owner == &owner && owner.trail->texture == g_CardBannerTexture);
     assert(owner.trail->uv_width == 1 && owner.trail->uv_height == 1);
@@ -96,6 +98,17 @@ int main() {
     assert(trail.sampling && trail.decay == 0);
     trail.Draw();
     assert(!draws);
+
+    // At this point only two of the fourteen vertices have a position.
+    // The tint also applies to the six pairs that will grow in later.
+    trail.SetColor(0x92345678);
+    for (int i = 0; i < 14; ++i) {
+        assert(trail.vertices[i].color == 0x92345678);
+    }
+    owner.SetTrailAlpha(0);
+    assert(trail.vertices[0].color == 0x00ffffff);
+    owner.SetTrailAlpha(0xff);
+    assert(trail.vertices[13].color == 0xffffffff);
 
     owner.position.x = 4;
     trail.Advance();
@@ -135,8 +148,12 @@ int main() {
     assert(trail.path.size() == 4 && trail.points.size() == 14);
     CheckPair(trail, 0, 16, 4);
     CheckPair(trail, 6, 4, 0);
+    owner.SetTrailAlpha(0x80);
     trail.Draw();
     assert(draws == 2 && triangles == 12);
+    for (int i = 0; i < 14; ++i) {
+        assert(submitted[i].color == 0x80ffffff);
+    }
 
     trail.sampling = false;
     trail.decay = 1;
@@ -154,5 +171,8 @@ int main() {
     trail.decay = 0;
     trail.Advance();
     assert(trail.path.size() == 1 && trail.points.size() == 2);
+    owner.ClearTrail();
+    owner.SetTrailAlpha(1);
+    assert(!owner.trail);
     return 0;
 }
