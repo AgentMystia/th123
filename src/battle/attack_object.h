@@ -190,6 +190,11 @@ public:
     void DrawCollision();
     void LoadFrame();
     void PlayCharacterSound(unsigned int id);
+    void ApplyDamage(int base_damage, int rate, short hits, bool scale);
+
+    // Local corners may arrive in either order. The pivot is independent of them.
+    void SetExtraBox(int x1, int y1, int x2, int y2,
+                     short angle, short pivot_x, short pivot_y);
 
     // Join the source's collision group once, before the first contact.
     // The source must be alive and this object must not have a parent yet.

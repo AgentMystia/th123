@@ -574,7 +574,7 @@ __forceinline void Decide(CharacterEx& actor, bool wind_skills) {
     if (!actor.counters[kMovement]) {
         SelectAttack(actor, dx, dy, wind_skills);
     }
-    ApplyMovement(actor, dx, dy);
+    ApplyMovement<kStandard>(actor, dx, dy);
 }
 
 } // namespace cpu

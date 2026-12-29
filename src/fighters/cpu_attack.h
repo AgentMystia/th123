@@ -125,7 +125,8 @@ __forceinline bool TryAirSpell(CharacterEx& actor, float dx, float dy) {
 
 // These rolls are independent. A later C input can replace the direction
 // selected for B without clearing the earlier button press.
-__forceinline void AirShots(CharacterEx& actor, float dx, float dy, bool target_airborne) {
+__forceinline void AirShots(CharacterEx& actor, float dx, float dy, bool target_airborne,
+                            bool forward_shot = true) {
     if (dx > 120 + 180 * (dy < 200) && RandomRange(1000) < 50) {
         actor.input.buttons[1] = 2;
         actor.input.vertical = -static_cast<short>(Atan2(
@@ -138,7 +139,8 @@ __forceinline void AirShots(CharacterEx& actor, float dx, float dy, bool target_
         actor.input.vertical = 0;
         actor.input.horizontal = 0;
     }
-    if (target_airborne && dx > 150 && dx < 500 && dy < 100 && RandomRange(1000) < 20) {
+    if (forward_shot && target_airborne && dx > 150 && dx < 500 && dy < 100 &&
+        RandomRange(1000) < 20) {
         actor.input.buttons[2] = 2;
         actor.input.vertical = 0;
         actor.input.horizontal = actor.direction;

@@ -352,6 +352,7 @@ address,size,kind,symbol
 0043f2f0,105,library,?find@?$_Tree@V?$_Tmap_traits@HPAVPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVPatternData@@@std@@@3@$0A@@std@@@std@@QAE?AViterator@12@ABH@Z
 0043f3f0,,reference,?CharacterName@@YAPBDH@Z
 0043f5c0,72,function,?WeatherEffectId@@YAHH@Z
+0043ff10,,reference,?PlayStageTrack@@YAXPBD@Z
 0044a710,47,library,??$_Unchecked_move_backward@PAPAUBoxEdges@@PAPAU1@@stdext@@YAPAPAUBoxEdges@@PAPAU1@00@Z
 0044a710,47,library,??$_Unchecked_move_backward@PAPAVCSelectObject@@PAPAV1@@stdext@@YAPAPAVCSelectObject@@PAPAV1@00@Z
 0044a710,47,library,??$_Unchecked_move_backward@PAPAVEffectObject@@PAPAV1@@stdext@@YAPAPAVEffectObject@@PAPAV1@00@Z
@@ -433,6 +434,7 @@ address,size,kind,symbol
 00464930,26,function,?SetAction@AttackObject@@UAEXF@Z
 00464950,33,function,?SetAction@AttackObject@@UAEXFF@Z
 00464980,37,function,?PlayCharacterSound@AttackObject@@QAEXI@Z
+004649b0,42,function,?ApplyDamage@AttackObject@@QAEXHHF_N@Z
 004649e0,31,library,?size@?$vector@VCharacterFrameData@@V?$allocator@VCharacterFrameData@@@std@@@std@@QBEIXZ
 00464a00,27,library,?_Min@?$_Tree@V?$_Tmap_traits@HPAVCharacterPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVCharacterPatternData@@@std@@@3@$0A@@std@@@std@@KAPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HPAVCharacterPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVCharacterPatternData@@@std@@@3@$0A@@std@@@2@PAU342@@Z
 00464a00,27,library,?_Min@?$_Tree@V?$_Tmap_traits@HPAVPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVPatternData@@@std@@@3@$0A@@std@@@std@@KAPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HPAVPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVPatternData@@@std@@@3@$0A@@std@@@2@PAU342@@Z
@@ -621,10 +623,11 @@ address,size,kind,symbol
 00479270,101,library,?push_back@?$deque@UComboLabel@@V?$allocator@UComboLabel@@@std@@@std@@QAEXABUComboLabel@@@Z
 004792e0,572,function,?Update@ComboDisplay@@QAEXXZ
 0047a9e0,98,function,?SpendSpirit@Character@@QAEXHH@Z
+0047b1d0,,reference,?ApplyDamage@CBattleManagerBase@@QAEXPAVAttackObject@@PAVCharacter@@HHF_N@Z
 0047d030,,reference,?_Incsize@?$list@HV?$allocator@H@std@@@std@@IAEXI@Z
+0047d030,,reference,?_Incsize@?$list@PAVAttackObject@@V?$allocator@PAVAttackObject@@@std@@@std@@IAEXI@Z
 0047d030,160,library,?_Incsize@?$list@PAVEffectObjectBase@@V?$allocator@PAVEffectObjectBase@@@std@@@std@@IAEXI@Z
 0047d030,160,library,?_Incsize@?$list@PAVSystemEffectObjectBase@@V?$allocator@PAVSystemEffectObjectBase@@@std@@@std@@IAEXI@Z
-0047d030,,reference,?_Incsize@?$list@PAVAttackObject@@V?$allocator@PAVAttackObject@@@std@@@std@@IAEXI@Z
 0047d6f0,168,function,?Update@CInfoManager@@UAEXXZ
 0047d7a0,1221,function,?Render@CInfoManager@@UAEXXZ
 0047dc70,15,compiler,??1CardBanner@@QAE@XZ
@@ -712,6 +715,7 @@ address,size,kind,symbol
 00486fe0,26,function,?OverrideCameraY@CharacterEx@@QAEX_NM@Z
 00487000,26,function,?OverrideCameraScale@CharacterEx@@QAEX_NM@Z
 00487020,497,function,?DecodeCommands@CharacterEx@@UAEXXZ
+00487220,1311,function,?HandleEvent@CharacterEx@@UAE_NH@Z
 00487740,126,function,?SetHorizontalSpeed@CharacterEx@@QAEXM@Z
 004877c0,165,function,?TrackOpponent@CharacterEx@@QAEXMM@Z
 00487870,29,function,?GainCardGauge@CharacterEx@@QAEXH@Z
@@ -739,6 +743,7 @@ address,size,kind,symbol
 0048a700,2290,function,?TrySystemCard@CharacterEx@@QAE_NH@Z
 0048b000,528,function,?ResetRound@CharacterEx@@UAEXXZ
 0048b210,5176,function,?InitializeCommonAction@CharacterEx@@QAEXXZ
+004b0e40,163,function,?SetExtraBox@AttackObject@@QAEXHHHHFFF@Z
 0050ced0,71,function,?AttachCollision@AttackObject@@QAEXPAV1@@Z
 0057a500,94,library,?erase@?$list@PAVAttackObject@@V?$allocator@PAVAttackObject@@@std@@@std@@QAE?AV?$_Iterator@$00@12@V312@@Z
 0059bdb0,77,function,??$ForEach@D@?$TObjectManagerBase@VCSelectObject@@VEffectObjectBase@@@@QAEXP8EffectObjectBase@@AEXD@ZD@Z
@@ -775,9 +780,9 @@ address,size,kind,symbol
 006dce30,248,function,?Update@SystemEffectObject@@UAEXXZ
 006dcf30,35,function,?Initialize@SystemEffectObject@@UAEXXZ
 006fb680,,reference,?_Buynode@?$list@HV?$allocator@H@std@@@std@@IAEPAU_Node@?$_List_nod@HV?$allocator@H@std@@@2@PAU342@0ABH@Z
+006fb680,,reference,?_Buynode@?$list@PAVAttackObject@@V?$allocator@PAVAttackObject@@@std@@@std@@IAEPAU_Node@?$_List_nod@PAVAttackObject@@V?$allocator@PAVAttackObject@@@std@@@2@PAU342@0ABQAVAttackObject@@@Z
 006fb680,51,library,?_Buynode@?$list@PAVEffectObjectBase@@V?$allocator@PAVEffectObjectBase@@@std@@@std@@IAEPAU_Node@?$_List_nod@PAVEffectObjectBase@@V?$allocator@PAVEffectObjectBase@@@std@@@2@PAU342@0ABQAVEffectObjectBase@@@Z
 006fb680,51,library,?_Buynode@?$list@PAVSystemEffectObjectBase@@V?$allocator@PAVSystemEffectObjectBase@@@std@@@std@@IAEPAU_Node@?$_List_nod@PAVSystemEffectObjectBase@@V?$allocator@PAVSystemEffectObjectBase@@@std@@@2@PAU342@0ABQAVSystemEffectObjectBase@@@Z
-006fb680,,reference,?_Buynode@?$list@PAVAttackObject@@V?$allocator@PAVAttackObject@@@std@@@std@@IAEPAU_Node@?$_List_nod@PAVAttackObject@@V?$allocator@PAVAttackObject@@@std@@@2@PAU342@0ABQAVAttackObject@@@Z
 0071a5d0,15,library,_fabsf
 0072db10,72,library,?_Tidy@?$list@PAVAttackObject@@V?$allocator@PAVAttackObject@@@std@@@std@@IAEXXZ
 0072db10,72,library,?_Tidy@?$list@PAVEffectObjectBase@@V?$allocator@PAVEffectObjectBase@@@std@@@std@@IAEXXZ
@@ -946,6 +951,7 @@ address,size,kind,symbol
 00858208,8,literal,__real@3f60624de0000000
 00858210,8,literal,__real@4014000000000000
 00858408,16,literal,??_C@_0BA@HGFGCCOD@configex123?4ini?$AA@
+008585c0,18,literal,??_C@_0BC@JLKFHCCB@data?1bgm?1st05?4ogg?$AA@
 00858704,5,literal,??_C@_04NKJDMFKO@?$DMbr?$DO?$AA@
 00858764,14,literal,??_C@_0O@LAEHDGPN@?$ICl?$ICr?5?$IDS?$IDV?$IDb?$IDN?$AA@
 00858810,8,literal,__real@4083600000000000
@@ -1077,6 +1083,7 @@ address,size,kind,symbol
 0085b8e0,4,literal,??_C@_03IPJPGHMH@N09?$AA@
 0085b8e4,5,literal,??_C@_04CJBEKJIM@NLNL?$AA@
 0085b8ec,5,literal,??_C@_04ENJDLGPP@NRNR?$AA@
+0085b8f4,4,literal,__real@44a00000
 0085b8f8,8,literal,__real@406e000000000000
 0085b900,8,literal,__real@405e000000000000
 0085b908,4,literal,__real@c1200000

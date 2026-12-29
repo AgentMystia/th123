@@ -72,17 +72,10 @@ static int cpu_calls;
     void Fighter::StoryInput() { assert(false); }
 
 void Aya::StoryInput() { assert(false); }
-PASSIVE_INPUT(Chirno)
+void Chirno::StoryInput() { assert(false); }
 void Yukari::StoryInput() { assert(false); }
 #undef PASSIVE_INPUT
 
-void Utsuho::CpuInput() { ++cpu_calls; }
-void Sanae::CpuInput() { ++cpu_calls; }
-void Marisa::CpuInput() { ++cpu_calls; }
-void Suwako::CpuInput() { ++cpu_calls; }
-void Alice::CpuInput() { ++cpu_calls; }
-void Meirin::CpuInput() { ++cpu_calls; }
-void Reimu::CpuInput() { ++cpu_calls; }
 
 void Utsuho::Draw() { assert(false); }
 void AttackObject::DrawCollision() { assert(false); }
@@ -736,6 +729,9 @@ int main() {
     TestCpuCommands();
     TestCpuAttack();
     TestCpuWindSkills();
+    TestCpuAlice();
+    TestCpuReimu();
+    TestCpuMarisa();
     TestStoryJump();
     TestSakuyaStoryInput();
     TestKomachiStoryInput();

@@ -227,6 +227,7 @@ address,size,kind,symbol
 0046b370,,reference,?SetSpellBackground@Character@@QAEXDF@Z
 0046b600,,reference,??1AttackObject@@UAE@XZ
 0046b7f0,,reference,??0AttackObject@@QAE@XZ
+0046b920,118,library,?_Xran@?$deque@UPose@Youmu@@V?$allocator@UPose@Youmu@@@std@@@std@@KAXXZ
 0046c330,,reference,??0Character@@QAE@PAUPlayerInfo@@@Z
 0046c570,,reference,??1Character@@UAE@XZ
 0046cac0,,reference,?ResetInputBuffer@Character@@QAEXXZ
@@ -301,6 +302,7 @@ address,size,kind,symbol
 0048cfc0,64,function,?IsLanding@CharacterObjectExBase@@QAE_NXZ
 0048d000,2834,function,?InitializeCommonAction@CharacterObjectExBase@@QAEXXZ
 0048db20,10608,function,?UpdateCommonAction@CharacterObjectExBase@@QAEXXZ
+004a7e20,16573,function,?CpuInput@Reimu@@UAEXXZ
 004abee0,1748,function,?StoryInput@Reimu@@UAEXXZ
 004ac600,103,function,?ResetRound@Reimu@@UAEXXZ
 004ac670,5154,function,?InitializeAction@Reimu@@UAEXXZ
@@ -406,6 +408,7 @@ address,size,kind,symbol
 00501ab0,289,function,?SetTrail@CharacterObjectExBase@@QAEXFFMHHW4BlendMode@@@Z
 0050ced0,,reference,?AttachCollision@AttackObject@@QAEXPAV1@@Z
 0050fca0,1037,function,?HandleCustomEvent@Sakuya@@UAE_NH@Z
+0051e730,17009,function,?CpuInput@Alice@@UAEXXZ
 005229b0,3032,function,?StoryInput@Alice@@UAEXXZ
 00523590,78,function,?ResetRound@Alice@@UAEXXZ
 005235e0,2392,function,?InitializeAction@Alice@@UAEXXZ
@@ -429,6 +432,7 @@ address,size,kind,symbol
 00524830,30,compiler,??_G?$CharacterObjectManager@VAlice@@VAliceObject@@@@UAEPAXI@Z
 00524850,138,function,??0Alice@@QAE@PAUPlayerInfo@@@Z
 005248e0,9984,function,?HandleInput@Alice@@UAEXXZ
+0053ce80,16000,function,?InitializeAction@AliceObject@@UAEXXZ
 00540d00,1413,function,?HandleCustomEvent@Alice@@UAE_NH@Z
 00554110,2908,function,?StoryInput@Patchouli@@UAEXXZ
 00554c70,110,function,?ResetRound@Patchouli@@UAEXXZ
@@ -503,6 +507,8 @@ address,size,kind,symbol
 0057ae70,159,function,??0Youmu@@QAE@PAUPlayerInfo@@@Z
 0057af10,49,compiler,??_GYoumu@@UAEPAXI@Z
 0057af50,8264,function,?HandleInput@Youmu@@UAEXXZ
+0057cfa0,94,library,?at@?$deque@UPose@Youmu@@V?$allocator@UPose@Youmu@@@std@@@std@@QAEAAUPose@Youmu@@I@Z
+0057d000,175,function,?ApplyPose@YoumuObject@@QAEXI@Z
 005857d0,7472,function,?InitializeAction@YoumuObject@@UAEXXZ
 00587500,1169,function,?HandleCustomEvent@Youmu@@UAE_NH@Z
 0059a520,1368,function,?StoryInput@Remilia@@UAEXXZ
@@ -750,6 +756,7 @@ address,size,kind,symbol
 00609d20,30,compiler,??_G?$CharacterObjectManager@VSuika@@VSuikaObject@@@@UAEPAXI@Z
 00609d40,126,function,??0Suika@@QAE@PAUPlayerInfo@@@Z
 00609dc0,9268,function,?HandleInput@Suika@@UAEXXZ
+0061a480,11120,function,?InitializeAction@SuikaObject@@UAEXXZ
 0061cff0,1405,function,?HandleCustomEvent@Suika@@UAE_NH@Z
 00631680,27,function,?RestoreOpacity@Udonge@@QAEXXZ
 006316a0,1816,function,?StoryInput@Udonge@@UAEXXZ
@@ -1054,6 +1061,12 @@ address,size,kind,symbol
 006c13b0,9620,function,?HandleInput@Tenshi@@UAEXXZ
 006d1d80,10898,function,?InitializeAction@TenshiObject@@UAEXXZ
 006d4820,1655,function,?HandleCustomEvent@Tenshi@@UAE_NH@Z
+006f5a10,16907,function,?CpuInput@Chirno@@UAEXXZ
+006f5a10,16907,function,?CpuInput@Marisa@@UAEXXZ
+006f5a10,16907,function,?CpuInput@Meirin@@UAEXXZ
+006f5a10,16907,function,?CpuInput@Sanae@@UAEXXZ
+006f5a10,16907,function,?CpuInput@Suwako@@UAEXXZ
+006f5a10,16907,function,?CpuInput@Utsuho@@UAEXXZ
 006fa240,27,function,?ResetRound@Chirno@@UAEXXZ
 006fa240,27,function,?ResetRound@Meirin@@UAEXXZ
 006fa260,3188,function,?InitializeAction@Chirno@@UAEXXZ
@@ -1194,6 +1207,7 @@ address,size,kind,symbol
 00764ef0,2996,function,?HandleCustomEvent@Sanae@@UAE_NH@Z
 00782090,2232,function,?StoryInput@Suwako@@UAEXXZ
 00782950,149,function,?ResetRound@Suwako@@UAEXXZ
+007829f0,3601,function,?InitializeAction@Suwako@@UAEXXZ
 00783810,244,function,??1?$CharacterObjectEx@VSuwako@@VSuwakoObject@@@@UAE@XZ
 00783910,,reference,??1?$CHandleManagerEx@VSuwakoObject@@@@UAE@XZ
 00783a20,30,compiler,??_G?$CHandleManagerEx@VSuwakoObject@@@@UAEPAXI@Z
@@ -1372,6 +1386,7 @@ address,size,kind,symbol
 007ec4a0,30,compiler,??_G?$CharacterObjectManager@VNamazu@@VNamazuObject@@@@UAEPAXI@Z
 007ec4c0,126,function,??0Namazu@@QAE@PAUPlayerInfo@@@Z
 007ec540,7956,function,?HandleInput@Namazu@@UAEXXZ
+007f78c0,12888,function,?InitializeAction@NamazuObject@@UAEXXZ
 007fab20,1269,function,?HandleCustomEvent@Namazu@@UAE_NH@Z
 007fb150,,reference,?DrawTint@CEffectSprite@@QAEXMMMM@Z
 007fb290,,reference,?DrawRegion@CEffectSprite@@QAEXMMMM@Z
@@ -1455,6 +1470,7 @@ address,size,kind,symbol
 00851cc8,,reference,__ehhandler$?_Xran@?$vector@PAVYoumuObject@@V?$allocator@PAVYoumuObject@@@std@@@std@@KAXXZ
 00851cc8,,reference,__ehhandler$?_Xran@?$vector@PAVYukariObject@@V?$allocator@PAVYukariObject@@@std@@@std@@KAXXZ
 00851cc8,,reference,__ehhandler$?_Xran@?$vector@PAVYuyukoObject@@V?$allocator@PAVYuyukoObject@@@std@@@std@@KAXXZ
+00851cc8,,reference,__ehhandler$?_Xran@?$deque@UPose@Youmu@@V?$allocator@UPose@Youmu@@@std@@@std@@KAXXZ
 008520b8,,reference,__ehhandler$??1CharacterObject@@UAE@XZ
 008520eb,,reference,__ehhandler$??0?$TObjectManagerBase@VReimuObject@@VCharacterObject@@@@QAE@XZ
 00852126,,reference,__ehhandler$??1?$TObjectManagerBase@VReimuObject@@VCharacterObject@@@@UAE@XZ
@@ -1694,6 +1710,7 @@ address,size,kind,symbol
 00858200,8,literal,__real@4094000000000000
 00858210,8,literal,__real@4014000000000000
 00858408,16,literal,??_C@_0BA@HGFGCCOD@configex123?4ini?$AA@
+00858774,28,literal,??_C@_0BM@IIOPPBAA@invalid?5deque?5?$DMT?$DO?5subscript?$AA@
 00858820,8,literal,__real@3fe8000000000000
 0085882c,4,literal,__real@40e00000
 00858830,4,literal,__real@41400000
@@ -1714,9 +1731,11 @@ address,size,kind,symbol
 00858ee0,4,literal,__real@43800000
 00858ef0,8,literal,__real@404e000000000000
 00858f00,8,literal,__real@4079000000000000
+00858ffc,4,literal,__real@41c00000
 00859184,4,literal,__real@43480000
 008591f8,8,literal,__real@4072c00000000000
 00859200,8,literal,__real@4070a00000000000
+00859210,8,literal,__real@4045000000000000
 008596b4,4,literal,__real@42900000
 008596b8,4,literal,__real@42200000
 00859768,8,literal,__real@4050000000000000
@@ -1731,6 +1750,7 @@ address,size,kind,symbol
 0085a2e8,6,literal,??_C@_05GADAOHMC@limit?$AA@
 0085aae8,4,literal,__real@3e99999a
 0085aaf8,8,literal,__real@3f747ae140000000
+0085abe4,4,literal,__real@40200000
 0085abe8,8,literal,__real@4004000000000000
 0085ac54,4,literal,__real@c1000000
 0085ace0,8,literal,__real@408ae00000000000
@@ -1747,6 +1767,8 @@ address,size,kind,symbol
 0085b3b0,4,literal,__real@41700000
 0085b580,8,literal,__real@407f400000000000
 0085b818,8,literal,__real@3fecccccc0000000
+0085b824,4,literal,__real@41380000
+0085b828,8,literal,__real@4089000000000000
 0085b830,4,literal,__real@41c80000
 0085b834,4,literal,__real@44c58000
 0085b848,8,literal,__real@3fe3333340000000
@@ -1830,9 +1852,12 @@ address,size,kind,symbol
 0085bca0,4,literal,__real@43020000
 0085bca4,4,literal,__real@40c00000
 0085bcc8,4,literal,__real@44820000
+0085bcd0,8,literal,__real@406a400000000000
 0085bcd8,4,literal,__real@44020000
 0085bcdc,4,literal,__real@438c0000
+0085bce0,8,literal,__real@408ea00000000000
 0085bce8,4,literal,__real@43960000
+0085bcf0,8,literal,__real@408b800000000000
 0085bcf8,8,literal,__real@406b800000000000
 0085bd00,4,literal,__real@442f0000
 0085bd28,,reference,??_7ICharacterObjectManager@@6B@
@@ -1853,6 +1878,7 @@ address,size,kind,symbol
 0085c004,4,literal,__real@3c23d70a
 0085c010,4,literal,__real@3f866666
 0085c020,8,literal,__real@c034000000000000
+0085c044,4,literal,__real@bdcccccd
 0085c068,8,literal,__real@4042000000000000
 0085c0b8,4,literal,__real@437f0000
 0085c0dc,4,literal,__real@44984000
@@ -1877,6 +1903,7 @@ address,size,kind,symbol
 0085c4d8,8,literal,__real@4029000000000000
 0085c500,4,literal,__real@428c0000
 0085c528,8,literal,__real@4075e00000000000
+0085c550,4,literal,__real@c3af0000
 0085c580,4,literal,__real@c0b00000
 0085c590,4,literal,__real@40b00000
 0085c5b8,4,literal,__real@41580000
@@ -1891,9 +1918,15 @@ address,size,kind,symbol
 0085c6cc,,reference,??_7?$CharacterObjectManager@VSakuya@@VSakuyaObject@@@@6B?$TObjectManagerBase@VSakuyaObject@@VCharacterObject@@@@@
 0085c6d4,,reference,??_7?$CharacterObjectManager@VSakuya@@VSakuyaObject@@@@6BICharacterObjectManager@@@
 0085c704,,reference,??_7Sakuya@@6B@
+0085c7b8,4,literal,__real@44340000
+0085c850,4,literal,__real@44110000
 0085c860,8,literal,__real@c04e000000000000
+0085c880,4,literal,__real@42080000
 0085c894,4,literal,__real@41880000
 0085c8a0,8,literal,__real@c024000000000000
+0085c8d4,4,literal,__real@43be0000
+0085c8d8,4,literal,__real@44070000
+0085c8dc,4,literal,__real@44228000
 0085c8e0,8,literal,__real@c018000000000000
 0085c90c,,reference,??_7?$CharacterObjectEx@VAlice@@VAliceObject@@@@6B@
 0085c95c,,reference,??_7?$CHandleManagerEx@VAliceObject@@@@6B@
@@ -1903,10 +1936,14 @@ address,size,kind,symbol
 0085c9c4,,reference,??_7?$CharacterObjectManager@VAlice@@VAliceObject@@@@6BICharacterObjectManager@@@
 0085c9f4,,reference,??_7Alice@@6B@
 0085ca78,4,literal,__real@430c0000
+0085caa0,8,literal,__real@3f70000000000000
 0085cab0,8,literal,__real@4031800000000000
 0085cac8,4,literal,__real@42040000
 0085cae8,8,literal,__real@4065400000000000
 0085cb14,4,literal,__real@3e19999a
+0085cb18,4,literal,__real@42100000
+0085cb20,8,literal,__real@4036000000000000
+0085cb28,4,literal,__real@42fa0000
 0085cb98,8,literal,__real@c044000000000000
 0085cba0,8,literal,__real@4077c00000000000
 0085cba8,4,literal,__real@c2be0000
@@ -1968,6 +2005,7 @@ address,size,kind,symbol
 0085da4c,,reference,??_7?$CharacterObjectManager@VSuika@@VSuikaObject@@@@6B?$TObjectManagerBase@VSuikaObject@@VCharacterObject@@@@@
 0085da54,,reference,??_7?$CharacterObjectManager@VSuika@@VSuikaObject@@@@6BICharacterObjectManager@@@
 0085da84,,reference,??_7Suika@@6B@
+0085db88,4,literal,__real@be19999a
 0085dc74,,reference,??_7?$CharacterObjectEx@VUdonge@@VUdongeObject@@@@6B@
 0085dcc4,,reference,??_7?$CHandleManagerEx@VUdongeObject@@@@6B@
 0085dccc,,reference,??_7UdongeObject@@6B@

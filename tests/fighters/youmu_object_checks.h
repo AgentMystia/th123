@@ -1,5 +1,7 @@
 #pragma once
 
+#include <stdexcept>
+
 namespace YoumuObjects {
 
 typedef CharacterObjectManager<Youmu, YoumuObject> Manager;
@@ -73,11 +75,69 @@ void TestEffects(Youmu& actor, Manager& pool) {
     pool.ClearObjects();
 }
 
+void TestPose(Youmu& actor, Manager& pool) {
+    YoumuObject& companion = Spawn(actor, 800, 0);
+    CharacterFrameData& frame = g_CommonCharacterPatterns[812]->frames[0];
+    frame.width = 112;
+    frame.height = 48;
+    frame.texture = 0;
+    frame.type = FrameData::kActualSize;
+
+    Youmu::Pose sample = {};
+    sample.frame = &frame;
+    sample.position.x = 103;
+    sample.position.y = -4;
+    sample.center.x = -11;
+    sample.center.y = 14;
+    sample.scale.x = 0.5f;
+    sample.scale.y = 1.5f;
+    sample.rotation.x = 10;
+    sample.rotation.y = 20;
+    sample.rotation.z = -30;
+    sample.direction = 1;
+    sample.collision_limit = 3;
+    actor.poses.push_front(sample);
+    sample.position.x = 130;
+    sample.direction = -1;
+    sample.collision_limit = 0;
+    for (int i = 0; i < 10; ++i)
+        actor.poses.push_front(sample);
+
+    const int commits = capture.commits;
+    companion.collision = AttackObject::kBlocked;
+    companion.ApplyPose(10);
+    assert(companion.attack_frame == &frame && companion.frame_data == &frame);
+    assert(capture.commits == commits + 1 && capture.width == 112 && capture.height == 48);
+    assert(companion.position.x == 103 && companion.position.y == -4);
+    assert(companion.center.x == -11 && companion.center.y == 14);
+    assert(companion.scale.x == 0.5f && companion.scale.y == 1.5f);
+    assert(companion.rotation.x == 10 && companion.rotation.y == 20);
+    assert(companion.rotation.z == -30 && companion.direction == 1);
+    assert(companion.collision == AttackObject::kNoContact && companion.collision_limit == 3);
+
+    // Reusing a frame updates the transform without rebuilding its sprite.
+    companion.collision = AttackObject::kHitContact;
+    companion.collision_limit = 2;
+    companion.ApplyPose(0);
+    assert(capture.commits == commits + 1);
+    assert(companion.position.x == 130 && companion.direction == -1);
+    assert(companion.collision == AttackObject::kHitContact && companion.collision_limit == 2);
+    try {
+        companion.ApplyPose(actor.poses.size());
+        assert(false);
+    } catch (const std::out_of_range&) {
+        assert(companion.position.x == 130 && capture.commits == commits + 1);
+    }
+    actor.poses.clear();
+    pool.ClearObjects();
+}
+
 void Run() {
     ObjectFixture<Youmu, YoumuObject> test(kYoumu, 11);
     TestAim(test.actor, test.pool);
     TestSkills(test.actor, test.pool);
     TestEffects(test.actor, test.pool);
+    TestPose(test.actor, test.pool);
 }
 
 } // namespace YoumuObjects

@@ -29,6 +29,7 @@ public:
         char direction;
         char collision_limit;
     };
+    TH123_SIZE(Pose, 0x2c);
     TH123_OFFSET(Pose, collision_limit, 0x29);
     Pose current_pose;
     std::deque<Pose> poses;
@@ -46,6 +47,9 @@ TH123_OFFSET(Youmu, companion_spawned, 0x8d0);
 
 class YoumuObject : public CharacterObjectEx<Youmu, YoumuObject> {
 public:
+    // Read a pose from the original fighter, with the newest sample at index zero.
+    void ApplyPose(unsigned int index);
+
     virtual void Update();
     virtual void InitializeAction();
 };

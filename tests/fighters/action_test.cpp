@@ -18,6 +18,7 @@
 #include "fighters/sakuya.h"
 #include "fighters/sanae.h"
 #include "fighters/suika.h"
+#include "fighters/suwako.h"
 #include "fighters/tenshi.h"
 #include "fighters/udonge.h"
 #include "fighters/utsuho.h"
@@ -53,6 +54,7 @@ ACTION_FIXTURE(Remilia, RemiliaObject)
 ACTION_FIXTURE(Sakuya, SakuyaObject)
 ACTION_FIXTURE(Sanae, SanaeObject)
 ACTION_FIXTURE(Suika, SuikaObject)
+ACTION_FIXTURE(Suwako, SuwakoObject)
 ACTION_FIXTURE(Tenshi, TenshiObject)
 ACTION_FIXTURE(Udonge, UdongeObject)
 ACTION_FIXTURE(Utsuho, UtsuhoObject)
@@ -217,6 +219,7 @@ void Run(void (*test)()) {
 #include "actions/sakuya.h"
 #include "actions/sanae.h"
 #include "actions/suika.h"
+#include "actions/suwako.h"
 #include "actions/tenshi.h"
 #include "actions/udonge.h"
 #include "actions/utsuho.h"
@@ -240,10 +243,10 @@ int main() {
         0, 4, 5, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 70, 76,
         77, 89, 98, 99, 214, 216, 217, 300, 301, 304, 305, 308, 309, 310, 321, 330, 400, 404,
         408, 414, 415, 416, 418, 420, 430, 500, 501, 502, 503, 504, 507, 510, 511, 514, 520,
-        521, 525, 526, 527, 530, 531, 540, 542, 545, 546, 547, 550, 551, 560, 561, 562, 565,
-        566, 567, 570, 571, 600, 602, 603, 604, 608, 609, 610, 615, 700, 720, 721, 730, 731,
-        732, 733, 740, 750, 760, 797, 798, 816, 820, 821, 848, 853, 899, 940, 951, 970, 990,
-        996, 999, 1201, 1202
+        521, 525, 526, 527, 530, 531, 540, 542, 545, 546, 547, 550, 551, 552, 560, 561, 562,
+        565, 566, 567, 570, 571, 600, 602, 603, 604, 608, 609, 610, 615, 651, 657, 700, 720,
+        721, 730, 731, 732, 733, 740, 750, 760, 797, 798, 816, 820, 821, 848, 853, 899, 940,
+        951, 970, 990, 996, 999, 1201, 1202
     };
     for (size_t i = 0; i < sizeof(ids) / sizeof(ids[0]); ++i) {
         g_CommonCharacterPatterns[ids[i]] = &patterns[0];
@@ -263,6 +266,7 @@ int main() {
     Run(TestSakuya);
     Run(TestSanae);
     Run(TestSuika);
+    Run(TestSuwako);
     Run(TestTenshi);
     Run(TestUdonge);
     Run(TestUtsuho);

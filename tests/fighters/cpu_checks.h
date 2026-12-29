@@ -196,3 +196,153 @@ void TestCpuWindSkills() {
     actor.Aya::CpuInput();
     assert(actor.skill_commands == 512);
 }
+
+void TestCpuReimu() {
+    Setup left(kReimu), right(kSakuya);
+    Performer<Reimu> actor(&left);
+    Performer<Sakuya> rival(&right);
+    PrepareCpu(actor, rival);
+    actor.counters[2] = 20;
+    actor.action = 302;
+    actor.collision = AttackObject::kHitContact;
+
+    // A level-zero skill can interrupt the ordinary follow-up near
+    // either wall. The threshold is strict and depends on facing.
+    actor.skill_levels[7] = 0;
+    actor.counters[0] = 66;
+    actor.position.x = 880;
+    actor.Reimu::CpuInput();
+    assert(actor.skill_commands == 2);
+    actor.position.x = 881;
+    actor.Reimu::CpuInput();
+    assert(actor.skill_commands == 512);
+    actor.direction = -1;
+    actor.Reimu::CpuInput();
+    assert(actor.skill_commands == 2);
+    actor.position.x = 299;
+    actor.Reimu::CpuInput();
+    assert(actor.skill_commands == 512);
+    actor.skill_levels[7] = 1;
+    actor.Reimu::CpuInput();
+    assert(actor.skill_commands == 2);
+
+    actor.counters[0] = 82;
+    actor.collision = AttackObject::kBlocked;
+    actor.skill_levels[5] = 0;
+    actor.Reimu::CpuInput();
+    assert(!actor.skill_commands);
+    actor.skill_levels[5] = 1;
+    actor.Reimu::CpuInput();
+    assert(actor.skill_commands == 64);
+
+    actor.counters[0] = 98;
+    actor.cards = 1;
+    actor.hand.resize(1);
+    actor.hand[0].id = 206;
+    actor.Reimu::CpuInput();
+    assert(actor.input.buttons[5] == 2);
+    actor.hand[0].id = 214;
+    actor.collision = AttackObject::kHitContact;
+    actor.position.x = 200;
+    actor.Reimu::CpuInput();
+    assert(!actor.input.buttons[5]);
+    actor.position.x = 199;
+    actor.Reimu::CpuInput();
+    assert(actor.input.buttons[5] == 2);
+}
+
+void TestCpuMarisa() {
+    Setup left(kMarisa), right(kRemilia);
+    Performer<Marisa> actor(&left);
+    Performer<Remilia> rival(&right);
+    PrepareCpu(actor, rival);
+    actor.counters[2] = 15;
+    actor.action = 302;
+    actor.collision = AttackObject::kBlocked;
+    actor.skill_levels[5] = 0;
+    actor.counters[0] = 25;
+    actor.Marisa::CpuInput();
+    assert(actor.skill_commands == 512);
+    rival.position.x = 600;
+    actor.Marisa::CpuInput();
+    assert(actor.skill_commands == 2);
+    actor.counters[0] = 75;
+    actor.Marisa::CpuInput();
+    assert(actor.skill_commands == 32);
+    actor.counters[0] = 76;
+    actor.Marisa::CpuInput();
+    assert(actor.skill_commands == 0x20000000);
+
+    // These extra dash commands hold the same direction but use different
+    // buttons. The A dash would already be out of range here.
+    actor.action = Character::kDashForward;
+    actor.counters[0] = 1;
+    rival.position.x = 719;
+    actor.counters[1] = 101;
+    actor.Marisa::CpuInput();
+    assert(actor.input.buttons[1] == 2 && !actor.input.buttons[2]);
+    actor.counters[1] = 102;
+    actor.Marisa::CpuInput();
+    assert(!actor.input.buttons[1] && actor.input.buttons[2] == 2);
+    rival.position.x = 720;
+    actor.Marisa::CpuInput();
+    assert(!actor.input.buttons[1] && !actor.input.buttons[2]);
+}
+
+void TestCpuAlice() {
+    Setup left(kAlice), right(kSakuya);
+    Performer<Alice> actor(&left);
+    Performer<Sakuya> rival(&right);
+    PrepareCpu(actor, rival);
+    actor.counters[2] = 20;
+    actor.action = 301;
+    actor.collision = AttackObject::kHitContact;
+
+    // Alice's opening roll has twice the range of the normal cancel roll.
+    SeedRandom(123);
+    actor.Alice::CpuInput();
+    assert(actor.counters[0] == 142);
+
+    // In 302, card 200 is only a choice on block. In 305 card 202
+    // instead needs a clean hit.
+    actor.cards = 1;
+    actor.hand.resize(1);
+    actor.counters[0] = 98;
+    actor.hand[0].id = 200;
+    actor.action = 302;
+    actor.Alice::CpuInput();
+    assert(!actor.input.buttons[5]);
+    actor.collision = AttackObject::kBlocked;
+    actor.Alice::CpuInput();
+    assert(actor.input.buttons[5] == 2);
+    actor.hand[0].id = 202;
+    actor.action = 305;
+    actor.Alice::CpuInput();
+    assert(!actor.input.buttons[5]);
+    actor.collision = AttackObject::kHitContact;
+    actor.Alice::CpuInput();
+    assert(actor.input.buttons[5] == 2);
+
+    // A delayed follow-up waits until its selected hit lands.
+    actor.action = 400;
+    actor.counters[0] = 6;
+    actor.counters[3] = 2;
+    actor.counters[4] = 0;
+    actor.Alice::CpuInput();
+    assert(actor.counters[4] == 1 && !actor.input.buttons[2]);
+    actor.Alice::CpuInput();
+    assert(actor.counters[4] == 2 && actor.input.buttons[2] == 2);
+    assert(actor.input.horizontal == 0 && actor.input.vertical == 1);
+
+    // At this spacing under an airborne opponent, roll 71 is a dash
+    // forward with a 20-frame minimum.
+    PrepareCpu(actor, rival);
+    actor.action = 301;
+    actor.counters[4] = 1;
+    rival.position.x = 940;
+    rival.position.y = 100;
+    SeedRandom(123);
+    actor.Alice::CpuInput();
+    assert(actor.counters[3] == 71 && actor.counters[1] == 9);
+    assert(actor.counters[2] == 28);
+}

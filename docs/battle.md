@@ -407,6 +407,37 @@ The [CPU checks](../tests/fighters/cpu_checks.h) exercise attack cancels,
 card selection, interrupted movement and recovery with fixed seeds.
 They also check both of Aya's skills and the next random value after a jump.
 
+[Reimu](../src/fighters/cpu_reimu.cpp) at `004a7e20` has a separate
+cancel table. For action 302, a confirmed hit near a wall can select
+skill 512 before the usual follow-up. The facing-dependent thresholds
+are strict. The rows for cards 204 and 209 share a target in the
+executable, and the failure path for 206 continues through 209.
+Listing each card separately retains the 15-entry jump table.
+
+[Marisa's plan](../src/fighters/cpu_marisa.cpp) at `006f5a10` is shared
+with Chirno, Meirin, Sanae, Suwako and Utsuho. These six use different
+spacing and accept movement IDs 101 and 102 in addition to 100.
+During a forward dash they can use B or C at a distance below 320,
+whereas A needs a distance below 220. The three overlapping distance
+checks that start a running attack all request ID 100. Each includes
+its own random draw. The two dispatchers share the movement routines
+but keep their separate 101- and 103-entry tables.
+
+[Alice](../src/fighters/cpu_alice.cpp) at `0051e730` completes the
+21 CPU input handlers. She uses a 200-way follow-up roll on actions
+301 and 304. Several other actions wait for a chosen number of hits.
+The card tests depend on the action and type of contact. For instance,
+302 rejects card 200 on a clean hit and 305 requires a clean hit for
+card 202. Keeping separate cases for 202 and 205 preserves the tail
+shared with the distance tests in the later card tables.
+
+The shared [movement planner](../src/fighters/cpu_movement.h) uses
+three sets of distance bands. Alice's ground plan has its own jump
+and dash ranges. At a horizontal distance of 540 under an airborne
+opponent, a roll of 71 selects a forward dash lasting 20 to 49 frames.
+Airborne movement still uses the same decision tree as the other
+fighters with wider distance bands for Alice.
+
 ## Story opponent decisions
 
 `Character::UpdateInput` selects `StoryInput` for control mode 2. The
@@ -675,6 +706,15 @@ receives a break event after capacity falls and a restore event before it rises.
 These orderings give the same zero-based orb index on both paths.
 
 ## Story events
+
+[CharacterEx::HandleEvent](../src/battle/common_events.cpp) handles the common
+script cues before dispatching other IDs to the current fighter. Event 200
+waits for action 99, sequence 2. Event 202 accepts either idle action (0 or
+700). The reset cues 203 and 206 restore both movement bounds and clear all
+six counters after starting those actions. Cues 180–182 always reset the
+background offset. Only stage 6 triggers a stage change and a track request.
+The [event tests](../tests/battle/event_checks.h) repeat these requests after
+the change to verify the stage guard.
 
 The [fighter callbacks](../src/fighters/story_events.cpp) receive numbered
 events. A return value of `true` keeps the cue active. An immediate action

@@ -9,6 +9,9 @@
 #include "fighters/komachi.h"
 #include "fighters/yukari.h"
 #include "fighters/meirin.h"
+#include "fighters/suika.h"
+#include "fighters/namazu.h"
+#include "fighters/alice.h"
 #include "fighters/udonge.h"
 #include "fighters/yuyuko.h"
 
@@ -34,6 +37,9 @@ OBJECT_FIXTURE(Aya, AyaObject)
 OBJECT_FIXTURE(Komachi, KomachiObject)
 OBJECT_FIXTURE(Yukari, YukariObject)
 OBJECT_FIXTURE(Meirin, MeirinObject)
+OBJECT_FIXTURE(Suika, SuikaObject)
+OBJECT_FIXTURE(Namazu, NamazuObject)
+OBJECT_FIXTURE(Alice, AliceObject)
 #undef OBJECT_FIXTURE
 
 #include "remilia_object_checks.h"
@@ -48,6 +54,9 @@ OBJECT_FIXTURE(Meirin, MeirinObject)
 #include "komachi_object_checks.h"
 #include "yukari_object_checks.h"
 #include "meirin_object_checks.h"
+#include "suika_object_checks.h"
+#include "namazu_object_checks.h"
+#include "alice_object_checks.h"
 
 int main() {
     RemiliaObjects::Run();
@@ -62,6 +71,9 @@ int main() {
     KomachiObjects::Run();
     YukariObjects::Run();
     MeirinObjects::Run();
+    SuikaObjects::Run();
+    NamazuObjects::Run();
+    AliceObjects::Run();
     assert(g_CommonCharacterPatterns.empty() && g_CommonCharacterTextures.empty());
     return 0;
 }

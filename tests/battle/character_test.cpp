@@ -1314,6 +1314,7 @@ void TestSystemCards() {
 #include "common_checks.h"
 #include "state_checks.h"
 #include "action_checks.h"
+#include "event_checks.h"
 
 int main() {
     TestReadInput();
@@ -1374,5 +1375,7 @@ int main() {
     TestCommonWakeup();
     TestCommonItemUpdates();
     TestStoryEntry();
+    TestCommonEvents();
+    TestStageEvents();
     return 0;
 }

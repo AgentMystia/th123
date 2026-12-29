@@ -15,6 +15,8 @@ enum Decision {
     kRoll
 };
 
+// Movement IDs 101 and 102 belong only to the six opponents that
+// support dash shots. Their dispatch is in cpu_marisa.cpp.
 enum Movement {
     kIdle,
     kWalkRight,
@@ -35,7 +37,9 @@ enum Movement {
     kFlyDownForward,
     kFlyDown,
     kFlyDownBack,
-    kRunningAttack = 100
+    kRunningAttack = 100,
+    kRunningB,
+    kRunningC
 };
 
 __forceinline bool BackToCorner(const CharacterEx& actor) {
@@ -77,8 +81,8 @@ __forceinline void DashFor(CharacterEx& actor, bool forward, int duration, unsig
 
 // The random ranges intentionally leave gaps. Missing a roll may earn a
 // delay, depending on the distance and on whether either fighter is airborne.
-__forceinline void GroundMovement(CharacterEx& actor, float dx) {
-    if (dx <= 90) {
+__forceinline void GroundMovement(CharacterEx& actor, float dx, bool dash_shots) {
+    if (dx <= (dash_shots ? 80 : 90)) {
         if (actor.counters[kStep] >= 0 && actor.counters[kStep] <= 9) {
             actor.counters[kMovement] = kJumpUp;
             return;
@@ -113,7 +117,7 @@ __forceinline void GroundMovement(CharacterEx& actor, float dx) {
         } else {
             Delay(actor, 10);
         }
-    } else if (dx <= 240) {
+    } else if (dx <= (dash_shots ? 150 : 240)) {
         if (actor.counters[kStep] >= 0 && actor.counters[kStep] <= 2) {
             actor.counters[kMovement] = kJumpUp;
             return;
@@ -185,7 +189,7 @@ __forceinline void GroundMovement(CharacterEx& actor, float dx) {
         } else {
             Delay(actor, 10);
         }
-    } else if (dx >= 240) {
+    } else if (dx >= (dash_shots ? 300 : 240)) {
         if (actor.counters[kStep] >= 0 && actor.counters[kStep] <= 2) {
             actor.counters[kMovement] = kJumpUp;
             return;
@@ -220,9 +224,9 @@ __forceinline void GroundMovement(CharacterEx& actor, float dx) {
                 return;
             }
         }
-        if (actor.counters[kStep] >= 40 && actor.counters[kStep] <= 54) {
+        if (actor.counters[kStep] >= 40 && actor.counters[kStep] <= (dash_shots ? 44 : 54)) {
             WalkFor(actor, true, 10, 30);
-        } else if (actor.counters[kStep] >= 55 && actor.counters[kStep] <= 79) {
+        } else if (actor.counters[kStep] >= (dash_shots ? 45 : 55) && actor.counters[kStep] <= 79) {
             DashFor(actor, true, 0, 30);
         } else if (actor.counters[kStep] >= 80 && actor.counters[kStep] <= 84) {
             WalkFor(actor, false, 10, 30);
@@ -234,7 +238,7 @@ __forceinline void GroundMovement(CharacterEx& actor, float dx) {
     }
 }
 
-__forceinline void MoveUnderOpponent(CharacterEx& actor, float dx, float dy) {
+__forceinline void MoveUnderOpponent(CharacterEx& actor, float dx, float dy, bool dash_shots) {
     if (dx <= 90) {
         if (dy > 100) {
             if (actor.counters[kStep] >= 0 && actor.counters[kStep] <= 6) {
@@ -264,7 +268,7 @@ __forceinline void MoveUnderOpponent(CharacterEx& actor, float dx, float dy) {
         } else {
             Delay(actor, 10);
         }
-    } else if (dx <= 240) {
+    } else if (dx <= (dash_shots ? 180 : 240)) {
         if (actor.counters[kStep] >= 0 && actor.counters[kStep] <= 6) {
             actor.counters[kMovement] = kJumpUp;
         } else if (actor.counters[kStep] >= 7 && actor.counters[kStep] <= 10 && dy >= 200) {
@@ -303,7 +307,7 @@ __forceinline void MoveUnderOpponent(CharacterEx& actor, float dx, float dy) {
         } else {
             Delay(actor, 10);
         }
-    } else if (dx >= 240) {
+    } else if (dx >= (dash_shots ? 300 : 240)) {
         if (actor.counters[kStep] >= 0 && actor.counters[kStep] <= 6) {
             actor.counters[kMovement] = kJumpUp;
             return;
@@ -344,12 +348,19 @@ __forceinline void MoveUnderOpponent(CharacterEx& actor, float dx, float dy) {
     }
 }
 
-__forceinline void MoveAboveOpponent(CharacterEx& actor, float dx, float dy) {
+// Which distance bands to use for the next movement roll.
+enum Spacing {
+    kStandard,
+    kDashShots,
+    kDolls
+};
+
+__forceinline void MoveAboveOpponent(CharacterEx& actor, float dx, float dy, Spacing spacing) {
     // The original rechecks the target's grounded state on this path.
     if (actor.opponent->position.y != 0) {
         return;
     }
-    if (dx <= 90) {
+    if (dx <= (spacing == kDolls ? 110 : spacing == kDashShots ? 120 : 90)) {
         if (BackToCorner(actor)) {
             if (actor.counters[kStep] >= 0 && actor.counters[kStep] <= 29 && dy > 200) {
                 DashFor(actor, true, 15, 30);
@@ -365,7 +376,7 @@ __forceinline void MoveAboveOpponent(CharacterEx& actor, float dx, float dy) {
         } else {
             Delay(actor, 60);
         }
-    } else if (dx <= 240) {
+    } else if (dx <= (spacing == kDolls ? 480 : 240)) {
         if (BackToCorner(actor)) {
             if (actor.counters[kStep] >= 0 && actor.counters[kStep] <= 29 && dy > 100) {
                 DashFor(actor, true, 0, 30);
@@ -383,7 +394,7 @@ __forceinline void MoveAboveOpponent(CharacterEx& actor, float dx, float dy) {
         } else {
             Delay(actor, 40);
         }
-    } else if (dx >= 520) {
+    } else if (dx >= (spacing == kDolls ? 600 : 520)) {
         if (actor.counters[kStep] >= 0 && actor.counters[kStep] <= 34) {
             DashFor(actor, true, 20, 30);
         } else if (actor.counters[kStep] >= 35 && actor.counters[kStep] <= 39) {
@@ -391,7 +402,7 @@ __forceinline void MoveAboveOpponent(CharacterEx& actor, float dx, float dy) {
         } else {
             Delay(actor, 10);
         }
-    } else if (dx >= 240) {
+    } else if (dx >= (spacing == kDashShots ? 300 : 240)) {
         if (actor.counters[kStep] >= 0 && actor.counters[kStep] <= 9) {
             DashFor(actor, true, 15, 15);
         } else if (actor.counters[kStep] >= 10 && actor.counters[kStep] <= 19) {
@@ -408,8 +419,8 @@ __forceinline void MoveAboveOpponent(CharacterEx& actor, float dx, float dy) {
     }
 }
 
-__forceinline void AirMovement(CharacterEx& actor, float dx, float dy) {
-    if (dx <= 90) {
+__forceinline void AirMovement(CharacterEx& actor, float dx, float dy, Spacing spacing) {
+    if (dx <= (spacing == kDolls ? 110 : spacing == kDashShots ? 100 : 90)) {
         if (actor.counters[kStep] >= 0 && actor.counters[kStep] <= 5) {
             DashFor(actor, false, 0, 30);
             return;
@@ -449,7 +460,7 @@ __forceinline void AirMovement(CharacterEx& actor, float dx, float dy) {
             }
         }
         Delay(actor, 60);
-    } else if (dx <= 240) {
+    } else if (dx <= (spacing == kDolls ? 480 : 240)) {
         if (BackToCorner(actor)) {
             if (actor.counters[kStep] >= 0 && actor.counters[kStep] <= 14 &&
                 actor.position.y > actor.opponent->position.y) {
@@ -474,7 +485,7 @@ __forceinline void AirMovement(CharacterEx& actor, float dx, float dy) {
         } else {
             Delay(actor, 60);
         }
-    } else if (dx >= 520) {
+    } else if (dx >= (spacing == kDolls ? 600 : 520)) {
         if (actor.counters[kStep] >= 0 && actor.counters[kStep] <= 3) {
             DashFor(actor, true, 0, 30);
         } else if (actor.counters[kStep] >= 4 && actor.counters[kStep] <= 5) {
@@ -482,7 +493,7 @@ __forceinline void AirMovement(CharacterEx& actor, float dx, float dy) {
         } else {
             Delay(actor, 30);
         }
-    } else if (dx >= 240) {
+    } else if (dx >= (spacing == kDolls ? 320 : spacing == kDashShots ? 300 : 240)) {
         if (actor.counters[kStep] >= 0 && actor.counters[kStep] <= 4) {
             DashFor(actor, true, 0, 30);
         } else if (actor.counters[kStep] >= 5 && actor.counters[kStep] <= 9) {
@@ -499,6 +510,16 @@ __forceinline void AirMovement(CharacterEx& actor, float dx, float dy) {
     }
 }
 
+template<Spacing spacing>
+__forceinline void PlanGround(CharacterEx& actor, float dx, float dy) {
+    if (actor.opponent->position.y == 0) {
+        GroundMovement(actor, dx, spacing == kDashShots);
+    } else {
+        MoveUnderOpponent(actor, dx, dy, spacing == kDashShots);
+    }
+}
+
+template<Spacing spacing>
 __forceinline void ChooseMovement(CharacterEx& actor, float dx, float dy) {
     if (actor.counters[kTimer] > 0) {
         return;
@@ -506,15 +527,11 @@ __forceinline void ChooseMovement(CharacterEx& actor, float dx, float dy) {
     actor.counters[kStep] = static_cast<short>(RandomRange(100));
 
     if (actor.position.y == 0) {
-        if (actor.opponent->position.y == 0) {
-            GroundMovement(actor, dx);
-        } else {
-            MoveUnderOpponent(actor, dx, dy);
-        }
+        PlanGround<spacing>(actor, dx, dy);
     } else if (actor.opponent->position.y == 0) {
-        MoveAboveOpponent(actor, dx, dy);
+        MoveAboveOpponent(actor, dx, dy, spacing);
     } else {
-        AirMovement(actor, dx, dy);
+        AirMovement(actor, dx, dy, spacing);
     }
 }
 
@@ -576,7 +593,7 @@ __forceinline void EnterDash(CharacterEx& actor, bool forward) {
 __forceinline void HoldDash(CharacterEx& actor, bool forward) {
     EnterDash(actor, forward);
     if (forward ? actor.action != Character::kDashForward &&
-        actor.action != Character::kAirDashForward
+                  actor.action != Character::kAirDashForward
                 : actor.action != Character::kDashBack &&
                   actor.action != Character::kAirDashBack) {
         actor.counters[kMovement] = kIdle;
@@ -585,7 +602,7 @@ __forceinline void HoldDash(CharacterEx& actor, bool forward) {
     }
 }
 
-__forceinline void RunAtOpponent(CharacterEx& actor, float dx) {
+__forceinline void RunAtOpponent(CharacterEx& actor, float dx, int button = 0) {
     EnterDash(actor, true);
     actor.input.buttons[0] = 0;
     actor.input.buttons[1] = 0;
@@ -593,17 +610,18 @@ __forceinline void RunAtOpponent(CharacterEx& actor, float dx) {
     actor.input.buttons[3] = 0;
     if (actor.counters[kTimer] <= 0) {
         FinishMovement(actor);
-    } else if (actor.action == Character::kDashForward && dx < 220) {
-        actor.input.buttons[0] = 2;
+    } else if (actor.action == Character::kDashForward && dx < (button ? 320 : 220)) {
+        actor.input.buttons[button] = 2;
     }
 }
 
 // A new choice starts on the following frame, so only a previously
 // selected movement contributes a direction or a command here.
+template<Spacing spacing>
 __forceinline void ApplyMovement(CharacterEx& actor, float dx, float dy) {
     switch (actor.counters[kMovement]) {
     case kIdle:
-        ChooseMovement(actor, dx, dy);
+        ChooseMovement<spacing>(actor, dx, dy);
         break;
     case kWalkRight:
         HoldWalk(actor, 1);

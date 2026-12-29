@@ -44,7 +44,27 @@ void TestRotatedBoxes(CBattleManager& battle) {
     assert(battle.overlap.x1 == 4 && battle.overlap.y2 == 7);
 }
 
+void TestExtraBox() {
+    Hit object;
+    assert(!object.extra_box);
+    object.SetExtraBox(8, -2, -6, 4, 90, -1, 3);
+    const ExtraBox* extra = object.extra_box;
+    assert(extra && extra->box.x1 == -6 && extra->box.x2 == 8);
+    assert(extra->box.y1 == -2 && extra->box.y2 == 4);
+    assert(extra->angle == 90 && extra->pivot_x == -1 && extra->pivot_y == 3);
+
+    object.SetExtraBox(0, 18, 5, -4, -20, 7, -9);
+    assert(object.extra_box == extra && extra->box.x1 == 0 && extra->box.x2 == 5);
+    assert(extra->box.y1 == -4 && extra->box.y2 == 18);
+    assert(extra->angle == -20 && extra->pivot_x == 7 && extra->pivot_y == -9);
+
+    object.SetExtraBox(7, 3, 7, 3, 0, 0, 0);
+    assert(extra->box.x1 == 7 && extra->box.x2 == 7);
+    assert(extra->box.y1 == 3 && extra->box.y2 == 3);
+}
+
 void TestBoxPairs(CBattleManager& battle) {
+    TestExtraBox();
     Hit first, second;
     CollisionSnapshot& a = first.snapshot;
     CollisionSnapshot& b = second.snapshot;
@@ -105,7 +125,8 @@ void TestDirectDamage(CBattleManager& battle) {
     attacker.card_drain = 0;
     target.damage_reflection = 0.25f;
     g_GameMode = kVersusPlayerMode;
-    battle.ApplyDamage(&attacker, &target, 60, 750, 3, true);
+    assert(g_BattleManager == &battle);
+    attacker.ApplyDamage(60, 750, 3, true);
     assert(target.hp == 880 && target.accumulated_damage == 60);
     assert(attacker.hp == 1000 && target.card_gauge == 6);
     assert(attacker.combo_hits == 3 && attacker.combo_damage == 120 && attacker.combo_rate == 0.75f);

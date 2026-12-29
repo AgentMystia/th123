@@ -348,10 +348,10 @@ Character::Character() {
 CharacterEx::CharacterEx() {}
 #ifndef TH123_TEST_CHARACTER_STATE
 void CharacterEx::UpdateState() {}
-#endif
 bool CharacterEx::HandleEvent(int id) {
     return HandleCustomEvent(id);
 }
+#endif
 
 void CRenderer::OnDeviceLost() {}
 void CRenderer::OnDeviceReset() {}
