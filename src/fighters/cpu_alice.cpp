@@ -219,7 +219,7 @@ __forceinline void AliceSelect(Alice& actor, float dx, float dy) {
                 actor.skill_commands = 1024;
                 return;
             }
-            if (actor.unknown_890[1] > 0 && RandomRange(1000) < 15 && actor.spirit >= 400) {
+            if (actor.doll_counts[Alice::kPlaced] > 0 && RandomRange(1000) < 15 && actor.spirit >= 400) {
                 actor.skill_commands = 0x40000000;
                 return;
             }

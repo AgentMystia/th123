@@ -1994,7 +1994,7 @@ void RemiliaObject::Update() {
         }
         if (Advance()) {
             Retire(*this);
-            fighter->unknown_7f5[0] = 0;
+            fighter->guard_effect_active = 0;
         }
         return;
 

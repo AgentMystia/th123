@@ -17,17 +17,22 @@ public:
     virtual void StoryInput();
     virtual bool HandleCustomEvent(int id);
 
-    short unknown_890[4];
-    short unknown_898;
-    short unknown_89a;
-    float unknown_89c[4];
-    float unknown_8ac[4];
-    bool unknown_8bc;
+    enum DollCount { kStored, kPlaced };
+    short doll_counts[4];
+    short orbit_angle;
+    short wave_doll_count;
+    float doll_x[4];
+    float doll_y[4];
+    bool release_doll;
     bool unknown_8bd[4];
 };
 
 TH123_SIZE(Alice, 0x8c4);
-TH123_OFFSET(Alice, unknown_89c, 0x89c);
+TH123_OFFSET(Alice, doll_counts, 0x890);
+TH123_OFFSET(Alice, orbit_angle, 0x898);
+TH123_OFFSET(Alice, doll_x, 0x89c);
+TH123_OFFSET(Alice, doll_y, 0x8ac);
+TH123_OFFSET(Alice, release_doll, 0x8bc);
 TH123_OFFSET(Alice, unknown_8bd, 0x8bd);
 
 class AliceObject : public CharacterObjectEx<Alice, AliceObject> {
@@ -36,6 +41,10 @@ public:
     virtual void InitializeAction();
 
     unsigned char unknown_3ac[4];
+
+protected:
+    bool UpdateThread(short last_sequence);
+    bool ReturnToOwner();
 };
 
 TH123_SIZE(AliceObject, 0x3b0);

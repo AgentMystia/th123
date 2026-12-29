@@ -9,6 +9,7 @@ compiler = "sp1"
 flags = ["/nologo", "/O2", "/MT", "/EHsc", "/Gy", "/DNDEBUG", "/D_WIN32_WINNT=0x0501"]
 
 [build.module_flags]
+fighters = ["/DTH123_MATCH_RETAIL_LAYOUT"]
 framework = ["/fp:strict", "/fp:except-"]
 startup = ["/fp:strict", "/fp:except-"]
 core = ["/fp:strict", "/fp:except-"]
@@ -441,6 +442,7 @@ include = [
 
 [tests.object_setup_test]
 group = "character"
+modules = ["io"]
 include = [
     "battle/character_setup.obj", "battle/contact.obj", "fighters/character_object.obj",
     "fighters/common_object.obj", "fighters/object_trail.obj", "fighters/object_trail_setup.obj",
@@ -452,16 +454,20 @@ include = [
     "fighters/patchouli.obj", "fighters/patchouli_object_setup.obj",
     "fighters/spawn.obj", "fighters/suwako.obj", "fighters/suwako_object_setup.obj",
     "fighters/youmu.obj", "fighters/youmu_object_setup.obj", "fighters/youmu_pose.obj",
-    "fighters/aya.obj", "fighters/aya_object_setup.obj",
+    "fighters/aya.obj", "fighters/aya_object_setup.obj", "fighters/aya_object_update.obj",
     "fighters/komachi.obj", "fighters/komachi_object_setup.obj",
     "fighters/yukari.obj", "fighters/yukari_object_setup.obj",
     "fighters/meirin.obj", "fighters/meirin_object_setup.obj",
     "fighters/suika.obj", "fighters/suika_object_setup.obj",
     "fighters/namazu.obj", "fighters/namazu_object_setup.obj",
     "fighters/alice.obj", "fighters/alice_object_setup.obj",
+    "fighters/alice_object_motion.obj",
     "fighters/sakuya.obj", "fighters/sakuya_object_setup.obj",
     "fighters/marisa.obj", "fighters/marisa_object_setup.obj",
     "fighters/sanae.obj", "fighters/sanae_object_setup.obj",
+    "fighters/utsuho.obj", "fighters/utsuho_object_setup.obj", "io/ini.obj",
+    "fighters/reimu.obj", "fighters/reimu_object_setup.obj",
+    "fighters/chirno.obj", "fighters/chirno_object_setup.obj",
     "fighters/udonge.obj", "fighters/udonge_object_setup.obj",
 ]
 
@@ -543,7 +549,18 @@ include = [
     "battle/story_cards.obj", "battle/character_setup.obj",
     "battle/action_cost.obj", "battle/skill_cards.obj",
     "fighters/character_object.obj", "fighters/spawn.obj", "io/ini.obj",
+    "fighters/alice.obj", "fighters/alice_actions.obj", "fighters/alice_update.obj",
     "fighters/youmu.obj", "fighters/youmu_actions.obj", "fighters/youmu_update.obj",
+]
+
+[tests.youmu_object_update_test]
+group = "character"
+include = [
+    "battle/character_setup.obj", "battle/contact.obj", "battle/attack_actions.obj",
+    "fighters/character_object.obj", "fighters/common_object.obj", "fighters/common_object_update.obj",
+    "fighters/object_trail.obj", "fighters/object_trail_setup.obj", "fighters/spawn.obj",
+    "fighters/youmu.obj", "fighters/youmu_object_setup.obj", "fighters/youmu_pose.obj",
+    "fighters/youmu_object_update.obj",
 ]
 
 [tests.fighter_input_test]

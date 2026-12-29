@@ -25,9 +25,9 @@ void TestAlice() {
     fighter.SetAction(418);
     assert(fighter.speed.x == 11);
     fighter.SetAction(565);
-    assert(fighter.unknown_8bc && !fighter.speed.x);
+    assert(fighter.release_doll && !fighter.speed.x);
     fighter.SetAction(567);
-    assert(!fighter.unknown_8bc);
+    assert(!fighter.release_doll);
 
     int before = capture.sound_count;
     fighter.SetAction(798);

@@ -265,7 +265,7 @@ void CharacterEx::InitializeCommonAction() {
             CreateEffect(201, position.x, position.y, direction, 1);
         }
         rotation.z = 0;
-        if (unknown_882[1] > 0) {
+        if (break_time > 0) {
             SetAction(96);
         }
         break;

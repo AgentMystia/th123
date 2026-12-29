@@ -447,7 +447,8 @@ public:
     float aim_angle;
     // Set at startup for moves which can charge while a button stays held.
     char charging;
-    char unknown_7f5[2];
+    char guard_effect_active;
+    char unknown_7f6;
     char limit_shown;
     short card_gain_lock;
     float unknown_7fc;
@@ -479,15 +480,17 @@ public:
     Vec2 story_jump_speed;
     float story_jump_gravity;
     bool flag_868;
-    short unknown_86a;
+    short story_armor_icon;
     // Cleared together. Tenshi's story cue 139 writes the second halfword.
     short unknown_86c[8];
     short unknown_87c;
     short unknown_87e;
     bool skip_wakeup;
-    short unknown_882[3];
-    short unknown_888;
-    short unknown_88a;
+    short story_armor_state;
+    short break_time;
+    short break_duration;
+    short story_countdown;
+    short story_countdown_start;
     short center_x;
     short center_y;
 };
@@ -496,6 +499,7 @@ TH123_SIZE(CharacterEx, 0x890);
 TH123_OFFSET(CharacterEx, action_data, 0x7d0);
 TH123_OFFSET(CharacterEx, aim_angle, 0x7f0);
 TH123_OFFSET(CharacterEx, charging, 0x7f4);
+TH123_OFFSET(CharacterEx, guard_effect_active, 0x7f5);
 TH123_OFFSET(CharacterEx, limit_shown, 0x7f7);
 TH123_OFFSET(CharacterEx, card_gain_lock, 0x7f8);
 TH123_OFFSET(CharacterEx, skill_used, 0x800);
@@ -517,6 +521,12 @@ TH123_OFFSET(CharacterEx, story_jump_speed, 0x85c);
 TH123_OFFSET(CharacterEx, story_jump_gravity, 0x864);
 TH123_OFFSET(CharacterEx, unknown_86c, 0x86c);
 TH123_OFFSET(CharacterEx, skip_wakeup, 0x880);
+TH123_OFFSET(CharacterEx, story_armor_icon, 0x86a);
+TH123_OFFSET(CharacterEx, story_armor_state, 0x882);
+TH123_OFFSET(CharacterEx, break_time, 0x884);
+TH123_OFFSET(CharacterEx, break_duration, 0x886);
+TH123_OFFSET(CharacterEx, story_countdown, 0x888);
+TH123_OFFSET(CharacterEx, story_countdown_start, 0x88a);
 TH123_OFFSET(CharacterEx, center_x, 0x88c);
 
 // These resources are copied into each fighter. Only the per-fighter additions

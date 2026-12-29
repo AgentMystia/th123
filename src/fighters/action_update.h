@@ -16,6 +16,26 @@ __forceinline bool EnteredFrame(const Character& fighter, short frame) {
     return !fighter.frame_time && fighter.frame == frame;
 }
 
+__forceinline void GuardEffect(CharacterEx& fighter, int offset, int standing,
+                               int crouching, int airborne) {
+    if (fighter.action > Character::kLastHit && fighter.action < 159 &&
+        !fighter.guard_effect_active) {
+        fighter.guard_effect_active = 1;
+        if (fighter.action > Character::kLastHit && fighter.action < 154) {
+            fighter.Spawn(998, fighter.position.x + offset * fighter.direction,
+                          fighter.position.y + standing, fighter.direction, 1, 0, 0);
+        }
+        if (fighter.action > 153 && fighter.action < 158) {
+            fighter.Spawn(998, fighter.position.x + offset * fighter.direction,
+                          fighter.position.y + crouching, fighter.direction, 1, 0, 0);
+        }
+        if (fighter.action == Character::kAirGuardAction) {
+            fighter.Spawn(998, fighter.position.x + offset * fighter.direction,
+                          fighter.position.y + airborne, fighter.direction, 1, 0, 0);
+        }
+    }
+}
+
 __forceinline void FaceAfterWakeup(Character& fighter) {
     if (fighter.position.x > fighter.opponent->position.x) {
         fighter.direction = -1;
@@ -159,7 +179,8 @@ __forceinline bool EndAirDash(CharacterEx& fighter) {
 
 // Apply after the action has handled landing. The takeoff impulse replaces
 // any vertical speed left by a preceding animation.
-__forceinline void HighJump(CharacterEx& fighter, float x, float y, float gravity) {
+__forceinline void HighJump(CharacterEx& fighter, float x, float y, float gravity,
+                            bool change_at_apex = true) {
     if (fighter.IsGrounded() || fighter.speed.y > 0) {
         fighter.graze_time = 2;
     }
@@ -169,7 +190,7 @@ __forceinline void HighJump(CharacterEx& fighter, float x, float y, float gravit
             fighter.speed.y = -20;
         }
     }
-    if (fighter.sequence == 1 && fighter.speed.y < 4) {
+    if (change_at_apex && fighter.sequence == 1 && fighter.speed.y < 4) {
         fighter.SetSequence(2);
     }
     fighter.Advance();
@@ -216,6 +237,42 @@ __forceinline void AdvanceOrFall(Character& fighter) {
 
 __forceinline void SkillFlash(CharacterEx& fighter, char layer) {
     fighter.CreateEffect(127, fighter.position.x, fighter.position.y, fighter.direction, layer);
+}
+
+__forceinline void RenewContact(CharacterEx& fighter) {
+    if (fighter.collision != AttackObject::kNoContact && ++fighter.action_data[0] > 5) {
+        fighter.collision = AttackObject::kNoContact;
+        fighter.action_data[0] = 0;
+    }
+}
+
+__forceinline void AirRush(CharacterEx& fighter, float speed) {
+    RenewContact(fighter);
+    if (fighter.sequence == 1) {
+        if (fighter.sequence_time == 0) {
+            fighter.speed.x = speed;
+        }
+        if (fighter.sequence_time % 8 == 0) {
+            fighter.PlayCommonSound(27);
+        }
+        // The active rush advances the contact timer twice per tick.
+        RenewContact(fighter);
+        if (fighter.sequence_time > 30) {
+            fighter.NextSequence();
+            fighter.speed.y = 6;
+            fighter.speed.x *= 0.5f;
+        }
+    }
+    if (fighter.sequence == 2) {
+        fighter.speed.y -= fighter.gravity.y;
+        if (fighter.position.y + fighter.speed.y <= fighter.GroundHeight()) {
+            fighter.speed.y = 0;
+            fighter.position.y = fighter.GroundHeight();
+            fighter.SetAction(Character::kFalling);
+            return;
+        }
+    }
+    AdvanceOrFall(fighter);
 }
 
 } // namespace action_update

@@ -20,8 +20,8 @@ public:
         max_hp = hp = 10000;
         time_stop = 0;
         airborne = false;
-        unknown_882[0] = 0;
-        unknown_888 = 0;
+        story_armor_state = 0;
+        story_countdown = 0;
     }
 
     virtual void Update() { assert(false); }
@@ -226,10 +226,10 @@ void TestObjectSetup() {
     counter.Start(1203, 0);
     assert(counter.spawns == 2 && counter.spawned[0].y == 85);
     assert(counter.spawned[0].args[2] == 1 && counter.spawned[1].args[2] == 3);
-    owner.unknown_888 = 27;
+    owner.story_countdown = 27;
     counter.Start(1203, 1);
     assert(counter.sequence == 1 && counter.frame == 2);
-    owner.unknown_888 = 9;
+    owner.story_countdown = 9;
     counter.Start(1203, 3);
     assert(counter.sequence == 4 && counter.frame == 9 && counter.position.x == 33);
     owner.hp = 0;
@@ -301,7 +301,7 @@ void TestAttachedEffects() {
     assert(healing.channels.alpha == 30 && healing.scale.x < 1);
 
     Probe ring(owner);
-    owner.unknown_86a = 1;
+    owner.story_armor_icon = 1;
     ring.Start(1202, 1);
     assert(ring.spawns == 1 && ring.spawned[0].child && ring.spawned[0].args[2] == 4);
     ring.Tick();
@@ -346,7 +346,7 @@ void TestHudEffects() {
     owner.accumulated_damage = 8500;
     gauge.Tick();
     assert(gauge.render_mode == kColor && gauge.action_values[0] == 8);
-    owner.unknown_882[0] = 2;
+    owner.story_armor_state = 2;
     gauge.Tick();
     assert(gauge.frame == 1 && gauge.action_data[0] == 1 && gauge.spawns == 2);
     owner.hp = 0;

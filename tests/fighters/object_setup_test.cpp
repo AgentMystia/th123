@@ -15,6 +15,9 @@
 #include "fighters/sakuya.h"
 #include "fighters/marisa.h"
 #include "fighters/sanae.h"
+#include "fighters/utsuho.h"
+#include "fighters/reimu.h"
+#include "fighters/chirno.h"
 #include "fighters/udonge.h"
 #include "fighters/yuyuko.h"
 
@@ -39,7 +42,7 @@ OBJECT_FIXTURE(Tenshi, TenshiObject)
 OBJECT_FIXTURE(Patchouli, PatchouliObject)
 OBJECT_FIXTURE(Suwako, SuwakoObject)
 OBJECT_FIXTURE(Youmu, YoumuObject)
-OBJECT_FIXTURE(Aya, AyaObject)
+FIGHTER_FIXTURE(Aya, AyaObject)
 OBJECT_FIXTURE(Komachi, KomachiObject)
 OBJECT_FIXTURE(Yukari, YukariObject)
 OBJECT_FIXTURE(Meirin, MeirinObject)
@@ -49,6 +52,10 @@ OBJECT_FIXTURE(Alice, AliceObject)
 OBJECT_FIXTURE(Sakuya, SakuyaObject)
 OBJECT_FIXTURE(Marisa, MarisaObject)
 OBJECT_FIXTURE(Sanae, SanaeObject)
+OBJECT_FIXTURE(Utsuho, UtsuhoObject)
+void Utsuho::Draw() { assert(false); }
+OBJECT_FIXTURE(Reimu, ReimuObject)
+OBJECT_FIXTURE(Chirno, ChirnoObject)
 #undef OBJECT_FIXTURE
 #undef FIGHTER_FIXTURE
 
@@ -70,6 +77,9 @@ OBJECT_FIXTURE(Sanae, SanaeObject)
 #include "sakuya_object_checks.h"
 #include "marisa_object_checks.h"
 #include "sanae_object_checks.h"
+#include "utsuho_object_checks.h"
+#include "reimu_object_checks.h"
+#include "chirno_object_checks.h"
 
 int main() {
     RemiliaObjects::Run();
@@ -90,6 +100,9 @@ int main() {
     SakuyaObjects::Run();
     MarisaObjects::Run();
     SanaeObjects::Run();
+    UtsuhoObjects::Run();
+    ReimuObjects::Run();
+    ChirnoObjects::Run();
     assert(g_CommonCharacterPatterns.empty() && g_CommonCharacterTextures.empty());
     return 0;
 }

@@ -219,14 +219,14 @@ void Alice::InitializeAction() {
     case 565:
     case 566:
         StopAttack(*this, kNoContact);
-        unknown_8bc = true;
+        release_doll = true;
         break;
     case 567:
     case 569:
         collision = kNoContact;
         Slow(*this, 0.1f);
         ResetCounters(*this);
-        unknown_8bc = false;
+        release_doll = false;
         gravity.y = 0;
         break;
 
@@ -250,7 +250,7 @@ void Alice::InitializeAction() {
     case 606:
     case 652:
         StopAttack(*this, kHitContact);
-        unknown_8bc = true;
+        release_doll = true;
         break;
     case 611:
         collision = kNoContact;

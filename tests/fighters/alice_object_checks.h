@@ -63,10 +63,10 @@ void TestCircles(Alice& actor, Manager& pool) {
 void TestWaves(Alice& actor, Manager& pool) {
     const int counts[] = {8, 12, 15, 18};
     for (int i = 0; i < 4; ++i) {
-        actor.unknown_89a = 0;
+        actor.wave_doll_count = 0;
         g_Difficulty = i;
         AliceObject& wave = Spawn(actor, 910, 9);
-        assert(wave.linked_children.size() == counts[i] && actor.unknown_89a == counts[i]);
+        assert(wave.linked_children.size() == counts[i] && actor.wave_doll_count == counts[i]);
         AliceObject& child = *wave.linked_children.front();
         assert(child.sequence == 0 && child.layer == -1);
         assert(child.action_values[0] == 15 + 2.5f * i && child.action_values[1] == 15);
@@ -87,11 +87,71 @@ void TestWaves(Alice& actor, Manager& pool) {
     pool.ClearObjects();
 }
 
+// Exercise both movement helpers without advancing a complete action.
+class MovingDoll : public AliceObject {
+public:
+    using AliceObject::UpdateThread;
+    using AliceObject::ReturnToOwner;
+};
+
+void TestMotion(Alice& actor, Manager& pool) {
+    actor.position.x = 100;
+    actor.position.y = 60;
+    AliceObject& doll = Spawn(actor, 802, 0);
+    doll.position.x = 356;
+    doll.position.y = 160;
+    doll.sequence = 3;
+
+    MovingDoll thread;
+    thread.fighter = &actor;
+    thread.direction = 1;
+    thread.lifetime = 1;
+    thread.Attach(&doll);
+    bool done = thread.UpdateThread(5);
+    assert(!done && thread.lifetime == 1);
+    assert(thread.position.x == 100 && thread.position.y == 160);
+    assert(thread.scale.x == 1 && thread.rotation.z == 0);
+    thread.direction = -1;
+    done = thread.UpdateThread(3);
+    assert(done && !thread.lifetime && thread.rotation.z == 180);
+
+    doll.SetTrail(992, 20, 10, 1, kBlendAdd);
+    assert(doll.trail);
+    doll.ClearTrail();
+    assert(!doll.trail);
+    doll.ClearTrail();
+    assert(!doll.trail);
+    pool.ClearObjects();
+    assert(!thread.linked_parent);
+    thread.lifetime = 1;
+    done = thread.UpdateThread(5);
+    assert(done && !thread.lifetime);
+
+    MovingDoll moving;
+    moving.fighter = &actor;
+    moving.lifetime = 1;
+    moving.position.x = 120;
+    moving.position.y = 160;
+    moving.action_values[0] = 17;
+    done = moving.ReturnToOwner();
+    assert(!done && moving.lifetime == 1 && moving.direction == -1);
+    assert(moving.action_values[0] == 19 && moving.speed.x == -19);
+    moving.position.x = 81;
+    moving.position.y = 180;
+    done = moving.ReturnToOwner();
+    assert(!done && moving.lifetime == 1 && moving.direction == 1);
+    assert(moving.action_values[0] == 20);
+    moving.position.y = 179;
+    done = moving.ReturnToOwner();
+    assert(done && !moving.lifetime);
+}
+
 void Run() {
     ObjectFixture<Alice, AliceObject> test(kAlice, 38);
     TestThreads(test.actor, test.pool);
     TestCircles(test.actor, test.pool);
     TestWaves(test.actor, test.pool);
+    TestMotion(test.actor, test.pool);
 }
 
 } // namespace AliceObjects

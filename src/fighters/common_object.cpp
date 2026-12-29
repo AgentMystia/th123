@@ -200,20 +200,20 @@ __forceinline void InitializeCounter(CharacterObjectExBase& object) {
         object.Spawn(1203, object.position.x, object.position.y + 10, 1, 3, args, 3);
     }
     if (object.sequence == 1) {
-        if (static_cast<CharacterEx*>(object.source)->unknown_888 <= 10) {
+        if (static_cast<CharacterEx*>(object.source)->story_countdown <= 10) {
             object.SetSequence(2);
         }
-        if (static_cast<CharacterEx*>(object.source)->unknown_888 >= 0) {
-            object.SetFrame(static_cast<CharacterEx*>(object.source)->unknown_888 / 10);
+        if (static_cast<CharacterEx*>(object.source)->story_countdown >= 0) {
+            object.SetFrame(static_cast<CharacterEx*>(object.source)->story_countdown / 10);
         }
     }
     if (object.sequence == 3) {
-        if (static_cast<CharacterEx*>(object.source)->unknown_888 <= 10) {
+        if (static_cast<CharacterEx*>(object.source)->story_countdown <= 10) {
             object.SetSequence(4);
             object.position.x -= 17;
         }
-        if (static_cast<CharacterEx*>(object.source)->unknown_888 >= 0) {
-            object.SetFrame(static_cast<CharacterEx*>(object.source)->unknown_888 % 10);
+        if (static_cast<CharacterEx*>(object.source)->story_countdown >= 0) {
+            object.SetFrame(static_cast<CharacterEx*>(object.source)->story_countdown % 10);
         }
     }
     if (object.sequence == 6) {

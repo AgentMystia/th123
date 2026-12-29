@@ -466,8 +466,8 @@ void Utsuho::InitializeAction() {
             counters[2] = 0;
             counters[0] = 0;
             PlayCommonSound(23);
-            unknown_882[0] = 1;
-            unknown_86a = 1;
+            story_armor_state = 1;
+            story_armor_icon = 1;
 
             float parameters[4];
             parameters[0] = 0;

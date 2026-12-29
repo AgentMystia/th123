@@ -119,7 +119,7 @@ void Suwako::StoryInput() {
         }
         if ((action == 751 || action == 759) && opponent->hp > 0 &&
             static_cast<float>(hp) / max_hp <= 0.75f && counters[kTimer] <= 0 &&
-            owner->hp > 0 && unknown_888 > 0) {
+            owner->hp > 0 && story_countdown > 0) {
             SpawnBelowOpponent(*this);
         }
         if (counters[kStep] == 1 && story::CanStart(*this)) {
@@ -374,7 +374,7 @@ void Alice::StoryInput() {
                 limit = 8;
                 break;
             }
-            if (unknown_89a < limit) {
+            if (wave_doll_count < limit) {
                 counters[kStep] = 2;
                 SetAction(720);
             } else {

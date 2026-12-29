@@ -17,13 +17,17 @@ public:
     virtual void StoryInput();
     virtual bool HandleCustomEvent(int id);
 
-    short unknown_890;
-    short unknown_892;
-    short unknown_894;
-    bool unknown_896;
+    short stored_feathers;
+    short speed_boost_time;
+    short crosswind_time;
+    char skill_105_locked;
 };
 
 TH123_SIZE(Aya, 0x898);
+TH123_OFFSET(Aya, stored_feathers, 0x890);
+TH123_OFFSET(Aya, speed_boost_time, 0x892);
+TH123_OFFSET(Aya, crosswind_time, 0x894);
+TH123_OFFSET(Aya, skill_105_locked, 0x896);
 
 class AyaObject : public CharacterObjectEx<Aya, AyaObject> {
 public:

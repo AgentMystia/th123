@@ -110,13 +110,6 @@ __forceinline void ChargedSlash(Youmu& fighter, bool low) {
     }
 }
 
-__forceinline void RenewContact(Youmu& fighter) {
-    if (fighter.collision != AttackObject::kNoContact && ++fighter.action_data[0] > 5) {
-        fighter.collision = AttackObject::kNoContact;
-        fighter.action_data[0] = 0;
-    }
-}
-
 __forceinline void RunningSlash(Youmu& fighter, short dash_frame, short sound_frame) {
     if (InterruptGroundAttack(fighter, true)) {
         return;
@@ -829,34 +822,7 @@ void Youmu::Update() {
             collision_limit = 99;
             collision = kNoContact;
         }
-        RenewContact(*this);
-        if (sequence == 1) {
-            if (sequence_time == 0) {
-                speed.x = 17.5f;
-            }
-            if (sequence_time % 8 == 0) {
-                PlayCommonSound(27);
-            }
-            // The active rush advances the contact timer twice per tick.
-            RenewContact(*this);
-            if (sequence_time > 30) {
-                NextSequence();
-                speed.y = 6;
-                speed.x *= 0.5f;
-            }
-        }
-        if (sequence == 2) {
-            speed.y -= gravity.y;
-            if (position.y + speed.y <= GroundHeight()) {
-                speed.y = 0;
-                position.y = GroundHeight();
-                SetAction(kFalling);
-                return;
-            }
-        }
-        if (Advance()) {
-            SetAction(kFalling);
-        }
+        AirRush(*this, 17.5f);
         return;
     case 311:
         if (InterruptGroundAttack(*this, false)) {
@@ -1324,16 +1290,7 @@ void Youmu::Update() {
         RepeatedStrike(*this);
         return;
     case 695:
-        CheckLedge();
-        AdvanceOrIdle(*this);
-        if (sequence == 0 && EnteredFrame(*this, 5)) {
-            PlayCommonSound(55);
-            CreateEffect(140, position.x, position.y + 100, direction, 1);
-            CreateEffect(140, position.x, position.y + 100, direction, 1);
-            CreateEffect(140, position.x, position.y + 100, direction, 1);
-            CreateEffect(141, position.x, position.y + 100, direction, -1);
-            CreateEffect(142, position.x, position.y, direction, -1);
-        }
+        SystemCard(*this, 5);
         return;
     case 696:
         CheckLedge();

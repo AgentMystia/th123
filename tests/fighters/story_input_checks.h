@@ -331,14 +331,14 @@ void TestSuwakoStoryInput() {
     actor.owner = &actor;
     actor.max_hp = 100;
     actor.hp = 76;
-    actor.unknown_888 = 1;
+    actor.story_countdown = 1;
     actor.StoryInput();
     assert(actor.objects->Active().empty());
     actor.hp = 75;
-    actor.unknown_888 = 0;
+    actor.story_countdown = 0;
     actor.StoryInput();
     assert(actor.objects->Active().empty());
-    actor.unknown_888 = 1;
+    actor.story_countdown = 1;
 
     const int saved = g_Difficulty;
     const int delays[] = {600, 360, 270, 180};
@@ -411,7 +411,7 @@ void TestPatchouliStoryInput() {
 
     PreparePattern(actor, rival, 16, 1);
     actor.action = 751;
-    actor.unknown_888 = 0;
+    actor.story_countdown = 0;
     actor.hp = 75;
     actor.max_hp = 100;
     actor.StoryInput();
@@ -442,12 +442,12 @@ void TestAliceStoryInput() {
     for (int level = 0; level < 4; ++level) {
         g_Difficulty = level;
         PreparePattern(actor, rival, 4, 1);
-        actor.unknown_89a = limits[level] - 1;
+        actor.wave_doll_count = limits[level] - 1;
         actor.StoryInput();
         assert(actor.action == 720 && actor.counters[3] == 2);
 
         PreparePattern(actor, rival, 4, 1);
-        actor.unknown_89a = limits[level];
+        actor.wave_doll_count = limits[level];
         SeedRandom(123);
         actor.StoryInput();
         assert(actor.action == Character::kStoryIdle && actor.counters[3] == 2);

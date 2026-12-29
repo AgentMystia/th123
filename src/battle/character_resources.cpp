@@ -73,15 +73,15 @@ void CharacterEx::ResetRound() {
     weather_immunity = 0;
     horizontal_scale = 1;
 
-    unknown_7f5[0] = 0;
+    guard_effect_active = 0;
     limit_shown = 0;
-    unknown_7f5[1] = 0;
+    unknown_7f6 = 0;
     skill_used[4] = skill_used[3] = skill_used[2] = skill_used[1] = skill_used[0] = 0;
     skill_chain_count = 0;
     spawn_effect = false;
     guard_escape_locked = false;
     card_gain_lock = 0;
-    unknown_882[2] = unknown_882[1] = unknown_882[0] = 0;
+    break_duration = break_time = story_armor_state = 0;
     airborne = false;
     return_to_idle = 0;
     drain_weather = 0;
@@ -100,9 +100,9 @@ void CharacterEx::ResetRound() {
     story_jump_gravity = story_jump_speed.y = story_jump_speed.x =
         story_walk_speed[1] = story_walk_speed[0] = 0;
     flag_868 = false;
-    unknown_86a = 0;
-    unknown_888 = 0;
-    unknown_88a = 0;
+    story_armor_icon = 0;
+    story_countdown = 0;
+    story_countdown_start = 0;
     skip_wakeup = false;
     std::memset(unknown_86c, 0, sizeof(unknown_86c));
     unknown_87c = 0;

@@ -117,7 +117,7 @@ void Aya::HandleInput() {
                     case 103: PlaySkill(*this, lock, 3, 562); return;
                     case 104: PlaySkill(*this, lock, 0, 507); return;
                     case 105:
-                        if (!unknown_896) {
+                        if (!skill_105_locked) {
                             PlaySkill(*this, lock, 1, 527);
                             return;
                         }
@@ -168,12 +168,14 @@ void Aya::HandleInput() {
                 }
                 if (skill_commands & k214C) {
                     if (skill_levels[9] >= 1 && TrySkill(*this, lock, 1, 533)) return;
-                    if (!unknown_896 && skill_levels[5] >= 1 && TrySkill(*this, lock, 1, 528)) return;
+                    if (!skill_105_locked && skill_levels[5] >= 1 &&
+                        TrySkill(*this, lock, 1, 528)) return;
                     if (DefaultSkill(*this, 1) && TrySkill(*this, lock, 1, 523)) return;
                 }
                 if (skill_commands & k214B) {
                     if (skill_levels[9] >= 1 && TrySkill(*this, lock, 1, 532)) return;
-                    if (!unknown_896 && skill_levels[5] >= 1 && TrySkill(*this, lock, 1, 527)) return;
+                    if (!skill_105_locked && skill_levels[5] >= 1 &&
+                        TrySkill(*this, lock, 1, 527)) return;
                     if (DefaultSkill(*this, 1) && TrySkill(*this, lock, 1, 522)) return;
                 }
                 if (skill_commands & k2N2C) {

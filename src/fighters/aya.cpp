@@ -10,9 +10,9 @@ Aya::Aya(PlayerInfo* player) : CharacterEx(player) {
 
 void Aya::ResetRound() {
     shadow_offset = -6.0f;
-    unknown_890 = 0;
-    unknown_892 = 0;
+    stored_feathers = 0;
+    speed_boost_time = 0;
     CharacterEx::ResetRound();
-    unknown_894 = 0;
-    unknown_896 = false;
+    crosswind_time = 0;
+    skill_105_locked = 0;
 }

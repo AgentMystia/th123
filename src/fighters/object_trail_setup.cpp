@@ -24,3 +24,10 @@ void CharacterObjectExBase::SetTrail(short id, short frame, float half_width, in
                                      int subdivisions, BlendMode mode) {
     ReplaceTrail(*this, id, frame, half_width, length, subdivisions, mode);
 }
+
+void CharacterObjectExBase::ClearTrail() {
+    if (trail) {
+        delete trail;
+        trail = 0;
+    }
+}

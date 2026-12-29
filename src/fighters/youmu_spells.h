@@ -4,40 +4,13 @@
 #include "core/math.h"
 #include "core/random.h"
 #include "fighters/action_update.h"
+#include "fighters/spell_update.h"
 #include "fighters/youmu.h"
 
 // Spell card and story action sequences from action 600 onward.
 namespace youmu_update {
 
 using namespace action_update;
-
-__forceinline void CastSpell(Youmu& fighter, int offset, int height) {
-    fighter.pending_time_stop = 40;
-    fighter.PlayCommonSound(23);
-    if (offset) {
-        fighter.CreateEffect(115, fighter.position.x + offset * fighter.direction,
-                             fighter.position.y + height, fighter.direction, 1);
-    } else {
-        fighter.CreateEffect(115, fighter.position.x, fighter.position.y + height,
-                             fighter.direction, 1);
-    }
-    fighter.UseCard(0, 0, 60);
-    fighter.ReduceCardWeather();
-    fighter.AdvanceWeather();
-}
-
-__forceinline void CastAtAnchor(Youmu& fighter, bool consume) {
-    fighter.pending_time_stop = 40;
-    fighter.PlayCommonSound(23);
-    fighter.CreateEffect(115,
-                         fighter.position.x + fighter.direction * fighter.attack_frame->effect_x,
-                         fighter.position.y - fighter.attack_frame->effect_y, fighter.direction, 1);
-    if (consume) {
-        fighter.UseCard(0, 0, 60);
-        fighter.ReduceCardWeather();
-        fighter.AdvanceWeather();
-    }
-}
 
 // Horizontal stretch during the rush, then restore the normal aspect as
 // the fighter reappears. The movement values remain in world coordinates.

@@ -167,14 +167,14 @@ void TestAttachments(Remilia& actor, Manager& pool) {
     pool.ClearObjects();
 
     actor.action = 154;
-    actor.unknown_7f5[0] = 1;
+    actor.guard_effect_active = 1;
     RemiliaObject& guard = Spawn(actor, 998, 0);
     guard.Update();
-    assert(guard.position.x == 375 && guard.position.y == 140 && actor.unknown_7f5[0]);
+    assert(guard.position.x == 375 && guard.position.y == 140 && actor.guard_effect_active);
     guard.SetSequence(10);
     guard.frame_time = guard.duration - 1;
     guard.Update();
-    assert(!guard.lifetime && !actor.unknown_7f5[0]);
+    assert(!guard.lifetime && !actor.guard_effect_active);
     pool.ClearObjects();
 }
 

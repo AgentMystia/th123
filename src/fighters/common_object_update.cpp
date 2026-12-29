@@ -463,7 +463,7 @@ __forceinline void UpdateGauge(Object& object) {
             } else {
                 ClearWarning(object);
             }
-            if (Source(object)->unknown_882[0] == 2) {
+            if (Source(object)->story_armor_state == 2) {
                 if (object.frame != 1) {
                     object.SetFrame(1);
                 }
@@ -483,7 +483,7 @@ __forceinline void UpdateGauge(Object& object) {
             if (object.frame != 1) {
                 object.SetFrame(1);
             }
-            if (Source(object)->unknown_882[0] == 2) {
+            if (Source(object)->story_armor_state == 2) {
                 if (object.render_mode != kNormal) {
                     object.render_mode = kNormal;
                 }
@@ -491,7 +491,7 @@ __forceinline void UpdateGauge(Object& object) {
                 ClearWarning(object);
                 object.action_data[0] = 0;
             }
-            if (Source(object)->unknown_882[0] == 2 && object.source->hp <= 0) {
+            if (Source(object)->story_armor_state == 2 && object.source->hp <= 0) {
                 SpawnGauge(object);
                 --object.lifetime;
                 return;
@@ -501,7 +501,7 @@ __forceinline void UpdateGauge(Object& object) {
         break;
     case 1:
         if (object.action_data[0] == 0) {
-            if (Source(object)->unknown_882[0] == 2) {
+            if (Source(object)->story_armor_state == 2) {
                 if (object.source->hp > 0) {
                     object.action_values[0] = 0;
                     object.action_data[0] = 1;
@@ -515,7 +515,7 @@ __forceinline void UpdateGauge(Object& object) {
                                        object.source->max_hp) * 266, 4);
         }
         if (object.action_data[0] == 1) {
-            if (Source(object)->unknown_882[0] == 2) {
+            if (Source(object)->story_armor_state == 2) {
                 if (object.source->hp <= 0) {
                     --object.lifetime;
                     return;
@@ -524,8 +524,8 @@ __forceinline void UpdateGauge(Object& object) {
                 object.action_data[0] = 0;
                 object.action_values[0] = 0;
             }
-            float width = (static_cast<float>(Source(object)->unknown_882[2]) -
-                           Source(object)->unknown_882[1]) / Source(object)->unknown_882[2] * 266;
+            float width = (static_cast<float>(Source(object)->break_duration) -
+                           Source(object)->break_time) / Source(object)->break_duration * 266;
             UpdateGaugeWidth(object, width, 32);
         }
         break;
@@ -604,8 +604,8 @@ __forceinline void CopyRing(Object& object, bool swap, bool use_charge) {
     object.position.x = object.source_object->position.x;
     object.position.y = object.source_object->position.y;
     if (use_charge) {
-        object.scale.y = object.scale.x = (static_cast<float>(Source(object)->unknown_882[1]) /
-                                           Source(object)->unknown_882[2]) + 1;
+        object.scale.y = object.scale.x = (static_cast<float>(Source(object)->break_time) /
+                                           Source(object)->break_duration) + 1;
     } else {
         object.scale.x = object.source_object->scale.x;
         object.scale.y = object.source_object->scale.y;
@@ -623,7 +623,7 @@ __forceinline void UpdateRing(Object& object) {
         object.action_values[1] = Cos(object.action_values[0] * 0.5f) * 30;
         if (!object.action_data[0]) {
             CenterOnFighter(object);
-            if (Source(object)->unknown_86a >= 3) {
+            if (Source(object)->story_armor_icon >= 3) {
                 object.scale.y = object.scale.x -= 0.05f;
                 if (object.channels.alpha >= 25) {
                     object.channels.alpha -= 25;
@@ -634,11 +634,11 @@ __forceinline void UpdateRing(Object& object) {
                     return;
                 }
             }
-            if (Source(object)->unknown_86a == 2) {
+            if (Source(object)->story_armor_icon == 2) {
                 FlattenRing(object);
                 return;
             }
-            if (Source(object)->unknown_86a == 1) {
+            if (Source(object)->story_armor_icon == 1) {
                 object.scale.y = object.scale.x = 1;
                 if (object.channels.alpha < 245) {
                     object.channels.alpha += 10;
@@ -646,7 +646,7 @@ __forceinline void UpdateRing(Object& object) {
                     object.channels.alpha = 255;
                 }
             }
-            if (Source(object)->unknown_86a == 0) {
+            if (Source(object)->story_armor_icon == 0) {
                 object.action_data[0] = 1;
             }
         }
@@ -661,7 +661,7 @@ __forceinline void UpdateRing(Object& object) {
         if (!object.action_data[0]) {
             object.rotation.x = 0;
             CenterOnFighter(object);
-            if (Source(object)->unknown_86a == 1) {
+            if (Source(object)->story_armor_icon == 1) {
                 ShrinkRing(object);
                 if (object.channels.alpha >= 25) {
                     object.channels.alpha -= 25;
@@ -670,11 +670,11 @@ __forceinline void UpdateRing(Object& object) {
                     return;
                 }
             }
-            if (Source(object)->unknown_86a == 2) {
+            if (Source(object)->story_armor_icon == 2) {
                 FlattenRing(object);
                 return;
             }
-            if (Source(object)->unknown_86a >= 3) {
+            if (Source(object)->story_armor_icon >= 3) {
                 ShrinkRing(object);
                 if (object.channels.alpha < 205) {
                     object.channels.alpha += 50;
@@ -682,7 +682,7 @@ __forceinline void UpdateRing(Object& object) {
                     object.channels.alpha = 255;
                 }
             }
-            if (Source(object)->unknown_86a == 0) {
+            if (Source(object)->story_armor_icon == 0) {
                 object.action_data[0] = 1;
             }
         }
@@ -696,7 +696,7 @@ __forceinline void UpdateRing(Object& object) {
         object.action_values[1] = Cos(object.action_values[0] * 0.5f) * 45;
         if (!object.action_data[0]) {
             CenterOnFighter(object);
-            if (Source(object)->unknown_86a == 1) {
+            if (Source(object)->story_armor_icon == 1) {
                 object.scale.y = object.scale.x = 1;
                 if (object.channels.alpha >= 25) {
                     object.channels.alpha -= 25;
@@ -705,7 +705,7 @@ __forceinline void UpdateRing(Object& object) {
                     return;
                 }
             }
-            if (Source(object)->unknown_86a >= 3) {
+            if (Source(object)->story_armor_icon >= 3) {
                 if (object.channels.alpha >= 25) {
                     object.channels.alpha -= 25;
                 } else {
@@ -716,13 +716,13 @@ __forceinline void UpdateRing(Object& object) {
                 }
                 return;
             }
-            if (Source(object)->unknown_86a == 2) {
+            if (Source(object)->story_armor_icon == 2) {
                 object.channels.alpha = 255;
                 object.scale.y = object.scale.x =
-                    (static_cast<float>(Source(object)->unknown_882[1]) /
-                     Source(object)->unknown_882[2]) * 0.5f + 1;
+                    (static_cast<float>(Source(object)->break_time) /
+                     Source(object)->break_duration) * 0.5f + 1;
             }
-            if (Source(object)->unknown_86a == 0) {
+            if (Source(object)->story_armor_icon == 0) {
                 object.action_data[0] = 1;
             }
         }
@@ -807,13 +807,13 @@ __forceinline void UpdateCounter(Object& object) {
             return;
         }
         if (object.action_data[0] == 0) {
-            if (Source(object)->unknown_888 <= -1) {
+            if (Source(object)->story_countdown <= -1) {
                 --object.lifetime;
                 return;
             }
-            if (Source(object)->unknown_888 <= 9) {
+            if (Source(object)->story_countdown <= 9) {
                 SetWarning(object);
-                if (Source(object)->unknown_888 <= 5) {
+                if (Source(object)->story_countdown <= 5) {
                     object.action_values[0] += 8;
                 }
             } else {
@@ -827,14 +827,14 @@ __forceinline void UpdateCounter(Object& object) {
             --object.lifetime;
             return;
         }
-        if (Source(object)->unknown_888 <= 9) {
+        if (Source(object)->story_countdown <= 9) {
             object.SetSequence(2);
         }
-        if (Source(object)->unknown_888 <= 9) {
+        if (Source(object)->story_countdown <= 9) {
             object.channels.alpha = 0;
         }
-        if (Source(object)->unknown_888 >= 0) {
-            object.SetFrame(Source(object)->unknown_888 / 10);
+        if (Source(object)->story_countdown >= 0) {
+            object.SetFrame(Source(object)->story_countdown / 10);
         }
         break;
     case 2:
@@ -842,11 +842,11 @@ __forceinline void UpdateCounter(Object& object) {
             --object.lifetime;
             return;
         }
-        if (Source(object)->unknown_888 <= 9) {
+        if (Source(object)->story_countdown <= 9) {
             object.channels.alpha = 0;
         }
-        if (Source(object)->unknown_888 >= 0) {
-            object.SetFrame(Source(object)->unknown_888 / 10);
+        if (Source(object)->story_countdown >= 0) {
+            object.SetFrame(Source(object)->story_countdown / 10);
         }
         break;
     case 3:
@@ -854,12 +854,12 @@ __forceinline void UpdateCounter(Object& object) {
             --object.lifetime;
             return;
         }
-        if (Source(object)->unknown_888 <= 9) {
+        if (Source(object)->story_countdown <= 9) {
             object.SetSequence(4);
             object.position.x -= 17;
         }
-        if (Source(object)->unknown_888 >= 0) {
-            object.SetFrame(Source(object)->unknown_888 % 10);
+        if (Source(object)->story_countdown >= 0) {
+            object.SetFrame(Source(object)->story_countdown % 10);
         }
         break;
     case 4:
@@ -867,12 +867,12 @@ __forceinline void UpdateCounter(Object& object) {
             --object.lifetime;
             return;
         }
-        if (Source(object)->unknown_888 <= -1) {
+        if (Source(object)->story_countdown <= -1) {
             --object.lifetime;
             return;
         }
-        if (Source(object)->unknown_888 >= 0) {
-            object.SetFrame(Source(object)->unknown_888 % 10);
+        if (Source(object)->story_countdown >= 0) {
+            object.SetFrame(Source(object)->story_countdown % 10);
         }
         break;
     case 5:

@@ -11,13 +11,13 @@ Alice::Alice(PlayerInfo* player) : CharacterEx(player) {
 
 void Alice::ResetRound() {
     for (int i = 0; i < 4; ++i) {
-        unknown_890[i] = 0;
-        unknown_89c[i] = 0.0f;
-        unknown_8ac[i] = 0.0f;
+        doll_counts[i] = 0;
+        doll_x[i] = 0.0f;
+        doll_y[i] = 0.0f;
         unknown_8bd[i] = false;
     }
-    unknown_89a = 0;
-    unknown_898 = 0;
-    unknown_8bc = false;
+    wave_doll_count = 0;
+    orbit_angle = 0;
+    release_doll = false;
     CharacterEx::ResetRound();
 }

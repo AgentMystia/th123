@@ -685,7 +685,7 @@ void AliceObject::InitializeAction() {
             for (float i = 0; i < action_values[0]; ++i) {
                 float args[] = {i * 360 / action_values[0], 0, 0};
                 SpawnChild(910, position.x, position.y, direction, -1, args, 3);
-                ++fighter->unknown_89a;
+                ++fighter->wave_doll_count;
             }
         }
         break;

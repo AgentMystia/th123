@@ -12,8 +12,8 @@ __forceinline bool TryDolls(Alice& p, short lock, short id, short lock_id, int t
     if (p.skill_levels[7] >= 1 &&
         (lock <= p.ActionLock(lock_id) ||
          (p.action >= 500 && p.action <= Character::kLastSkill && !p.skill_used[3])) &&
-        (require_stock ? p.unknown_890[0] >= threshold :
-         threshold == 3 ? p.unknown_890[0] <= 2 : p.unknown_890[0] == 0)) {
+        (require_stock ? p.doll_counts[Alice::kStored] >= threshold :
+         threshold == 3 ? p.doll_counts[Alice::kStored] <= 2 : p.doll_counts[Alice::kStored] == 0)) {
         RecordSkill(p, 3);
         p.StartSkill(id, lock);
         return true;
@@ -22,10 +22,10 @@ __forceinline bool TryDolls(Alice& p, short lock, short id, short lock_id, int t
 }
 
 __forceinline bool GroundDoubleDown(Alice& p, short lock, short id, int threshold) {
-    if (p.unknown_890[1] >= 1 && p.skill_levels[11] >= 1 && TrySkill(p, lock, 3, 570)) return true;
+    if (p.doll_counts[Alice::kPlaced] >= 1 && p.skill_levels[11] >= 1 && TrySkill(p, lock, 3, 570)) return true;
     if (TryDolls(p, lock, id, id, threshold, true)) return true;
     if (TryDolls(p, lock, 568, 568, threshold, false)) return true;
-    return p.unknown_890[1] >= 1 && TrySkill(p, lock, 3, 560);
+    return p.doll_counts[Alice::kPlaced] >= 1 && TrySkill(p, lock, 3, 560);
 }
 
 __forceinline bool TryAliceB(Alice& p, short lock) {
@@ -101,7 +101,7 @@ void Alice::HandleInput() {
                     case 101: PlaySkill(*this, lock, 1, 520); return;
                     case 102: PlaySkill(*this, lock, 2, 540); return;
                     case 103:
-                        if (unknown_890[1] >= 1) {
+                        if (doll_counts[Alice::kPlaced] >= 1) {
                             PlaySkill(*this, lock, 3, 560);
                             return;
                         }
@@ -112,7 +112,7 @@ void Alice::HandleInput() {
                     case 107:
                         RecordSkill(*this, 3);
                         UseFourColumnSkill();
-                        if (unknown_890[0] >= 3) {
+                        if (doll_counts[Alice::kStored] >= 3) {
                             StartSkill(566, lock);
                         } else {
                             StartSkill(568, lock);
@@ -122,7 +122,7 @@ void Alice::HandleInput() {
                     case 109: PlaySkill(*this, lock, 1, 530); return;
                     case 110: PlaySkill(*this, lock, 2, 550); return;
                     case 111:
-                        if (unknown_890[1] >= 1) {
+                        if (doll_counts[Alice::kPlaced] >= 1) {
                             PlaySkill(*this, lock, 3, 570);
                             return;
                         }
@@ -173,7 +173,7 @@ void Alice::HandleInput() {
                     case 104: PlaySkill(*this, lock, 0, 507); return;
                     case 106: PlaySkill(*this, lock, 2, 547); return;
                     case 107:
-                        if (unknown_890[0] >= 3) {
+                        if (doll_counts[Alice::kStored] >= 3) {
                             PlaySkill(*this, lock, 3, 569);
                             return;
                         }

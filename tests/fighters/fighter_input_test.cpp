@@ -318,22 +318,40 @@ void TestAyaChain() {
     assert(p.action == 540);
 }
 
+void TestAyaAirSkillLock() {
+    for (int button = 0; button < 2; ++button) {
+        Setup setup(kAya);
+        Player<Aya> p(&setup);
+        assert(!p.skill_105_locked);
+        p.action = Character::kFalling;
+        p.position.y = 200;
+        p.skill_commands = 0x20 << button;
+        p.skill_levels[5] = 1;
+        p.skill_105_locked = 1;
+        p.HandleInput();
+        assert(p.action == Character::kFalling && !p.attempts);
+        p.skill_105_locked = 0;
+        p.HandleInput();
+        assert(p.action == 527 + button && p.attempts == 1 && p.skill_used[1]);
+    }
+}
+
 void TestAliceStock() {
     Setup setup(kAlice);
     Player<Alice> p(&setup);
     p.skill_levels[7] = 1;
     p.skill_commands = 0x20000000;
-    p.unknown_890[0] = 2;
+    p.doll_counts[Alice::kStored] = 2;
     p.HandleInput();
     assert(p.action == 568);
     p.action = Character::kIdle;
-    p.unknown_890[0] = 3;
+    p.doll_counts[Alice::kStored] = 3;
     p.HandleInput();
     assert(p.action == 566);
 
     p.action = Character::kIdle;
     p.skill_commands = 0x40000000;
-    p.unknown_890[0] = 1;
+    p.doll_counts[Alice::kStored] = 1;
     p.HandleInput();
     assert(p.action == 565);
     p.position.y = 50;
@@ -341,7 +359,7 @@ void TestAliceStock() {
     p.HandleInput();
     assert(p.action == 567);
     p.action = Character::kFalling;
-    p.unknown_890[0] = 0;
+    p.doll_counts[Alice::kStored] = 0;
     p.HandleInput();
     assert(p.action == Character::kFalling);
 }
@@ -946,6 +964,7 @@ int main() {
     TestIkuGuard();
     TestSuwakoStances();
     TestAyaChain();
+    TestAyaAirSkillLock();
     TestBackShot();
     TestCards();
     TestStrikes<Reimu>(kReimu, 120, 322);
