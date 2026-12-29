@@ -659,7 +659,7 @@ void TestGroundVariant() {
 
     // The 623C follow-up checks 510's lock regardless of which action starts.
     p.action = Character::kIdle;
-    p.unknown_894[3] = 1;
+    p.orbit_count = 1;
     (*p.patterns)[511] = &blocked;
     p.HandleInput();
     assert(p.action == 511);

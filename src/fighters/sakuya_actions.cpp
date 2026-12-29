@@ -52,11 +52,11 @@ void Sakuya::InitializeAction() {
     case 321:
     case 322:
     case 330:
-        unknown_89c = true;
+        release_orbit = true;
         GroundAttack(*this, 1);
         break;
     case 302:
-        unknown_89c = true;
+        release_orbit = true;
         Stop();
         collision = kNoContact;
         preserve_speed = false;
@@ -64,7 +64,7 @@ void Sakuya::InitializeAction() {
         charging = 1;
         break;
     case 304:
-        unknown_89c = true;
+        release_orbit = true;
         preserve_speed = false;
         collision_limit = 2;
         collision = kNoContact;
@@ -72,7 +72,7 @@ void Sakuya::InitializeAction() {
         charging = 1;
         break;
     case 305:
-        unknown_89c = true;
+        release_orbit = true;
         speed.y = 0;
         if (speed.x < 12.5f) {
             speed.x = 12.5f;
@@ -85,19 +85,19 @@ void Sakuya::InitializeAction() {
     case 306:
         action_data[0] = 0;
         collision = kNoContact;
-        unknown_89c = true;
+        release_orbit = true;
         collision_limit = 1;
         break;
     case 307:
     case 309:
-        unknown_89c = true;
+        release_orbit = true;
         collision_limit = 1;
         collision = kNoContact;
         charging = 1;
         break;
     case 308:
         Slow(*this, 0.2f);
-        unknown_89c = true;
+        release_orbit = true;
         gravity.y = 0;
         collision_limit = 1;
         collision = kNoContact;
@@ -108,12 +108,12 @@ void Sakuya::InitializeAction() {
         action_data[0] = 0;
         speed.y = 0;
         collision = kNoContact;
-        unknown_89c = true;
+        release_orbit = true;
         gravity.y = 0.5f;
         collision_limit = 99;
         break;
     case 320:
-        unknown_89c = true;
+        release_orbit = true;
         preserve_speed = false;
         collision = kNoContact;
         collision_limit = 1;
@@ -147,7 +147,7 @@ void Sakuya::InitializeAction() {
         speed.y = 0;
         preserve_speed = false;
         collision = kNoContact;
-        unknown_89c = true;
+        release_orbit = true;
         collision_limit = 3;
         break;
     case 409:
@@ -198,7 +198,7 @@ void Sakuya::InitializeAction() {
         action_data[2] = 0;
         break;
     case 418:
-        unknown_89c = true;
+        release_orbit = true;
         if (speed.x < 12.5f) {
             speed.x = 12.5f;
         }

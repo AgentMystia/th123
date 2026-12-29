@@ -11,8 +11,8 @@ Sakuya::Sakuya(PlayerInfo* player) : CharacterEx(player) {
 void Sakuya::ResetRound() {
     CharacterEx::ResetRound();
     shadow_offset = -6.0f;
-    unknown_892 = 0;
-    unknown_890 = 0;
-    unknown_894[3] = unknown_894[2] = unknown_894[1] = unknown_894[0] = 0;
-    unknown_89c = false;
+    slow_time = 0;
+    freeze_time = 0;
+    orbit_count = rate_bonus_time = unknown_896 = opponent_freeze_time = 0;
+    release_orbit = false;
 }

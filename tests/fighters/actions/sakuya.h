@@ -17,7 +17,7 @@ void TestSakuya() {
     assert(fighter.speed.x == 15 && !fighter.speed.y);
     fighter.speed.x = 4;
     fighter.SetAction(305);
-    assert(fighter.speed.x == 12.5f && fighter.unknown_89c);
+    assert(fighter.speed.x == 12.5f && fighter.release_orbit);
     fighter.SetAction(304);
     assert(fighter.collision_limit == 2);
     fighter.SetAction(408);

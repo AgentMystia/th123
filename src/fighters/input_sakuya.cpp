@@ -36,7 +36,7 @@ void Sakuya::HandleInput() {
                         (lock <= ActionLock(510) ||
                          (action >= 500 && action <= kLastSkill && !skill_used[0]))) {
                         RecordSkill(*this, 0);
-                        if (unknown_894[3] > 0) {
+                        if (orbit_count > 0) {
                             StartSkill(511, lock);
                         } else {
                             StartSkill(510, lock);
