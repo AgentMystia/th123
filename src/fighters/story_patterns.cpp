@@ -30,11 +30,10 @@ __forceinline void RestartPattern(CharacterEx& actor, short action) {
 }
 
 __forceinline void ReleaseRing(Yuyuko& actor) {
-    enum { kRingTimer, kSecondTimer, kRingCount };
-    int& rings = actor.unknown_890[kRingCount];
-    --actor.unknown_890[kRingTimer];
-    --actor.unknown_890[kSecondTimer];
-    if (actor.unknown_890[kRingTimer] > 0) {
+    int& rings = actor.state[Yuyuko::kRingCount];
+    --actor.state[Yuyuko::kRingTimer];
+    --actor.state[Yuyuko::kSecondTimer];
+    if (actor.state[Yuyuko::kRingTimer] > 0) {
         return;
     }
 
@@ -56,7 +55,7 @@ __forceinline void ReleaseRing(Yuyuko& actor) {
         limit = 1;
         break;
     }
-    if (actor.unknown_890[kRingTimer] % 30) {
+    if (actor.state[Yuyuko::kRingTimer] % 30) {
         return;
     }
     if (limit > rings) {
@@ -73,7 +72,7 @@ __forceinline void ReleaseRing(Yuyuko& actor) {
         actor.PlayCharacterSound(13);
     } else {
         rings = 0;
-        actor.unknown_890[kRingTimer] = 180;
+        actor.state[Yuyuko::kRingTimer] = 180;
     }
 }
 

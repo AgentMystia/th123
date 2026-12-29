@@ -17,7 +17,11 @@ void ObjectTrail::Advance() { assert(false); }
 void ObjectTrail::Draw() { assert(false); }
 
 static ResourceHandle played_sound;
-void SoundManager::Play(ResourceHandle id) { played_sound = id; }
+static unsigned played_sound_count;
+void SoundManager::Play(ResourceHandle id) {
+    played_sound = id;
+    ++played_sound_count;
+}
 ResourceHandle SoundManager::Load(const char*) { assert(false); return 0; }
 
 namespace {

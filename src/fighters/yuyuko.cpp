@@ -10,7 +10,7 @@ Yuyuko::Yuyuko(PlayerInfo* player) : CharacterEx(player) {
 
 void Yuyuko::ResetRound() {
     shadow_offset = -6.0f;
-    for (int i = 0; i < 7; ++i)
-        unknown_890[i] = 0;
+    for (int i = 0; i < kStateCount; ++i)
+        state[i] = 0;
     CharacterEx::ResetRound();
 }

@@ -639,6 +639,7 @@ address,size,kind,symbol
 0059dfb0,23316,function,?Update@RemiliaObject@@UAEXXZ
 005a3ad0,6232,function,?InitializeAction@RemiliaObject@@UAEXXZ
 005a5330,1229,function,?HandleCustomEvent@Remilia@@UAE_NH@Z
+005a5800,74440,function,?Update@Yuyuko@@UAEXXZ
 005b7ad0,1688,function,?StoryInput@Yuyuko@@UAEXXZ
 005b8170,61,function,?ResetRound@Yuyuko@@UAEXXZ
 005b81b0,3102,function,?InitializeAction@Yuyuko@@UAEXXZ
@@ -1949,6 +1950,7 @@ address,size,kind,symbol
 0085bb7c,4,literal,__real@4713c100
 0085bb80,4,literal,__real@c2700000
 0085bb84,4,literal,__real@c1f00000
+0085bba0,8,literal,__real@403a000000000000
 0085bba8,8,literal,__real@403b000000000000
 0085bbb0,8,literal,__real@4037000000000000
 0085bbb8,4,literal,__real@3fe00000
@@ -2241,9 +2243,18 @@ address,size,kind,symbol
 0085d254,,reference,??_7?$CharacterObjectManager@VRemilia@@VRemiliaObject@@@@6BICharacterObjectManager@@@
 0085d284,,reference,??_7Remilia@@6B@
 0085d328,4,literal,__real@44aa0000
+0085d390,8,literal,__real@4063200000000000
+0085d398,4,literal,__real@432a0000
+0085d3a0,8,literal,__real@4062400000000000
 0085d3a8,8,literal,__real@4072200000000000
+0085d3b0,8,literal,__real@406d400000000000
+0085d3b8,8,literal,__real@406b200000000000
+0085d3c0,4,literal,__real@449c4000
 0085d3c4,4,literal,__real@447a0000
 0085d3c8,8,literal,__real@4063a00000000000
+0085d3d0,8,literal,__real@c05b800000000000
+0085d3d8,8,literal,__real@4066200000000000
+0085d3e0,4,literal,__real@c1380000
 0085d408,8,literal,__real@4084500000000000
 0085d410,8,literal,__real@c014000000000000
 0085d43c,,reference,??_7?$CharacterObjectEx@VYuyuko@@VYuyukoObject@@@@6B@

@@ -17,9 +17,20 @@ public:
     virtual void StoryInput();
     virtual bool HandleCustomEvent(int id);
 
-    int unknown_890[7];
+    enum StateIndex {
+        kRingTimer,
+        kSecondTimer,
+        kRingCount,
+        // +0x89c remains unidentified.
+        kOrbitLevel = 4,
+        kCaptureCount,
+        kCaptureTimer,
+        kStateCount
+    };
+    int state[kStateCount];
 };
 
+TH123_OFFSET(Yuyuko, state, 0x890);
 TH123_SIZE(Yuyuko, 0x8ac);
 
 class YuyukoObject : public CharacterObjectEx<Yuyuko, YuyukoObject> {

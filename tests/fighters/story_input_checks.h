@@ -230,18 +230,18 @@ void TestYuyukoStoryInput() {
     const int saved = g_Difficulty;
     for (int i = 0; i < 4; ++i) {
         g_Difficulty = i;
-        actor.unknown_890[0] = 2;
-        actor.unknown_890[1] = 100;
-        actor.unknown_890[2] = limits[i] - 1;
+        actor.state[Yuyuko::kRingTimer] = 2;
+        actor.state[Yuyuko::kSecondTimer] = 100;
+        actor.state[Yuyuko::kRingCount] = limits[i] - 1;
         std::list<CharacterObject*>& objects = actor.objects->Active();
         size_t before = objects.size();
         actor.StoryInput();
-        assert(objects.size() == before && actor.unknown_890[1] == 99);
+        assert(objects.size() == before && actor.state[Yuyuko::kSecondTimer] == 99);
         SeedRandom(123);
         played_sound = 0;
         actor.StoryInput();
         assert(objects.size() == before + 12 && played_sound == 88);
-        assert(actor.unknown_890[2] == limits[i]);
+        assert(actor.state[Yuyuko::kRingCount] == limits[i]);
         if (!i) {
             int angle = 0;
             for (std::list<CharacterObject*>::iterator it = objects.begin();
@@ -254,9 +254,9 @@ void TestYuyukoStoryInput() {
                 angle += 30;
             }
         }
-        actor.unknown_890[0] = -29;
+        actor.state[Yuyuko::kRingTimer] = -29;
         actor.StoryInput();
-        assert(!actor.unknown_890[2] && actor.unknown_890[0] == 180);
+        assert(!actor.state[Yuyuko::kRingCount] && actor.state[Yuyuko::kRingTimer] == 180);
         assert(objects.size() == before + 12);
     }
     g_Difficulty = saved;
