@@ -1,8 +1,5 @@
-#include "../battle/test_support.h"
-#include "../support/direct_input_stub.h"
+#include "action_fixture.h"
 
-#include "battle/player_info.h"
-#include "core/character_id.h"
 #include "fighters/alice.h"
 #include "fighters/aya.h"
 #include "fighters/chirno.h"
@@ -11,7 +8,6 @@
 #include "fighters/marisa.h"
 #include "fighters/meirin.h"
 #include "fighters/namazu.h"
-#include "fighters/object_trail.h"
 #include "fighters/patchouli.h"
 #include "fighters/reimu.h"
 #include "fighters/remilia.h"
@@ -25,8 +21,6 @@
 #include "fighters/youmu.h"
 #include "fighters/yukari.h"
 #include "fighters/yuyuko.h"
-
-#include <cstring>
 
 // Use real fighter construction, animation dispatch, action initialization and
 // sequence changes. No input, animation tick or visual trail runs in this test.
@@ -64,10 +58,6 @@ ACTION_FIXTURE(Yuyuko, YuyukoObject)
 #undef ACTION_FIXTURE
 
 void Utsuho::Draw() { assert(false); }
-void AttackObject::DrawCollision() { assert(false); }
-ObjectTrail::~ObjectTrail() { assert(false); }
-void ObjectTrail::Advance() { assert(false); }
-void ObjectTrail::Draw() { assert(false); }
 
 // Story-card presentation is checked independently in the battle tests.
 static int story_card_duration;
@@ -77,29 +67,7 @@ void Character::ShowStoryCard(int duration) {
     story_card_duration = duration;
 }
 
-static ResourceHandle played_sound;
-void SoundManager::Play(ResourceHandle id) { played_sound = id; }
-ResourceHandle SoundManager::Load(const char*) { assert(false); return 0; }
-
 namespace {
-
-struct Setup : public PlayerInfo {
-    explicit Setup(int id) {
-        character = id;
-        player_index = palette = 0;
-        controller = 0;
-        control_mode = 0;
-    }
-};
-
-void Prepare(CharacterEx& fighter) {
-    std::memset(fighter.sounds, 0, sizeof(ResourceHandle) * Character::kSoundCount);
-    fighter.opponent = &fighter;
-    fighter.ResetRound();
-    assert(fighter.action == Character::kIdle);
-    assert(fighter.frame == 0 && fighter.duration == 5);
-    assert(fighter.attack_frame == fighter.frame_data);
-}
 
 void CheckMovement(CharacterEx& fighter, float forward, float back) {
     fighter.SetAction(Character::kWalkForward);
@@ -145,39 +113,6 @@ void MarkCounters(CharacterEx& fighter) {
         fighter.action_data[i] = static_cast<short>(100 + i);
     }
 }
-
-// Replace rendering with a log of the last effect created by an action.
-struct EffectTrace : CEffectManager<EffectObject> {
-    EffectTrace() : previous(g_EffectManager), calls(0) { g_EffectManager = this; }
-    virtual ~EffectTrace() { g_EffectManager = previous; }
-
-    virtual EffectObjectBase* Create(short id, float x, float y, char direction, char layer,
-                                     AnimationObject* owner) {
-        ++calls;
-        last_id = id;
-        last_x = x;
-        last_y = y;
-        last_direction = direction;
-        last_layer = layer;
-        last_owner = owner;
-        return 0;
-    }
-
-    void Check(AnimationObject& owner, int id, float x, float y, int layer) const {
-        assert(calls && last_id == id && last_owner == &owner);
-        assert(last_x == x && last_y == y);
-        assert(last_direction == owner.direction && last_layer == layer);
-    }
-
-    IEffectManager* previous;
-    int calls;
-    int last_id;
-    float last_x;
-    float last_y;
-    char last_direction;
-    char last_layer;
-    AnimationObject* last_owner;
-};
 
 template <class Fighter>
 struct SequenceTrace : public Fighter {

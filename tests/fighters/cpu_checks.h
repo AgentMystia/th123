@@ -323,6 +323,30 @@ void TestCpuAlice() {
     actor.Alice::CpuInput();
     assert(actor.input.buttons[5] == 2);
 
+    // Card 204 stops just short of 540. Card 206 needs more than 320.
+    // The same follow-up choices start at 95 in action 402 and at 98 in 410.
+    actor.action = 402;
+    actor.hand[0].id = 204;
+    actor.counters[0] = 95;
+    rival.position.x = 940;
+    actor.Alice::CpuInput();
+    assert(!actor.input.buttons[5]);
+    rival.position.x = 939;
+    actor.Alice::CpuInput();
+    assert(actor.input.buttons[5] == 2);
+    actor.action = 410;
+    actor.hand[0].id = 206;
+    rival.position.x = 721;
+    actor.counters[0] = 97;
+    actor.Alice::CpuInput();
+    assert(!actor.input.buttons[5]);
+    actor.counters[0] = 98;
+    actor.Alice::CpuInput();
+    assert(actor.input.buttons[5] == 2);
+    rival.position.x = 720;
+    actor.Alice::CpuInput();
+    assert(!actor.input.buttons[5]);
+
     // A delayed follow-up waits until its selected hit lands.
     actor.action = 400;
     actor.counters[0] = 6;

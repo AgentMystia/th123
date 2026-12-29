@@ -534,6 +534,17 @@ include = [
     "fighters/yuyuko.obj", "fighters/yuyuko_actions.obj",
 ]
 
+[tests.update_test]
+group = "character"
+modules = ["io"]
+include = [
+    "battle/common_init.obj", "battle/common_update.obj",
+    "battle/story_cards.obj", "battle/character_setup.obj",
+    "battle/action_cost.obj", "battle/skill_cards.obj",
+    "fighters/character_object.obj", "fighters/spawn.obj", "io/ini.obj",
+    "fighters/youmu.obj", "fighters/youmu_actions.obj", "fighters/youmu_update.obj",
+]
+
 [tests.fighter_input_test]
 group = "character"
 modules = ["game", "graphics", "io"]

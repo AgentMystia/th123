@@ -42,7 +42,7 @@ Wine 的调试器可能在 x86 断言失败后返回零。测试运行器同时�
 | [全局对象](docs/startup.md) | 应用、帧计时线程和纹理句柄池的构造与析构 |
 | [应用框架](docs/framework.md) | Windows 入口、主消息循环、场景管理和加载线程 |
 | [比赛流程](docs/game.md) | 卡组与设备、解锁条件、出场名单、对战阶段、剧情对白与结算 |
-| [角色](docs/fighters.md) | 角色工厂、回合重置、[输入判定](docs/fighter_input.md)、[动作初始化](docs/actions.md)、姿态队列与对象池 |
+| [角色](docs/fighters.md) | 角色工厂、回合重置、[输入判定](docs/fighter_input.md)、[动作初始化](docs/actions.md)、[逐帧动作](docs/fighter_update.md)、姿态队列与对象池 |
 | [对战](docs/battle.md) | 动画、碰撞、角色状态、伤害与防御 |
 | [输入](docs/input.md) | 键盘、手柄、按键回放、配置与菜单 |
 | [文件](docs/io.md) | Win32 文件、配置、卡组、INI 和 CSV 字段 |
