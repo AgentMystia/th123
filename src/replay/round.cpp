@@ -1,4 +1,4 @@
-#include "replay/round.h"
+#include "replay/frame_input.h"
 #include "io/file.h"
 
 void ReplayRound::Write(CFileWriter* writer) {
@@ -27,13 +27,7 @@ void ReplayRound::Write(CFileWriter* writer) {
 }
 
 unsigned short ReplayRound::PopInput(unsigned short* value) {
-    if (!inputs.empty()) {
-        *value = inputs.front();
-        inputs.pop_front();
-    } else {
-        *value = 0;
-    }
-    return *value;
+    return ReplayInput::Pop(*this, value);
 }
 
 bool ReplayRound::Empty() const {

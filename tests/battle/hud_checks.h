@@ -200,6 +200,18 @@ void TestStoryHud() {
     info.Update();
     assert(info.opponent.alpha == 15 && info.opponent.clock[0]->visible);
     assert(info.opponent.backdrop[0]->visible);
+
+    // A new phase changes the HP range without replacing the actor or hiding the clock.
+    const float seconds = info.opponent.seconds;
+    boss.max_hp = 4000;
+    boss.hp = 2000;
+    boss.previous_hp = 3000;
+    info.BindOpponent();
+    assert(info.opponent.health->gage.value->Fraction() == 0.5f);
+    assert(info.opponent.damage->gage.value->Fraction() == 0.75f);
+    assert(info.opponent.seconds == seconds && info.opponent.alpha == 15);
+    assert(info.opponent.clock[0]->visible && info.opponent.backdrop[0]->visible);
+
     boss.story_time = -1;
     info.Update();
     assert(!info.opponent.alpha && !info.opponent.clock[0]->visible);

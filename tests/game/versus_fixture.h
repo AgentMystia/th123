@@ -23,6 +23,7 @@ namespace {
 
 std::string calls;
 signed char result_status;
+bool skip_push;
 
 void Trace(const char* what) {
     if (!calls.empty())
@@ -49,7 +50,11 @@ public:
     virtual void Draw(char) { assert(false); }
     virtual void DrawShadows() { assert(false); }
     virtual void DrawCollision() { assert(false); }
-    virtual void ReplaceOpponent(Character*, Character*) { assert(false); }
+    virtual void ReplaceOpponent(Character* old_opponent, Character* next) {
+        assert(GameMode() == kArcadeMode && old_opponent != next);
+        assert(old_opponent == g_BattleManager->players[0]->opponent);
+        assert(next == g_CharacterManager->Get(1));
+    }
     virtual std::list<CharacterObject*>& Active() { return active; }
 
 private:
@@ -172,7 +177,6 @@ public:
 CBattleManagerBase* g_BattleManager;
 CharacterManager* g_CharacterManager;
 std::map<unsigned int, short> g_TrackLabels;
-PlayerProfile* Profile(int) { assert(false); return 0; }
 unsigned int CurrentTrackKey() { Trace("track"); return 0; }
 void PlayStageTrack(const char* path) {
     assert(!path);
@@ -193,8 +197,14 @@ void BackgroundManager::DrawFront() { Trace("front"); }
 void CRenderer::Clear() { Trace("clear"); }
 void DrawFrameRate() { Trace("fps"); }
 
-CharacterManager::CharacterManager() {}
-CharacterManager::~CharacterManager() {}
+CharacterManager::CharacterManager() {
+    release_event = CreateEvent(0, false, false, 0);
+    assert(release_event);
+}
+CharacterManager::~CharacterManager() {
+    BOOL closed = CloseHandle(release_event);
+    assert(closed);
+}
 void CharacterManager::Update() {
     Trace("actors");
     // The simulation must refresh both push corrections before movement,
@@ -211,8 +221,9 @@ void CharacterManager::AdvanceFrame() {
         assert(g_BattleManager->players[1]->snapshot.collision_limit != -1);
         Trace("hits");
     }
+    // Arcade results advance the characters without a push pass.
     for (int i = 0; i < 2; ++i)
-        assert(g_BattleManager->players[i]->push_x == 0);
+        assert(g_BattleManager->players[i]->push_x == (skip_push ? 999 : 0));
     Trace("advance");
 }
 void CharacterManager::DrawShadows() {
@@ -237,8 +248,8 @@ template CHandleManagerEx<SystemEffectObject>::~CHandleManagerEx();
 
 CScenarioData::CScenarioData() {}
 CScenarioData::~CScenarioData() {}
-void CScenarioData::Initialize(CInputManagerCluster* cluster) {
-    input = cluster;
+void CScenarioData::Initialize(CInputManager* device) {
+    input = device;
     Trace("scenario-init");
 }
 void CScenarioData::Reset() { Trace("reset"); }

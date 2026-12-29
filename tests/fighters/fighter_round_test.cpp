@@ -32,11 +32,106 @@ ROUND_FIXTURE(Utsuho, UtsuhoObject)
 ROUND_FIXTURE(Youmu, YoumuObject)
 #undef ROUND_FIXTURE
 
-void Utsuho::Draw() { assert(false); }
 void AttackObject::DrawCollision() { assert(false); }
 ObjectTrail::~ObjectTrail() { assert(false); }
 void ObjectTrail::Advance() { assert(false); }
 void ObjectTrail::Draw() { assert(false); }
+
+namespace {
+
+struct RegionTrace {
+    int binds;
+    int draws;
+    EffectRenderMode mode;
+    float x;
+    float y;
+    float width;
+    float height;
+};
+
+RegionTrace region;
+
+void RecordRegion(EffectRenderMode mode, float x, float y, float width, float height) {
+    assert(g_TextureManager.bound[1] == 222);
+    assert(region.binds == 1);
+    ++region.draws;
+    region.mode = mode;
+    region.x = x;
+    region.y = y;
+    region.width = width;
+    region.height = height;
+}
+
+void TestBackdrop(Utsuho& raven) {
+    raven.render_mode = kNormal;
+    region = RegionTrace();
+    if (raven.limit_effects) {
+        int draws = capture.draws;
+        raven.Draw();
+        assert(capture.draws == draws + 1);
+        assert(!region.binds && !region.draws);
+        return;
+    }
+
+    raven.position.x = 100;
+    raven.position.y = 60;
+    raven.background_offset = 4;
+    raven.attack_frame->origin_x = 3;
+    raven.attack_frame->origin_y = 9;
+    raven.mode_color.alpha = 255;
+    raven.mode_color.red = 204;
+    raven.mode_color.green = 102;
+    raven.mode_color.blue = 51;
+
+    const EffectRenderMode modes[] = { kNormal, kGrayscale, kColor };
+    for (int side = -1; side <= 1; side += 2) {
+        raven.direction = static_cast<char>(side);
+        for (int i = 0; i < 3; ++i) {
+            region = RegionTrace();
+            raven.render_mode = modes[i];
+            raven.Draw();
+            assert(region.binds == 2 && !g_TextureManager.bound[1]);
+            assert(region.draws == 1 && region.mode == modes[i]);
+            assert(region.x == 96 - side * 3 && region.y == -65);
+            assert(region.width == 64 * side && region.height == 64);
+        }
+    }
+
+    // Tint uses only the sprite texture and leaves stage one alone.
+    region = RegionTrace();
+    raven.render_mode = kTint;
+    capture.record_tint = true;
+    raven.Draw();
+    capture.record_tint = false;
+    assert(capture.tints == 1 && !region.binds && !region.draws);
+    assert(capture.tint[0] == 1 && capture.tint[1] == 0.8f);
+    assert(capture.tint[2] == 0.4f && capture.tint[3] == 0.2f);
+}
+
+} // namespace
+
+void CTextureManager::Bind(TextureHandle texture, unsigned int stage) {
+    assert(stage == 1);
+    assert(texture == (bound[stage] ? 0 : 222));
+    bound[stage] = texture;
+    ++region.binds;
+}
+
+void CEffectSprite::DrawRegion(float x, float y, float width, float height) {
+    RecordRegion(kNormal, x, y, width, height);
+}
+
+void CEffectSprite::DrawRegionGrayscale(float x, float y, float width, float height,
+                                         float red, float green, float blue) {
+    assert(red == 0.299f && green == 0.587f && blue == 0.114f);
+    RecordRegion(kGrayscale, x, y, width, height);
+}
+
+void CEffectSprite::DrawRegionColor(float x, float y, float width, float height,
+                                     float red, float green, float blue) {
+    assert(red == 0.8f && green == 0.4f && blue == 0.2f);
+    RecordRegion(kColor, x, y, width, height);
+}
 
 namespace {
 
@@ -157,6 +252,7 @@ void TestAttachments(char side) {
         raven.ResetRound();
         assert(raven.objects->Active().size() == 1);
         CheckSpawn(raven, *raven.objects->Active().front(), 990, side ? 783 : 497, -9, 1, 0);
+        TestBackdrop(raven);
     }
     assert(capture.releases == releases + 1);
 }

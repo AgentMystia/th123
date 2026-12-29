@@ -10,7 +10,7 @@
 
 #include <string>
 
-class CInputManagerCluster;
+class CInputManager;
 
 // Versus results stop on zero or a negative status. The ending scene
 // checks only for zero, so the return type cannot be reduced to bool.
@@ -18,7 +18,7 @@ class CScenarioData : public Environment {
 public:
     CScenarioData();
     ~CScenarioData();
-    virtual void Initialize(CInputManagerCluster* input);
+    virtual void Initialize(CInputManager* input);
     virtual void Reset();
     virtual signed char Update();
     virtual void Draw();
@@ -40,7 +40,7 @@ public:
     void SetText(const std::string& message);
 
     SystemEffects effects;
-    CInputManagerCluster* input;
+    CInputManager* input;
     CFont font;
     FontStyle style;
     int unknown_324;

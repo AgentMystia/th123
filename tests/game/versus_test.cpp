@@ -3,6 +3,7 @@
 #include "battle_hits.h"
 #include "battle_projectiles.h"
 #include "versus_setup.h"
+#include "arcade_run.h"
 #include "battle_push.h"
 #include "battle_geometry.h"
 
@@ -121,7 +122,8 @@ void TestScoring(CBattleManager& battle) {
             assert(left.round_score == a && right.round_score == b);
             assert(left.hold_down == (b == 2) && right.hold_down == (a == 2));
             assert(battle.round_index == (over ? 2 : a + b));
-            assert(battle.phase == (!mask ? battle.kFight : over ? battle.kMatchEnd : battle.kRoundEnd));
+            int expected = over ? battle.kMatchEnd : battle.kRoundEnd;
+            assert(battle.phase == (mask ? expected : battle.kFight));
             Expect(mask ? "score phase" : "score");
         }
     }
@@ -392,6 +394,7 @@ int main() {
     TestWeather(battle);
     TestAttachedBalloon(battle.results.window, left);
     TestBattleSetup(actors, practice);
+    TestArcade(actors);
     TestPush();
     TestAttackResolution();
     assert(calls.empty());

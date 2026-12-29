@@ -6,7 +6,7 @@
 
 StoryManager::StoryManager() {}
 
-void StoryManager::Initialize(int character, CInputManagerCluster* input, int difficulty) {
+void StoryManager::Initialize(int character, CInputManager* input, int difficulty) {
     name = CharacterName(character);
     this->input = input;
     this->difficulty = difficulty;

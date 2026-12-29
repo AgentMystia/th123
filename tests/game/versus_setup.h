@@ -11,7 +11,10 @@ namespace {
 
 // Capture the arguments at the script, progress and stage boundaries. The
 // manager still chooses the winning script, both portraits and the dialogue.
+Fighter* available_fighters[CharacterManager::kSlots];
 int random_rewards;
+int system_reward;
+int default_deck_id;
 std::string reward_trace;
 std::string script_path;
 std::string winner, loser;
@@ -40,6 +43,10 @@ bool GameProgress::QueueRandomReward() {
     return true;
 }
 bool GameProgress::QueueSystemReward(int id) {
+    if (GameMode() == kArcadeMode) {
+        system_reward = id;
+        return true;
+    }
     assert(id == 3 || id == 8);
     reward_trace += id == 3 ? "S3" : "S8";
     return true;
@@ -57,9 +64,14 @@ bool GameProgress::QueueWeightedRewards(int id, const CardDeck& deck) {
     return true;
 }
 
-void CharacterManager::Load(unsigned int slot, PlayerInfo* player, bool async) {
-    assert(slot < 2 && !async && player->player_index == slot);
-    Character* fighter = Get(slot);
+// The real queue releases and activates slots. Only asset construction is
+// replaced with preallocated test fighters, recycled from the retired list.
+void CharacterManager::Create(unsigned int slot, PlayerInfo* player) {
+    assert(slot <= kOpponentReserve && !slots[slot]);
+    assert(player->player_index == (slot == 0 ? 0 : 1));
+    Character* fighter = available_fighters[slot];
+    retired.remove(fighter);
+    slots[slot] = fighter;
     fighter->opponent = 0;
     fighter->character_id = player->character;
     fighter->input_device = player->controller;
@@ -79,7 +91,13 @@ void SoundManager::Play(ResourceHandle) { assert(false); }
 
 void BackgroundManager::Reset() { Trace("stage"); }
 void CueStageTrack(const char* path) {
-    assert(strcmp(path, "data/bgm/st06.ogg") == 0);
+    if (GameMode() == kArcadeMode) {
+        char expected[MAX_PATH];
+        wsprintfA(expected, "data/bgm/st%02d.ogg", default_deck_id + 20);
+        assert(strcmp(path, expected) == 0);
+    } else {
+        assert(strcmp(path, "data/bgm/st06.ogg") == 0);
+    }
     Trace("cue");
 }
 
@@ -115,7 +133,8 @@ void Character::RemoveTopCard() {
 namespace {
 
 void CheckOpening(CBattleManager& battle) {
-    Expect("stage cue left right reset-left reset-right clear-effects hud-init rewards scenario-init");
+    Expect("stage cue left right reset-left reset-right clear-effects "
+           "hud-init rewards scenario-init");
     assert(g_Difficulty == 2 && g_StageId == 5 && capture.async_stage && !capture.fade_frames);
     assert(g_CharacterManager->roster.size() == 2);
     for (int i = 0; i < 2; ++i) {
@@ -237,8 +256,9 @@ void TestBattleSetup(CharacterManager& actors, PracticeSettings& practice) {
     sky.skies[5].assign(22, -1);
     SetUpHudEffects(hud, pattern);
 
-    actors.slots[0] = &left;
-    actors.slots[1] = &right;
+    available_fighters[0] = &left;
+    available_fighters[1] = &right;
+    actors.slots[0] = actors.slots[1] = 0;
     actors.slots[2] = actors.slots[3] = 0;
     for (int i = 0; i < actors.kSlots; ++i)
         actors.active[i] = false;
@@ -279,6 +299,7 @@ void TestBattleSetup(CharacterManager& actors, PracticeSettings& practice) {
     TestPhaseChanges(battle, hud);
     TestVictory(battle);
     actors.roster.clear();
+    available_fighters[0] = available_fighters[1] = 0;
     actors.slots[0] = actors.slots[1] = 0;
     actors.active[0] = actors.active[1] = false;
     g_BattleManager = previous;

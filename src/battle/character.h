@@ -217,7 +217,7 @@ public:
     short combo_damage;
     short combo_limit;
     short recovery_delay;
-    short timer_4bc;
+    short stagger;
     short limit;
     short limit_delay;
     short story_immunity;
@@ -246,14 +246,16 @@ public:
     int weather;
     float attack_scale;
     float defense_scale;
-    float unknown_538;
+    float stagger_scale;
     float limit_scale;
     float rate_scale;
     float spell_scale;
     float skill_scale;
     float card_gain_scale;
-    float unknown_550[3];
-    float unknown_55c;
+    float life_drain;
+    float card_drain;
+    float damage_reflection;
+    float damage_accumulation_scale;
     short spirit_bonus;
     short unknown_562;
     Vec2 movement_scale;
@@ -265,8 +267,8 @@ public:
     bool clamp_horizontal;
     bool clamp_vertical;
     char round_score; // Wins in versus mode, remaining lives in story mode.
-    bool knocked_out;
-    // Copied from knocked_out before contacts. The writer of value 2 is unknown.
+    unsigned char knocked_out;
+    // Copied before contact checks. The KO state also takes values 2 and 3.
     unsigned char knockout_snapshot;
     bool hold_down;
     bool round_ready;
@@ -320,6 +322,7 @@ TH123_OFFSET(Character, spirit, 0x49e);
 TH123_OFFSET(Character, time_stop, 0x4a8);
 TH123_OFFSET(Character, struck_by_melee, 0x4ac);
 TH123_OFFSET(Character, combo_rate, 0x4b0);
+TH123_OFFSET(Character, stagger, 0x4bc);
 TH123_OFFSET(Character, story_immunity, 0x4c2);
 TH123_OFFSET(Character, airborne, 0x4c4);
 TH123_OFFSET(Character, graze_count, 0x4c6);
@@ -331,10 +334,15 @@ TH123_OFFSET(Character, horizontal_scale, 0x4d0);
 TH123_OFFSET(Character, target_distance, 0x4d4);
 TH123_OFFSET(Character, regen_time, 0x528);
 TH123_OFFSET(Character, drain_weather, 0x52a);
-TH123_OFFSET(Character, card_gain_scale, 0x54c);
 TH123_OFFSET(Character, weather, 0x52c);
 TH123_OFFSET(Character, attack_scale, 0x530);
+TH123_OFFSET(Character, stagger_scale, 0x538);
 TH123_OFFSET(Character, limit_scale, 0x53c);
+TH123_OFFSET(Character, card_gain_scale, 0x54c);
+TH123_OFFSET(Character, life_drain, 0x550);
+TH123_OFFSET(Character, card_drain, 0x554);
+TH123_OFFSET(Character, damage_reflection, 0x558);
+TH123_OFFSET(Character, damage_accumulation_scale, 0x55c);
 TH123_OFFSET(Character, movement_scale, 0x564);
 TH123_OFFSET(Character, can_graze_strikes, 0x56c);
 TH123_OFFSET(Character, break_wrong_guard, 0x56d);

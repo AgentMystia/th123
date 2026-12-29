@@ -40,6 +40,7 @@ address,size,kind,symbol
 0043cbe0,,reference,??1?$deque@UPose@Youmu@@V?$allocator@UPose@Youmu@@@std@@@std@@QAE@XZ
 0043cbe0,,reference,??1?$deque@USkyLayer@@V?$allocator@USkyLayer@@@std@@@std@@QAE@XZ
 0043cbe0,,reference,??1?$deque@Viterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@V?$allocator@Viterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@@3@@std@@QAE@XZ
+0043cbe0,,reference,??1?$deque@W4CharacterId@@V?$allocator@W4CharacterId@@@std@@@std@@QAE@XZ
 0043f3c0,,reference,??1PlayerInfo@@QAE@XZ
 00440d70,,reference,??1?$set@IU?$less@I@std@@V?$allocator@I@2@@std@@QAE@XZ
 00456a90,,reference,??1?$pair@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@@std@@QAE@XZ
@@ -173,6 +174,9 @@ address,size,kind,symbol
 0084e468,134,eh_code+88,__ehhandler$?ReadAll@CardReader@@IAEXPBD0PAV?$deque@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@PAV?$map@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@@3@@Z
 0084e4a8,35,eh_code+8,__ehhandler$??0CBattleManager@@QAE@XZ
 0084e4a8,35,eh_code+8,__ehhandler$??1CBattleManager@@UAE@XZ
+0084e518,35,eh_code+8,__ehhandler$??0CBattleManagerArcade@@QAE@XZ
+0084e556,49,eh_code+22,__ehhandler$?CreateArcadeManagers@@YAXXZ
+0084e556,49,eh_code+22,__ehhandler$?CreateVersusManagers@@YAXXZ
 0084e58b,38,eh_code+11,__ehhandler$??0?$TObjectManagerBase@VWeatherEffectObject@@VEffectObjectBase@@@@QAE@XZ
 0084e5f6,49,eh_code+22,__ehhandler$??1?$TObjectManagerBase@VWeatherEffectObject@@VEffectObjectBase@@@@UAE@XZ
 0084e636,49,eh_code+22,__ehhandler$??1?$TObjectManagerBase@VEffectObject@@VEffectObjectBase@@@@UAE@XZ
@@ -287,7 +291,7 @@ address,size,kind,symbol
 00850ea0,203,eh_code+176,__ehhandler$??1CScenarioData@@QAE@XZ
 00851000,203,eh_code+176,__ehhandler$??0CScenarioData@@QAE@XZ
 00851028,35,eh_code+8,__ehhandler$?SeekLabel@StoryManager@@QAE_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
-00851060,56,eh_code+16,__ehhandler$?Initialize@StoryManager@@QAEXHPAVCInputManagerCluster@@H@Z
+00851060,56,eh_code+16,__ehhandler$?Initialize@StoryManager@@QAEXHPAVCInputManager@@H@Z
 00851090,27,eh_code+0,__ehhandler$??$_Insert@V?$_Const_iterator@$00@?$list@HV?$allocator@H@std@@@std@@@?$list@HV?$allocator@H@std@@@std@@QAEXV?$_Iterator@$00@01@V?$_Const_iterator@$00@01@1Uforward_iterator_tag@1@@Z
 008510b8,48,eh_code+8,__ehhandler$?PrepareOpponent@StoryManager@@QAEXPAUPlayerInfo@@@Z
 008510eb,44,eh_code+11,__ehhandler$?Add@SpriteTrail@@QAEXABVCSpriteEx@@D@Z
@@ -344,6 +348,7 @@ address,size,kind,symbol
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$deque@UPose@Youmu@@V?$allocator@UPose@Youmu@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$deque@VCTile@@V?$allocator@VCTile@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$deque@Viterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@V?$allocator@Viterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@@3@@std@@KAXXZ
+00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$deque@W4CharacterId@@V?$allocator@W4CharacterId@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$deque@_NV?$allocator@_N@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@PAVAliceObject@@V?$allocator@PAVAliceObject@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@PAVAyaObject@@V?$allocator@PAVAyaObject@@@std@@@std@@KAXXZ
@@ -409,8 +414,10 @@ address,size,kind,symbol
 00851f96,49,eh_code+22,__ehhandler$??1CInfoManagerStory@@UAE@XZ
 00851fd6,68,eh_code+22,__ehhandler$?PrepareResults@CBattleManager@@QAEXXZ
 0085201b,38,eh_code+11,__ehhandler$?SetPhase@CBattleManager@@UAEXH@Z
+0085201b,38,eh_code+11,__ehhandler$?SetPhase@CBattleManagerArcade@@UAEXH@Z
 00852056,49,eh_code+22,__ehhandler$?Update@CBattleManager@@UAEHXZ
 00852056,49,eh_code+22,__ehhandler$?UpdateInputs@CBattleManager@@UAEXXZ
+00852088,38,eh_code+8,__ehhandler$?Load@CBattleManagerArcade@@UAEXPAUMatchSetup@@@Z
 008520b8,35,eh_code+8,__ehhandler$??1CharacterObject@@UAE@XZ
 008520eb,38,eh_code+11,__ehhandler$??0?$TObjectManagerBase@VReimuObject@@VCharacterObject@@@@QAE@XZ
 00852126,49,eh_code+22,__ehhandler$??1?$TObjectManagerBase@VReimuObject@@VCharacterObject@@@@UAE@XZ
@@ -631,6 +638,7 @@ address,size,kind,symbol
 00853328,35,eh_code+8,__ehhandler$?_Incsize@?$list@UOpeningLayer@@V?$allocator@UOpeningLayer@@@std@@@std@@IAEXI@Z
 00853328,35,eh_code+8,__ehhandler$?_Incsize@?$list@URequest@CharacterManager@@V?$allocator@URequest@CharacterManager@@@std@@@std@@IAEXI@Z
 00853328,35,eh_code+8,__ehhandler$?_Incsize@?$list@UScenarioImage@@V?$allocator@UScenarioImage@@@std@@@std@@IAEXI@Z
+00853328,35,eh_code+8,__ehhandler$?_Incsize@?$list@W4CharacterId@@V?$allocator@W4CharacterId@@@std@@@std@@IAEXI@Z
 008540a8,35,eh_code+8,__ehhandler$??1CDS3DBuffer@@UAE@XZ
 00854146,49,eh_code+22,__ehhandler$??1GraphicsDevice@@QAE@XZ
 00854178,35,eh_code+8,__ehhandler$??0GraphicsDevice@@QAE@XZ
@@ -747,6 +755,9 @@ address,size,kind,symbol
 00879d54,100,eh_data+0,__ehfuncinfo$?ReadAll@CardReader@@IAEXPBD0PAV?$deque@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@PAV?$map@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@@3@@Z
 00879dc0,44,eh_data+8,__ehfuncinfo$??0CBattleManager@@QAE@XZ
 00879dc0,44,eh_data+8,__ehfuncinfo$??1CBattleManager@@UAE@XZ
+00879e20,44,eh_data+8,__ehfuncinfo$??0CBattleManagerArcade@@QAE@XZ
+00879e54,52,eh_data+16,__ehfuncinfo$?CreateArcadeManagers@@YAXXZ
+00879e54,52,eh_data+16,__ehfuncinfo$?CreateVersusManagers@@YAXXZ
 00879e80,44,eh_data+8,__ehfuncinfo$??0?$TObjectManagerBase@VWeatherEffectObject@@VEffectObjectBase@@@@QAE@XZ
 00879ee0,52,eh_data+16,__ehfuncinfo$??1?$TObjectManagerBase@VWeatherEffectObject@@VEffectObjectBase@@@@UAE@XZ
 00879f14,52,eh_data+16,__ehfuncinfo$??1?$TObjectManagerBase@VEffectObject@@VEffectObjectBase@@@@UAE@XZ
@@ -861,7 +872,7 @@ address,size,kind,symbol
 0087bf54,140,eh_data+0,__ehfuncinfo$??1CScenarioData@@QAE@XZ
 0087c04c,140,eh_data+0,__ehfuncinfo$??0CScenarioData@@QAE@XZ
 0087c0e0,44,eh_data+8,__ehfuncinfo$?SeekLabel@StoryManager@@QAE_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
-0087c11c,60,eh_data+24,__ehfuncinfo$?Initialize@StoryManager@@QAEXHPAVCInputManagerCluster@@H@Z
+0087c11c,60,eh_data+24,__ehfuncinfo$?Initialize@StoryManager@@QAEXHPAVCInputManager@@H@Z
 0087c174,88,eh_data+52,__ehfuncinfo$??$_Insert@V?$_Const_iterator@$00@?$list@HV?$allocator@H@std@@@std@@@?$list@HV?$allocator@H@std@@@std@@QAEXV?$_Iterator@$00@01@V?$_Const_iterator@$00@01@1Uforward_iterator_tag@1@@Z
 0087c1a0,44,eh_data+8,__ehfuncinfo$?PrepareOpponent@StoryManager@@QAEXPAUPlayerInfo@@@Z
 0087c1cc,44,eh_data+8,__ehfuncinfo$?Add@SpriteTrail@@QAEXABVCSpriteEx@@D@Z
@@ -918,6 +929,7 @@ address,size,kind,symbol
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$deque@UPose@Youmu@@V?$allocator@UPose@Youmu@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$deque@VCTile@@V?$allocator@VCTile@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$deque@Viterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@V?$allocator@Viterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@@3@@std@@KAXXZ
+0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$deque@W4CharacterId@@V?$allocator@W4CharacterId@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$deque@_NV?$allocator@_N@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@PAVAliceObject@@V?$allocator@PAVAliceObject@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@PAVAyaObject@@V?$allocator@PAVAyaObject@@@std@@@std@@KAXXZ
@@ -983,8 +995,10 @@ address,size,kind,symbol
 0087d110,52,eh_data+16,__ehfuncinfo$??1CInfoManagerStory@@UAE@XZ
 0087d144,52,eh_data+16,__ehfuncinfo$?PrepareResults@CBattleManager@@QAEXXZ
 0087d170,44,eh_data+8,__ehfuncinfo$?SetPhase@CBattleManager@@UAEXH@Z
+0087d170,44,eh_data+8,__ehfuncinfo$?SetPhase@CBattleManagerArcade@@UAEXH@Z
 0087d1a4,52,eh_data+16,__ehfuncinfo$?Update@CBattleManager@@UAEHXZ
 0087d1a4,52,eh_data+16,__ehfuncinfo$?UpdateInputs@CBattleManager@@UAEXXZ
+0087d1d0,44,eh_data+8,__ehfuncinfo$?Load@CBattleManagerArcade@@UAEXPAUMatchSetup@@@Z
 0087d1fc,44,eh_data+8,__ehfuncinfo$??1CharacterObject@@UAE@XZ
 0087d228,44,eh_data+8,__ehfuncinfo$??0?$TObjectManagerBase@VReimuObject@@VCharacterObject@@@@QAE@XZ
 0087d25c,52,eh_data+16,__ehfuncinfo$??1?$TObjectManagerBase@VReimuObject@@VCharacterObject@@@@UAE@XZ
@@ -1205,6 +1219,7 @@ address,size,kind,symbol
 0087ead4,44,eh_data+8,__ehfuncinfo$?_Incsize@?$list@UOpeningLayer@@V?$allocator@UOpeningLayer@@@std@@@std@@IAEXI@Z
 0087ead4,44,eh_data+8,__ehfuncinfo$?_Incsize@?$list@URequest@CharacterManager@@V?$allocator@URequest@CharacterManager@@@std@@@std@@IAEXI@Z
 0087ead4,44,eh_data+8,__ehfuncinfo$?_Incsize@?$list@UScenarioImage@@V?$allocator@UScenarioImage@@@std@@@std@@IAEXI@Z
+0087ead4,44,eh_data+8,__ehfuncinfo$?_Incsize@?$list@W4CharacterId@@V?$allocator@W4CharacterId@@@std@@@std@@IAEXI@Z
 0087fc84,44,eh_data+8,__ehfuncinfo$??1CDS3DBuffer@@UAE@XZ
 0087fd18,52,eh_data+16,__ehfuncinfo$??1GraphicsDevice@@QAE@XZ
 0087fd44,44,eh_data+8,__ehfuncinfo$??0GraphicsDevice@@QAE@XZ

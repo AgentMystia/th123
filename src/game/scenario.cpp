@@ -19,8 +19,8 @@ void CScenarioData::SetTextColor(unsigned char red, unsigned char green, unsigne
     font.SetStyle(colors);
 }
 
-void CScenarioData::Initialize(CInputManagerCluster* cluster) {
-    input = cluster;
+void CScenarioData::Initialize(CInputManager* device) {
+    input = device;
     window_color = 0x80000000;
     SetTextColor(200, 200, 200);
     results.Reset();

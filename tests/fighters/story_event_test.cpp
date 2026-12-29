@@ -72,26 +72,26 @@ static int cpu_calls;
     void Fighter::StoryInput() { assert(false); }
 
 PASSIVE_INPUT(Marisa)
-PASSIVE_INPUT(Sakuya)
 PASSIVE_INPUT(Alice)
 PASSIVE_INPUT(Patchouli)
 PASSIVE_INPUT(Yuyuko)
 PASSIVE_INPUT(Suika)
 PASSIVE_INPUT(Udonge)
-PASSIVE_INPUT(Komachi)
 PASSIVE_INPUT(Aya)
 PASSIVE_INPUT(Tenshi)
 PASSIVE_INPUT(Chirno)
 PASSIVE_INPUT(Meirin)
-PASSIVE_INPUT(Sanae)
 PASSIVE_INPUT(Suwako)
-PASSIVE_INPUT(Utsuho)
 PASSIVE_INPUT(Yukari)
 PASSIVE_INPUT(Iku)
 #undef PASSIVE_INPUT
 
 void Youmu::CpuInput() { ++cpu_calls; }
 void Remilia::CpuInput() { ++cpu_calls; }
+void Sakuya::CpuInput() { ++cpu_calls; }
+void Komachi::CpuInput() { ++cpu_calls; }
+void Utsuho::CpuInput() { ++cpu_calls; }
+void Sanae::CpuInput() { ++cpu_calls; }
 void Reimu::CpuInput() { ++cpu_calls; }
 
 void Utsuho::Draw() { assert(false); }
@@ -684,6 +684,8 @@ void TestReimuStoryInput() {
     assert(actor.action == 740 && actor.counters[2] == 480);
 }
 
+#include "story_input_checks.h"
+
 } // namespace
 
 int main() {
@@ -720,6 +722,10 @@ int main() {
     TestBossPhase();
     TestStoryFallback();
     TestStoryJump();
+    TestSakuyaStoryInput();
+    TestKomachiStoryInput();
+    TestUtsuhoStoryInput();
+    TestSanaeStoryInput();
     TestReimuStoryInput();
     TestYukariSequence();
     TestPan<Iku>(kIku, true);

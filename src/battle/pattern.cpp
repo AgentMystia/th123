@@ -74,7 +74,7 @@ __forceinline void ReadProperties(ResourceReader& input, CharacterFrameData& fra
     Read(input, &frame.chip_damage, 2);
     Read(input, &frame.spirit_damage, 2);
     Read(input, &frame.recovery_delay, 2);
-    Read(input, &frame.unknown_26, 2);
+    Read(input, &frame.stagger_damage, 2);
     Read(input, &frame.limit, 2);
     Read(input, &frame.attacker_hit_stop, 2);
     Read(input, &frame.defender_hit_stop, 2);

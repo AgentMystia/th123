@@ -58,7 +58,7 @@ public:
         pending_time_stop = time_stop = 0;
         recovery_delay = limit = limit_delay = 0;
         strike_immunity = throw_immunity = projectile_immunity = graze_time = 0;
-        timer_4bc = timer_524 = background_time = guard_lock = 0;
+        stagger = timer_524 = background_time = guard_lock = 0;
         weather_immunity = story_time = 0;
         cut_in.phase = SpellCutIn::kHidden;
         trail_time = 0;

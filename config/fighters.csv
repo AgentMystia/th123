@@ -8,6 +8,7 @@ address,size,kind,symbol
 00404b80,,reference,?SetBlendMode@CRenderer@@QAEXW4BlendMode@@@Z
 00405030,,reference,?Load@CTextureManager@@QAE?AUTextureHandle@@PBDPAI1@Z
 00405110,,reference,?Release@CTextureManager@@QAE_NUTextureHandle@@@Z
+00405190,,reference,?Bind@CTextureManager@@QAEXUTextureHandle@@I@Z
 00405200,,reference,?GetSize@CTextureManager@@QAEXUTextureHandle@@PAI1@Z
 00409580,,reference,?Sin@@YAMM@Z
 004095f0,,reference,?Cos@@YAMM@Z
@@ -72,6 +73,7 @@ address,size,kind,symbol
 00438ce0,,reference,?CreateEffect@AnimationObject@@QAEPAVEffectObjectBase@@FMMDD@Z
 00438d20,,reference,?Render@AnimationObject@@UAEXXZ
 00438fc0,,reference,?SetRect@AnimationObject@@QAEXMMMM@Z
+00439040,,reference,?Draw@AnimationObject@@UAEXXZ
 00439470,,reference,?ShakeCamera@AnimationObject@@QAEXM@Z
 00439490,,reference,?PlayCommonSound@AnimationObject@@QAEXI@Z
 004397f0,,reference,?GroundHeight@AnimationObject@@QAEMXZ
@@ -336,6 +338,7 @@ address,size,kind,symbol
 004d2760,30,compiler,??_G?$CharacterObjectManager@VMarisa@@VMarisaObject@@@@UAEPAXI@Z
 004d2780,126,function,??0Marisa@@QAE@PAUPlayerInfo@@@Z
 004e7150,1280,function,?HandleCustomEvent@Marisa@@UAE_NH@Z
+004fd720,2116,function,?StoryInput@Sakuya@@UAEXXZ
 004fdf70,72,function,?ResetRound@Sakuya@@UAEXXZ
 004febe0,244,function,??1?$CharacterObjectEx@VSakuya@@VSakuyaObject@@@@UAE@XZ
 004fece0,30,compiler,??_G?$CharacterObjectEx@VSakuya@@VSakuyaObject@@@@UAEPAXI@Z
@@ -826,6 +829,7 @@ address,size,kind,symbol
 00633e70,30,compiler,??_G?$CharacterObjectManager@VUdonge@@VUdongeObject@@@@UAEPAXI@Z
 00633e90,126,function,??0Udonge@@QAE@PAUPlayerInfo@@@Z
 00644420,1157,function,?HandleCustomEvent@Udonge@@UAE_NH@Z
+00656640,1700,function,?StoryInput@Komachi@@UAEXXZ
 00656cf0,37,function,?ResetRound@Komachi@@UAEXXZ
 00657780,244,function,??1?$CharacterObjectEx@VKomachi@@VKomachiObject@@@@UAE@XZ
 00657880,48,library,??$_Umove@PAPAVAliceObject@@@?$vector@PAVAliceObject@@V?$allocator@PAVAliceObject@@@std@@@std@@IAEPAPAVAliceObject@@PAPAV2@00@Z
@@ -1037,6 +1041,7 @@ address,size,kind,symbol
 0072e450,30,compiler,??_G?$CharacterObjectManager@VMeirin@@VMeirinObject@@@@UAEPAXI@Z
 0072e470,126,function,??0Meirin@@QAE@PAUPlayerInfo@@@Z
 0073ba30,1919,function,?HandleCustomEvent@Meirin@@UAE_NH@Z
+0074ada0,1436,function,?StoryInput@Sanae@@UAEXXZ
 0074b340,635,function,?ResetRound@Sanae@@UAEXXZ
 0074c0f0,244,function,??1?$CharacterObjectEx@VSanae@@VSanaeObject@@@@UAE@XZ
 0074c1f0,30,compiler,??_G?$CharacterObjectEx@VSanae@@VSanaeObject@@@@UAEPAXI@Z
@@ -1163,7 +1168,9 @@ address,size,kind,symbol
 00784170,30,compiler,??_G?$CharacterObjectManager@VSuwako@@VSuwakoObject@@@@UAEPAXI@Z
 00784190,126,function,??0Suwako@@QAE@PAUPlayerInfo@@@Z
 0079edc0,1659,function,?HandleCustomEvent@Suwako@@UAE_NH@Z
+007b5490,1724,function,?StoryInput@Utsuho@@UAEXXZ
 007b5b50,109,function,??1Utsuho@@UAE@XZ
+007b5bc0,672,function,?Draw@Utsuho@@UAEXXZ
 007b5e60,175,function,?ResetRound@Utsuho@@UAEXXZ
 007b6f90,30,compiler,??_GUtsuho@@UAEPAXI@Z
 007b6fb0,244,function,??1?$CharacterObjectEx@VUtsuho@@VUtsuhoObject@@@@UAE@XZ
@@ -1251,6 +1258,10 @@ address,size,kind,symbol
 007ec4a0,30,compiler,??_G?$CharacterObjectManager@VNamazu@@VNamazuObject@@@@UAEPAXI@Z
 007ec4c0,126,function,??0Namazu@@QAE@PAUPlayerInfo@@@Z
 007fab20,1269,function,?HandleCustomEvent@Namazu@@UAE_NH@Z
+007fb150,,reference,?DrawTint@CEffectSprite@@QAEXMMMM@Z
+007fb290,,reference,?DrawRegion@CEffectSprite@@QAEXMMMM@Z
+007fb340,,reference,?DrawRegionColor@CEffectSprite@@QAEXMMMMMMM@Z
+007fb480,,reference,?DrawRegionGrayscale@CEffectSprite@@QAEXMMMMMMM@Z
 007fb991,,reference,??_U@YAPAXI@Z
 0081f6a0,,reference,_D3DXVec2Hermite@24
 0081f6a6,,reference,_D3DXVec2Normalize@8
@@ -1549,6 +1560,9 @@ address,size,kind,symbol
 00858820,8,literal,__real@3fe8000000000000
 0085882c,4,literal,__real@40e00000
 00858830,4,literal,__real@41400000
+00858980,4,literal,__real@3e991687
+00858984,4,literal,__real@3f1645a2
+00858988,4,literal,__real@3de978d5
 00858990,8,literal,__real@4044000000000000
 008589f0,4,literal,__real@40000000
 00858c08,8,literal,__real@3f847ae140000000
@@ -1611,6 +1625,7 @@ address,size,kind,symbol
 0085ba70,8,literal,__real@3fc3333340000000
 0085bae4,4,literal,__real@41500000
 0085bae8,4,literal,__real@3e4ccccd
+0085bc70,4,literal,__real@c0800000
 0085bca4,4,literal,__real@40c00000
 0085bcdc,4,literal,__real@438c0000
 0085bce8,4,literal,__real@43960000
@@ -1626,6 +1641,7 @@ address,size,kind,symbol
 0085bf1c,,reference,??_7?$CharacterObjectManager@VReimu@@VReimuObject@@@@6BICharacterObjectManager@@@
 0085bf4c,,reference,??_7Reimu@@6B@
 0085c0dc,4,literal,__real@44984000
+0085c258,8,literal,__real@c008000000000000
 0085c294,,reference,??_7?$CharacterObjectEx@VMarisa@@VMarisaObject@@@@6B@
 0085c2e4,,reference,??_7?$CHandleManagerEx@VMarisaObject@@@@6B@
 0085c2ec,,reference,??_7MarisaObject@@6B@
@@ -1634,6 +1650,8 @@ address,size,kind,symbol
 0085c34c,,reference,??_7?$CharacterObjectManager@VMarisa@@VMarisaObject@@@@6BICharacterObjectManager@@@
 0085c37c,,reference,??_7Marisa@@6B@
 0085c500,4,literal,__real@428c0000
+0085c5e8,4,literal,__real@44988000
+0085c5ec,4,literal,__real@44898000
 0085c61c,,reference,??_7?$CharacterObjectEx@VSakuya@@VSakuyaObject@@@@6B@
 0085c66c,,reference,??_7?$CHandleManagerEx@VSakuyaObject@@@@6B@
 0085c674,,reference,??_7SakuyaObject@@6B@
@@ -1810,6 +1828,7 @@ address,size,kind,symbol
 0087fc38,,reference,__TI2?AVbad_alloc@std@@
 008943b8,,reference,___security_cookie
 00896b4c,,reference,?g_Renderer@@3VCRenderer@@A
+008971d4,,reference,?g_Difficulty@@3HA
 008985d8,,reference,?g_BattleFrame@@3IA
 008985e8,,reference,?g_InfoManager@@3PAVCInfoManagerBase@@A
 00898600,,reference,?g_Camera@@3VCamera@@A

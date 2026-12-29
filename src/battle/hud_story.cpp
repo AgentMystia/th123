@@ -22,6 +22,10 @@ void CInfoManagerStory::ReplaceOpponent() {
     card_banners[1].Initialize(&next->deck, 1);
 }
 
+void CInfoManagerStory::BindOpponent() {
+    opponent.Bind();
+}
+
 void CInfoManagerStory::Initialize() {
     Character* players[2];
     time = 0;

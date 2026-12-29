@@ -1,27 +1,11 @@
-#define CINTERFACE
-#include "game/scenario.h"
-#include "battle/environment.h"
-#include "core/character_name.h"
-#include "game/scenario_commands.h"
-#include "game/character_manager.h"
-#include "io/text_resource.h"
-#include "input/progress.h"
-#include "../graphics/device_log.h"
-#include "result_design.h"
-
-#include <vector>
+#include "scenario_fixture.h"
 
 namespace {
 
 int updates;
-int font_changes;
-int effect_resets;
 int slot_releases;
 PlayerInfo* guest_request;
-int effect_layer;
-int loaded;
 int captions;
-std::vector<unsigned int> released;
 
 void CheckSetup(CScenarioData& scene) {
     const FontStyle& style = scene.style;
@@ -314,9 +298,6 @@ void CheckDraw(CScenarioData& scene) {
 
 } // namespace
 
-CharacterManager* g_CharacterManager;
-CharacterManager::CharacterManager() {}
-CharacterManager::~CharacterManager() {}
 void CharacterManager::Load(unsigned int slot, PlayerInfo* player, bool async) {
     assert(this == g_CharacterManager && slot == 3 && async);
     assert(player && !guest_request);
@@ -327,27 +308,6 @@ void CharacterManager::Release(unsigned int slot) {
     assert(this == g_CharacterManager && slot == 3);
     assert(effect_resets == slot_releases + 1);
     ++slot_releases;
-}
-
-template<>
-CHandleManagerEx<SystemEffectObject>::~CHandleManagerEx() { assert(entries.empty()); }
-
-template<>
-TObjectManagerBase<SystemEffectObject, SystemEffectObjectBase>::~TObjectManagerBase() {
-    assert(active.empty());
-}
-
-template<>
-void TObjectManagerBase<SystemEffectObject, SystemEffectObjectBase>::ReleaseAll() {
-    assert(active.empty());
-    ++effect_resets;
-}
-
-template<>
-void TObjectManagerBase<SystemEffectObject, SystemEffectObjectBase>::Visit(
-    void (SystemEffectObjectBase::*render)()) {
-    assert(active.empty() && render == &SystemEffectObjectBase::Render);
-    effect_layer = g_Log.draw_count;
 }
 
 bool __fastcall TextResource::Load(const char* path) {
@@ -363,33 +323,8 @@ bool __fastcall TextResource::Load(const char* path) {
     return true;
 }
 
-CFont::CFont() {}
-CFont::~CFont() {}
-void CFont::SetStyle(const FontStyle& new_style) {
-    assert(new_style.face[0] && new_style.height == 24);
-    ++font_changes;
-}
-
-template<>
-IDirect3DTexture9** CHandleManager<IDirect3DTexture9*>::Lookup(ResourceHandle handle) {
-    static IDirect3DTexture9* texture = &g_TestTexture;
-    assert(handle);
-    return &texture;
-}
-
-TextureHandle CTextureManager::Load(const char* path, unsigned int* width, unsigned int* height) {
-    if (!strcmp(path, "data/infoeffect/result/rankFont.bmp")) {
-        assert(!width && !height);
-        return TextureHandle(33);
-    }
-    static const char* names[] = {
-        "windowLeft.bmp", "windowRight.bmp", "windowLoop.bmp", "windowCenter.bmp",
-        "windowCenterB.bmp"
-    };
-    assert(loaded < 5 && std::string(path) == std::string("data/scenario/effect/") + names[loaded]);
-    *width = 16 + loaded;
-    *height = 32;
-    return TextureHandle(++loaded);
+TextureHandle CTextureManager::Load(const char* path, unsigned* width, unsigned* height) {
+    return LoadWindowTexture(path, width, height);
 }
 
 TextureHandle CTextureManager::CreateText(const char* text, CFont* font, unsigned int width,
@@ -403,29 +338,9 @@ TextureHandle CTextureManager::CreateText(const char* text, CFont* font, unsigne
     return TextureHandle(20 + captions++);
 }
 
-void CTextureManager::GetSize(TextureHandle texture, unsigned int* width, unsigned int* height) {
-    *width = texture == 33 ? 512 : 32;
-    *height = texture == 33 ? 64 : 32;
-}
-
-bool CTextureManager::Release(TextureHandle texture) {
-    if (!texture)
-        return false;
-    for (size_t i = 0; i < released.size(); ++i)
-        assert(released[i] != texture);
-    released.push_back(texture);
-    return true;
-}
-
 // Simulate two empty interpreter steps then a negative stop status.
 signed char CScenarioData::Update() { return ++updates == 3 ? -1 : 0; }
-Camera g_Camera;
 Character* CharacterManager::Get(unsigned int) const { assert(false); return 0; }
-void CTile::Draw(float, float, int, int) { assert(false); }
-void DrawMenuGears(unsigned char) { assert(false); }
-
-GameProgress* GetGameProgress() { assert(false); return 0; }
-bool GameProgress::QueueRandomReward() { assert(false); return false; }
 
 int main() {
     AttachDevice();

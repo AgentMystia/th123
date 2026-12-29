@@ -29,5 +29,5 @@ void Utsuho::ResetRound() {
     float args[3] = { 0.0f, 0.0f, 0.0f };
     Spawn(990, position.x + direction * attack_frame->anchor_x,
           position.y - attack_frame->anchor_y, direction, 1, args, 3);
-    unknown_898 = 0.0f;
+    background_offset = 0.0f;
 }

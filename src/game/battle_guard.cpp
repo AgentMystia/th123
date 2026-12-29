@@ -17,12 +17,12 @@ __forceinline void ApplyChip(CBattleManagerBase& battle, AttackObject* attacker,
         target->hp -= damage;
         if (target->hp < 1)
             target->hp = 1;
-        if (attacker->controller->unknown_550[0] > 0)
+        if (attacker->controller->life_drain > 0)
             battle.hp_delta[attacker->controller->player_index] +=
-                static_cast<short>(damage * attacker->controller->unknown_550[0]);
-        if (target->controller->unknown_550[2] > 0)
+                static_cast<short>(damage * attacker->controller->life_drain);
+        if (target->controller->damage_reflection > 0)
             battle.hp_delta[attacker->controller->player_index] -=
-                static_cast<short>(damage * target->controller->unknown_550[2]);
+                static_cast<short>(damage * target->controller->damage_reflection);
     }
 }
 
@@ -61,9 +61,9 @@ void CBattleManagerBase::BreakGuard(AttackObject* attacker, Character* target) {
     target->knockback.y = frame->knockback_y;
     target->recovery_delay = 0x4000;
     attacker->controller->AddCardGauge(frame->block_card_gain);
-    if (attacker->controller->unknown_550[1] > 0)
+    if (attacker->controller->card_drain > 0)
         card_delta[target->player_index] -=
-            static_cast<short>((frame->block_card_gain / 2) * attacker->controller->unknown_550[1]);
+            static_cast<short>((frame->block_card_gain / 2) * attacker->controller->card_drain);
     target->FaceOpponent();
     PlaySystemSound(20);
     CreateContactEffect(53, target->direction);
@@ -99,9 +99,9 @@ bool CBattleManagerBase::Guard(AttackObject* attacker, Character* target) {
     target->unknown_49d = 1;
     short gain = static_cast<short>(frame->block_card_gain * attacker->controller->card_gain_scale);
     attacker->controller->AddCardGauge(gain);
-    if (attacker->controller->unknown_550[1] > 0)
+    if (attacker->controller->card_drain > 0)
         card_delta[target->player_index] -=
-            static_cast<short>((gain / 2) * attacker->controller->unknown_550[1]);
+            static_cast<short>((gain / 2) * attacker->controller->card_drain);
     target->FaceOpponent();
     PlaySystemSound(20);
     CreateContactEffect(50, target->direction);
@@ -134,9 +134,9 @@ bool CBattleManagerBase::WrongGuard(AttackObject* attacker, Character* target) {
     ApplyBlock(attacker, target, frame);
     attacker->controller->AddCardGauge(static_cast<short>(frame->block_card_gain *
                                                           attacker->controller->card_gain_scale));
-    if (attacker->controller->unknown_550[1] > 0)
+    if (attacker->controller->card_drain > 0)
         card_delta[target->player_index] -=
-            static_cast<short>((frame->block_card_gain / 2) * attacker->controller->unknown_550[1]);
+            static_cast<short>((frame->block_card_gain / 2) * attacker->controller->card_drain);
     target->FaceOpponent();
     PlaySystemSound(21);
     CreateContactEffect(51, target->direction);

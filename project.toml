@@ -410,6 +410,7 @@ group = "character"
 modules = ["game", "graphics", "io"]
 include = [
     "fighters/story_events.obj", "fighters/story_sequences.obj", "fighters/story_ai.obj",
+    "fighters/story_actions.obj", "fighters/story_movement.obj",
     "fighters/spawn.obj", "fighters/character_object.obj",
     "fighters/reimu.obj", "fighters/marisa.obj", "fighters/sakuya.obj", "fighters/alice.obj",
     "fighters/patchouli.obj", "fighters/youmu.obj", "fighters/remilia.obj", "fighters/yuyuko.obj",
@@ -430,7 +431,7 @@ modules = ["io"]
 include = [
     "fighters/character_object.obj", "fighters/spawn.obj", "io/ini.obj",
     "fighters/patchouli.obj", "fighters/sanae.obj", "fighters/suwako.obj",
-    "fighters/utsuho.obj", "fighters/youmu.obj",
+    "fighters/utsuho.obj", "fighters/utsuho_draw.obj", "fighters/youmu.obj",
 ]
 
 [tests.resource_key_test]
@@ -492,6 +493,21 @@ include = [
     "core/math.obj", "core/core_ltcg.obj", "script/script_ltcg.obj",
 ]
 
+[tests.scenario_update_test]
+modules = ["core", "graphics", "script", "input", "replay"]
+include = [
+    "game/dialogue.obj", "game/dialogue_text.obj", "game/dialogue_draw.obj",
+    "game/scenario_images.obj", "core/character_name.obj",
+    "game/scenario.obj", "game/scenario_init.obj", "game/scenario_update.obj",
+    "game/mode.obj", "input/input_manager.obj", "input/playback.obj", "input/direct_input.obj",
+    "replay/replay_lifetime.obj", "replay/round.obj", "replay/frame.obj",
+    "game/scenario_draw.obj", "game/scenario_commands.obj", "game/scenario_results.obj",
+    "graphics/renderer.obj", "graphics/render_state.obj", "graphics/basic_sprite.obj",
+    "graphics/sprite.obj", "graphics/design.obj", "graphics/design_elements.obj",
+    "graphics/number.obj", "core/worker_thread.obj", "core/critical_section.obj",
+    "core/math.obj", "core/core_ltcg.obj", "script/script_ltcg.obj",
+]
+
 [tests.scenario_results_test]
 modules = ["core", "graphics"]
 include = [
@@ -505,6 +521,8 @@ include = [
 group = "character"
 modules = ["graphics", "script", "replay", "io", "fighters"]
 include = [
+    "game/arcade_load.obj", "game/arcade_round.obj", "game/arcade_stage.obj",
+    "game/character_queue.obj", "game/battle_tasks.obj",
     "game/battle_attacks.obj", "game/battle_defense.obj", "game/battle_guard.obj",
     "game/battle_hit.obj", "game/guard_action.obj", "game/object_checks.obj",
     "game/object_clash.obj", "game/object_groups.obj", "game/object_passes.obj",

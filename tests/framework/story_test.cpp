@@ -89,7 +89,7 @@ bool __fastcall TextResource::Open(const char* path) {
 
 CScenarioData::CScenarioData() : paused(false), signal(0) {}
 CScenarioData::~CScenarioData() {}
-void CScenarioData::Initialize(CInputManagerCluster* input) { assert(!input); }
+void CScenarioData::Initialize(CInputManager* input) { assert(!input); }
 void CScenarioData::Reset() { ++reset; }
 signed char CScenarioData::Update() {
     ++scenario_updates;

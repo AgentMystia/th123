@@ -14,6 +14,7 @@ public:
 
     static DWORD WINAPI TickThread(void* argument);
     static HANDLE Register();
+    static BOOL __stdcall Unregister(HANDLE event);
     static int __stdcall Wait(HANDLE event);
 
     CCriticalSection lock;

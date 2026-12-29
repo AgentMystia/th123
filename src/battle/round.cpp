@@ -45,7 +45,7 @@ void Character::ResetRound() {
 
     guard_lock = 0;
     recovery_delay = 0;
-    timer_4bc = 0;
+    stagger = 0;
     limit = 0;
     story_immunity = 0;
     forced_counters = 0;
@@ -81,12 +81,12 @@ void Character::ResetRound() {
     combo_rate = 1;
     attack_scale = 1;
     defense_scale = 1;
-    unknown_538 = 1;
+    stagger_scale = 1;
     spell_scale = 1;
     skill_scale = 1;
     card_gain_scale = 1;
     limit_scale = 1;
-    unknown_550[2] = unknown_550[1] = unknown_550[0] = 0;
+    damage_reflection = card_drain = life_drain = 0;
     rate_scale = 0;
 
     can_graze_strikes = 0;
@@ -96,7 +96,7 @@ void Character::ResetRound() {
     hide_cards = false;
     clamp_horizontal = true;
     clamp_vertical = true;
-    unknown_55c = 1;
+    damage_accumulation_scale = 1;
     movement_scale.x = 1;
     movement_scale.y = 1;
 
@@ -111,7 +111,7 @@ void Character::ResetRound() {
     SetAction(kIdle);
 
     knockout_snapshot = 0;
-    knocked_out = false;
+    knocked_out = 0;
     hold_down = false;
     round_ready = false;
     round_score = 0;

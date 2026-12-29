@@ -65,7 +65,7 @@ public:
     short spirit_damage;
     short recovery_delay;
     // Applied to the defender's counter at +0x4bc by the hit resolver.
-    short unknown_26;
+    short stagger_damage;
     short limit;
     short attacker_hit_stop;
     short defender_hit_stop;
@@ -103,6 +103,7 @@ public:
 TH123_SIZE(CharacterFrameData, 0xa8);
 TH123_OFFSET(CharacterFrameData, damage, 0x1c);
 TH123_OFFSET(CharacterFrameData, spirit_damage, 0x22);
+TH123_OFFSET(CharacterFrameData, stagger_damage, 0x26);
 TH123_OFFSET(CharacterFrameData, attacker_hit_stop, 0x2a);
 TH123_OFFSET(CharacterFrameData, air_hit_action, 0x36);
 TH123_OFFSET(CharacterFrameData, knockback_x, 0x3c);
@@ -225,7 +226,7 @@ public:
     std::list<AttackObject*> children;
     short hp;
     short max_hp;
-    int unknown_188;
+    int accumulated_damage;
     char skill_index;
     int collision;
     char collision_limit;
@@ -249,6 +250,7 @@ TH123_OFFSET(AttackObject, patterns, 0x160);
 TH123_OFFSET(AttackObject, controller, 0x16c);
 TH123_OFFSET(AttackObject, children, 0x178);
 TH123_OFFSET(AttackObject, hp, 0x184);
+TH123_OFFSET(AttackObject, accumulated_damage, 0x188);
 TH123_OFFSET(AttackObject, collision, 0x190);
 TH123_OFFSET(AttackObject, hit_stop, 0x196);
 TH123_OFFSET(AttackObject, counter_damage_scale, 0x198);

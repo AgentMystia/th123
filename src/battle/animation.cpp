@@ -51,7 +51,7 @@ AttackObject::AttackObject() {
     hit_stop = 0;
     reflections = 0;
     unknown_1a1 = 0;
-    unknown_188 = 0;
+    accumulated_damage = 0;
     skill_index = -1;
     unknown_1ac = 1;
     owner = 0;

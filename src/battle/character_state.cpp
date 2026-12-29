@@ -308,7 +308,7 @@ __forceinline void ResetModifiers(CharacterEx& player) {
     player.skill_scale = 1;
     player.spell_scale = 1;
     player.horizontal_scale = 1;
-    player.unknown_538 = 1;
+    player.stagger_scale = 1;
     player.limit_scale = 1;
     player.break_wrong_guard = 0;
     player.max_skills = false;
@@ -317,9 +317,9 @@ __forceinline void ResetModifiers(CharacterEx& player) {
     player.guard_lock = 0;
     player.can_graze_strikes = 0;
     player.weather_bounce = 0;
-    player.unknown_550[0] = 0;
-    player.unknown_550[1] = 0;
-    player.unknown_550[2] = 0;
+    player.life_drain = 0;
+    player.card_drain = 0;
+    player.damage_reflection = 0;
     player.rate_scale = 0;
     if (player.input.buttons[5] <= 0 || player.input.buttons[5] >= 3) {
         player.card_dash = false;
@@ -364,10 +364,10 @@ __forceinline void ApplyWeather(CharacterEx& player) {
             player.can_graze_strikes = 1;
             break;
         case 6:
-            player.unknown_550[0] = 0.5f;
+            player.life_drain = 0.5f;
             break;
         case 7:
-            player.unknown_550[1] = 0.5f;
+            player.card_drain = 0.5f;
             break;
         case 8:
             player.break_wrong_guard = 1;
@@ -389,7 +389,7 @@ __forceinline void ApplyWeather(CharacterEx& player) {
             UpdateDistance(player);
             break;
         case 13:
-            player.unknown_538 = 0;
+            player.stagger_scale = 0;
             player.guard_lock = 1;
             break;
         case 14:
@@ -463,7 +463,7 @@ __forceinline void ApplyItems(CharacterEx& player) {
         player.defense_scale *= 0.8f;
     }
     if (player.yellow_tint_time > 0) {
-        player.unknown_538 *= 0.5f;
+        player.stagger_scale *= 0.5f;
         if (player.render_mode == kNormal) {
             player.render_mode = kColor;
         }
@@ -546,7 +546,7 @@ void CharacterEx::UpdateState() {
                     }
                     if (sequence_time >= 300) {
                         RestartFall(*this);
-                        knocked_out = false;
+                        knocked_out = 0;
                         round_ready = true;
                         return;
                     }

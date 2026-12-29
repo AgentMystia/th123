@@ -13,7 +13,7 @@ public:
     StoryManager();
     ~StoryManager();
     bool SeekLabel(std::string name);
-    void Initialize(int character, CInputManagerCluster* input, int difficulty);
+    void Initialize(int character, CInputManager* input, int difficulty);
     void PrepareOpponent(PlayerInfo* player);
     // Requires at least one unconsumed phase from PrepareOpponent.
     int NextPhase();
@@ -27,7 +27,7 @@ public:
     std::string unknown_1c;
     Csv story;
     CScenarioData scenario;
-    CInputManagerCluster* input;
+    CInputManager* input;
     int difficulty;
     signed char sequence;
     signed char count;

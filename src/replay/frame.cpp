@@ -1,4 +1,4 @@
-#include "replay/replay.h"
+#include "replay/frame_input.h"
 #include "game/mode.h"
 #include "input/controls.h"
 #include "input/direct_input.h"
@@ -9,14 +9,7 @@ void Replay::PushInput(unsigned short input) {
 }
 
 unsigned short Replay::PeekInput(unsigned short* value) {
-    lock.Enter();
-    if (!current->inputs.empty())
-        *value = current->inputs.front();
-    else
-        *value = 0;
-    unsigned short next = *value;
-    lock.Leave();
-    return next;
+    return ReplayInput::Peek(this, value);
 }
 
 void Replay::CopyInputs(ReplayRound::Inputs& dest) {

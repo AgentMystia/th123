@@ -36,7 +36,7 @@ void AddHitbox(AttackFrame& frame) {
     frame.damage = 120;
     frame.chip_damage = 20;
     frame.spirit_damage = 100;
-    frame.unknown_26 = 100;
+    frame.stagger_damage = 100;
     frame.limit = 25;
     frame.rate = 750;
     frame.hit_level = 1;
@@ -117,12 +117,12 @@ void TestHitModifiers() {
         Fighter& left = pair.left;
         Fighter& right = pair.right;
         left.hp = 5000;
-        left.unknown_550[0] = 0.5f;
-        left.unknown_550[1] = 0.5f;
-        right.unknown_550[2] = 0.25f;
+        left.life_drain = 0.5f;
+        left.card_drain = 0.5f;
+        right.damage_reflection = 0.25f;
         right.card_gauge = 80;
         if (i == 1)
-            left.current_frame.unknown_26 = 99;
+            left.current_frame.stagger_damage = 99;
         if (i == 2) {
             left.current_frame.ground_hit_action = 71;
             left.forced_counters = 1;
@@ -140,7 +140,7 @@ void TestHitModifiers() {
         if (i == 0) {
             assert(right.action == 51 && right.recovery_delay == 30);
         } else if (i == 1) {
-            assert(right.action == 0 && right.limit_delay == 20 && right.timer_4bc == 99);
+            assert(right.action == 0 && right.limit_delay == 20 && right.stagger == 99);
         } else {
             assert(right.action == 74 && !left.forced_counters && right.recovery_delay == 60);
             assert(right.knockback.x == 9 && right.knockback.y == 12 && g_WeatherTimer == 749);
@@ -206,7 +206,7 @@ void TestGuards(ContactHud& hud) {
             attacker.current_frame.attack_flags |= AttackFrame::kAirBlock;
         }
         attacker.card_gain_scale = 2;
-        attacker.unknown_550[1] = 0.5f;
+        attacker.card_drain = 0.5f;
         pair.battle.ResolveAttacks();
         assert(target.hp == 1 && !target.knocked_out);
         assert(attacker.collision == 2 && attacker.collision_limit == 1);
@@ -315,14 +315,14 @@ void TestArmorAndPractice() {
             pair.left.current_frame.attack_flags = AttackFrame::kIgnoreArmor;
         pair.battle.ResolveAttacks();
         assert(pair.right.hp == pair.right.max_hp - 120);
-        assert(pair.right.timer_4bc == (i == 0 ? 50 : 0));
+        assert(pair.right.stagger == (i == 0 ? 50 : 0));
         assert(pair.right.action == (i == 2 ? 51 : 0));
         assert(pair.left.collision == (i == 2 ? 1 : 7));
         if (i == 0) {
             // Two half-strength impacts reach the normal stagger threshold.
             pair.left.collision = 0;
             pair.battle.ResolveAttacks();
-            assert(!pair.right.timer_4bc && pair.right.action == 51);
+            assert(!pair.right.stagger && pair.right.action == 51);
             assert(pair.left.combo_hits == 2);
         }
     }

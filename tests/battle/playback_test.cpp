@@ -273,6 +273,18 @@ void TestCamera() {
     assert(camera.shake.x == 2 && camera.shake.y == 0);
     assert(camera.shake_amplitude == 1.9f);
     assert(camera.shake_angle.x == 83 && camera.shake_angle.y == 107);
+
+    // Changing actors mid-scene preserves the current shot and active shake.
+    const float new_x1 = 400, new_y1 = 90, new_x2 = 600, new_y2 = 110;
+    const float old_x = camera.position.x;
+    camera.BindFighters(&new_x1, &new_y1, &new_x2, &new_y2);
+    assert(camera.fighter_x[0] == &new_x1 && camera.fighter_y[0] == &new_y1);
+    assert(camera.fighter_x[1] == &new_x2 && camera.fighter_y[1] == &new_y2);
+    assert(camera.position.x == old_x && camera.lock_scale);
+    assert(camera.shake.x == 2 && camera.shake_amplitude == 1.9f);
+    camera.Track();
+    assert(camera.midpoint.x == 500 && camera.midpoint.y == 100);
+
     camera.Shake(1);
     camera.Update();
     assert(camera.shake_amplitude == 0 && camera.shake.x == 0 && camera.shake.y == 0);

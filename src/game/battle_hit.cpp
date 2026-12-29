@@ -23,24 +23,25 @@ void CBattleManagerBase::ApplyHit(AttackObject* attacker, Character* target) {
     bool counter = false;
     if (!target->IsHit() && !target->limit_delay)
         ResetCombo(attacker->controller, target);
-    if (target->unknown_538 != 0) {
+    if (target->stagger_scale != 0) {
         if (attacker->snapshot.frame->attack_flags & Frame::kIgnoreArmor) {
-            target->timer_4bc += static_cast<short>(frame->unknown_26 * target->unknown_538);
+            target->stagger += static_cast<short>(frame->stagger_damage * target->stagger_scale);
         } else if (!(target->attack_frame->frame_flags & Frame::kFullArmor)) {
             if (target->attack_frame->frame_flags & Frame::kHalfArmor)
-                target->timer_4bc +=
-                    static_cast<short>(frame->unknown_26 * target->unknown_538 * 0.5);
+                target->stagger +=
+                    static_cast<short>(frame->stagger_damage * target->stagger_scale * 0.5);
             else
-                target->timer_4bc += static_cast<short>(frame->unknown_26 * target->unknown_538);
+                target->stagger +=
+                    static_cast<short>(frame->stagger_damage * target->stagger_scale);
         }
     }
 
     // Armor can absorb the reaction without absorbing the damage.
     int action = -1;
     char level = frame->hit_level;
-    if (target->timer_4bc >= 100) {
+    if (target->stagger >= 100) {
         attacker->collision = AttackObject::kHitContact;
-        target->timer_4bc = 0;
+        target->stagger = 0;
         target->limit += static_cast<short>(frame->limit * attacker->controller->limit_scale);
         target->limit_delay = 0;
         attacker->controller->combo_limit = target->limit;
@@ -145,9 +146,9 @@ void CBattleManagerBase::ApplyHit(AttackObject* attacker, Character* target) {
 
     short gain = static_cast<short>(frame->hit_card_gain * attacker->controller->card_gain_scale);
     attacker->controller->AddCardGauge(gain);
-    if (attacker->controller->unknown_550[1] > 0)
+    if (attacker->controller->card_drain > 0)
         card_delta[target->player_index] -=
-            static_cast<short>(attacker->controller->unknown_550[1] * gain);
+            static_cast<short>(attacker->controller->card_drain * gain);
     else
         target->AddCardGauge(damage / 20);
 
@@ -156,15 +157,15 @@ void CBattleManagerBase::ApplyHit(AttackObject* attacker, Character* target) {
         ((1000.0 - frame->rate) * attacker->controller->rate_scale + frame->rate) / 1000.0;
     attacker->controller->combo_flags |= frame->combo_flags;
     attacker->controller->combo_damage += damage;
-    if (attacker->controller->unknown_550[0] > 0)
+    if (attacker->controller->life_drain > 0)
         hp_delta[attacker->controller->player_index] +=
-            static_cast<short>(damage * attacker->controller->unknown_550[0]);
-    if (target->controller->unknown_550[2] > 0) {
+            static_cast<short>(damage * attacker->controller->life_drain);
+    if (target->controller->damage_reflection > 0) {
         float amount = damage;
         hp_delta[attacker->controller->player_index] -=
-            static_cast<short>(amount * target->controller->unknown_550[2]);
+            static_cast<short>(amount * target->controller->damage_reflection);
     }
-    target->unknown_188 += static_cast<int>(damage * target->unknown_55c);
+    target->accumulated_damage += static_cast<int>(damage * target->damage_accumulation_scale);
     if (!target->knockout_snapshot) {
         target->hp -= damage;
         if (target->hp <= 0) {

@@ -57,6 +57,14 @@ void Camera::Snap() {
     Track();
 }
 
+void Camera::BindFighters(const float* left_x, const float* left_y,
+                          const float* right_x, const float* right_y) {
+    fighter_x[0] = left_x;
+    fighter_y[0] = left_y;
+    fighter_x[1] = right_x;
+    fighter_y[1] = right_y;
+}
+
 void Camera::Initialize(const float* left_x, const float* left_y,
                         const float* right_x, const float* right_y) {
     shake.x = 0;
@@ -67,10 +75,7 @@ void Camera::Initialize(const float* left_x, const float* left_y,
     lock_x = false;
     lock_y = false;
     lock_scale = false;
-    fighter_x[0] = left_x;
-    fighter_y[0] = left_y;
-    fighter_x[1] = right_x;
-    fighter_y[1] = right_y;
+    BindFighters(left_x, left_y, right_x, right_y);
     scale = 1;
     Snap();
     Update();

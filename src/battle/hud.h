@@ -90,6 +90,7 @@ public:
     CInfoManagerStory();
     virtual ~CInfoManagerStory();
     void ReplaceOpponent();
+    void BindOpponent();
     virtual void Load();
     virtual void Initialize();
     virtual void Update();

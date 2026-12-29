@@ -21,7 +21,7 @@ public:
 
     bool limit_effects;
     TextureHandle background;
-    float unknown_898;
+    float background_offset;
     bool unknown_89c;
     bool unknown_89d;
     int unknown_8a0;
@@ -29,7 +29,7 @@ public:
 };
 
 TH123_SIZE(Utsuho, 0x8a8);
-TH123_OFFSET(Utsuho, unknown_898, 0x898);
+TH123_OFFSET(Utsuho, background_offset, 0x898);
 TH123_OFFSET(Utsuho, background, 0x894);
 
 class UtsuhoObject : public CharacterObjectEx<Utsuho, UtsuhoObject> {

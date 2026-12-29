@@ -470,7 +470,7 @@ __forceinline void UpdateGauge(Object& object) {
             if (object.frame != 0) {
                 object.SetFrame(0);
             }
-            if (((static_cast<float>(object.source->max_hp) - object.source->unknown_188) /
+            if (((static_cast<float>(object.source->max_hp) - object.source->accumulated_damage) /
                  object.source->max_hp) <= 0.33f) {
                 SetWarning(object);
             } else {
@@ -524,7 +524,7 @@ __forceinline void UpdateGauge(Object& object) {
                 return;
             }
             UpdateGaugeWidth(object, ((static_cast<float>(object.source->max_hp) -
-                                       object.source->unknown_188) /
+                                       object.source->accumulated_damage) /
                                        object.source->max_hp) * 266, 4);
         }
         if (object.action_data[0] == 1) {

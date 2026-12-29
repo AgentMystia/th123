@@ -46,8 +46,8 @@ void Character::UpdateTimers() {
     if (background_time > 0) {
         --background_time;
     }
-    if (timer_4bc) {
-        --timer_4bc;
+    if (stagger) {
+        --stagger;
     }
     if (limit && ((action >= kFirstWakeup && action <= kLastWakeup) ||
                   (!limit_delay && !IsHit()))) {

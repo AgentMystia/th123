@@ -77,11 +77,13 @@ address,size,kind,symbol
 00415220,,reference,?ToggleFullscreen@GraphicsDevice@@SAXXZ
 00415340,,reference,?Shutdown@GraphicsDevice@@SAXXZ
 00415440,,reference,?Unregister@GraphicsDevice@@SGXPAUIRestore@@@Z
+004154d0,96,library,?erase@?$list@PAXV?$allocator@PAX@std@@@std@@QAE?AV?$_Iterator@$00@12@V312@@Z
 00415530,,reference,?_Buynode@?$list@PAXV?$allocator@PAX@std@@@std@@IAEPAU_Node@?$_List_nod@PAXV?$allocator@PAX@std@@@2@PAU342@0ABQAX@Z
 00418810,583,function,?InitializeSound@@YG_NPAUHWND__@@K@Z
 00418a60,,reference,?ReleaseSoundDevice@@YAXXZ
 004192a0,447,public,?TickThread@FrameTimer@@SGKPAX@Z
 00419460,169,public,?Register@FrameTimer@@SAPAXXZ
+00419510,193,public,?Unregister@FrameTimer@@SGHPAX@Z
 004195e0,184,public,?Wait@FrameTimer@@SGHPAX@Z
 0041e030,13,function,??0CBattle@@QAE@XZ
 0041e040,87,function,??1CBattle@@UAE@XZ
@@ -174,7 +176,7 @@ address,size,kind,symbol
 00462a60,58,function,?NextPhase@StoryManager@@QAEHXZ
 00462aa0,162,function,?LoadEnding@StoryManager@@QAEXXZ
 00462b50,130,function,?SeekLabel@StoryManager@@QAE_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
-00462be0,312,function,?Initialize@StoryManager@@QAEXHPAVCInputManagerCluster@@H@Z
+00462be0,312,function,?Initialize@StoryManager@@QAEXHPAVCInputManager@@H@Z
 00462d20,280,library,??$_Insert@V?$_Const_iterator@$00@?$list@HV?$allocator@H@std@@@std@@@?$list@HV?$allocator@H@std@@@std@@QAEXV?$_Iterator@$00@01@V?$_Const_iterator@$00@01@1Uforward_iterator_tag@1@@Z
 00462e40,94,library,??$_Assign@V?$_Const_iterator@$00@?$list@HV?$allocator@H@std@@@std@@@?$list@HV?$allocator@H@std@@@std@@QAEXV?$_Const_iterator@$00@01@0Uinput_iterator_tag@1@@Z
 00462ea0,543,function,?PrepareOpponent@StoryManager@@QAEXPAUPlayerInfo@@@Z
@@ -211,7 +213,7 @@ address,size,kind,symbol
 0084e915,,reference,__ehhandler$??1StoryManager@@QAE@XZ
 0084e9d7,,reference,__ehhandler$??0StoryManager@@QAE@XZ
 00851028,,reference,__ehhandler$?SeekLabel@StoryManager@@QAE_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
-00851060,,reference,__ehhandler$?Initialize@StoryManager@@QAEXHPAVCInputManagerCluster@@H@Z
+00851060,,reference,__ehhandler$?Initialize@StoryManager@@QAEXHPAVCInputManager@@H@Z
 00851090,,reference,__ehhandler$??$_Insert@V?$_Const_iterator@$00@?$list@HV?$allocator@H@std@@@std@@@?$list@HV?$allocator@H@std@@@std@@QAEXV?$_Iterator@$00@01@V?$_Const_iterator@$00@01@1Uforward_iterator_tag@1@@Z
 008510b8,,reference,__ehhandler$?PrepareOpponent@StoryManager@@QAEXPAUPlayerInfo@@@Z
 008541f0,,reference,__ehhandler$?RenderLoop@Application@@SAXXZ

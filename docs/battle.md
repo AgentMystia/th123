@@ -117,7 +117,9 @@ check that flag before advancing to phase 2.
 ## Camera
 
 `Camera::Initialize` borrows four position coordinates. Keep both fighters
-alive while the camera tracks them. `Track` at `00428e20` computes a target
+alive while the camera tracks them. `BindFighters` at `00428e00` replaces
+only those four pointers, preserving the current position, locks and shake.
+`Track` at `00428e20` computes a target
 using at least 640 horizontal units and 1.5 times the vertical separation.
 At scale 0.5 the whole stage fits and vertical tracking drops to zero.
 `Snap` recomputes the target after applying its new zoom.
@@ -270,8 +272,12 @@ Before version 5 a single percentage sets both scales. Version 4 added
 six coordinates and a six-byte block after the collision boxes. The
 byte at `49` is first read with `48` and then overwritten by a separate
 read. The hit and guard paths at `0047aa50` and `0047bf90` distinguish
-the hit stop, card gain and reaction fields. Offset `26` contributes to
-the defender's counter at `4bc`. Its gameplay meaning remains uncertain.
+the hit stop, card gain and reaction fields. The attacker supplies stagger
+damage at `26`. The defender scales it by `538` before adding it to
+`stagger` at `4bc`. The counter decays by one on each active timer tick.
+When the total reaches 100 the hit triggers a reaction and clears the counter.
+Full armor prevents that increase and half armor halves it unless the attack
+ignores armor.
 
 The meaning of frame bit `40` depends on the target. A character with
 this bit set can receive a counter hit. On a spawned object the bit
@@ -280,6 +286,13 @@ are independent of the attack flag that ignores armor. The counter
 damage multiplier at `198` and the forced-counter count at `1a2` are
 part of the attack object. The outgoing limit multiplier at `53c` and
 weather modifiers at `56c` through `56f` belong to the fighter.
+
+The damage accumulator at `188` and current HP at `184` can diverge.
+The multiplier at `55c` scales the contribution to the accumulator
+before truncation. The HP subtraction uses the original damage. The three
+preceding floats at `550` through `558` govern life drain, card drain and
+damage reflection. The byte at `574` also carries KO states 2 and 3.
+Contact checks take a copy at `575` before processing any hits.
 
 [Common pattern lifetime](../src/battle/common_patterns.cpp) begins at
 `004689e0` with the same loader. The release path at `00468a00` returns
@@ -366,6 +379,26 @@ Namazu's ordinary CPU routine preserves the stick and clears all six
 buttons. During a hit reaction, a remainder from 0 through 10 out of
 100 also triggers the first button and selects a new horizontal input.
 A final random draw in the nominal range 0 through 999 occurs every tick.
+
+The [shared decisions](../src/fighters/story_input.h) retain separate
+checks for the opening animation and the later attacks. Reimu and Utsuho
+both bias their jumps toward the center. Their random horizontal ranges
+differ, which can change the selected action at the same position.
+
+The [movement routines](../src/fighters/story_movement.cpp) also distinguish
+the endpoints of random ranges. With Sanae, a roll of exactly 50 selects
+step 2 for cards 0 through 3 and step 1 for cards 4 through 7. While
+waiting at step 2 in the first group, the timer gets an initial draw
+even when the fighter cannot act. On a legal attack a second draw sets
+the difficulty-specific delay.
+
+Sakuya and Komachi both [walk between attacks](../src/fighters/story_actions.cpp).
+When facing right at x below 180 or facing left above 1100, each fighter
+steps forward. The boundary values themselves use the random choice.
+A roll of 50 selects a backward walk. Sakuya's walking speed has magnitude
+6. Komachi uses 5 at the edge and 4 in the interior. The
+[decision tests](../tests/fighters/story_input_checks.h) cover the boundary
+coordinates and the distinction between 50 and 51.
 
 ## Practice controls
 
@@ -704,7 +737,9 @@ relinquishes one by decrementing its lifetime. Only the pool update removes it.
   affordable and activate one effect per paid slot.
 - The [story gauge](../src/battle/story_gauge.cpp) displays seconds at 60
   ticks per second. It starts fading in after the first 60 ticks. A negative
-  timer fades it out in steps of 15 alpha units.
+  timer fades it out in steps of 15 alpha units. With the same opponent,
+  `CInfoManagerStory::BindOpponent` at `00481400` refreshes both HP ranges
+  and the clock bindings without restarting the fade or clearing the clock.
 - [Combo labels](../src/battle/combo.cpp) are triggered by hit count changes.
   A count of at least two restarts the 180-tick display. Increases in the flag
   byte use the set bits of the arithmetic difference. The drawing pass caps

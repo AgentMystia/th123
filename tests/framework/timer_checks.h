@@ -19,6 +19,22 @@ static void CheckFrameTimer() {
     timer.worker.Join();
     assert(ResetEvent(events[0]) && ResetEvent(events[1]));
 
+    // With the worker stopped, only Unregister can signal the removed event.
+    HANDLE removed = FrameTimer::Register();
+    assert(removed && timer.events.size() == 3);
+    HANDLE observer;
+    HANDLE process = GetCurrentProcess();
+    assert(DuplicateHandle(process, removed, process, &observer, 0, FALSE, DUPLICATE_SAME_ACCESS));
+    assert(WaitForSingleObject(observer, 0) == WAIT_TIMEOUT);
+    assert(!FrameTimer::Unregister(0));
+    assert(FrameTimer::Unregister(removed));
+    assert(WaitForSingleObject(observer, 0) == WAIT_OBJECT_0);
+    assert(!FrameTimer::Unregister(removed));
+    assert(WaitForSingleObject(observer, 0) == WAIT_TIMEOUT);
+    assert(CloseHandle(observer));
+    assert(timer.events.size() == 2);
+    assert(timer.events.front() == events[0] && timer.events.back() == events[1]);
+
     // Start another run with an extra delay and check its one-shot behavior.
     timer.interval = 4;
     timer.extra_delay = 2;

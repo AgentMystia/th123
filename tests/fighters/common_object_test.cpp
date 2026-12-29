@@ -343,7 +343,7 @@ void TestHudEffects() {
     Probe gauge(owner);
     gauge.Start(1201, 0);
     assert(gauge.spawns == 1 && gauge.spawned[0].args[2] == 1);
-    owner.unknown_188 = 8500;
+    owner.accumulated_damage = 8500;
     gauge.Tick();
     assert(gauge.render_mode == kColor && gauge.action_values[0] == 8);
     owner.unknown_882[0] = 2;

@@ -37,6 +37,8 @@ public:
     void OverrideScale(bool enabled, float value);
     void Snap();
     // The coordinates are borrowed for subsequent tracking and updates.
+    void BindFighters(const float* left_x, const float* left_y,
+                      const float* right_x, const float* right_y);
     void Initialize(const float* left_x, const float* left_y,
                     const float* right_x, const float* right_y);
     void Track();
@@ -69,6 +71,7 @@ TH123_OFFSET(Camera, scale, 0x14);
 TH123_OFFSET(Camera, position, 0x18);
 TH123_OFFSET(Camera, shake, 0x30);
 TH123_OFFSET(Camera, fighter_x, 0x44);
+TH123_OFFSET(Camera, fighter_y, 0x4c);
 TH123_OFFSET(Camera, midpoint, 0x54);
 TH123_OFFSET(Camera, left, 0x5c);
 

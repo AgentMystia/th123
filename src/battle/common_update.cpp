@@ -293,7 +293,7 @@ __forceinline void EndKnockdown(CharacterEx& player) {
                 player.flag_868 = false;
             }
             player.SetAction(199);
-            player.knocked_out = false;
+            player.knocked_out = 0;
             player.round_ready = true;
         }
         player.skip_wakeup = false;

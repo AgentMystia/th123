@@ -135,6 +135,7 @@ address,size,kind,symbol
 00425820,,reference,??_E?$CEffectManager@VCSelectObject@@@@UAEPAXI@Z
 00425820,30,compiler,??_G?$CEffectManager@VCSelectObject@@@@UAEPAXI@Z
 00425ce0,30,function,?Load@?$CEffectManager@VCSelectObject@@@@UAEXPBDI@Z
+00428e00,31,function,?BindFighters@Camera@@QAEXPBM000@Z
 00428e20,542,function,?Track@Camera@@QAEXXZ
 00429040,931,function,?Update@Camera@@QAEXXZ
 004293f0,70,function,?Apply@Camera@@QAEXAAVCSpriteEx@@@Z
@@ -665,6 +666,7 @@ address,size,kind,symbol
 004812e0,41,function,?Initialize@StoryGauge@@QAEXPAVCharacter@@@Z
 00481310,115,function,?Load@StoryGauge@@QAEXAAVCDesignBase@@0PAVIEffectManager@@@Z
 00481390,99,function,?Update@CInfoManagerStory@@UAEXXZ
+00481400,11,function,?BindOpponent@CInfoManagerStory@@QAEXXZ
 00481410,320,function,?Render@CInfoManagerStory@@UAEXXZ
 00481550,97,function,?Load@CInfoManagerStory@@UAEXXZ
 004815c0,78,function,?ReplaceOpponent@CInfoManagerStory@@QAEXXZ

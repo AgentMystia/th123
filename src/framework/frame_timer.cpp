@@ -61,6 +61,28 @@ HANDLE FrameTimer::Register() {
     return g_FrameTimer.events.back();
 }
 
+// VC8 emits this removal out of line, sharing the iterator return path.
+template __declspec(noinline) FrameTimer::Events::iterator
+std::list<HANDLE>::erase(FrameTimer::Events::iterator);
+
+BOOL __stdcall FrameTimer::Unregister(HANDLE event) {
+    BOOL result = FALSE;
+    EnterCriticalSection(&g_FrameTimer.lock.section);
+    Events::iterator it;
+    it = g_FrameTimer.events.begin();
+    Events::iterator end = g_FrameTimer.events.end();
+    for (; it != end; ++it) {
+        if (*it == event) {
+            SetEvent(*it);
+            result = CloseHandle(*it);
+            g_FrameTimer.events.erase(it);
+            break;
+        }
+    }
+    LeaveCriticalSection(&g_FrameTimer.lock.section);
+    return result;
+}
+
 int __stdcall FrameTimer::Wait(HANDLE event) {
     if (TryEnterCriticalSection(&g_FrameTimer.lock.section) > 0) {
         Events::const_iterator it = g_FrameTimer.events.begin();

@@ -143,7 +143,7 @@ void TestStateItems() {
 
     player.yellow_tint_time = 2;
     player.UpdateState();
-    assert(player.render_mode == kColor && player.unknown_538 == 0.5f);
+    assert(player.render_mode == kColor && player.stagger_scale == 0.5f);
     assert(!player.mode_color.blue && player.mode_color.red == player.mode_color.green);
     player.UpdateState();
     assert(player.render_mode == kNormal && !player.yellow_tint_time);

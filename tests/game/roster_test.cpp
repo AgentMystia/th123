@@ -125,7 +125,7 @@ template CHandleManagerEx<SystemEffectObject>::~CHandleManagerEx();
 
 CScenarioData::CScenarioData() : paused(false), signal(0) {}
 CScenarioData::~CScenarioData() {}
-void CScenarioData::Initialize(CInputManagerCluster*) { assert(false); }
+void CScenarioData::Initialize(CInputManager*) { assert(false); }
 void CScenarioData::Reset() { assert(false); }
 signed char CScenarioData::Update() { assert(false); return 0; }
 void CScenarioData::Draw() { assert(false); }

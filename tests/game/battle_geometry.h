@@ -97,16 +97,16 @@ void TestDirectDamage(CBattleManager& battle) {
     target.control_mode = 0;
     target.cards = target.card_gauge = 0;
     target.max_cards = Character::kHandSize;
-    target.unknown_188 = 0;
-    target.unknown_55c = 0.5f;
+    target.accumulated_damage = 0;
+    target.damage_accumulation_scale = 0.5f;
     attacker.attack_scale = 2;
     target.defense_scale = 1;
-    attacker.unknown_550[0] = 0.5f;
-    attacker.unknown_550[1] = 0;
-    target.unknown_550[2] = 0.25f;
+    attacker.life_drain = 0.5f;
+    attacker.card_drain = 0;
+    target.damage_reflection = 0.25f;
     g_GameMode = kVersusPlayerMode;
     battle.ApplyDamage(&attacker, &target, 60, 750, 3, true);
-    assert(target.hp == 880 && target.unknown_188 == 60);
+    assert(target.hp == 880 && target.accumulated_damage == 60);
     assert(attacker.hp == 1000 && target.card_gauge == 6);
     assert(attacker.combo_hits == 3 && attacker.combo_damage == 120 && attacker.combo_rate == 0.75f);
 
@@ -114,22 +114,22 @@ void TestDirectDamage(CBattleManager& battle) {
     // The second HP check uses the same multiplier without stacking.
     target.limit_delay = 1;
     attacker.hp = 500;
-    attacker.unknown_550[1] = 0.25f;
+    attacker.card_drain = 0.25f;
     battle.ApplyDamage(&attacker, &target, 880, 500, 1, false);
     assert(target.knocked_out && !target.hp && target.card_gauge == 6);
     assert(attacker.hp == 940 && attacker.combo_rate == 0.375f);
     assert(attacker.combo_hits == 4 && attacker.combo_damage == 1000);
-    assert(target.unknown_188 == 500);
+    assert(target.accumulated_damage == 500);
 
     // Only the target's positive multiplier enables the second branch.
     // A negative attacker multiplier now drains health, down to one HP.
-    attacker.unknown_550[0] = -0.5f;
+    attacker.life_drain = -0.5f;
     attacker.hp = 30;
     target.knocked_out = false;
     target.hp = 1000;
     battle.ApplyDamage(&attacker, &target, 100, 1000, 1, false);
     assert(attacker.hp == 1 && target.hp == 900 && !target.knocked_out);
-    target.unknown_550[2] = 0;
+    target.damage_reflection = 0;
     attacker.hp = 30;
     battle.ApplyDamage(&attacker, &target, 100, 1000, 1, false);
     assert(attacker.hp == 30 && target.hp == 800);
