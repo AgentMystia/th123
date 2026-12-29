@@ -543,24 +543,10 @@ void Sanae::Update() {
         HighJump(*this, 0, 22.5f, 0.85f);
         return;
     case kJumpCancelForward:
-        if (sequence == 0) {
-            CheckLedge();
-        }
-        if (IsLanding()) {
-            Land(*this);
-            return;
-        }
-        HighJump(*this, 10, 18, 0.85f);
+        HighJumpOrLand(*this, 10, 18, 0.85f);
         return;
     case kJumpCancelBack:
-        if (sequence == 0) {
-            CheckLedge();
-        }
-        if (IsLanding()) {
-            Land(*this);
-            return;
-        }
-        HighJump(*this, -10, 18, 0.85f);
+        HighJumpOrLand(*this, -10, 18, 0.85f);
         return;
     case 211:
         if (sequence == 0) {
@@ -700,24 +686,10 @@ void Sanae::Update() {
         }
         return;
     case 221:
-        if (sequence == 0) {
-            CheckLedge();
-        }
-        if (IsLanding()) {
-            Land(*this);
-            return;
-        }
-        HighJump(*this, 10, 18, 0.85f);
+        HighJumpOrLand(*this, 10, 18, 0.85f);
         return;
     case kEscapeDownBack:
-        if (sequence == 0) {
-            CheckLedge();
-        }
-        if (IsLanding()) {
-            Land(*this);
-            return;
-        }
-        HighJump(*this, -10, 18, 0.85f);
+        HighJumpOrLand(*this, -10, 18, 0.85f);
         return;
     case kEscapeForward:
         CheckLedge();

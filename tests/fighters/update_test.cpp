@@ -1,8 +1,10 @@
 #include "action_fixture.h"
+#include "../battle/manager_stub.h"
 
 #include "fighters/alice.h"
 #include "fighters/aya.h"
 #include "fighters/sanae.h"
+#include "fighters/meirin.h"
 #include "fighters/youmu.h"
 #include "sound/track.h"
 #include "input/progress.h"
@@ -21,11 +23,41 @@
 UPDATE_FIXTURE(Alice, AliceObject)
 UPDATE_FIXTURE(Aya, AyaObject)
 UPDATE_FIXTURE(Sanae, SanaeObject)
+UPDATE_FIXTURE(Meirin, MeirinObject)
 UPDATE_FIXTURE(Youmu, YoumuObject)
 
 #undef UPDATE_FIXTURE
 
 void FadeStageTrack(int, int) { assert(false); }
+
+CBattleManagerBase* g_BattleManager;
+
+namespace {
+
+class TestBattle : public ManagerStub<CBattleManagerBase> {
+public:
+    virtual void Load(MatchSetup*) { assert(false); }
+};
+
+struct Impact {
+    AttackObject* attacker;
+    Character* target;
+    int base_damage;
+    int hits;
+    int rate;
+    bool scale;
+} impact;
+
+} // namespace
+
+void CBattleManagerBase::ApplyDamage(AttackObject* attacker, Character* target, int base_damage,
+                                     int rate, short hits, bool scale) {
+    assert(this == g_BattleManager && impact.attacker == attacker && impact.target == target);
+    impact.hits += hits;
+    impact.base_damage = base_damage;
+    impact.rate = rate;
+    impact.scale = scale;
+}
 
 GameProgress* GetGameProgress() { assert(false); return 0; }
 void GameProgress::RecordStoryCard(int, int, int) { assert(false); }
@@ -73,6 +105,7 @@ void LoopJump(CharacterEx& fighter) {
 #include "alice_update_checks.h"
 #include "aya_update_checks.h"
 #include "sanae_update_checks.h"
+#include "meirin_update_checks.h"
 #include "youmu_update_checks.h"
 
 int main() {
@@ -99,6 +132,7 @@ int main() {
     TestAliceUpdate();
     TestAyaUpdate();
     TestSanaeUpdate();
+    TestMeirinUpdate();
     g_CommonCharacterPatterns.clear();
     g_CommonCharacterTextures.clear();
     return 0;

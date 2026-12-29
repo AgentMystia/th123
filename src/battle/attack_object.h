@@ -92,9 +92,10 @@ public:
     // Frame-local attachment point. Mirror X with the facing direction.
     int anchor_x;
     int anchor_y;
-    int unknown_90;
-    int unknown_94;
-    // Secondary effect origin for the common activation animation.
+    // Both effect points use frame coordinates. Meirin's paired orbs follow
+    // the point at 0x98 in sequence 0 and the point at 0x90 in sequence 1.
+    int secondary_effect_x;
+    int secondary_effect_y;
     int effect_x;
     int effect_y;
     short unknown_a0[3];
@@ -118,6 +119,8 @@ TH123_OFFSET(CharacterFrameData, hitboxes, 0x68);
 TH123_OFFSET(CharacterFrameData, hit_edges, 0x78);
 TH123_OFFSET(CharacterFrameData, anchor_x, 0x88);
 TH123_OFFSET(CharacterFrameData, anchor_y, 0x8c);
+TH123_OFFSET(CharacterFrameData, secondary_effect_x, 0x90);
+TH123_OFFSET(CharacterFrameData, secondary_effect_y, 0x94);
 TH123_OFFSET(CharacterFrameData, effect_x, 0x98);
 TH123_OFFSET(CharacterFrameData, effect_y, 0x9c);
 TH123_OFFSET(CharacterFrameData, unknown_a0, 0xa0);

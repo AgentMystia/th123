@@ -235,7 +235,7 @@ void Tenshi::InitializeAction() {
             speed.y = 0;
             position.y = GroundHeight();
             speed.x = -10;
-            CreateEffect(2, position.x + attack_frame->unknown_90 * direction,
+            CreateEffect(2, position.x + attack_frame->secondary_effect_x * direction,
                          position.y - attack_frame->effect_y, direction, 1);
             PlayCommonSound(1);
         }
@@ -243,7 +243,7 @@ void Tenshi::InitializeAction() {
             speed.y = 10;
             gravity.y = 0.5f;
             speed.x = -10;
-            CreateEffect(2, position.x + attack_frame->unknown_90 * direction,
+            CreateEffect(2, position.x + attack_frame->secondary_effect_x * direction,
                          position.y - attack_frame->effect_y, direction, 1);
             PlayCommonSound(1);
         }

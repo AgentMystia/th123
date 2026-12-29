@@ -203,6 +203,19 @@ __forceinline void HighJump(CharacterEx& fighter, float x, float y, float gravit
     }
 }
 
+// A side jump and a guard escape can have the same launch parameters.
+// Keep the action IDs separate in the switch so VC8 folds their entries.
+__forceinline void HighJumpOrLand(CharacterEx& fighter, float x, float y, float gravity) {
+    if (fighter.sequence == 0) {
+        fighter.CheckLedge();
+    }
+    if (fighter.IsLanding()) {
+        Land(fighter);
+        return;
+    }
+    HighJump(fighter, x, y, gravity);
+}
+
 __forceinline bool InterruptGroundAttack(CharacterEx& fighter, bool variant) {
     fighter.CheckLedge();
     return fighter.CheckAttackTransition(variant);

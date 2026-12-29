@@ -10,6 +10,6 @@ Meirin::Meirin(PlayerInfo* player) : CharacterEx(player) {
 
 void Meirin::ResetRound() {
     shadow_offset = -6.0f;
-    effect_timer = 0;
+    counter_time = 0;
     CharacterEx::ResetRound();
 }

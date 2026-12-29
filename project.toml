@@ -547,12 +547,13 @@ modules = ["io"]
 include = [
     "battle/common_init.obj", "battle/common_update.obj",
     "battle/story_cards.obj", "battle/character_setup.obj",
-    "battle/action_cost.obj", "battle/skill_cards.obj",
+    "battle/action_cost.obj", "battle/skill_cards.obj", "battle/attack_actions.obj",
     "fighters/character_object.obj", "fighters/spawn.obj", "io/ini.obj",
     "fighters/alice.obj", "fighters/alice_actions.obj", "fighters/alice_update.obj",
     "fighters/youmu.obj", "fighters/youmu_actions.obj", "fighters/youmu_update.obj",
     "fighters/aya.obj", "fighters/aya_actions.obj", "fighters/aya_update.obj",
     "fighters/sanae.obj", "fighters/sanae_actions.obj", "fighters/sanae_update.obj",
+    "fighters/meirin.obj", "fighters/meirin_actions.obj", "fighters/meirin_update.obj",
 ]
 
 [tests.youmu_object_update_test]

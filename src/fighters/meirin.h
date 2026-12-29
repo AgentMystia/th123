@@ -17,9 +17,10 @@ public:
     virtual void StoryInput();
     virtual bool HandleCustomEvent(int id);
 
-    int effect_timer;
+    int counter_time;
 };
 
+TH123_OFFSET(Meirin, counter_time, 0x890);
 TH123_SIZE(Meirin, 0x894);
 
 class MeirinObject : public CharacterObjectEx<Meirin, MeirinObject> {
