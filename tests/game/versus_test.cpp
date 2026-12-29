@@ -4,6 +4,7 @@
 #include "battle_projectiles.h"
 #include "versus_setup.h"
 #include "arcade_run.h"
+#include "story_run.h"
 #include "battle_push.h"
 #include "battle_geometry.h"
 
@@ -395,6 +396,9 @@ int main() {
     TestAttachedBalloon(battle.results.window, left);
     TestBattleSetup(actors, practice);
     TestArcade(actors);
+    TestBattleFactories();
+    TestStoryBattle(actors, effects);
+    Expect("reset");
     TestPush();
     TestAttackResolution();
     assert(calls.empty());

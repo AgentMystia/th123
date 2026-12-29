@@ -23,7 +23,6 @@ bool RequestScene(int task) {
     return true;
 }
 
-void StoryManager::PrepareOpponent(PlayerInfo*) { assert(false); }
 void FadeOutStageTrack(int duration, int delay) {
     assert(duration == 1000 && !delay);
     Trace("fade");

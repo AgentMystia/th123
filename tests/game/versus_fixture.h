@@ -51,7 +51,7 @@ public:
     virtual void DrawShadows() { assert(false); }
     virtual void DrawCollision() { assert(false); }
     virtual void ReplaceOpponent(Character* old_opponent, Character* next) {
-        assert(GameMode() == kArcadeMode && old_opponent != next);
+        assert((GameMode() == kArcadeMode || GameMode() == kStoryMode) && old_opponent != next);
         assert(old_opponent == g_BattleManager->players[0]->opponent);
         assert(next == g_CharacterManager->Get(1));
     }
@@ -108,7 +108,10 @@ public:
     unsigned int decoded;
     bool use_attack;
     virtual void CpuInput() { assert(false); }
-    virtual void StoryInput() { assert(false); }
+    virtual void StoryInput() {
+        assert((GameMode() == kStoryMode || GameMode() == kScenarioMode) && player_index == 1);
+        ++decoded;
+    }
 };
 
 class TracedBattle : public CBattleManager {
@@ -154,6 +157,11 @@ public:
     virtual void Clear() { assert(false); }
     virtual EffectObjectBase* Create(short id, float x, float y, char direction, char layer,
                                      AnimationObject* owner) {
+        if (GameMode() == kStoryMode) {
+            assert((id == 64 || id == 66 || id == 67) && layer == 1 && !owner);
+            story_effect = id;
+            return 0;
+        }
         assert(id == 81 && direction == -1 && layer == 1 && !owner);
         contact_x = x;
         contact_y = y;
@@ -167,9 +175,13 @@ public:
         Trace(layer == -1 ? "effects:-1" : "effects:1");
     }
     virtual void Reserved() { assert(false); }
-    virtual void Detach(AnimationObject*) { assert(false); }
+    virtual void Detach(AnimationObject* target) {
+        assert(target == g_BattleManager->players[1]);
+        Trace("detach");
+    }
 
     float contact_x, contact_y;
+    short story_effect;
 };
 
 } // namespace
@@ -221,7 +233,7 @@ void CharacterManager::AdvanceFrame() {
         assert(g_BattleManager->players[1]->snapshot.collision_limit != -1);
         Trace("hits");
     }
-    // Arcade results advance the characters without a push pass.
+    // Arcade results and story introductions omit the push pass.
     for (int i = 0; i < 2; ++i)
         assert(g_BattleManager->players[i]->push_x == (skip_push ? 999 : 0));
     Trace("advance");

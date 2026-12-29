@@ -296,6 +296,7 @@ address,size,kind,symbol
 004ae5d0,30,compiler,??_G?$CharacterObjectManager@VReimu@@VReimuObject@@@@UAEPAXI@Z
 004ae5f0,126,function,??0Reimu@@QAE@PAUPlayerInfo@@@Z
 004bcd00,1828,function,?HandleCustomEvent@Reimu@@UAE_NH@Z
+004d07b0,2124,function,?StoryInput@Marisa@@UAEXXZ
 004d1000,72,function,?ResetRound@Marisa@@UAEXXZ
 004d1e60,244,function,??1?$CharacterObjectEx@VMarisa@@VMarisaObject@@@@UAE@XZ
 004d1f60,30,compiler,??_G?$CharacterObjectEx@VMarisa@@VMarisaObject@@@@UAEPAXI@Z
@@ -381,6 +382,7 @@ address,size,kind,symbol
 00524830,30,compiler,??_G?$CharacterObjectManager@VAlice@@VAliceObject@@@@UAEPAXI@Z
 00524850,138,function,??0Alice@@QAE@PAUPlayerInfo@@@Z
 00540d00,1413,function,?HandleCustomEvent@Alice@@UAE_NH@Z
+00554110,2908,function,?StoryInput@Patchouli@@UAEXXZ
 00554c70,110,function,?ResetRound@Patchouli@@UAEXXZ
 00555ab0,244,function,??1?$CharacterObjectEx@VPatchouli@@VPatchouliObject@@@@UAE@XZ
 00555bb0,30,compiler,??_G?$CharacterObjectEx@VPatchouli@@VPatchouliObject@@@@UAEPAXI@Z
@@ -534,6 +536,7 @@ address,size,kind,symbol
 0059bf70,30,compiler,??_G?$CharacterObjectManager@VRemilia@@VRemiliaObject@@@@UAEPAXI@Z
 0059bf90,126,function,??0Remilia@@QAE@PAUPlayerInfo@@@Z
 005a5330,1229,function,?HandleCustomEvent@Remilia@@UAE_NH@Z
+005b7ad0,1688,function,?StoryInput@Yuyuko@@UAEXXZ
 005b8170,61,function,?ResetRound@Yuyuko@@UAEXXZ
 005b8dd0,244,function,??1?$CharacterObjectEx@VYuyuko@@VYuyukoObject@@@@UAE@XZ
 005b8ed0,77,function,?SpawnChild@?$CharacterObjectEx@VAlice@@VAliceObject@@@@UAEPAVCharacterObject@@FMMDDPBMH@Z
@@ -682,6 +685,7 @@ address,size,kind,symbol
 00609d20,30,compiler,??_G?$CharacterObjectManager@VSuika@@VSuikaObject@@@@UAEPAXI@Z
 00609d40,126,function,??0Suika@@QAE@PAUPlayerInfo@@@Z
 0061cff0,1405,function,?HandleCustomEvent@Suika@@UAE_NH@Z
+006316a0,1816,function,?StoryInput@Udonge@@UAEXXZ
 00631dc0,116,function,?ResetRound@Udonge@@UAEXXZ
 00633310,244,function,??1?$CharacterObjectEx@VUdonge@@VUdongeObject@@@@UAE@XZ
 00633410,,reference,??1?$CHandleManagerEx@VUdongeObject@@@@UAE@XZ
@@ -1084,6 +1088,7 @@ address,size,kind,symbol
 0074ca40,30,compiler,??_G?$CharacterObjectManager@VSanae@@VSanaeObject@@@@UAEPAXI@Z
 0074ca60,126,function,??0Sanae@@QAE@PAUPlayerInfo@@@Z
 00764ef0,2996,function,?HandleCustomEvent@Sanae@@UAE_NH@Z
+00782090,2232,function,?StoryInput@Suwako@@UAEXXZ
 00782950,149,function,?ResetRound@Suwako@@UAEXXZ
 00783810,244,function,??1?$CharacterObjectEx@VSuwako@@VSuwakoObject@@@@UAE@XZ
 00783910,,reference,??1?$CHandleManagerEx@VSuwakoObject@@@@UAE@XZ
@@ -1537,6 +1542,7 @@ address,size,kind,symbol
 008575d0,,reference,??_7bad_alloc@std@@6B@
 00857610,,reference,??_7out_of_range@std@@6B@
 00857928,8,literal,__real@406fe00000000000
+00857930,8,literal,__real@4018000000000000
 008579a0,8,literal,__real@4084000000000000
 008579b0,8,literal,__real@402e000000000000
 00857a00,,reference,??_7length_error@std@@6B@
@@ -1552,14 +1558,17 @@ address,size,kind,symbol
 00857f90,8,literal,__real@3fa99999a0000000
 00858010,8,literal,__real@4028000000000000
 008581a8,4,literal,__real@44700000
+008581b0,8,literal,__real@408e000000000000
 008581b8,8,literal,__real@3ff8000000000000
 008581d8,8,literal,__real@3fee666660000000
 008581e8,8,literal,__real@4076800000000000
 008581f8,8,literal,__real@4034000000000000
+00858210,8,literal,__real@4014000000000000
 00858408,16,literal,??_C@_0BA@HGFGCCOD@configex123?4ini?$AA@
 00858820,8,literal,__real@3fe8000000000000
 0085882c,4,literal,__real@40e00000
 00858830,4,literal,__real@41400000
+00858978,4,literal,__real@43a00000
 00858980,4,literal,__real@3e991687
 00858984,4,literal,__real@3f1645a2
 00858988,4,literal,__real@3de978d5
@@ -1568,6 +1577,7 @@ address,size,kind,symbol
 00858c08,8,literal,__real@3f847ae140000000
 00858ea0,8,literal,__real@3fd0000000000000
 00858eb8,8,literal,__real@4020000000000000
+00858ec0,8,literal,__real@401c000000000000
 00858ed8,8,literal,__real@4060000000000000
 00858ee0,4,literal,__real@43800000
 00858ef0,8,literal,__real@404e000000000000
@@ -1642,6 +1652,7 @@ address,size,kind,symbol
 0085bf4c,,reference,??_7Reimu@@6B@
 0085c0dc,4,literal,__real@44984000
 0085c258,8,literal,__real@c008000000000000
+0085c260,8,literal,__real@c020000000000000
 0085c294,,reference,??_7?$CharacterObjectEx@VMarisa@@VMarisaObject@@@@6B@
 0085c2e4,,reference,??_7?$CHandleManagerEx@VMarisaObject@@@@6B@
 0085c2ec,,reference,??_7MarisaObject@@6B@
@@ -1659,6 +1670,7 @@ address,size,kind,symbol
 0085c6cc,,reference,??_7?$CharacterObjectManager@VSakuya@@VSakuyaObject@@@@6B?$TObjectManagerBase@VSakuyaObject@@VCharacterObject@@@@@
 0085c6d4,,reference,??_7?$CharacterObjectManager@VSakuya@@VSakuyaObject@@@@6BICharacterObjectManager@@@
 0085c704,,reference,??_7Sakuya@@6B@
+0085c8e0,8,literal,__real@c018000000000000
 0085c90c,,reference,??_7?$CharacterObjectEx@VAlice@@VAliceObject@@@@6B@
 0085c95c,,reference,??_7?$CHandleManagerEx@VAliceObject@@@@6B@
 0085c964,,reference,??_7AliceObject@@6B@
@@ -1666,6 +1678,7 @@ address,size,kind,symbol
 0085c9bc,,reference,??_7?$CharacterObjectManager@VAlice@@VAliceObject@@@@6B?$TObjectManagerBase@VAliceObject@@VCharacterObject@@@@@
 0085c9c4,,reference,??_7?$CharacterObjectManager@VAlice@@VAliceObject@@@@6BICharacterObjectManager@@@
 0085c9f4,,reference,??_7Alice@@6B@
+0085cc18,8,literal,__real@3fe51eb860000000
 0085cc44,,reference,??_7?$CharacterObjectEx@VPatchouli@@VPatchouliObject@@@@6B@
 0085cc94,,reference,??_7?$CHandleManagerEx@VPatchouliObject@@@@6B@
 0085cc9c,,reference,??_7PatchouliObject@@6B@
@@ -1688,6 +1701,8 @@ address,size,kind,symbol
 0085d254,,reference,??_7?$CharacterObjectManager@VRemilia@@VRemiliaObject@@@@6BICharacterObjectManager@@@
 0085d284,,reference,??_7Remilia@@6B@
 0085d3c4,4,literal,__real@447a0000
+0085d408,8,literal,__real@4084500000000000
+0085d410,8,literal,__real@c014000000000000
 0085d43c,,reference,??_7?$CharacterObjectEx@VYuyuko@@VYuyukoObject@@@@6B@
 0085d48c,,reference,??_7?$CHandleManagerEx@VYuyukoObject@@@@6B@
 0085d494,,reference,??_7YuyukoObject@@6B@
@@ -1805,6 +1820,7 @@ address,size,kind,symbol
 008677a8,4,literal,__real@3f000000
 008677c8,8,literal,__real@3ff0000000000000
 00867810,4,literal,__real@41000000
+00867814,4,literal,__real@c3480000
 00867828,4,literal,__real@3f800000
 0086782c,4,literal,__real@41200000
 00867830,8,literal,__real@403e000000000000

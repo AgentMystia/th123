@@ -141,6 +141,20 @@ and the effect pool. Its destructor releases the containers and leaves that
 pointer unchanged. The owner must clear the pointer when the manager goes
 away. `Reset` selects the initial sky and neutral lighting.
 
+The [sky loader](../src/battle/weather_resources.cpp) first loads the
+weather effect patterns, then the 22 numbered sky images. Each sprite is
+anchored at the center of its lower edge. For an odd width the anchor
+rounds down. Each row of `data/csv/background/sky.csv` starts with a
+stage number followed by a signed image index per weather. A repeated
+stage number keeps the first row. The current stage must have a row and
+each nonnegative index must be in range.
+
+The load path and `WeatherManager::Reset` both finish with the same
+initial weather state. The default sky comes from column 21. `Clear`
+removes the stage map, releases every texture, then clears the weather
+effects. It leaves the handle and sprite vectors populated. Call it once
+per load and avoid rendering with those released handles.
+
 `Environment::ChangeStage` requests the new background and immediately updates
 the sky for its stage. The sky table gives a signed sprite index for each
 stage and weather pair. Changing to a different sky queues an opaque layer
@@ -356,7 +370,7 @@ unconfirmed.
 
 ## Story opponent decisions
 
-`Character::ReadInput` selects `StoryInput` for control mode 2. The
+`Character::UpdateInput` selects `StoryInput` for control mode 2. The
 [story routines](../src/fighters/story_ai.cpp) clear stick and button
 inputs and inspect the first phase card when one is present. IDs
 248 through 255 restore ordinary idle from action 700 before delegating
@@ -399,6 +413,42 @@ A roll of 50 selects a backward walk. Sakuya's walking speed has magnitude
 6. Komachi uses 5 at the edge and 4 in the interior. The
 [decision tests](../tests/fighters/story_input_checks.h) cover the boundary
 coordinates and the distinction between 50 and 51.
+
+[Marisa](../src/fighters/story_flight.cpp) alternates attacks with
+jumps toward center. For cards 4 to 7, a distance of exactly 300 still
+allows a roll for action 721. Farther away she skips that roll and
+goes straight to the choice between 720 and 721. Preserving this order
+also preserves the random stream for subsequent actions.
+
+[Yuyuko and Udonge](../src/fighters/story_patterns.cpp) create objects
+during the decision itself. Once Yuyuko's timer reaches zero she sends
+twelve objects at 30-degree intervals, with one shared origin and one
+shared random parameter. Every 30 frames she repeats or resets the
+timer to 180. The four difficulties allow 1, 3, 4 and 6 rings.
+
+The original switch assigns a limit only for difficulties 0 through 3.
+The story and configuration menus enforce that range. A replay must
+also supply a valid difficulty. The debug assertion records this
+precondition, and the tests cover all four settings. Practice input
+uses a separate control mode.
+
+Udonge's cards 4 to 7 count frames once the opening action has ended.
+Every third tick she creates one object on a circle around a point
+100 units above her opponent, drawing the angle and radius separately.
+The walk that follows has different speeds along the two edges.
+
+[Suwako and Patchouli](../src/fighters/story_final_phase.cpp) both
+create object 941 below the opponent when their HP reaches 75% or
+less. Suwako additionally requires a live owner and a positive counter
+at offset `888`. Difficulty selects a delay of 600, 360, 270 or 180
+frames. At half HP they multiply that count by 0.66, and at quarter
+HP by 0.33 instead. Both factors are single-precision constants and
+the conversion to a signed frame count truncates the result.
+
+For cards 12 to 15 Patchouli alternates values 1 and 2. She exposes
+each value in `action_data[0]` for 60 ticks, then clears that slot
+but keeps the previous value in `action_data[1]`. The full period
+ranges from 420 frames on Easy to 300 on Lunatic.
 
 ## Practice controls
 

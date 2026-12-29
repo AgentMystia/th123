@@ -290,8 +290,9 @@ Spell and system cards show a numeric cost instead.
 with a maximum of 40 cards. From index 33 onward the alpha falls by 40 per card,
 reaching zero on the last slot. The visible list spans 15 rows. Unavailable cards
 use the question marks in the digit sheet and suppress the description and preview.
-At `0044e3c0`, 2,908 of 2,910 bytes match. VC8 swaps the two offsets loaded to add
-the deque start and size at `0044ecd2`. The method remains a reference.
+Both the grid and the quantity digit read the same signed byte from the deck map.
+The [draw checks](../tests/input/deck_checks.h) exercise zero through four copies,
+checking the displayed count and the 36-pixel spacing between repeated thumbnails.
 
 `00450080` handles the [editor input](../src/input/deck_update.cpp).
 Above the first row and below the last, vertical input moves focus to the deck selector.

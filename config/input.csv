@@ -591,7 +591,7 @@ address,size,kind,symbol
 0044e230,114,function,?CountCards@CProfileDeckEdit@@QAEHPAV?$map@FCU?$less@F@std@@V?$allocator@U?$pair@$$CBFC@std@@@2@@std@@@Z
 0044e2b0,,reference,?Find@CDesignBase@@QAEXAAPAVCDesignSprite@@H@Z
 0044e330,143,function,?UpdatePreview@CProfileDeckEdit@@QAEXXZ
-0044e3c0,,reference,?Draw@CProfileDeckEdit@@UAEXXZ
+0044e3c0,2910,function,?Draw@CProfileDeckEdit@@UAEXXZ
 0044ef20,509,library,?_Insert@?$_Tree@V?$_Tmap_traits@HViterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@U?$less@H@3@V?$allocator@U?$pair@$$CBHViterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@@std@@@3@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HViterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@U?$less@H@3@V?$allocator@U?$pair@$$CBHViterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@@std@@@3@$0A@@std@@@2@ABU?$pair@$$CBHViterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@@2@@Z
 0044f120,695,library,?erase@?$_Tree@V?$_Tmap_traits@HViterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@U?$less@H@3@V?$allocator@U?$pair@$$CBHViterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@@std@@@3@$0A@@std@@@std@@QAE?AViterator@12@V312@@Z
 0044f3e0,189,library,?insert@?$_Tree@V?$_Tmap_traits@FCU?$less@F@std@@V?$allocator@U?$pair@$$CBFC@std@@@2@$0A@@std@@@std@@QAE?AU?$pair@Viterator@?$_Tree@V?$_Tmap_traits@FCU?$less@F@std@@V?$allocator@U?$pair@$$CBFC@std@@@2@$0A@@std@@@std@@_N@2@ABU?$pair@$$CBFC@2@@Z
@@ -810,6 +810,7 @@ address,size,kind,symbol
 0084fd3c,,reference,__ehhandler$??0CMenuSelect@@QAE@XZ
 0084fdb8,,reference,__ehhandler$??1CProfileCharacterSelect@@UAE@XZ
 0084fe4a,,reference,__ehhandler$??0CProfileCharacterSelect@@QAE@PAUPlayerProfile@@@Z
+0084fe8b,,reference,__ehhandler$?Draw@CProfileDeckEdit@@UAEXXZ
 0084feb8,,reference,__ehhandler$?SelectCategory@CProfileDeckEdit@@QAEXD@Z
 0084ff96,,reference,__ehhandler$??1CProfileDeckEdit@@UAE@XZ
 008500a5,,reference,__ehhandler$??0CProfileDeckEdit@@QAE@PAUPlayerProfile@@HPAVCSprite@@@Z
@@ -1033,6 +1034,7 @@ address,size,kind,symbol
 008587a8,13,literal,??_C@_0N@GJOBNBCI@profile?1?$CK?4pf?$AA@
 008587b8,9,literal,??_C@_08BNKBACAD@profile?1?$AA@
 00858830,4,literal,__real@41400000
+00858990,8,literal,__real@4044000000000000
 00858b44,24,vtable,??_7CFileList@@6B@
 00858b58,3,literal,??_C@_02DJGKEECL@?4?4?$AA@
 00858b5c,3,literal,??_C@_02FMMEOLBI@?1?$CK?$AA@
@@ -1111,6 +1113,16 @@ address,size,kind,symbol
 00859880,32,literal,??_C@_0CA@LFDGEFEI@data?1profile?1deck1?1?$CF02da_?$CFs?4bmp?$AA@
 008598a0,29,literal,??_C@_0BN@HHLONNBJ@data?1profile?1deck1?1deck1?4dat?$AA@
 008598e4,12,vtable,??_7?$TNumberValue@PAD@@6B@
+008598f0,8,literal,__real@404c000000000000
+008598f8,8,literal,__real@406ce00000000000
+00859900,8,literal,__real@4035000000000000
+00859908,8,literal,__real@4067a00000000000
+00859910,8,literal,__real@4000000000000000
+00859918,8,literal,__real@4073000000000000
+00859920,4,literal,__real@43760000
+00859924,4,literal,__real@42d40000
+00859928,4,literal,__real@42e40000
+0085992c,4,literal,__real@43c00000
 00859930,45,literal,??_C@_0CN@BNOPHOAM@?$IN?2?$JCz?$IC?p?$IPI?$JH?$LJ?$IC?$LF?$IC?$NM?$IC?$LH?$IBB?$JF?R?$IPW?$JD?$OA?$JHe?$IC?p?$IDZ?$IB?$FL@
 00859960,27,literal,??_C@_0BL@BAOBEPHK@?$IDf?$IDb?$IDL?$IC?$KK20?$JG?$IH?$IC?E?$IC?M?$IC?$KA?$IC?h?$IC?$NM?$IC?$LJ?$IC?q?$AA@
 00859980,20,vtable,??_7CProfileDeckEdit@@6B@
@@ -1145,8 +1157,10 @@ address,size,kind,symbol
 0086777c,,reference,_IID_IDirectInput8A
 0086778c,,reference,_CLSID_DirectInput8
 008677a0,8,literal,__real@3fe0000000000000
+008677a8,4,literal,__real@3f000000
 008677c8,8,literal,__real@3ff0000000000000
 00867840,8,literal,__real@3fb99999a0000000
+00867888,4,literal,__real@42000000
 00867894,,reference,??_7type_info@@6B@
 00870f98,19,literal,??_C@_0BD@OLBABOEK@vector?$DMT?$DO?5too?5long?$AA@
 00870fc8,17,literal,??_C@_0BB@MOGOBHAF@list?$DMT?$DO?5too?5long?$AA@

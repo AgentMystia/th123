@@ -76,6 +76,16 @@ void CharacterManager::Create(unsigned int slot, PlayerInfo* player) {
     fighter->character_id = player->character;
     fighter->input_device = player->controller;
     fighter->control_mode = player->control_mode;
+    if (player->control_mode == Character::kStoryOpponent) {
+        fighter->deck.initial = player->deck;
+        for (CardDeck::const_iterator it = player->deck.begin(); it != player->deck.end(); ++it) {
+            CardDefinition& card = fighter->deck.definitions[*it];
+            card.type = CardDefinition::kSpell;
+            card.cost = static_cast<unsigned short>(*it * 100);
+            card.story_duration = 600;
+            card.image = 0;
+        }
+    }
     fighter->action = 0;
     fighter->max_hp = 10000;
     fighter->knocked_out = fighter->round_ready = fighter->hold_down = false;
@@ -227,10 +237,10 @@ void TestVictory(CBattleManager& battle) {
     paused_battle = 0;
 }
 
-void SetUpHudEffects(FrameHud& hud, PatternData& pattern) {
+void SetUpHudEffects(CInfoManagerBase& hud, PatternData& pattern) {
     pattern.frames.resize(1);
     hud.effects.textures.push_back(222);
-    for (int id = 10; id <= 17; ++id)
+    for (int id = 10; id <= 22; ++id)
         hud.effects.patterns[id] = &pattern;
     for (int id = 0; id <= Character::kNoWeather; ++id) {
         int action = 100 + 10 * id;

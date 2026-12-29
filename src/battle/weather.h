@@ -17,6 +17,8 @@ public:
     WeatherManager();
     ~WeatherManager();
 
+    void Load();
+    void Clear();
     void Reset();
 
     // Every stage supplies one signed sky index for each weather.
@@ -37,6 +39,9 @@ public:
     WeatherEffects effects;
     float strength;
     Vec3 tint;
+
+private:
+    __forceinline void InitializeState();
 };
 
 TH123_SIZE(SkyLayer, 0x08);

@@ -19,6 +19,10 @@ public:
     int NextPhase();
 
     void LoadScenario();
+    void RestartScenario() {
+        pending = phases;
+        scenario.ResetState();
+    }
     void LoadEnding();
     signed char Update();
     void Draw();

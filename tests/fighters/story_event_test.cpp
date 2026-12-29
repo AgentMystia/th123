@@ -71,17 +71,12 @@ static int cpu_calls;
     void Fighter::CpuInput() { assert(false); }                                \
     void Fighter::StoryInput() { assert(false); }
 
-PASSIVE_INPUT(Marisa)
 PASSIVE_INPUT(Alice)
-PASSIVE_INPUT(Patchouli)
-PASSIVE_INPUT(Yuyuko)
 PASSIVE_INPUT(Suika)
-PASSIVE_INPUT(Udonge)
 PASSIVE_INPUT(Aya)
 PASSIVE_INPUT(Tenshi)
 PASSIVE_INPUT(Chirno)
 PASSIVE_INPUT(Meirin)
-PASSIVE_INPUT(Suwako)
 PASSIVE_INPUT(Yukari)
 PASSIVE_INPUT(Iku)
 #undef PASSIVE_INPUT
@@ -92,6 +87,11 @@ void Sakuya::CpuInput() { ++cpu_calls; }
 void Komachi::CpuInput() { ++cpu_calls; }
 void Utsuho::CpuInput() { ++cpu_calls; }
 void Sanae::CpuInput() { ++cpu_calls; }
+void Marisa::CpuInput() { ++cpu_calls; }
+void Yuyuko::CpuInput() { ++cpu_calls; }
+void Udonge::CpuInput() { ++cpu_calls; }
+void Suwako::CpuInput() { ++cpu_calls; }
+void Patchouli::CpuInput() { ++cpu_calls; }
 void Reimu::CpuInput() { ++cpu_calls; }
 
 void Utsuho::Draw() { assert(false); }
@@ -696,6 +696,9 @@ int main() {
     pattern.loop = false;
     pattern.previous = pattern.next = 0;
     g_CommonCharacterPatterns[Character::kIdle] = &pattern;
+    g_CommonCharacterPatterns[920] = &pattern;
+    g_CommonCharacterPatterns[910] = &pattern;
+    g_CommonCharacterPatterns[941] = &pattern;
     g_CommonCharacterPatterns[951] = &pattern;
     g_CommonCharacterPatterns[981] = &pattern;
     g_CommonCharacterPatterns[990] = &pattern;
@@ -726,6 +729,11 @@ int main() {
     TestKomachiStoryInput();
     TestUtsuhoStoryInput();
     TestSanaeStoryInput();
+    TestMarisaStoryInput();
+    TestYuyukoStoryInput();
+    TestUdongeStoryInput();
+    TestSuwakoStoryInput();
+    TestPatchouliStoryInput();
     TestReimuStoryInput();
     TestYukariSequence();
     TestPan<Iku>(kIku, true);

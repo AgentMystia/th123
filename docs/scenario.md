@@ -56,10 +56,12 @@ VC8 SP1 输出的长度与重定位后指令边界一致，差异在 `00460F05` 
 原版从 `00460F03` 起先取队列起始偏移 `[esi+48h]`，再加大小 `[esi+4Ch]`。
 当前编译结果交换了两个加数。这里是结算播放路径中 VC8 对队首迭代器的范围检查。
 
-可在独立工作副本中临时把 `config/game.csv` 里地址 `00460900` 的行改成下列内容。
+可在独立工作副本中临时修改 `config/game.csv`。用第一行替换地址 `00460900` 的原记录，
+再加入第二行，为函数内引用的异常处理程序提供地址。
 
 ```csv
 00460900,6692,function,?Update@CScenarioData@@UAECXZ
+00850f20,,reference,__ehhandler$?Update@CScenarioData@@UAECXZ
 ```
 
 运行 `python tools/match.py --module game --diff 460900` 会报告这两条指令的差异。

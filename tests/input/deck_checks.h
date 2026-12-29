@@ -63,7 +63,8 @@ static void CheckDeckTile(CTile* tile, float x, float y, int column, int row) {
         const float positions[] = {71, 64, 50, 43};
         const int quantities[][4] = {
             {5, 0, 0, 0}, {9, 9, 9, 0}, {1, 0, 0, 0},
-            {2, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 1}
+            // Only the final row belongs to the synthetic deck.
+            {2, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, editor.deck_size}
         };
         assert(x == positions[digit] && y == 20.0f + line * 16.0f);
         assert(row == quantities[line][digit]);
@@ -110,6 +111,26 @@ static void TestDeckDraw(CProfileDeckEdit& editor) {
     assert(preview.vertices[0].x == 190.5f && preview.vertices[0].y == 90.5f);
     const DrawCall& label = FindDraw(labels);
     assert(label.vertices[0].x == 25.5f && label.vertices[0].y == 19.5f);
+
+    // A single counted ID supplies both repeated grid sprites and one row digit.
+    assert(editor.selected->size() == 1 && editor.selected->begin()->first == 13);
+    for (int copies = 0; copies <= BattleDeck::kMaxCopies; ++copies) {
+        editor.selected->begin()->second = static_cast<signed char>(copies);
+        editor.deck_size = static_cast<char>(copies);
+        DrawDeckFrame(editor);
+        int drawn = 0;
+        for (int i = 0; i < g_Log.draw_count; ++i) {
+            const DrawCall& call = g_Log.draws[i];
+            if (call.texture == selected.image) {
+                assert(call.vertices[0].x == 185.5f + drawn * 36.0f);
+                assert(call.vertices[0].y == 215.5f);
+                ++drawn;
+            }
+        }
+        assert(drawn == copies);
+    }
+    editor.selected->begin()->second = 1;
+    editor.deck_size = 1;
 
     // An unavailable card hides the preview even when it belongs to the imported deck.
     editor.editing = true;

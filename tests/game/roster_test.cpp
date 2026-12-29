@@ -3,7 +3,7 @@
 #include "../battle/manager_stub.h"
 #include "battle/match_setup.h"
 #include "game/character_manager.h"
-#include "game/network_display.h"
+#include "../support/session_fixture.h"
 #include "game/scene_tasks.h"
 #include "game/state.h"
 #include "game/story_manager.h"
@@ -234,7 +234,7 @@ static void TestProgress() {
     assert(!progress.seen[kMarisa]);
 
     SetReplayMode(0);
-    CNetworkBase session;
+    SessionFixture session;
     g_Network = &session;
     progress.MarkCharacterSeen(kReimu);
     assert(!progress.seen[kReimu]);

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "game/network_display.h"
+#include "../support/session_fixture.h"
 #include "input/controls.h"
 #include "input/menu_battle.h"
 #include "input/menu_practice.h"
@@ -51,7 +51,7 @@ void TestDispatch() {
     assert(!battle.Update() && menu_type == 1 && paused_battle == &battle);
     g_GameMode = kVersusCpuMode;
     assert(!battle.Update() && menu_type == 2 && paused_battle == &battle);
-    CNetworkBase session;
+    SessionFixture session;
     g_Network = &session;
     assert(battle.Update() == 1 && capture.sound == kMenuCancel);
     g_Network = 0;

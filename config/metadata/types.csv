@@ -22,8 +22,10 @@ address,size,kind,symbol
 00857b18,8,vtable,??_7PatternData@@6B@
 00857d2c,32,vtable,??_7CSelect@@6B@
 008588ec,72,vtable,??_7CBattleManager@@6B@
+00858934,72,vtable,??_7CBattleManagerStory@@6B@
 0085899c,72,vtable,??_7CBattleManagerArcade@@6B@
 008589e4,8,vtable,??_7?$CHandleManagerEx@VWeatherEffectObject@@@@6B@
+008589ec,8,vtable,??_7?$CHandleManagerEx@VEffectObject@@@@6B@
 008589f8,8,vtable,??_7?$TObjectManagerBase@VWeatherEffectObject@@VEffectObjectBase@@@@6B@
 00858a00,8,vtable,??_7?$TObjectManagerBase@VEffectObject@@VEffectObjectBase@@@@6B@
 00858a08,8,vtable,??_7?$CEffectManager@VWeatherEffectObject@@@@6B?$TObjectManagerBase@VWeatherEffectObject@@VEffectObjectBase@@@@@
@@ -326,6 +328,10 @@ address,size,kind,symbol
 008721b4,16,rtti,??_R3CBattleManagerBase@@8
 008721c4,9,rtti,??_R2CBattleManagerBase@@8
 008721d0,28,rtti,??_R13?0A@EA@Environment@@8
+008721ec,20,rtti,??_R4CBattleManagerStory@@6B@
+00872200,16,rtti,??_R3CBattleManagerStory@@8
+00872210,13,rtti,??_R2CBattleManagerStory@@8
+00872220,28,rtti,??_R1A@?0A@EA@CBattleManagerStory@@8
 0087223c,20,rtti,??_R4CBattleManagerArcade@@6B@
 00872250,16,rtti,??_R3CBattleManagerArcade@@8
 00872260,17,rtti,??_R2CBattleManagerArcade@@8
@@ -334,6 +340,10 @@ address,size,kind,symbol
 008722a4,16,rtti,??_R3?$CHandleManagerEx@VWeatherEffectObject@@@@8
 008722b4,5,rtti,??_R2?$CHandleManagerEx@VWeatherEffectObject@@@@8
 008722bc,28,rtti,??_R1A@?0A@EA@?$CHandleManagerEx@VWeatherEffectObject@@@@8
+008722d8,20,rtti,??_R4?$CHandleManagerEx@VEffectObject@@@@6B@
+008722ec,16,rtti,??_R3?$CHandleManagerEx@VEffectObject@@@@8
+008722fc,5,rtti,??_R2?$CHandleManagerEx@VEffectObject@@@@8
+00872304,28,rtti,??_R1A@?0A@EA@?$CHandleManagerEx@VEffectObject@@@@8
 00872320,20,rtti,??_R4?$TObjectManagerBase@VWeatherEffectObject@@VEffectObjectBase@@@@6B@
 00872334,16,rtti,??_R3?$TObjectManagerBase@VWeatherEffectObject@@VEffectObjectBase@@@@8
 00872344,5,rtti,??_R2?$TObjectManagerBase@VWeatherEffectObject@@VEffectObjectBase@@@@8
@@ -1184,8 +1194,10 @@ address,size,kind,symbol
 008825a4,26,rtti,??_R0?AVPatternData@@@8
 008826d8,29,rtti,??_R0?AVCBattleManager@@@8
 008826f8,33,rtti,??_R0?AVCBattleManagerBase@@@8
+0088271c,34,rtti,??_R0?AVCBattleManagerStory@@@8
 00882740,35,rtti,??_R0?AVCBattleManagerArcade@@@8
 00882764,56,rtti,??_R0?AV?$CHandleManagerEx@VWeatherEffectObject@@@@@8
+0088279c,49,rtti,??_R0?AV?$CHandleManagerEx@VEffectObject@@@@@8
 008827d0,77,rtti,??_R0?AV?$TObjectManagerBase@VWeatherEffectObject@@VEffectObjectBase@@@@@8
 00882820,70,rtti,??_R0?AV?$TObjectManagerBase@VEffectObject@@VEffectObjectBase@@@@@8
 00882868,54,rtti,??_R0?AV?$CEffectManager@VWeatherEffectObject@@@@@8

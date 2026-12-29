@@ -53,7 +53,7 @@ include = [
     "menu_result.obj", "menu_battle.obj", "battle/screen_fade.obj",
     "menu_config.obj", "menu_config_setup.obj",
     "menu_practice.obj", "menu_practice_setup.obj",
-    "story_results.obj", "story_results_setup.obj", "story_results_update.obj",
+    "input/story_results.obj", "story_results_setup.obj", "story_results_update.obj",
     "story_results_list.obj",
     "opening_lifetime.obj", "opening_scene.obj", "opening_load.obj", "opening_update.obj",
     "opening_draw.obj", "opening_easing.obj", "complete_story.obj",
@@ -189,6 +189,13 @@ include = [
 modules = ["core", "texture"]
 exclude = ["texture/bitmap.obj"]
 
+[tests.weather_resources_test]
+group = "character"
+modules = ["io"]
+include = [
+    "battle/weather_resources.obj", "io/io_ltcg.obj", "io/csv_read.obj", "io/csv_parse.obj",
+]
+
 [tests.playback_test]
 group = "character"
 
@@ -257,6 +264,7 @@ partial = true
 [link.select_any]
 # VC8 selects a COMDAT by symbol name before folding identical bytes at one address.
 "io/profile.obj" = [
+    "??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@PBD@Z",  # 00401dc0
     "??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ",  # 00401e00
     "?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEPADXZ",  # 00401e30
     "?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IBEPBDXZ",  # 00401e30
@@ -366,6 +374,16 @@ include = [
     "core/resource_key.obj", "core/crc_table.obj",
 ]
 
+[tests.frame_rate_test]
+modules = ["core", "graphics", "texture", "io"]
+include = [
+    "game/frame_rate.obj", "game/mode.obj", "io/game_config.obj", "io/config_lifetime.obj",
+    "io/file.obj", "io/version.obj", "core/core_ltcg.obj",
+    "core/critical_section.obj", "core/worker_thread.obj", "core/math.obj",
+    "graphics/renderer.obj", "graphics/render_state.obj", "graphics/sprite.obj",
+    "graphics/basic_sprite.obj", "graphics/number.obj", "texture/texture_ltcg.obj",
+]
+
 [tests.match_test]
 modules = ["io", "input", "core", "graphics", "replay"]
 include = [
@@ -411,6 +429,7 @@ modules = ["game", "graphics", "io"]
 include = [
     "fighters/story_events.obj", "fighters/story_sequences.obj", "fighters/story_ai.obj",
     "fighters/story_actions.obj", "fighters/story_movement.obj",
+    "fighters/story_patterns.obj", "fighters/story_flight.obj", "fighters/story_final_phase.obj",
     "fighters/spawn.obj", "fighters/character_object.obj",
     "fighters/reimu.obj", "fighters/marisa.obj", "fighters/sakuya.obj", "fighters/alice.obj",
     "fighters/patchouli.obj", "fighters/youmu.obj", "fighters/remilia.obj", "fighters/yuyuko.obj",
@@ -517,10 +536,23 @@ include = [
     "core/math.obj", "core/core_ltcg.obj",
 ]
 
+[tests.common_test]
+group = "character"
+modules = ["graphics"]
+include = [
+    "game/common.obj", "game/common_managers.obj", "graphics/number.obj",
+    "core/resource_key.obj", "core/crc_table.obj",
+]
+
 [tests.versus_test]
 group = "character"
-modules = ["graphics", "script", "replay", "io", "fighters"]
+modules = ["graphics", "script", "replay", "io", "fighters", "framework"]
 include = [
+    "game/battle_factory.obj",
+    "game/story_battle.obj", "game/story_input.obj", "game/story_setup.obj",
+    "game/story_score.obj", "game/story_phase.obj", "game/story_results.obj",
+    "framework/story_manager.obj", "io/csv_read.obj", "io/csv_parse.obj", "io/io_ltcg.obj",
+    "io/config_lifetime.obj", "io/game_config.obj",
     "game/arcade_load.obj", "game/arcade_round.obj", "game/arcade_stage.obj",
     "game/character_queue.obj", "game/battle_tasks.obj",
     "game/battle_attacks.obj", "game/battle_defense.obj", "game/battle_guard.obj",

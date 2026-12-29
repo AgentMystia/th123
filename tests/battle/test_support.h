@@ -42,6 +42,10 @@ struct Capture {
     bool async_stage;
     int releases;
     int banners_released;
+    int sky_patterns;
+    int skies_loaded;
+    int skies_released;
+    int skies_bound;
     int sounds_released;
     int sound_count;
     unsigned int sound;
@@ -130,6 +134,19 @@ void CFont::SetStyle(const FontStyle& config) {
 }
 
 TextureHandle CTextureManager::Load(const char* path, unsigned int* width, unsigned int* height) {
+    if (!strncmp(path, "data/weather/", 13)) {
+        char expected[64];
+        wsprintfA(expected, "data/weather/%02d.bmp", capture.skies_loaded);
+        assert(!strcmp(path, expected));
+        assert(width && height);
+        *width = 641;
+        *height = 480;
+        return TextureHandle(500 + capture.skies_loaded++);
+    }
+    if (strcmp(path, "data/number/0000.bmp") == 0) {
+        assert(!width && !height);
+        return TextureHandle(222);
+    }
     if (strcmp(path, "data/character/utsuho/backA000.bmp") == 0) {
         assert(!width && !height);
         return TextureHandle(222);
@@ -147,6 +164,11 @@ TextureHandle CTextureManager::Load(const char* path, unsigned int* width, unsig
 bool CTextureManager::Release(TextureHandle texture) {
     if (!texture) {
         return false;
+    }
+    if (texture >= 500 && texture < 522) {
+        assert(texture == 500U + capture.skies_released);
+        ++capture.skies_released;
+        return true;
     }
     if (texture == 333) {
         ++capture.banners_released;
@@ -263,11 +285,14 @@ template <> void CEffectManager<CSelectObject>::LoadPatterns(const char* path) {
     assert(strcmp(path, "sample") == 0);
     textures.push_back(222);
 }
-template <> void CEffectManager<EffectObject>::LoadPatterns(const char*) {
-    assert(false);
+template <> void CEffectManager<EffectObject>::LoadPatterns(const char* path) {
+    assert(!strcmp(path, "data/effect/effect.pat"));
+    textures.push_back(222);
 }
-template <> void CEffectManager<WeatherEffectObject>::LoadPatterns(const char*) {
-    assert(false);
+template <> void CEffectManager<WeatherEffectObject>::LoadPatterns(const char* path) {
+    assert(!strcmp(path, "data/weather/effect/effect.pat"));
+    ++capture.sky_patterns;
+    textures.push_back(222);
 }
 template <> void CEffectManager<InfoEffectObject>::LoadPatterns(const char* path) {
     assert(strcmp(path, "data/infoEffect/effect.pat") == 0);
@@ -350,7 +375,14 @@ void CSpriteBase::MultiplyColor(unsigned long color) {
 
 void CSpriteEx::SetTexture(TextureHandle handle, int x, int y, int width, int height,
                            int origin_x, int origin_y) {
-    assert(origin_x == 0 && origin_y == 0);
+    if (handle >= 500 && handle < 522) {
+        assert(handle == 500U + capture.skies_bound);
+        assert(!x && !y && width == 641 && height == 480);
+        assert(origin_x == 320 && origin_y == 480);
+        ++capture.skies_bound;
+    } else {
+        assert(origin_x == 0 && origin_y == 0);
+    }
     texture = handle;
     capture.x = x;
     capture.y = y;

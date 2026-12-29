@@ -1,6 +1,11 @@
 #include "input/deck_edit.h"
 #include "graphics/renderer.h"
 
+// Both the thumbnail grid and the copy-count digit widen the signed byte to an int.
+static inline int DisplayCount(CProfileDeckEdit::Counts::iterator item) {
+    return item->second;
+}
+
 void CProfileDeckEdit::Draw() {
     CSprite card;
     list_anchor->offset.y = (card_cursor.index - card_cursor.first) * 16.0f;
@@ -26,7 +31,7 @@ void CProfileDeckEdit::Draw() {
     current = selected->begin();
     while ((current != selected->end() || remaining > 0) && index < kMaxVisible) {
         if (!remaining) {
-            remaining = current->second;
+            remaining = DisplayCount(current);
             if (remaining) {
                 card.SetTexture(catalog.Find(current->first)->image, 0, 0,
                                 g_CardWidth, g_CardHeight);
@@ -77,7 +82,7 @@ void CProfileDeckEdit::Draw() {
         Counts::iterator found;
         found = selected->find(static_cast<short>(entries[card_cursor.first + i]->first));
         if (found != selected->end()) {
-            copies = found->second;
+            copies = DisplayCount(found);
         }
         // The hundreds digit uses a separate pair of columns with a leading slash.
         digits.Draw(layout[0]->position.x + 40.0f + 21.0f, y, DigitColumn(i), owned % 10);

@@ -3,9 +3,8 @@
 #include "battle/effect_manager.h"
 #include "battle/info_manager.h"
 #include "game/character_manager.h"
+#include "game/common.h"
 #include "graphics/renderer.h"
-
-void DrawFrameRate();
 
 void CBattleManagerBase::DrawWorld() {
     g_BackgroundManager->DrawBack();

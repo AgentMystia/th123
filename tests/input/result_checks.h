@@ -5,6 +5,7 @@
 #include "../battle/manager_stub.h"
 #include "battle/screen_fade.h"
 #include "game/network_display.h"
+#include "../support/session_fixture.h"
 #include "game/state.h"
 #include "io/game_config.h"
 #include "replay/replay.h"
@@ -14,16 +15,29 @@ ScreenFade g_ScreenFade;
 static unsigned result_saves;
 static unsigned restarts;
 
-class TestStory : public ManagerStub<CBattleManagerStory> {
+// Only the continue hook may reach the story manager from these menu tests.
+void CBattleManagerStory::Load(MatchSetup*) { assert(false); }
+void CBattleManagerStory::Reset() { assert(false); }
+int CBattleManagerStory::Update() { assert(false); return 0; }
+int CBattleManagerStory::UpdateIntro() { assert(false); return 0; }
+int CBattleManagerStory::UpdateRoundStart() { assert(false); return 0; }
+int CBattleManagerStory::UpdateFight() { assert(false); return 0; }
+int CBattleManagerStory::UpdateRoundEnd() { assert(false); return 0; }
+int CBattleManagerStory::UpdateMatchEnd() { assert(false); return 0; }
+int CBattleManagerStory::UpdateResults() { assert(false); return 0; }
+void CBattleManagerStory::KnockOut(Character*) { assert(false); }
+void CBattleManagerStory::ScoreRound() { assert(false); }
+void CBattleManagerStory::SetPhase(int) { assert(false); }
+void CBattleManagerStory::Draw() { assert(false); }
+void CBattleManagerStory::AdvanceFrame() { assert(false); }
+void CBattleManagerStory::UpdateInputs() { assert(false); }
+
+class TestStory : public CBattleManagerStory {
 public:
     TestStory() {
         outcome = 0;
         remaining_continues = 3;
         continued = false;
-    }
-
-    virtual void Load(MatchSetup*) {
-        assert(false);
     }
 };
 
@@ -115,7 +129,7 @@ static void TestResults() {
     }
     battle.outcome = 0;
     // Practice discards uncredited rewards and skips the result screen.
-    CNetworkBase names;
+    SessionFixture names;
     g_Network = &names;
     g_GameMode = 7;
     g_GameProgress.rewards.insert(1);

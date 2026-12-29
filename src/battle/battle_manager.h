@@ -9,6 +9,7 @@ struct MatchSetup;
 class AttackObject;
 class Character;
 class CInfoManagerBase;
+class CInfoManagerStory;
 
 // Dynamic push boxes retain fractional coordinates until intersection.
 struct FloatBox {
@@ -135,16 +136,50 @@ TH123_OFFSET(CBattleManagerBase, phase, 0x88);
 
 class CBattleManagerStory : public CBattleManagerBase {
 public:
-    void RestartAfterContinue();
+    enum { kDialogue = 4 };
+    enum { kStoryKnockout = 2, kTimeout = 3 };
 
-    CInfoManagerBase* info;
-    unsigned char unknown_90[0x10];
+    virtual void Load(MatchSetup* match);
+    virtual void Reset();
+    virtual int Update();
+
+    virtual int UpdateIntro();
+    virtual int UpdateRoundStart();
+    virtual int UpdateFight();
+    virtual int UpdateRoundEnd();
+    virtual int UpdateMatchEnd();
+    virtual int UpdateResults();
+    virtual int UpdateExit() { return 1; }
+    virtual void KnockOut(Character* player);
+    virtual void ScoreRound();
+    virtual void SetPhase(int next);
+    virtual void Draw();
+    virtual void AdvanceFrame();
+    virtual void UpdateInputs();
+
+    int UpdateDialogue();
+    void RestartAfterContinue();
+    void StartOpponent();
+
+    CInfoManagerStory* info;
+    // Paired transition codes 0..2 and 3..5 share the recovery timing.
+    // Values from 10 select an intermission in the current script.
+    char transition;
+    bool player_down; // Latched until the opponent changes cards.
+    unsigned char unknown_92[2];
+    int damage_penalty;
+    int time_score;
+    int card_score;
     int remaining_continues;
     bool continued;
 };
 
 TH123_SIZE(CBattleManagerStory, 0xa8);
 TH123_OFFSET(CBattleManagerStory, info, 0x8c);
+TH123_OFFSET(CBattleManagerStory, transition, 0x90);
+TH123_OFFSET(CBattleManagerStory, player_down, 0x91);
+TH123_OFFSET(CBattleManagerStory, damage_penalty, 0x94);
+TH123_OFFSET(CBattleManagerStory, card_score, 0x9c);
 TH123_OFFSET(CBattleManagerStory, remaining_continues, 0xa0);
 TH123_OFFSET(CBattleManagerStory, continued, 0xa4);
 

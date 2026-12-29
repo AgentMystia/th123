@@ -1,5 +1,5 @@
 #include "game/match.h"
-#include "game/network_display.h"
+#include "../support/session_fixture.h"
 #include "game/scene.h"
 #include "game/state.h"
 #include "battle/match_setup.h"
@@ -189,7 +189,7 @@ static void CheckStageSelection() {
 }
 
 static void CheckOtherControllers() {
-    CNetworkBase session;
+    SessionFixture session;
     CInputManagerEx pair[2];
     session.players[0].manager = &pair[0];
     session.players[1].manager = &pair[1];
