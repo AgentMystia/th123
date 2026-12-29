@@ -12,5 +12,5 @@ void Komachi::ResetRound() {
     CharacterEx::ResetRound();
     shadow_offset = -6.0f;
     unknown_890 = 0;
-    effect_timer = 0;
+    spirit_trigger_time = 0;
 }

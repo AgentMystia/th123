@@ -637,7 +637,7 @@ void MarisaObject::InitializeAction() {
             scale.x = 2;
             collision_limit = 1;
             if (linked_parent) {
-                rotation.z = Sin(-linked_parent->parameters[0] - fighter->unknown_898[0]) * -4;
+                rotation.z = Sin(-linked_parent->parameters[0] - fighter->orbit_angle) * -4;
             }
             scale.y = 0.1f;
         }

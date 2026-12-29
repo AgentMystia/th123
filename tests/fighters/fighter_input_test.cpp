@@ -453,7 +453,7 @@ void TestRemiliaTiming() {
 void TestMarisaShots() {
     Setup setup(kMarisa);
     Player<Marisa> p(&setup);
-    p.unknown_890[1] = 1;
+    p.orbit_time = 1;
     p.input.buttons[1] = 2;
     p.HandleInput();
     assert(p.action == 420 && p.attempts == 2);
@@ -463,7 +463,7 @@ void TestMarisaShots() {
     p.HandleInput();
     assert(p.action == 430 && p.attempts == 3);
     p.action = Character::kIdle;
-    p.unknown_890[0] = 50;
+    p.orbit_mode = 50;
     p.HandleInput();
     assert(p.action == 410 && p.attempts == 4);
 }

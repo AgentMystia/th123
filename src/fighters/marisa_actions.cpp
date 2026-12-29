@@ -148,32 +148,32 @@ void Marisa::InitializeAction() {
         collision = kNoContact;
         Stop();
         ResetShotCounters(*this);
-        unknown_890[2] = 0;
-        unknown_890[0] = 0;
+        orbit_attack_time = 0;
+        orbit_mode = 0;
         break;
     case 422:
         gravity.y = 0;
         collision = kNoContact;
         ResetShotCounters(*this);
         Slow(*this, 0.2f);
-        unknown_890[2] = 0;
-        unknown_890[0] = 0;
+        orbit_attack_time = 0;
+        orbit_mode = 0;
         break;
     case 430:
     case 431:
         collision = kNoContact;
         Stop();
         ResetCounters(*this);
-        unknown_890[2] = 0;
-        unknown_890[0] = 0;
+        orbit_attack_time = 0;
+        orbit_mode = 0;
         break;
     case 432:
         gravity.y = 0;
         collision = kNoContact;
         ResetCounters(*this);
-        unknown_890[2] = 0;
+        orbit_attack_time = 0;
         Slow(*this, 0.2f);
-        unknown_890[0] = 0;
+        orbit_mode = 0;
         break;
 
     // Skills
@@ -407,7 +407,7 @@ void Marisa::InitializeAction() {
     case 615:
         StopAttack(*this, kHitContact);
         charging = 1;
-        if (unknown_890[1] > 0) {
+        if (orbit_time > 0) {
             NextSequence();
         }
         break;

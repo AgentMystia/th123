@@ -9,9 +9,9 @@ Marisa::Marisa(PlayerInfo* player) : CharacterEx(player) {
 }
 
 void Marisa::ResetRound() {
-    unknown_898[3] = unknown_898[2] = unknown_898[1] = unknown_898[0] = 0.0f;
-    unknown_890[2] = unknown_890[1] = unknown_890[0] = 0;
-    unknown_8a8 = false;
+    orbit_center.y = orbit_center.x = orbit_speed = orbit_angle = 0.0f;
+    orbit_attack_time = orbit_time = orbit_mode = 0;
+    orbit_locked = false;
     shadow_offset = -6.0f;
     CharacterEx::ResetRound();
 }

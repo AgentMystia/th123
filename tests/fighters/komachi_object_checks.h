@@ -66,11 +66,53 @@ void TestStory(Komachi& actor, Manager& pool) {
     pool.ClearObjects();
 }
 
+void TestTrigger(Komachi& actor, Manager& pool) {
+    actor.action = 412;
+    actor.sequence = 1;
+    actor.spirit_trigger_time = 0;
+    KomachiObject& close = Spawn(actor, 826, 0);
+    assert(close.TriggerSpirit());
+    assert(pool.Active().size() == 2 && close.lifetime == 1);
+    CharacterObject& recalled = *pool.Active().back();
+    assert(recalled.action == 826 && recalled.sequence == 3);
+    assert(recalled.direction == -1 && recalled.layer == 1);
+    assert(recalled.position.x == 100 && recalled.position.y == 60);
+    assert(recalled.parameters[0] == 0 && recalled.parameters[1] == 1);
+
+    actor.sequence = 2;
+    assert(!close.TriggerSpirit() && pool.Active().size() == 2);
+    actor.spirit_trigger_time = 1;
+    actor.sequence = 0;
+    assert(close.TriggerSpirit() && pool.Active().size() == 3);
+    assert(pool.Active().back()->sequence == 3);
+    pool.ClearObjects();
+
+    actor.action = 0;
+    const short actions[] = {830, 855, 801, 826};
+    for (int i = 0; i < 4; ++i) {
+        KomachiObject& source = Spawn(actor, actions[i], 0);
+        assert(source.TriggerSpirit() && pool.Active().size() == 3);
+        std::list<CharacterObject*>::iterator it = pool.Active().begin();
+        CharacterObject& first = **++it;
+        CharacterObject& second = **++it;
+        assert(first.action == (i < 2 ? actions[i] : 826));
+        assert(first.sequence == (i == 0 ? 6 : 2));
+        assert(first.parameters[0] == 0 && first.parameters[1] == (i < 2 ? 1.0f : 0.2f));
+        assert(second.action == (i == 0 ? 830 : 826));
+        assert(second.sequence == (i == 0 ? 7 : i == 1 ? 2 : 1));
+        assert(second.parameters[0] == 0 && second.parameters[1] == 0.2f);
+        assert(source.lifetime == 1 && actor.spirit_trigger_time == 1);
+        pool.ClearObjects();
+    }
+    actor.spirit_trigger_time = 0;
+}
+
 void Run() {
     ObjectFixture<Komachi, KomachiObject> test(kKomachi, 14);
     TestSplit(test.actor, test.pool);
     TestMotion(test.actor, test.pool);
     TestStory(test.actor, test.pool);
+    TestTrigger(test.actor, test.pool);
 }
 
 } // namespace KomachiObjects

@@ -6,7 +6,7 @@ using namespace fighter_input;
 namespace {
 
 __forceinline bool IsCharged(const Marisa& p) {
-    return p.unknown_890[1] > 0 && p.unknown_890[0] != 50;
+    return p.orbit_time > 0 && p.orbit_mode != 50;
 }
 
 // B starts the ordinary action first and then checks the state it leaves.
@@ -128,7 +128,7 @@ void Marisa::HandleInput() {
                     case 213: StartSpell(613, lock); return;
                     case 214: StartSpell(614, lock); return;
                     case 215:
-                        if (!unknown_8a8) {
+                        if (!orbit_locked) {
                             StartSpell(615, lock);
                             return;
                         }

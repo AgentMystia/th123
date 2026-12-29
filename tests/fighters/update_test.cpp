@@ -4,6 +4,7 @@
 #include "fighters/alice.h"
 #include "fighters/aya.h"
 #include "fighters/sanae.h"
+#include "fighters/marisa.h"
 #include "fighters/meirin.h"
 #include "fighters/youmu.h"
 #include "sound/track.h"
@@ -23,6 +24,7 @@
 UPDATE_FIXTURE(Alice, AliceObject)
 UPDATE_FIXTURE(Aya, AyaObject)
 UPDATE_FIXTURE(Sanae, SanaeObject)
+UPDATE_FIXTURE(Marisa, MarisaObject)
 UPDATE_FIXTURE(Meirin, MeirinObject)
 UPDATE_FIXTURE(Youmu, YoumuObject)
 
@@ -105,6 +107,7 @@ void LoopJump(CharacterEx& fighter) {
 #include "alice_update_checks.h"
 #include "aya_update_checks.h"
 #include "sanae_update_checks.h"
+#include "marisa_update_checks.h"
 #include "meirin_update_checks.h"
 #include "youmu_update_checks.h"
 
@@ -132,6 +135,7 @@ int main() {
     TestAliceUpdate();
     TestAyaUpdate();
     TestSanaeUpdate();
+    TestMarisaUpdate();
     TestMeirinUpdate();
     g_CommonCharacterPatterns.clear();
     g_CommonCharacterTextures.clear();

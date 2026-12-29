@@ -10,10 +10,10 @@ void TestMarisa() {
     CheckFlight(fighter, Character::kFlight, 12, 95);
     CheckGroundAttack(fighter);
 
-    fighter.unknown_890[0] = fighter.unknown_890[2] = 9;
+    fighter.orbit_mode = fighter.orbit_attack_time = 9;
     MarkCounters(fighter);
     fighter.SetAction(420);
-    assert(!fighter.unknown_890[0] && !fighter.unknown_890[2]);
+    assert(!fighter.orbit_mode && !fighter.orbit_attack_time);
     assert(fighter.action_data[2] == 102 && fighter.action_data[4] == 104);
     fighter.SetAction(430);
     assert(fighter.action_data[2] == 102 && !fighter.action_data[4]);
@@ -39,10 +39,10 @@ void TestMarisa() {
     assert(spell->action == 853 && spell->layer == -1 && spell->parameters[2] == 10);
     assert(shot->parameters[2] == 11);
 
-    fighter.unknown_890[1] = 0;
+    fighter.orbit_time = 0;
     fighter.SetAction(615);
     assert(!fighter.sequence && fighter.duration == 5);
-    fighter.unknown_890[1] = 1;
+    fighter.orbit_time = 1;
     fighter.SetAction(615);
     assert(fighter.sequence == 1 && fighter.duration == 6);
 }
