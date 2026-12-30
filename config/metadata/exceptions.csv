@@ -450,6 +450,7 @@ address,size,kind,symbol
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@U?$pair@_NPAUAlternate@pattern@@@std@@V?$allocator@U?$pair@_NPAUAlternate@pattern@@@std@@@2@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@UCapture@pattern@@V?$allocator@UCapture@pattern@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@UCharacterPair@pattern@@V?$allocator@UCharacterPair@pattern@@@std@@@std@@KAXXZ
+00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@UNamedGroup@pattern@@V?$allocator@UNamedGroup@pattern@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@UReplayRound@@V?$allocator@UReplayRound@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@UStoryCardStats@@V?$allocator@UStoryCardStats@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@VCInputManagerEx@@V?$allocator@VCInputManagerEx@@@std@@@std@@KAXXZ
@@ -734,6 +735,7 @@ address,size,kind,symbol
 008532b8,35,eh_code+8,__ehhandler$?erase@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@@std@@@2@$0A@@std@@@std@@QAE?AViterator@12@V312@@Z
 008532e0,27,eh_code+0,__ehhandler$?_Insert_n@?$vector@U?$pair@II@std@@V?$allocator@U?$pair@II@std@@@2@@std@@IAEXV?$_Vector_iterator@U?$pair@II@std@@V?$allocator@U?$pair@II@std@@@2@@2@IABU?$pair@II@2@@Z
 008532e0,27,eh_code+0,__ehhandler$?_Insert_n@?$vector@U?$pair@_NPAUAlternate@pattern@@@std@@V?$allocator@U?$pair@_NPAUAlternate@pattern@@@std@@@2@@std@@IAEXV?$_Vector_iterator@U?$pair@_NPAUAlternate@pattern@@@std@@V?$allocator@U?$pair@_NPAUAlternate@pattern@@@std@@@2@@2@IABU?$pair@_NPAUAlternate@pattern@@@2@@Z
+008532e0,27,eh_code+0,__ehhandler$?_Insert_n@?$vector@UNamedGroup@pattern@@V?$allocator@UNamedGroup@pattern@@@std@@@std@@IAEXV?$_Vector_iterator@UNamedGroup@pattern@@V?$allocator@UNamedGroup@pattern@@@std@@@2@IABUNamedGroup@pattern@@@Z
 00853300,27,eh_code+0,__ehhandler$?_Insert_n@?$vector@JV?$allocator@J@std@@@std@@IAEXV?$_Vector_iterator@JV?$allocator@J@std@@@2@IABJ@Z
 00853328,35,eh_code+8,__ehhandler$?_Incsize@?$list@HV?$allocator@H@std@@@std@@IAEXI@Z
 00853328,35,eh_code+8,__ehhandler$?_Incsize@?$list@PAVAliceObject@@V?$allocator@PAVAliceObject@@@std@@@std@@IAEXI@Z
@@ -1228,6 +1230,7 @@ address,size,kind,symbol
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@U?$pair@_NPAUAlternate@pattern@@@std@@V?$allocator@U?$pair@_NPAUAlternate@pattern@@@std@@@2@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@UCapture@pattern@@V?$allocator@UCapture@pattern@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@UCharacterPair@pattern@@V?$allocator@UCharacterPair@pattern@@@std@@@std@@KAXXZ
+0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@UNamedGroup@pattern@@V?$allocator@UNamedGroup@pattern@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@UReplayRound@@V?$allocator@UReplayRound@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@UStoryCardStats@@V?$allocator@UStoryCardStats@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@VCInputManagerEx@@V?$allocator@VCInputManagerEx@@@std@@@std@@KAXXZ
@@ -1512,6 +1515,7 @@ address,size,kind,symbol
 0087e9b4,44,eh_data+8,__ehfuncinfo$?erase@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@@std@@@2@$0A@@std@@@std@@QAE?AViterator@12@V312@@Z
 0087ea18,140,eh_data+64,__ehfuncinfo$?_Insert_n@?$vector@U?$pair@II@std@@V?$allocator@U?$pair@II@std@@@2@@std@@IAEXV?$_Vector_iterator@U?$pair@II@std@@V?$allocator@U?$pair@II@std@@@2@@2@IABU?$pair@II@2@@Z
 0087ea18,140,eh_data+64,__ehfuncinfo$?_Insert_n@?$vector@U?$pair@_NPAUAlternate@pattern@@@std@@V?$allocator@U?$pair@_NPAUAlternate@pattern@@@std@@@2@@std@@IAEXV?$_Vector_iterator@U?$pair@_NPAUAlternate@pattern@@@std@@V?$allocator@U?$pair@_NPAUAlternate@pattern@@@std@@@2@@2@IABU?$pair@_NPAUAlternate@pattern@@@2@@Z
+0087ea18,140,eh_data+64,__ehfuncinfo$?_Insert_n@?$vector@UNamedGroup@pattern@@V?$allocator@UNamedGroup@pattern@@@std@@@std@@IAEXV?$_Vector_iterator@UNamedGroup@pattern@@V?$allocator@UNamedGroup@pattern@@@std@@@2@IABUNamedGroup@pattern@@@Z
 0087eaa8,104,eh_data+68,__ehfuncinfo$?_Insert_n@?$vector@JV?$allocator@J@std@@@std@@IAEXV?$_Vector_iterator@JV?$allocator@J@std@@@2@IABJ@Z
 0087ead4,44,eh_data+8,__ehfuncinfo$?_Incsize@?$list@HV?$allocator@H@std@@@std@@IAEXI@Z
 0087ead4,44,eh_data+8,__ehfuncinfo$?_Incsize@?$list@PAVAliceObject@@V?$allocator@PAVAliceObject@@@std@@@std@@IAEXI@Z

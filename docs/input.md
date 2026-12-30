@@ -370,7 +370,9 @@ The [name table](../src/pattern/names.cpp) at the start of the compiled
 expression maps keys to capture indices. Keys below 10000 are reserved.
 Group names use signed character values and a 32-bit accumulator. A
 binary search returns the first entry with the requested key, or `-1`
-when no entry matches.
+when no entry matches. [Registration](../src/pattern/group_sort.cpp)
+inserts each new name ahead of existing entries with an equal key, so a
+repeated name resolves to the most recently registered capture.
 
 The [compiler](../src/pattern/compiler.cpp) stores states in a
 [byte buffer](../src/pattern/storage.cpp) that starts at 1024 bytes

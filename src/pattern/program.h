@@ -54,6 +54,8 @@ struct NamedGroups : NamedGroupsBase {
     typedef std::vector<NamedGroup> Table;
     Table groups;
 
+    void Register(const char* first, const char* last, int index);
+
     virtual int Resolve(const char* first, const char* last) const;
     virtual int Resolve(int key) const;
 };

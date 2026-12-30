@@ -739,7 +739,17 @@ static void CheckGroupNames() {
         { 1, 10000 }, { 2, 506972122 }, { 4, 1213648040 },
         { 7, 1213648040 }, { 3, 1240951393 }
     };
-    output.groups.assign(entries, entries + 5);
+    output.Register(port, port + 4, 3);
+    output.Register(host, host + 4, 7);
+    output.Register(port, port, 1);
+    output.Register(high, high + 1, 2);
+    assert(output.Resolve(host, host + 4) == 7);
+    output.Register(host, host + 4, 4);
+    assert(output.groups.size() == 5);
+    for (unsigned i = 0; i != 5; ++i) {
+        assert(output.groups[i].index == entries[i].index);
+        assert(output.groups[i].key == entries[i].key);
+    }
     assert(output.Resolve(port, port) == 1);
     assert(output.Resolve(high, high + 1) == 2);
     assert(GroupKey(host, host + 4) == 1213648040);
