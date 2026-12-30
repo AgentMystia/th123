@@ -151,6 +151,7 @@ address,size,kind,symbol
 00439750,30,compiler,??_GCBattleManagerBase@@UAEPAXI@Z
 00439750,30,compiler,??_GCBattleManagerStory@@UAEPAXI@Z
 00439770,,reference,?ActivateWeather@Environment@@QAEXH_N@Z
+00439850,,reference,?OnGround@AnimationObject@@QAE_NXZ
 00439880,137,library,?_Dec@const_iterator@?$_Tree@V?$_Tmap_traits@HCU?$less@H@std@@V?$allocator@U?$pair@$$CBHC@std@@@2@$0A@@std@@@std@@QAEXXZ
 00439880,137,library,?_Dec@const_iterator@?$_Tree@V?$_Tmap_traits@IFU?$less@I@std@@V?$allocator@U?$pair@$$CBIF@std@@@2@$0A@@std@@@std@@QAEXXZ
 004399c0,103,compiler,??0CBattleManagerArcade@@QAE@XZ
@@ -205,7 +206,7 @@ address,size,kind,symbol
 0043e390,31,library,?size@?$vector@VCInputManagerEx@@V?$allocator@VCInputManagerEx@@@std@@@std@@QBEIXZ
 0043e3b0,59,library,??A?$vector@VCInputManagerEx@@V?$allocator@VCInputManagerEx@@@std@@@std@@QAEAAVCInputManagerEx@@I@Z
 0043e410,87,library,??$_Allocate@VCInputManagerEx@@@std@@YAPAVCInputManagerEx@@IPAV1@@Z
-0043e470,,reference,?BindInputs@CNetworkBase@@QAEXPAVCInputManager@@PAUPlayerProfile@@@Z
+0043e470,136,function,?BindInputs@CNetworkBase@@QAEXPAVCInputManager@@PAUPlayerProfile@@@Z
 0043e5e0,180,function,?LoadScene@@YGKPAX@Z
 0043e740,,reference,?HasVisibleMenu@@YA_NXZ
 0043e760,78,library,?_Lrotate@?$_Tree@V?$_Tmap_traits@HCU?$less@H@std@@V?$allocator@U?$pair@$$CBHC@std@@@2@$0A@@std@@@std@@IAEXPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HCU?$less@H@std@@V?$allocator@U?$pair@$$CBHC@std@@@2@$0A@@std@@@2@@Z
@@ -276,6 +277,7 @@ address,size,kind,symbol
 0044dc00,91,library,??$_Allocate@PAVCharacter@@@std@@YAPAPAVCharacter@@IPAPAV1@@Z
 0044dc00,91,library,??$_Allocate@PAW4CharacterId@@@std@@YAPAPAW4CharacterId@@IPAPAW41@@Z
 0044e2b0,,reference,?Find@CDesignBase@@QAEXAAPAVCDesignSprite@@H@Z
+00453b50,811,function,?CreateNameTextures@CNetworkBase@@QAEXXZ
 004565e0,36,library,??Citerator@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UScenarioPortrait@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UScenarioPortrait@@@std@@@2@$0A@@std@@@std@@QBEPAU?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UScenarioPortrait@@@2@XZ
 00456840,190,library,??$_Copy_opt@V?$_Deque_iterator@W4CharacterId@@V?$allocator@W4CharacterId@@@std@@$0A@@std@@V12@Uforward_iterator_tag@2@@std@@YA?AV?$_Deque_iterator@W4CharacterId@@V?$allocator@W4CharacterId@@@std@@$0A@@0@V10@00Uforward_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 00456a90,38,library,??1?$pair@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@@std@@QAE@XZ
@@ -424,6 +426,7 @@ address,size,kind,symbol
 00463ce0,,reference,?UpdateActions@Character@@QAEXXZ
 00463d90,,reference,?DamageScale@AttackObject@@QAEMXZ
 00464980,,reference,?PlayCharacterSound@AttackObject@@QAEXI@Z
+00464a80,,reference,?Damage@AttackObject@@QAEFXZ
 00464ab0,,reference,?ChipDamage@AttackObject@@QAEFXZ
 00464dd0,36,library,??D?$_Iterator@$00@?$list@PAVAttackObject@@V?$allocator@PAVAttackObject@@@std@@@std@@QBEAAPAVAttackObject@@XZ
 00464e00,57,library,??E?$_Iterator@$00@?$list@PAVAttackObject@@V?$allocator@PAVAttackObject@@@std@@@std@@QAE?AV012@H@Z
@@ -686,6 +689,7 @@ address,size,kind,symbol
 0084ed3b,,reference,__ehhandler$?_Insert_n@?$vector@VCInputManagerEx@@V?$allocator@VCInputManagerEx@@@std@@@std@@IAEXV?$_Vector_iterator@VCInputManagerEx@@V?$allocator@VCInputManagerEx@@@std@@@2@IABVCInputManagerEx@@@Z
 0084ed98,,reference,__ehhandler$?_Assign_n@?$vector@VCInputManagerEx@@V?$allocator@VCInputManagerEx@@@std@@@std@@IAEXIABVCInputManagerEx@@@Z
 0084ef4d,,reference,__ehhandler$?InitializeGame@@YAXXZ
+00850666,,reference,__ehhandler$?CreateNameTextures@CNetworkBase@@QAEXXZ
 0085096b,,reference,__ehhandler$?clear@?$list@UDialogueLine@@V?$allocator@UDialogueLine@@@std@@@std@@QAEXXZ
 0085096b,,reference,__ehhandler$?clear@?$list@UScenarioImage@@V?$allocator@UScenarioImage@@@std@@@std@@QAEXXZ
 0085099b,,reference,__ehhandler$?Say@DialogueWindow@@QAEXPBDPAVCFont@@HHMM@Z
@@ -764,6 +768,7 @@ address,size,kind,symbol
 008579a0,8,literal,__real@4084000000000000
 00857a00,,reference,??_7length_error@std@@6B@
 00857dc0,8,literal,__real@4040000000000000
+008581b8,8,literal,__real@3ff8000000000000
 00858338,7,literal,??_C@_06HOJHLELG@replay?$AA@
 00858378,9,literal,??_C@_08JLGOJJMA@?$DM?1color?$DO?$AA@
 0085844c,,reference,??_7CInputManagerEx@@6B@
@@ -913,6 +918,7 @@ address,size,kind,symbol
 0085a430,36,literal,??_C@_0CE@NPKABDGF@data?1character?1?$CFs?1face?1face?$CF03d?4@
 0085b304,,reference,??_7CBattleManagerBase@@6B@
 0085b3a8,8,literal,__real@408f400000000000
+0085b3b0,4,literal,__real@41700000
 0085b5b0,4,literal,??_C@_03DEBJKBHO@Win?$AA@
 0085b5b4,5,literal,??_C@_04IJKGBDBE@Lose?$AA@
 0085b5bc,8,literal,??_C@_07MKALMBDJ@Timeout?$AA@

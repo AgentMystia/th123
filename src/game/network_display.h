@@ -16,6 +16,14 @@ struct SessionResources {
     unsigned char unknown_148[0x300 - 0x148];
 };
 
+// Each side owns a manager plus state used by the live session.
+struct NetworkPlayerInput {
+    CInputManagerEx manager;
+    unsigned char unknown_068[0x7c - 0x68];
+};
+
+TH123_SIZE(NetworkPlayerInput, 0x7c);
+
 // Partial layout for match input, names and replay selection.
 class CNetworkBase {
 public:
@@ -35,6 +43,7 @@ public:
     virtual void Unknown34() = 0;
     virtual signed char FrameValue() = 0;
 
+    void CreateNameTextures();
     void BindInputs(CInputManager* manager, PlayerProfile* profile);
 
     void ReleaseDisplay() {
@@ -44,11 +53,22 @@ public:
     }
 
     char names[2][32];
-    unsigned char unknown_044[0x1f0 - 0x44];
+    // The side flags and initial sentinels are set before the virtual call.
+    unsigned char unknown_044[0x6c - 0x44];
+    signed char unknown_06c;
+    unsigned char unknown_06d[0x78 - 0x6d];
+    signed char unknown_078;
+    unsigned char unknown_079[0x80 - 0x79];
+    bool unknown_080;
+    bool unknown_081;
+    unsigned char unknown_082[0x9c - 0x82];
+    signed char unknown_09c;
+    unsigned char unknown_09d[0xf8 - 0x9d];
+    NetworkPlayerInput inputs[2];
     BattleController players[2];
     BattleController* local_player;
-    unsigned char unknown_204[4];
-    CInputManagerEx* selected_input;
+    CInputManager* source_input;
+    CInputManager* selected_input;
     unsigned char unknown_20c[0x27c - 0x20c];
     TextureHandle name_textures[2];
     CSprite name_sprites[2];
@@ -58,11 +78,22 @@ public:
     int standalone;
     SessionResources session;
     Replay* replay;
+    bool unknown_6c0;
+    int unknown_6c4;
+    int unknown_6c8;
+    int unknown_6cc;
 };
 
 TH123_OFFSET(CNetworkBase, names, 0x04);
+TH123_OFFSET(CNetworkBase, unknown_06c, 0x6c);
+TH123_OFFSET(CNetworkBase, unknown_078, 0x78);
+TH123_OFFSET(CNetworkBase, unknown_080, 0x80);
+TH123_OFFSET(CNetworkBase, unknown_081, 0x81);
+TH123_OFFSET(CNetworkBase, unknown_09c, 0x9c);
+TH123_OFFSET(CNetworkBase, inputs, 0xf8);
 TH123_OFFSET(CNetworkBase, players, 0x1f0);
 TH123_OFFSET(CNetworkBase, local_player, 0x200);
+TH123_OFFSET(CNetworkBase, source_input, 0x204);
 TH123_OFFSET(CNetworkBase, selected_input, 0x208);
 TH123_OFFSET(CNetworkBase, name_textures, 0x27c);
 TH123_OFFSET(CNetworkBase, name_sprites, 0x284);
@@ -73,3 +104,7 @@ TH123_OFFSET(CNetworkBase, reply, 0x3b4);
 TH123_OFFSET(CNetworkBase, standalone, 0x3b8);
 TH123_OFFSET(CNetworkBase, session, 0x3bc);
 TH123_OFFSET(CNetworkBase, replay, 0x6bc);
+TH123_OFFSET(CNetworkBase, unknown_6c0, 0x6c0);
+TH123_OFFSET(CNetworkBase, unknown_6c4, 0x6c4);
+TH123_OFFSET(CNetworkBase, unknown_6c8, 0x6c8);
+TH123_OFFSET(CNetworkBase, unknown_6cc, 0x6cc);

@@ -498,8 +498,9 @@ include = [
 ]
 
 [tests.frame_rate_test]
-modules = ["core", "graphics", "texture", "io"]
+modules = ["core", "graphics", "texture", "io", "input"]
 include = [
+    "input/input_manager.obj", "input/playback.obj", "input/direct_input.obj", "input_ltcg.obj",
     "game/frame_rate.obj", "game/mode.obj", "io/game_config.obj", "io/config_lifetime.obj",
     "io/file.obj", "io/version.obj", "core/core_ltcg.obj",
     "core/critical_section.obj", "core/worker_thread.obj", "core/math.obj",
@@ -531,7 +532,7 @@ include = [
 modules = ["io", "input", "core", "graphics", "replay"]
 include = [
     "game/mode.obj", "game/match.obj", "game/controls_state.obj", "game/story.obj",
-    "game/match_versus.obj",
+    "game/match_versus.obj", "game/network_display.obj", "input/font.obj",
     "io/config_lifetime.obj", "io/game_config.obj", "io/system.obj", "io/version.obj", "io/file.obj",
     "replay/replay_lifetime.obj", "input/profile_lifetime.obj", "input/profile_setup.obj",
     "input/input_lifetime.obj", "input/input_manager.obj", "input/playback.obj", "direct_input.obj",

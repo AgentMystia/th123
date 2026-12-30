@@ -9,23 +9,16 @@
 #include "input/profile.h"
 #include "io/game_config.h"
 #include "replay/replay.h"
-#include "../support/profile_graphics.h"
+#include "network_display_checks.h"
 
 #include <assert.h>
 
 static int requests;
-static int bindings;
 
 bool RequestScene(int task) {
     assert(task == kCreateBattleManagers);
     ++requests;
     return true;
-}
-
-// The local handoff uses an already populated pair. No socket is opened.
-void CNetworkBase::BindInputs(CInputManager* source, PlayerProfile* profile) {
-    assert(source == &g_KeyboardInput && profile == &g_PlayerProfiles[0]);
-    ++bindings;
 }
 
 static int defaults;
@@ -189,16 +182,23 @@ static void CheckStageSelection() {
 }
 
 static void CheckOtherControllers() {
-    SessionFixture session;
-    CInputManagerEx pair[2];
-    session.players[0].manager = &pair[0];
-    session.players[1].manager = &pair[1];
+    MatchSession session;
     g_Network = &session;
     g_MenuInput.active_device = kKeyboardDevice;
     for (int mode = kHostMode; mode <= kSpectatorMode; ++mode) {
+        // Include the inline string boundary and a full length encoded name.
+        if (mode == kHostMode) {
+            session.Prepare("0123456789abcdef", 14, "0123456789abcdefg", 13);
+        } else if (mode == kClientMode) {
+            session.Prepare("0123456789abcdefg", 14, "short", 14);
+        } else {
+            session.Prepare("0123456789abcdef0123456789abcde", 7,
+                            "0123456789abcdef0123456789abcd", 7);
+        }
         session.replay = 0;
         BeginMatch(mode, 1);
         assert(session.replay == &g_Replay);
+        session.CheckNames();
         if (mode == kSpectatorMode) {
             assert(g_PlayerInputs[0] == &g_KeyboardInput && !g_PlayerInputs[1]);
         } else {
@@ -206,11 +206,12 @@ static void CheckOtherControllers() {
             session.local_player = &session.players[local];
             session.selected_input = 0;
             PrepareVersusMatch();
-            assert(session.selected_input == &pair[local]);
+            assert(session.selected_input == &session.inputs[local].manager);
             for (int i = 0; i < 2; ++i) {
                 assert(g_MatchSetup.players[i].controller == &session.players[i]);
             }
-            assert(g_PlayerInputs[0] == &pair[0] && g_PlayerInputs[1] == &pair[1]);
+            assert(g_PlayerInputs[0] == &session.inputs[0].manager);
+            assert(g_PlayerInputs[1] == &session.inputs[1].manager);
         }
     }
     assert(bindings == 3 && requests == 8);
