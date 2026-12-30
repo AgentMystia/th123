@@ -241,6 +241,29 @@ void WriteSamples() {
     assert(wave.Write("abcdef", length));
 }
 
+void TestWaveSource() {
+    CWaveBuffer wave;
+    g_AssetMode.use_converted = false;
+    assert(!wave.Load("missing.wav") && !wave.data && !wave.size);
+    assert(wave.Load("voice.wav"));
+    assert(wave.format.wFormatTag == WAVE_FORMAT_PCM && wave.format.nChannels == 1);
+    assert(wave.format.nSamplesPerSec == 44100 && wave.format.wBitsPerSample == 16);
+    assert(wave.size == 6 && !memcmp(wave.data, "abcdef", 6));
+
+    // Only voice.wav and voice.cv3 exist. Switching modes must replace
+    // the caller's extension and reload the same destination object.
+    wave.data[0] = 'x';
+    char* first = wave.data;
+    char path[] = "voice.raw";
+    assert(!wave.Load(path) && wave.data == first && wave.size == 6);
+    g_AssetMode.use_converted = true;
+    assert(wave.Load(path) && !strcmp(path, "voice.raw"));
+    assert(wave.format.nBlockAlign == 2 && wave.format.cbSize == 0);
+    assert(wave.size == 6 && !memcmp(wave.data, "abcdef", 6));
+    assert(!wave.Load("missing.raw"));
+    assert(wave.size == 6 && !memcmp(wave.data, "abcdef", 6));
+}
+
 void TestStreamCallbacks() {
     StreamSource stream;
     stream.reader = new CFileReader("voice.cv3");
@@ -595,6 +618,7 @@ int main() {
     InstallDevice();
     TestBuffers();
     WriteSamples();
+    TestWaveSource();
     TestStreamCallbacks();
     TestPlayback();
     Expect("R");

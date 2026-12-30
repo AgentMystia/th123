@@ -6,6 +6,7 @@
 #include <new>
 #include <stdexcept>
 #include <string>
+#include <typeinfo>
 
 // The text optimization group also contains the font drawing helpers.
 CSystem g_System;
@@ -73,12 +74,28 @@ static void TestExceptionStorage() {
 }
 
 static void TestExceptionTypes() {
+    bool rethrown = false;
     try {
-        throw std::length_error("string length");
-    } catch (const std::logic_error& error) {
-        assert(dynamic_cast<const std::length_error*>(&error));
-        assert(!dynamic_cast<const std::out_of_range*>(&error));
-        assert(!strcmp(error.what(), "string length"));
+        try {
+            throw std::length_error("string length");
+        } catch (const std::logic_error& error) {
+            assert(typeid(error) == typeid(std::length_error));
+            assert(dynamic_cast<const std::length_error*>(&error));
+            assert(!dynamic_cast<const std::out_of_range*>(&error));
+            rethrown = true;
+            throw;
+        }
+    } catch (std::logic_error copy) {
+        // A by-value catch copies just the matching base subobject.
+        assert(rethrown && typeid(copy) == typeid(std::logic_error));
+        assert(!strcmp(copy.what(), "string length"));
+    }
+
+    try {
+        throw std::bad_exception();
+    } catch (const std::exception& error) {
+        assert(typeid(error) == typeid(std::bad_exception));
+        assert(!strcmp(error.what(), "bad exception"));
     }
 
     // Exercise the allocation exception without exhausting the heap.

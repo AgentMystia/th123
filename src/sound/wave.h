@@ -13,8 +13,8 @@ public:
             delete[] data;
     }
 
-    bool Load(const char* path);
-    bool LoadSample(const char* path);
+    bool __fastcall Load(const char* path);
+    bool __stdcall LoadSample(const char* path);
 
     WAVEFORMATEX format;
     char* data;

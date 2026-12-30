@@ -11,6 +11,9 @@
 // Read the fixed chunk order used by the original effects. Input must be
 // a valid game resource with a format block that fits in WAVEFORMATEX.
 bool ReadWave(const char* path, char** data, DWORD* size, WAVEFORMATEX* format) {
+    // Refer to the output slot through the parameter itself. This keeps
+    // VC8's stack argument for data and its register argument for size.
+    char** const& buffer = data;
     ResourceReader file;
     if (!file.Open(path))
         return false;
@@ -33,18 +36,22 @@ bool ReadWave(const char* path, char** data, DWORD* size, WAVEFORMATEX* format) 
     file.reader->Read(size, 4);
     if (!*size)
         return false;
-    if (*data)
-        delete[] *data;
-    *data = new char[*size];
-    file.reader->Read(*data, *size);
+    if (*buffer)
+        delete[] *buffer;
+    *buffer = new char[*size];
+    file.reader->Read(*buffer, *size);
     return true;
 }
 
-bool CWaveBuffer::Load(const char* path) {
+bool __fastcall CWaveBuffer::Load(const char* path) {
     if (g_AssetMode.use_converted) {
         // Resource names contain a four-byte extension, including the dot.
         char file[MAX_PATH];
         size_t length = std::strlen(path);
+#ifndef TH123_MATCH_RETAIL_LAYOUT
+        if (length < 4 || length >= sizeof(file))
+            return false;
+#endif
         strcpy_s(file, MAX_PATH, path);
         std::memcpy(file + length - 4, ".cv3", 4);
         return LoadSample(file);
@@ -52,15 +59,17 @@ bool CWaveBuffer::Load(const char* path) {
     return ReadWave(path, &data, &size, &format);
 }
 
-bool CWaveBuffer::LoadSample(const char* path) {
+bool __stdcall CWaveBuffer::LoadSample(const char* path) {
     ResourceReader file;
     if (!file.Open(path))
         return false;
     file.reader->Read(&format, sizeof(format));
     file.reader->Read(&size, sizeof(size));
     if (size) {
-        if (data)
+        if (data) {
             delete[] data;
+            data = 0;
+        }
         data = new char[size];
         file.reader->Read(data, size);
     }

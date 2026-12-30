@@ -413,11 +413,15 @@ members = [
     "../build/intel/mt_obj/fabs.obj",
     "../build/intel/mt_obj/fpctrl.obj",
     "../build/intel/mt_obj/fpexcept.obj",
+    "../build/intel/mt_obj/frame.obj",
+    "../build/intel/mt_obj/hooks.obj",
     "../build/intel/mt_obj/ieee87.obj",
     "../build/intel/mt_obj/matherr.obj",
     "../build/intel/mt_obj/stdexcpt.obj",
     "../build/intel/mt_obj/throw.obj",
     "../build/intel/mt_obj/trnsctrl.obj",
+    "../build/intel/mt_obj/typinfo.obj",
+    "../build/intel/mt_obj/typname.obj",
     "../build/intel/mt_obj/util.obj",
     "build/intel/mt_obj/calloc.obj",
     "build/intel/mt_obj/cpp_obj/ismbbyte.obj",
@@ -540,6 +544,9 @@ include = [
 
 [tests.sound_test.providers]
 "sound_ltcg.obj" = [
+    "?Load@CWaveBuffer@@QAI_NPBD@Z",  # 00408b40
+    "?LoadSample@CWaveBuffer@@QAG_NPBD@Z",  # 004196a0
+    "?ReadWave@@YA_NPBDPAPADPAKPAUtWAVEFORMATEX@@@Z",  # 004197a0
     "?allocate@?$allocator@PAPAVCDSBuffer@@@std@@QAEPAPAPAVCDSBuffer@@I@Z",
     "?allocate@?$allocator@I@std@@QAEPAII@Z",
 ]
