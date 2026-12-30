@@ -8,7 +8,7 @@ import pytest
 
 import check_directx as dx
 from check_imports import Import, Tables
-from linked_sdk import check_groups, check_region, dx_positions, unresolved
+from linked_sdk import check_cpp_boundary, check_groups, check_region, cpp_boundary, dx_positions, unresolved
 from sdk_order import check_linked_bytes
 
 
@@ -28,6 +28,99 @@ def tables(iat, directory):
 
 
 TABLES = tables(0x2000, 0x3000)
+
+
+@pytest.mark.parametrize("change", [
+    None, "null marker", "null target", "body", "truncated", "directory", "short IAT", "empty IAT",
+])
+def test_cpp_boundary_is_independent_of_iat_rva(change):
+    table = TABLES
+    raw = bytes(table.file_offset) + table.iat + pack("<II", 0, 0x401000)
+    if change == "null marker":
+        raw = raw[:-8] + pack("<II", 1, 0x401000)
+    if change == "null target":
+        raw = raw[:-4] + bytes(4)
+    if change == "body":
+        raw = raw[:-9] + b"x" + raw[-8:]
+    if change == "truncated":
+        raw = raw[:-1]
+    if change == "directory":
+        table = replace(table, directory_rva=table.iat_rva + len(table.iat) + 4)
+    if change == "short IAT":
+        table = replace(table, iat=table.iat[:-1])
+    if change == "empty IAT":
+        table = replace(table, iat=b"")
+    if change is None:
+        assert cpp_boundary(table, raw) == cpp_boundary(table, None) == 0x402014
+        assert cpp_boundary(tables(0x5000, 0x8000), None) == 0x405014
+    else:
+        with pytest.raises(ValueError):
+            cpp_boundary(table, raw)
+
+
+@pytest.mark.parametrize("change", [
+    None, "extended", "wrong order", "missing", "duplicate", "public", "static symbol", "rva",
+    "provider", "gap", "overlap", "wrong section", "size", "late", "misaligned", "zero", "too long",
+    "missing name", "extra name", "incorrect target", "missing first",
+])
+def test_actual_iat_and_first_cpp_sentinel(tmp_path, change):
+    table = tables(0x4000, 0x5000)
+    raw = bytes(table.file_offset) + table.iat + pack("<II", 0, 0x401000)
+    lines = [
+        "0002:00000000 00000014H .idata$5 DATA",
+        "0002:00000014 00000004H .CRT$XCA DATA",
+        "0002:00000018 00000008H .CRT$XCU DATA",
+        "Address Publics by Value Rva+Base Lib:Object",
+        "0002:00000014 ___xc_a 00404014 libcmt:crt0init.obj",
+        "Static symbols",
+    ]
+    if change == "extended":
+        lines[2] = lines[2].replace("08H", "0cH")
+    if change == "wrong order":
+        lines[:2] = lines[1::-1]
+    if change == "missing":
+        del lines[0]
+    if change == "duplicate":
+        lines.insert(1, lines[0])
+    if change == "public":
+        lines[3] = ""
+    if change == "static symbol":
+        lines[4:] = lines[4:][::-1]
+    if change == "rva":
+        lines[4] = lines[4].replace("00404014", "00402014")
+    if change == "provider":
+        lines[4] = lines[4].replace("libcmt:", "")
+    if change == "gap":
+        lines[1] = lines[1].replace("14 ", "18 ")
+    if change == "overlap":
+        lines[2] = lines[2].replace("18 ", "14 ")
+    if change == "wrong section":
+        lines[0] = lines[0].replace("0002:", "0003:")
+    if change == "size":
+        lines[0] = lines[0].replace("14H", "10H")
+    if change == "late":
+        lines.append(lines.pop(2))
+    if change == "misaligned":
+        lines[2] = lines[2].replace("08H", "07H")
+    if change == "zero":
+        lines[2] = lines[2].replace("08H", "00H")
+    if change == "too long":
+        lines[2] = lines[2].replace("00000008H", "00001000H")
+    if change == "missing name":
+        del lines[4]
+    if change == "extra name":
+        lines.insert(4, lines[4])
+    if change == "incorrect target":
+        lines[4] = lines[4].replace(":00000014", ":00000018")
+    if change == "missing first":
+        del lines[2]
+    path = tmp_path / "application.map"
+    path.write_text("\n".join(lines))
+    if change in (None, "extended"):
+        check_cpp_boundary(path, table, raw)
+    else:
+        with pytest.raises(ValueError):
+            check_cpp_boundary(path, table, raw)
 
 
 def test_sdk_slot_order_and_offsets_are_independent_of_section_rvas():

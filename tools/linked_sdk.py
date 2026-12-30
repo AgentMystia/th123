@@ -66,6 +66,57 @@ def check_groups(expected: imports.Tables, actual: imports.Tables) -> None:
             raise ValueError(f"unexpected SDK table offset for {dll}")
 
 
+def cpp_boundary(table: imports.Tables, raw: bytes | None) -> int:
+    """The IAT is followed by the null C++ sentinel and the first real pointer."""
+    length = len(table.iat)
+    if not length or length % 4 or table.iat_rva + length + 8 > table.directory_rva:
+        raise ValueError("invalid IAT extent before C++ initializers")
+    if raw is not None:
+        start = table.file_offset
+        data = raw[start:start + length + 8]
+        if (len(data) != length + 8 or data[:-4] != table.iat + bytes(4)
+                or data[-4:] == bytes(4)):
+            raise ValueError("invalid C++ sentinel or first pointer after the IAT")
+    return table.base + table.iat_rva + length
+
+
+def check_cpp_boundary(path: Path, table: imports.Tables, raw: bytes) -> None:
+    """Check the three consecutive MAP ranges at the start of .rdata."""
+    address = cpp_boundary(table, raw)
+    size = len(table.iat)
+    expected = [
+        ["0002:00000000", f"{size:08x}H", ".idata$5", "DATA"],
+        [f"0002:{size:08x}", "00000004H", ".CRT$XCA", "DATA"],
+    ]
+    public = static = seen = False
+    first = None
+    for line in path.read_text(encoding="cp932", errors="replace").splitlines():
+        fields = line.split()
+        if fields[:4] == ["Address", "Publics", "by", "Value"]:
+            public = True
+        elif fields == ["Static", "symbols"]:
+            static = True
+        elif len(fields) >= 3 and fields[2] in (".idata$5", ".CRT$XCA"):
+            if public or static or not expected or expected.pop(0) != fields:
+                raise ValueError("incorrect IAT or C++ sentinel MAP range")
+        elif len(fields) >= 3 and fields[2] == ".CRT$XCU":
+            if (public or static or expected or first is not None
+                    or fields[0] != f"0002:{size + 4:08x}" or fields[3:] != ["DATA"]
+                    or not re.fullmatch(r"[0-9a-f]{8}H", fields[1])):
+                raise ValueError("incorrect first C++ initializer MAP range")
+            first = int(fields[1][:-1], 16)
+            if not first or first % 4 or table.iat_rva + size + 4 + first > table.directory_rva:
+                raise ValueError("invalid first C++ initializer extent")
+        elif len(fields) >= 2 and fields[1] == "___xc_a":
+            if (not public or static or seen or fields !=
+                    [f"0002:{size:08x}", "___xc_a", f"{address:08x}", "libcmt:crt0init.obj"]):
+                raise ValueError("incorrect ___xc_a symbol after the IAT")
+            seen = True
+    if expected or first is None or not seen:
+        raise ValueError("missing IAT or C++ initializer MAP range")
+    print(f"Verified {size} B IAT followed by ___xc_a and the first C++ pointer at .rdata+{size + 4:#x}")
+
+
 def dx_positions(path: Path, base: int, rdata_rva: int) -> dict[str, Entry]:
     """Tie each GUID and format to its SDK object and .rdata offset."""
     owners = dict.fromkeys(dx.GUIDS, Path(dx.GUID_MEMBER).name)
@@ -113,6 +164,7 @@ class LinkSDK:
         raw = image.read_bytes()
         linked = imports.read_tables(raw)
         check_groups(self.tables, linked)
+        check_cpp_boundary(path, linked, raw)
         check_linked_bytes(self.tables, linked, self.thunks.libraries, self.order)
         entries = dx_positions(path, linked.base, linked.iat_rva)
         # The SDK's .text data follows the last /ORDER input. The first
@@ -157,6 +209,9 @@ def link_sdk(work: Path, entries: dict[str, Entry], snapshot: Path | None,
         baseline = imports.read_tables(original.data)
     else:
         raise ValueError("SDK check requires the original image or a snapshot")
+    boundary = cpp_boundary(baseline, original.data if original is not None else None)
+    if entries.get("___xc_a") != Entry(boundary, 4, "literal", "___xc_a", "runtime"):
+        raise ValueError("original ___xc_a does not immediately follow the IAT")
     sources, providers = {}, {}
     for dll, path, _, archive in imports.libraries(records, roots):
         sources[dll] = path
