@@ -39,10 +39,7 @@ class CDesignBase : public IColor {
 public:
     typedef std::list<CDesignObjectBase*> Objects;
 
-    class Index : public std::map<unsigned int, CDesignObjectBase*> {
-    public:
-        std::pair<iterator, bool> __stdcall Add(const value_type& entry);
-    };
+    typedef std::map<unsigned int, CDesignObjectBase*> Index;
 
     CDesignBase();
     virtual void SetColor(unsigned long color);

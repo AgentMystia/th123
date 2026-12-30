@@ -4,6 +4,10 @@
 #include <cstdlib>
 #include <cstring>
 
+// An out-of-line left rotation keeps VC8's map insertion call on the stack.
+typedef CDesignBase::Index::_Mybase DesignTree;
+template __declspec(noinline) void DesignTree::_Lrotate(DesignTree::_Nodeptr);
+
 struct DesignRegion {
     int x, y;
     int width, height;
@@ -77,7 +81,7 @@ static __forceinline void ReadFlip(CFileReader& file, CSprite& sprite) {
 static __forceinline void AddObject(CDesignBase& design, unsigned int id,
                                     CDesignObjectBase* object) {
     if (id) {
-        design.by_id.Add(CDesignBase::Index::value_type(id, object));
+        design.by_id.insert(CDesignBase::Index::value_type(id, object));
         object->visible = false;
     }
     design.objects.push_back(object);

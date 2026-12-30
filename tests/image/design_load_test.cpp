@@ -187,6 +187,39 @@ void CheckEmpty() {
 #endif
 }
 
+void CheckIndex() {
+    const int ids[] = { 60, 20, 40, 80, 100, 90, 15, 12, 13, 1, 20, 0 };
+    const int sorted[] = { 1, 12, 13, 15, 20, 40, 60, 80, 90, 100 };
+    {
+        CFileWriter out(kLayout);
+        assert(out.IsOpen());
+        Integer(out, 1);
+        Integer(out, 0);
+        Integer(out, _countof(ids));
+        for (unsigned i = 0; i < _countof(ids); ++i) {
+            Element(out, ids[i], 1);
+            Integer(out, i);
+            Integer(out, ids[i]);
+        }
+    }
+    CDesignBase layout;
+    layout.Load(kLayout);
+    assert(layout.objects.size() == _countof(ids));
+    assert(layout.by_id.size() == _countof(sorted));
+    CDesignBase::Index::const_iterator it = layout.by_id.begin();
+    for (unsigned i = 0; i < _countof(sorted); ++i, ++it) {
+        assert(it != layout.by_id.end() && it->first == sorted[i]);
+        assert(it->second->position.y == sorted[i] && !it->second->visible);
+    }
+    assert(it == layout.by_id.end());
+    CDesignObjectBase* item;
+    layout.Find(item, 20);
+    assert(item && item->position.x == 1); // Keep the first object for a duplicate ID.
+    assert(layout.objects.back()->visible && !layout.by_id.count(0));
+    layout.Clear();
+    assert(DeleteFileA(kLayout));
+}
+
 void CheckObjects(CDesignBase& layout) {
     assert(layout.objects.size() == 8 && layout.by_id.size() == 6);
     assert(layout.cursor == layout.objects.begin());
@@ -267,6 +300,7 @@ int main() {
     g_MipLevels = 1;
     assert(CreateDirectoryA("ui", 0));
     CheckEmpty();
+    CheckIndex();
     WriteSheet("ui\\art.bmp", 0xff112233);
     WriteSheet("ui\\meter.bmp", 0xff556677);
     WriteLayout();
