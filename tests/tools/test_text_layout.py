@@ -1,0 +1,158 @@
+"""No executable is needed to exercise the VC8 order file and MAP checks."""
+
+from dataclasses import replace
+from pathlib import Path
+from struct import pack
+
+import pytest
+
+from coff import CODE, COMDAT, FILE, SECTION, SELECT_ANY, SYMBOL, Section, Symbol
+from compare import Definition, Entry, index_objects
+from text_layout import ALIGN_16_BYTES, START, text_prefix
+
+LEFT = Path("graphics/renderer.obj")
+RIGHT = Path("game/other.obj")
+SECTION_FLAGS = CODE | COMDAT | ALIGN_16_BYTES
+MAP = """ 0001:00000000 00000200H .text CODE
+ 0001:00000000 _first            00401000 f renderer.obj
+ 0001:00000020 ?other@@YAXXZ     00401020 f i other.obj
+ 0001:00000020 ?alias@@YAXXZ     00401020 f i other.obj
+ 0001:00000030 _remaining        00401030 f other.obj
+"""
+
+
+def function(va, size, name):
+    return Entry(va, size, "function", name, "graphics")
+
+
+def definition(entry, path):
+    symbol = Symbol(entry.symbol, 0, 1, True)
+    return Definition(path, symbol, Section(".text", SECTION_FLAGS, bytes(entry.size), (), SELECT_ANY))
+
+
+def inputs():
+    first = function(START, 19, "_first")
+    last = function(START + 32, 15, "?other@@YAXXZ")
+    alias = replace(last, symbol="?alias@@YAXXZ")
+    entries = {e.symbol: e for e in (last, first, alias)}
+    index = {name: [definition(e, LEFT if e == first else RIGHT)] for name, e in entries.items()}
+    return entries, index
+
+
+def prefix():
+    return text_prefix(START + 48, [LEFT, RIGHT], *inputs(), {})
+
+
+def test_order_has_names_only_and_map_checks_all_aliases(tmp_path):
+    layout = prefix()
+    order = tmp_path / "layout.order"
+    layout.write_order(order)
+    assert order.read_text() == "_first\n?alias@@YAXXZ\n?other@@YAXXZ\n"
+    path = tmp_path / "names.map"
+    path.write_text(MAP)
+    layout.check_map(path)
+
+
+@pytest.mark.parametrize("change", [
+    ("00000200H", "0000002fH"),
+    ("00000200H", "00000200"),
+    ("0001:00000000 00000200H", "0001:00000010 00000200H"),
+    (".text CODE", ".text DATA"),
+    (".text CODE", ".other CODE"),
+    (".text CODE", ".text CODE\n0001:00000000 00000200H .text CODE"),
+    ("0001:00000000 _first", "0002:00000000 _first"),
+    ("0001:00000000 _first", "0001:00000004 _first"),
+    ("00401000 f renderer.obj", "00401004 f renderer.obj"),
+    ("00401000 f renderer.obj", "00401000 f other.obj"),
+    ("00401000 f renderer.obj", "00401000 renderer.obj"),
+    ("?alias@@YAXXZ", "?unknown@@YAXXZ"),
+    ("00401020 f i other.obj", "00401020 f i other.obj\n0001:00000020 ?alias@@YAXXZ 00401020 f other.obj"),
+    ("_remaining", "_first"),
+    ("00401030 f other.obj", "00401000 f other.obj"),
+    ("0001:00000030 _remaining", "0001:00000000 _remaining"),
+    (" 0001:00000020 ?alias@@YAXXZ     00401020 f i other.obj", ""),
+])
+def test_map_rejects_wrong_segment_location_owner_or_folding(tmp_path, change):
+    path = tmp_path / "incorrect.map"
+    path.write_text(MAP.replace(*change))
+    with pytest.raises(ValueError):
+        prefix().check_map(path)
+
+
+@pytest.mark.parametrize("end", [None, "00401030", START, START + 16, START + 47, START + 64])
+def test_prefix_must_end_immediately_after_the_last_aligned_comdat(end):
+    with pytest.raises(ValueError):
+        text_prefix(end, [LEFT, RIGHT], *inputs(), {})
+
+
+@pytest.mark.parametrize("changes", [
+    {"address": START + 16}, {"size": 0}, {"size": 16},
+    {"kind": "eh_code"}, {"kind": "reference"}, {"kind": "library_block"},
+    {"symbol": "/include:bad"}, {"symbol": "?first\n_second"}, {"symbol": "private"},
+])
+def test_prefix_refuses_gaps_overlaps_and_non_public_names(changes):
+    entries, index = inputs()
+    entries["_first"] = replace(entries["_first"], **changes)
+    with pytest.raises(ValueError):
+        text_prefix(START + 48, [LEFT, RIGHT], entries, index, {})
+
+
+@pytest.mark.parametrize("kind", [
+    "missing", "internal", "offset", "size", "alignment", "data", "selection", "section",
+    "noncomdat", "basename", "absent",
+])
+def test_prefix_demands_an_unambiguous_complete_aligned_function(kind):
+    entries, index = inputs()
+    objects = [LEFT, RIGHT]
+    d, = index["_first"]
+    if kind in ("internal", "offset"):
+        d = replace(d, symbol=replace(d.symbol, external=kind != "internal", offset=int(kind == "offset")))
+    elif kind == "basename":
+        objects.append(Path("another") / LEFT.name)
+    elif kind == "absent":
+        objects.remove(LEFT)
+    elif kind != "missing":
+        changes = {
+            "size": {"data": bytes(18)},
+            "alignment": {"flags": CODE | COMDAT},
+            "data": {"flags": COMDAT | ALIGN_16_BYTES},
+            "selection": {"selection": 0},
+            "section": {"name": ".text$x"},
+            "noncomdat": {"flags": CODE | ALIGN_16_BYTES},
+        }
+        d = replace(d, section=replace(d.section, **changes[kind]))
+    index["_first"] = [] if kind == "missing" else [d]
+    with pytest.raises(ValueError):
+        text_prefix(START + 48, objects, entries, index, {})
+
+
+def test_only_real_weak_deleting_destructor_aliases_are_permitted(tmp_path):
+    obj, path = tmp_path / "dtor.obj", tmp_path / "dtor.map"
+    offset = FILE.size + SECTION.size
+    obj.write_bytes(b"".join([
+        FILE.pack(0x14C, 1, 0, offset + 4, 5, 0, 0),
+        SECTION.pack(b".text", 0, 0, 4, offset, 0, 0, 0, 0, SECTION_FLAGS),
+        bytes(4),
+        SYMBOL.pack(b".text", 0, 1, 0, 3, 1),
+        pack("<IHHIhBBh", 4, 0, 0, 0, 0, SELECT_ANY, 0, 0),
+        SYMBOL.pack(b"??_Gx", 0, 1, 0x20, 2, 0),
+        SYMBOL.pack(b"??_Ex", 0, 0, 0x20, 105, 1),
+        pack("<II10x", 2, 3),
+        pack("<I", 4),
+    ]))
+    entries = {"??_Gx": Entry(START, 4, "compiler", "??_Gx", "sample")}
+    index = index_objects([obj])
+    path.write_text("0001:00000000 00000010H .text CODE\n"
+                    "0001:00000000 ??_Gx 00401000 f i dtor.obj\n"
+                    "0001:00000000 ??_Ex 00401000 f i dtor.obj\n")
+    layout = text_prefix(START + 16, [obj], entries, index, {})
+    layout.check_map(path)
+    assert list(layout.symbols) == ["??_Gx"]
+    assert layout.aliases == {"??_Ex": layout.symbols["??_Gx"]}
+    entries["??_Ex"] = Entry(START + 64, 0, "reference", "??_Ex", "sample")
+    with pytest.raises(ValueError):
+        text_prefix(START + 16, [obj], entries, index, {}).check_map(path)
+    del entries["??_Ex"]
+    obj.write_bytes(obj.read_bytes().replace(b"??_Ex", b"??_Ey"))
+    with pytest.raises(ValueError):
+        text_prefix(START + 16, [obj], entries, index_objects([obj]), {}).check_map(path)

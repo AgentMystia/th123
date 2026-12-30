@@ -7,6 +7,7 @@ import pytest
 
 import application_link
 from check_link import read_map
+from text_layout import Placement, TextPrefix
 
 LIBRARY = SimpleNamespace(path=Path("/vc/libcmt.lib"), blocks={},
                           shared={"_move": ["cpp/a.obj", "cpp/b.obj"]})
@@ -16,6 +17,8 @@ ACTUAL = {"_move": "libcmt:a.obj"}
 MAP = """ diagnostic
  Preferred load address is 00400000
  0000:00000000 ___ImageBase           00400000 <linker-defined>
+ 0001:00000000 00000060H .text CODE
+ 0001:00000000 _first             00401000 f one.obj
  0001:00000010 _WinMain@16        00401010 f win_main.obj
  0001:00000030 _WinMainCRTStartup 00401030 f libcmt:wincrt0.obj
  0001:00000040 _move              00401040 f i libcmt:b.obj
@@ -27,6 +30,7 @@ MAP = """ diagnostic
 def verify(monkeypatch, folder, contents, actual=ACTUAL):
     objects = [folder / "a/one.obj", folder / "with space/two.obj"]
     temporary = []
+    prefix = TextPrefix(0x401010, {"_first": Placement(0x401000, "one.obj")}, {})
 
     def link(*args, log):
         assert args[1].endswith("/msvc8-sp1/bin/link.exe")
@@ -35,6 +39,9 @@ def verify(monkeypatch, folder, contents, actual=ACTUAL):
         lines = rsp.read_text().splitlines()
         assert "/SUBSYSTEM:WINDOWS" in lines and "/NODEFAULTLIB" in lines
         assert "/OPT:REF" in lines and "/OPT:ICF" in lines
+        order = rsp.parent / "text.order"
+        assert f'/ORDER:@"{application_link.windows(order)}"' in lines
+        assert order.read_text() == "_first\n"
         assert not any(line.startswith(("/INCLUDE", "/ENTRY", "/NOENTRY")) for line in lines)
         assert lines[-3:] == [f'"{application_link.windows(p)}"' for p in [*objects, LIBRARY.path]]
         assert log == folder / "application.log"
@@ -45,7 +52,7 @@ def verify(monkeypatch, folder, contents, actual=ACTUAL):
     monkeypatch.setattr(application_link, "run", link)
     try:
         return application_link.verify_application("sp1", folder, objects, [LIBRARY], RUNTIME,
-                                                   actual, OPTIONS, read_map)
+                                                   actual, OPTIONS, read_map, prefix)
     finally:
         assert all(not path.exists() for path in temporary)
 
@@ -101,4 +108,10 @@ def test_unreviewed_application_owner_is_rejected(options):
 def test_application_requires_the_real_linker_base(monkeypatch, tmp_path, change):
     with pytest.raises(ValueError, match="linker-defined image base"):
         verify(monkeypatch, tmp_path, MAP.replace(*change))
+    assert not (tmp_path / "application.map").exists()
+
+
+def test_application_checks_the_ordered_prefix_before_publishing_the_map(monkeypatch, tmp_path):
+    with pytest.raises(ValueError, match="position"):
+        verify(monkeypatch, tmp_path, MAP.replace("00401000 f one.obj", "00401010 f one.obj"))
     assert not (tmp_path / "application.map").exists()

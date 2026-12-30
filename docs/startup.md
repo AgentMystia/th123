@@ -16,6 +16,24 @@
 
 [独立窗口程序测试](../tests/core/entry_test.cpp)使用默认 CRT 入口。它在全局构造阶段取得模块句柄，进入 `WinMain` 后核实该句柄、实例参数和链接器给出的映像基址一致。测试不创建窗口。
 
+## 首段代码的位置
+
+`make check-link` 的应用链接按[地址表](../config)顺序向 VC8 LINK 传入 `/ORDER` 文件，逐项读取 `application.map` 核对实际布局。当前从 `00401000` 到 `004016e0` 之前有 16 个入口，函数正文共 1,622 字节，另有 138 字节的对齐间隔。
+
+| 首个 VA | 入口数 | 提供对象 | 内容 |
+| --- | ---: | --- | --- |
+| `00401000` | 7 | `graphics/renderer.obj` | 场景、提交、清屏、绘制和直线 |
+| `00401220` | 1 | `background/workers.obj` | VC8 数组构造辅助函数 |
+| `00401260` | 2 | `graphics/renderer.obj` | 两个 `DrawRect` 重载 |
+| `00401430` | 1 | `graphics/graphics_ltcg.obj` | `CRenderer::Initialize` |
+| `004014c0` | 2 | `graphics/render_state.obj` | 设备重置与丢失 |
+| `00401630` | 2 | `io/string_ops.obj` | `std::bad_alloc` 析构与标量删除析构 |
+| `00401670` | 1 | `text/text_ltcg.obj` | `std::logic_error` 的字符串构造函数 |
+
+[顺序检查](../tools/text_layout.py)从[配置](../project.toml)读取 `link.text_prefix_end` 作为范围的右端点。扩大范围时，地址表需覆盖每个按 16 字节对齐的完整函数 COMDAT。顺序文件仅列出修饰名，既不传入地址，也不强制保留任何函数。对象归属按实际输入顺序及 `link.select_any` 计算。映射表只给出对象文件名，遇到同名文件就拒绝推断来源。额外的 `??_Ebad_alloc` 入口须由该对象内的 COFF 弱引用指向标量删除析构函数。
+
+目前 `std::logic_error::what` 和 `std::runtime_error::what` 在原版分别位于 `004016e0` 和 `0083a930`，诊断链接会将二者合并。待解决这组折叠后再继续核验后续入口。映射表能验证位置与来源，重定位后的实际内容、对齐字节和其余节仍由 `make check-exe` 作整文件比较。
+
 ## 动态初始化
 
 VC8 为每个有动态初始化的全局对象生成入口，放进 CRT 的初始化表，并在构造成功后登记退出函数。下表分开列出源码定义的构造函数与编译器生成的入口。地址按日文版 1.10a 的虚拟地址记录。

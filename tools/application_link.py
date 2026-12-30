@@ -9,6 +9,7 @@ from coff import IMAGE_BASE_SYMBOL
 from project import DEV, TARGET
 from runtime import Library
 from runtime_blocks import check_block_map
+from text_layout import TextPrefix
 
 
 def providers(options: dict, libraries: list[Library],
@@ -62,7 +63,8 @@ def check_entry(path: Path) -> None:
 
 def verify_application(version: str, folder: Path, objects: list[Path], libraries: list[Library],
                        runtime: dict[str, str], actual: dict[str, str], options: dict,
-                       read_map: Callable[[Path, set[str]], dict[str, str]]) -> dict[str, str]:
+                       read_map: Callable[[Path, set[str]], dict[str, str]],
+                       prefix: TextPrefix) -> dict[str, str]:
     """Verify every application provider and return the original subset for its own check."""
     subset, application = providers(options, libraries, runtime)
     stale = (runtime.keys() - subset.keys()) & actual.keys()
@@ -75,7 +77,10 @@ def verify_application(version: str, folder: Path, objects: list[Path], librarie
         # The regular command line cannot hold the full application object list.
         # Do not force entry points or archive members. Unfinished references may
         # remain unresolved in this MAP-only diagnostic. Never execute its image.
+        order = work / "text.order"
+        prefix.write_order(order)
         args = [
+            '/ORDER:@"' + windows(order) + '"',
             "/NOLOGO", "/SUBSYSTEM:WINDOWS", "/MACHINE:X86", "/INCREMENTAL:NO",
             "/OPT:REF", "/OPT:ICF", "/NODEFAULTLIB", "/FORCE:UNRESOLVED",
             '/OUT:"' + windows(work / "diagnostic.exe") + '"',
@@ -88,11 +93,13 @@ def verify_application(version: str, folder: Path, objects: list[Path], librarie
         run(str(DEV / "wine-qemu-loader.sh"), str(linker), "@" + windows(response),
             log=folder / "application.log")
         check_entry(path)
+        prefix.check_map(path)
         linked = read_map(path, set(application))
         for symbol, owner in application.items():
             if linked.get(symbol) != owner:
                 raise ValueError(f"expected {symbol} from {owner} in the application")
         check_block_map(path, libraries, application)
         path.replace(folder / path.name)
+    print(f"{len(prefix.symbols)} ordered .text symbols verified at their original addresses")
     print(f"{len(application)} runtime symbols verified from WinMain by VC8 LINK")
     return subset

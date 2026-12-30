@@ -423,6 +423,10 @@ include = [
 sources = ["design_draw.cpp", "device_lifecycle.cpp", "texture.cpp"]
 partial = true
 
+[link]
+# Exclusive end of the reviewed 16-byte aligned .text prefix for VC8 /ORDER.
+text_prefix_end = 0x004016e0
+
 [link.runtime.libcpmt]
 sp1 = "e1b17cb213bfcf77e3c0988f8cb33ec8be143872d1c52de62c5da07ea1eb8031"
 rtm = "879af746bfb52ac705176de540a7543662d6ed3207fab8448ac45d17238ad565"

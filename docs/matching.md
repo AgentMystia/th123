@@ -289,6 +289,8 @@ D3DX 的 FX9 名称记录包含长度、以零结尾的名称及四字节对齐�
 
 `make check-link` 生成两份独立的 VC8 LINK 映射表。第一份 `providers.map` 延续原有的可合并定义核验，只链接参加选择的对象。第二份 [`application.map`](../tools/application_link.py) 按项目顺序链接全部对象和两个已固定的运行库，使用 Windows 子系统、默认入口、`/OPT:REF` 和 `/OPT:ICF`。检查确认入口地址属于 `libcmt:wincrt0.obj` 的 `_WinMainCRTStartup`，且 `_WinMain@16` 来自 `win_main.obj`。两次链接都禁止用 `/INCLUDE` 强制引入运行库函数。诊断链接允许存在未解析的引用，不运行或保留临时映像。最终可执行文件仍由 `make check-exe` 比较全部字节。
 
+应用链接同时核验[首段代码的位置](startup.md#首段代码的位置)。[`/ORDER` 文件](../tools/text_layout.py)按地址表生成，只包含当前连续范围内的函数修饰名。检查读取真实 LINK 映射表，逐项验证节内偏移、绝对地址、别名和提供对象。
+
 [配置](../project.toml)中的 `link.application.only` 逐项列出只在第二份映射表中保留的符号。如果任一项也出现在第一份表中，核验会报错，要求重新审阅。其余运行库入口与公开常量必须在两份表中均来自指定的成员，包含文件内的局部辅助函数。异常展开表由 COFF 关联节绑定到同一父函数。
 
 `libcpmt.lib` 的 `string.obj` 提供 `std::_String_base::_Xlen` 和 `_Xran`。两个函数从 `007fb8fb` 和 `007fb93a` 开始，各占 63 字节，末尾的 `int 3` 也参与比较。两者共用 `00853066` 的异常处理入口和 `0087e088` 的展开表。[字符串测试](../tests/io/string_test.cpp)检查越界与长度溢出时的异常类型和消息。
