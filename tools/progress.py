@@ -86,6 +86,7 @@ def render(report: dict) -> str:
     ])
     for label, group, kind in (
         ("库函数", "libraries", "library"),
+        ("多入口运行库代码块", "library_blocks", "library_block"),
         ("编译器生成函数", "compiler_helpers", "compiler"),
         ("异常处理代码段", "exception_handlers", "eh_code"),
         ("异常展开表", "exception_tables", "eh_data"),

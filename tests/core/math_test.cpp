@@ -68,6 +68,26 @@ static void CheckMagnitude() {
     assert((current & _MCW_RC) == (original & _MCW_RC));
 }
 
+static void CheckMathEntries() {
+    // Call the addressable CRT routines as well as VC8's intrinsic entry points.
+    double (__cdecl* volatile power)(double, double) = pow;
+    double (__cdecl* volatile remainder)(double, double) = fmod;
+    double (__cdecl* volatile logarithm)(double) = log10;
+    double (__cdecl* volatile angle)(double) = acos;
+    double (__cdecl* volatile root)(double) = sqrt;
+    volatile double value = -3.5;
+    assert(power(value, 3.0) == -42.875);
+    assert(power(2.0, -5.0) == 0.03125);
+    assert(remainder(value, 2.0) == -1.5);
+    assert(remainder(-value, -2.0) == 1.5);
+    assert(fabs(logarithm(1000.0) - 3.0) < 1e-14);
+    assert(fabs(angle(0.0) - 1.5707963267948966) < 1e-14);
+    assert(root(value * value) == -value);
+    assert(static_cast<int>(value) == -3 && static_cast<int>(-value) == 3);
+    errno = 0;
+    assert(_isnan(angle(2.0)) && errno == EDOM);
+}
+
 static void CheckAngles() {
     assert(Cos(0) == 1.0f && Cos(180) == -1.0f);
     assert(Sin(90) == 1.0f && Sin(270) == -1.0f);
@@ -141,6 +161,7 @@ int main() {
     CheckRandom();
     CheckAngles();
     CheckMagnitude();
+    CheckMathEntries();
     CheckWideArithmetic();
     CheckDecimalConversions();
     return 0;

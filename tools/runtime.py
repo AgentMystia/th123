@@ -9,6 +9,7 @@ from types import MappingProxyType
 from coff import CODE, COMDAT, DIR32, INITIALIZED, SELECT_ANY, UNINITIALIZED, Object, Symbol
 from compare import LOCAL_PREFIX, Definition, Entry
 from project import CONFIG, DEV
+from runtime_blocks import CodeBlock, block_members
 
 
 def members(raw: bytes) -> Iterator[tuple[str, bytes]]:
@@ -84,6 +85,7 @@ class Library:
     sha256: str
     objects: Mapping[str, bytes]
     shared: Mapping[str, tuple[str, ...]]
+    blocks: Mapping[str, Mapping[str, int]]
 
     def __init__(self, lib: str, compiler: str):
         options = CONFIG["link"]["runtime"][lib]
@@ -99,6 +101,8 @@ class Library:
         requested = options.get("members", [])
         if not isinstance(requested, list) or not all(isinstance(n, str) for n in requested):
             raise ValueError(f"invalid member selection for {lib}")
+        blocks = block_members(options.get("blocks", {}))
+        requested = requested + list(blocks)
         if not requested or len(set(requested)) != len(requested):
             raise ValueError(f"empty or repeated member selection for {lib}")
         selected = {}
@@ -116,6 +120,9 @@ class Library:
         if selected.keys() != set(requested):
             raise ValueError(f"missing archive member in {lib}")
         shared = shared_members(options, requested)
+        if any(name in blocks for group in shared.values() for name in group):
+            raise ValueError("a complete runtime block cannot provide a shared COMDAT")
+        object.__setattr__(self, "blocks", blocks)
         object.__setattr__(self, "shared", MappingProxyType(shared))
         object.__setattr__(self, "path", path)
         object.__setattr__(self, "sha256", digest)
@@ -128,6 +135,8 @@ class Library:
             "members": {name: hashlib.sha256(data).hexdigest()
                         for name, data in self.objects.items()},
         }
+        if self.blocks:
+            record["blocks"] = {name: dict(group) for name, group in self.blocks.items()}
         if self.shared:
             record["shared"] = {key: list(names) for key, names in self.shared.items()}
         return record
@@ -254,6 +263,7 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
             raise ValueError(f"{key} is reserved for runtime literals")
     owners = {}
     found = {}
+    prior_symbols, block_symbols = set(), set()
     for library in libraries:
         if type(library) is not Library:
             raise ValueError("expected a pinned runtime library")
@@ -261,9 +271,23 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
         for name, data in library.objects.items():
             member = Path(name).name
             owner = f"{library.path.stem}:{member}"
+            if name in library.blocks:
+                block = CodeBlock(library, name, entries)
+                for key in block.labels | block.data.keys():
+                    if key in index or key in prior_symbols or key in block_symbols:
+                        raise ValueError(f"multiple providers for runtime symbol {key}")
+                block_symbols.update(block.labels | block.data.keys())
+                owners.update(dict.fromkeys(block.labels, owner))
+                selected[block.symbol.name] = [block]
+                for key, definition in block.data.items():
+                    selected[key] = [definition]
+                continue
             has_code = False
             for symbol, section in Object.parse(data).definitions():
                 key = symbol.name
+                prior_symbols.add(key)
+                if key in block_symbols:
+                    raise ValueError(f"multiple providers for runtime symbol {key}")
                 if key not in records:
                     continue
                 if key.startswith(LOCAL_PREFIX):
@@ -271,6 +295,8 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
                 group = library.shared.get(key)
                 if key in index or key in found or (key in selected and not group):
                     raise ValueError(f"multiple providers for runtime symbol {key}")
+                if records[key].kind == "library_block":
+                    raise ValueError(f"unlisted runtime block {key}")
                 if records[key].kind == "function":
                     raise ValueError(f"runtime entry cannot count as game code: {key}")
                 if any(local_key(library, name, r.target) in records for r in section.relocations):

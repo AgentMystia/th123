@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from build import run, windows
 from project import DEV
 from runtime import Library
+from runtime_blocks import check_block_map
 
 
 def providers(options: dict, libraries: list[Library],
@@ -82,6 +83,7 @@ def verify_application(version: str, folder: Path, objects: list[Path], librarie
         for symbol, owner in application.items():
             if linked.get(symbol) != owner:
                 raise ValueError(f"expected {symbol} from {owner} in the application")
+        check_block_map(path, libraries, application)
         path.replace(folder / path.name)
     print(f"{len(application)} runtime symbols verified from WinMain by VC8 LINK")
     return subset

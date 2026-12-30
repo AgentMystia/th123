@@ -13,7 +13,7 @@ from coff import (
 from retail import ImportTable, Retail
 
 LOCAL_PREFIX = "local:"
-CODE_KINDS = {"function", "library", "compiler", "eh_code"}
+CODE_KINDS = {"function", "library", "library_block", "compiler", "eh_code"}
 DATA_KINDS = {"literal", "rtti", "vtable", "eh_data"}
 EH_SECTIONS = {"eh_code": (".text$x", "__ehhandler$"), "eh_data": (".xdata$x", "__ehfuncinfo$")}
 
@@ -84,6 +84,8 @@ def read_catalogs(paths: list[Path]) -> dict[str, Entry]:
                 size = int(row["size"] or 0)
                 if name.startswith("__imp__"):
                     raise ValueError(f"{where}: use the import table for {name}")
+                if kind == "library_block" and path.stem != "runtime":
+                    raise ValueError(f"{where}: only a runtime archive can provide a library block")
                 if kind in CODE_KINDS and name.startswith(("??_G", "??_E", "??__E", "??__F")):
                     kind = "compiler"
                 prefix = 0
@@ -143,6 +145,8 @@ class Definition:
     section: Section
 
     def check_code(self, entry: Entry) -> None:
+        if entry.kind == "library_block":
+            raise ValueError(f"{self.symbol.name} is not a pinned runtime block")
         if not self.section.flags & COMDAT or not self.symbol.is_function:
             raise ValueError(f"{self.symbol.name} must start its own function COMDAT (use /Gy)")
 
@@ -150,6 +154,10 @@ class Definition:
         if target.name.startswith(LOCAL_PREFIX) or (target.fallback or "").startswith(LOCAL_PREFIX):
             raise ValueError("a COFF symbol cannot name an archive-local address directly")
         return target.name
+
+    def target_offset(self, target: Symbol) -> int:
+        # Ordinary entries already give the address of the individual symbol.
+        return 0
 
     @property
     def source(self) -> str:
@@ -254,7 +262,7 @@ def relocate(definition: Definition, entry: Entry, entries: dict[str, Entry],
             if name in entries and entries[name].address != base:
                 raise ValueError(f"conflicting exception label location for {name}")
         elif name in entries:
-            base = entries[name].address
+            base = entries[name].address + definition.target_offset(rel.target)
         elif rel.target.fallback in entries:
             base = entries[rel.target.fallback].address
         else:
@@ -349,6 +357,6 @@ def compare(entries: dict[str, Entry], index: dict[str, list[Definition]],
             result.errors.append(f"referenced constant failed verification: {name}")
     # A vendored library can be verified alone. A data-only or reference-only
     # selection still supplies no executable code to check.
-    if not any(result.entry.kind in ("function", "library") for result in results):
+    if not any(result.entry.kind in ("function", "library", "library_block") for result in results):
         raise ValueError("no registered functions in selection")
     return results

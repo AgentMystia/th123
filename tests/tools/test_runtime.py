@@ -15,9 +15,10 @@ from coff import (
     INITIALIZED, STATIC, SYMBOL,
 )
 from compare import Definition, Entry, compare, relocate
-from evidence import manifest, row
+from evidence import manifest, row, summary
 from project import TARGET, catalogs
 from retail import ImportTable
+from runtime_blocks import CodeBlock, check_block_map
 from verified import check_records, export_records
 
 MAGIC = b"!<arch>\n"
@@ -491,3 +492,176 @@ def test_local_data_and_its_caller_survive_snapshot_verification(library, tmp_pa
     runtime.add_runtime([pin(library, local_object(word=b"abce"))], entries, changed)
     with pytest.raises(ValueError, match="changed in runtime"):
         check_records(path, entries, changed, {})
+
+
+BLOCK = replace(PLAIN_ENTRY, kind="library_block")
+ALIAS = Entry(0x402004, 0, "reference", "_second", "runtime")
+BLOCK_PUBLIC = [PUBLIC, (b"_second", 4, 0, EXTERNAL)]
+LABELS = {SYMBOL_NAME: 0, ALIAS.symbol: 4}
+
+
+def pin_block(library, body, labels=LABELS):
+    library[1].update(members=[], blocks={MEMBER: labels})
+    return pin(library, body)
+
+
+def block_entries():
+    return {BLOCK.symbol: BLOCK, ALIAS.symbol: ALIAS}
+
+
+def test_block_counts_a_whole_text_only_once(library):
+    lib = pin_block(library, plain_object(BLOCK_PUBLIC))
+    entries, index = block_entries(), {}
+    assert lib.record()["blocks"] == {MEMBER: LABELS}
+    assert runtime.add_runtime([lib], entries, index) == dict.fromkeys(LABELS, "libcpmt:tiny.obj")
+    assert list(index) == [BLOCK.symbol]
+    image = SimpleNamespace(read=lambda address, size, **kw: b"demo" + bytes(4))
+    totals = summary(compare(entries, index, image))
+    assert totals["matched_library_blocks"] == 1 and totals["library_block_bytes"] == 8
+    assert totals["matched_libraries"] == totals["matched_functions"] == 0
+    with pytest.raises(ValueError, match="one external function"):
+        runtime.SingleFunction(lib, MEMBER)
+    with pytest.raises(ValueError, match="unlisted runtime block"):
+        library[1].update(members=[MEMBER], blocks={})
+        runtime.add_runtime([pin(library, plain_object(BLOCK_PUBLIC))], entries, {})
+    with pytest.raises(ValueError, match="pinned runtime block"):
+        CodeBlock(SimpleNamespace(objects=lib.objects), MEMBER, entries)
+    with pytest.raises(ValueError, match="pinned runtime block"):
+        symbol, section = next(runtime.Object.parse(object_bytes()).definitions())
+        relocate(Definition(Path(MEMBER), symbol, section), BLOCK, entries, None)
+
+
+@pytest.mark.parametrize("labels", [
+    {}, {"only": 0}, {"a": 0, "b": 0}, {"a": 1, "b": 4},
+    {"a": 0, "b": True}, {"a": 0, "b": -1}, {"a": 0, "": 4},
+])
+def test_invalid_block_configuration(library, labels):
+    with pytest.raises(ValueError, match="runtime block entry"):
+        pin_block(library, plain_object(BLOCK_PUBLIC), labels)
+
+
+@pytest.mark.parametrize("symbols", [
+    [PUBLIC], BLOCK_PUBLIC + [(b"_third", 7, 0, EXTERNAL)],
+    BLOCK_PUBLIC + [(b"$local", 6, 0x20, STATIC)],
+    [PUBLIC, (b"_second", 3, 0, EXTERNAL)],
+    [(b"_tiny", 0, 0, EXTERNAL), BLOCK_PUBLIC[1]],
+])
+def test_unreviewed_member_labels_are_rejected(library, symbols):
+    lib = pin_block(library, plain_object(symbols))
+    with pytest.raises(ValueError, match="declared .text block|private functions"):
+        runtime.add_runtime([lib], block_entries(), {})
+
+
+def test_block_owners_and_entry_offsets_are_required(library):
+    lib = pin_block(library, plain_object(BLOCK_PUBLIC))
+    entries = block_entries()
+    for changed in (replace(BLOCK, size=7), replace(BLOCK, kind="library"),
+                    replace(ALIAS, address=0x402005), replace(ALIAS, module="other"),
+                    replace(ALIAS, kind="library", size=4)):
+        with pytest.raises(ValueError, match="complete runtime|wrong address"):
+            runtime.add_runtime([lib], {**entries, changed.symbol: changed}, {})
+    with pytest.raises(ValueError, match="complete runtime"):
+        runtime.add_runtime([lib], {BLOCK.symbol: BLOCK}, {})
+    with pytest.raises(ValueError, match="multiple providers"):
+        runtime.add_runtime([lib], entries, {ALIAS.symbol: []})
+    with pytest.raises(ValueError, match="one code section"):
+        runtime.add_runtime([pin_block(library, plain_object(BLOCK_PUBLIC, sections=2))], entries, {})
+
+
+def block_table(word=1, back=2, flags=INITIALIZED, fixup=DIR32, index=3, offset=2):
+    """The code reads table[2 + word]. The table also points back into the code."""
+    start = FILE.size + 2 * SECTION.size
+    rel = start + 16
+    return b"".join([
+        FILE.pack(0x14C, 2, 0, rel + 2 * RELOCATION.size, 4, 0, 0),
+        SECTION.pack(b".text", 0, 0, 8, start, rel, 0, 1, 0, CODE),
+        SECTION.pack(b".rdata", 0, 0, 8, start + 8, rel + RELOCATION.size, 0, 1, 0, flags),
+        b"demo", pack("<i", word), b"data", pack("<i", back),
+        RELOCATION.pack(4, index, fixup), RELOCATION.pack(4, 0, DIR32),
+        SYMBOL.pack(b"_tiny", 0, 1, 0x20, EXTERNAL, 0),
+        SYMBOL.pack(b"_second", 4, 1, 0, EXTERNAL, 0),
+        SYMBOL.pack(b"_word", 0, 2, 0, STATIC, 0),
+        SYMBOL.pack(b"part", offset, 2, 0, STATIC, 0),
+        pack("<I", 4),
+    ])
+
+
+def table_entries():
+    return {**block_entries(), LOCAL: Entry(0x408000, 8, "literal", LOCAL, "runtime")}
+
+
+def test_block_relocates_both_sections_and_checks_their_digests(library, tmp_path):
+    lib = pin_block(library, block_table())
+    entries, index = table_entries(), {}
+    runtime.add_runtime([lib], entries, index)
+    data = {0x402000: b"demo" + pack("<I", 0x408003), 0x408000: b"data" + pack("<I", 0x402002)}
+    image = SimpleNamespace(read=lambda address, size, **kw: data[address])
+    results = compare(entries, index, image)
+    assert len(results) == 2 and all(result.matches and result.relocations == 1 for result in results)
+    report = {
+        "target": TARGET, "flags": dict.fromkeys(catalogs()[0]),
+        "summary": summary(results), "results": [row(result) for result in results],
+    }
+    path = tmp_path / "snapshot.json"
+    path.write_text(export_records(report, ImportTable({})))
+    check_records(path, entries, index, {})
+    changed = {}
+    runtime.add_runtime([pin_block(library, block_table(back=3))], entries, changed)
+    with pytest.raises(ValueError, match="changed in runtime"):
+        check_records(path, entries, changed, {})
+    data[0x408000] = b"Data" + data[0x408000][4:]
+    assert not any(r.matches for r in compare(entries, index, image))
+
+
+@pytest.mark.parametrize("change", [
+    dict(word=-3), dict(word=6), dict(back=8), dict(offset=8), dict(offset=0),
+    dict(flags=CODE), dict(flags=COMDAT | INITIALIZED), dict(flags=0),
+    dict(fixup=REL32), dict(index=0),
+])
+def test_invalid_block_sections_or_targets_are_rejected(library, change):
+    lib = pin_block(library, block_table(**change))
+    with pytest.raises(ValueError, match="section|unique data"):
+        runtime.add_runtime([lib], table_entries(), {})
+
+
+def test_block_data_cannot_use_foreign_or_partial_records(library):
+    lib = pin_block(library, block_table())
+    with pytest.raises(ValueError, match="complete runtime literal"):
+        runtime.add_runtime([lib], block_entries(), {})
+    data = table_entries()
+    with pytest.raises(ValueError, match="complete runtime literal"):
+        runtime.add_runtime([lib], {**data, LOCAL: replace(data[LOCAL], size=7)}, {})
+    with pytest.raises(ValueError, match="cross-section target"):
+        runtime.add_runtime([lib], {**data, "part": replace(ALIAS, symbol="part")}, {})
+
+
+def test_map_needs_every_block_entry_at_its_relative_offset(library, tmp_path):
+    lib = pin_block(library, plain_object(BLOCK_PUBLIC))
+    owners = runtime.add_runtime([lib], block_entries(), {})
+    path = tmp_path / "application.map"
+    first = " 0001:00000020 _tiny   00401020 f libcpmt:tiny.obj\n"
+    second = " 0001:00000024 _second 00401024   libcpmt:tiny.obj\n"
+    path.write_text(first + second)
+    check_block_map(path, [lib], owners)
+    with pytest.raises(ValueError, match="partial"):
+        check_block_map(path, [lib], {BLOCK.symbol: owners[BLOCK.symbol]})
+    for invalid in ("", second + second, second.replace("0001:", "0002:"),
+                    second.replace("00000024", "00000023"), second.replace("00401024", "00401025"),
+                    second.replace("tiny.obj", "other.obj")):
+        path.write_text(first + invalid)
+        with pytest.raises(ValueError, match="runtime block label"):
+            check_block_map(path, [lib], owners)
+
+
+def test_block_label_is_unique_in_either_archive_order(library):
+    path, options = library
+    tiny = archive(plain_object(BLOCK_PUBLIC))
+    other = record("other.obj/", shared_object(b"_other", ALIAS.symbol.encode()))
+    extra = Entry(0x403000, 3, "library", "_other", "runtime")
+    options.update(members=["other.obj"], blocks={MEMBER: LABELS})
+    for raw in (tiny + other, MAGIC + other + tiny[len(MAGIC):]):
+        path.write_bytes(raw)
+        options["sp1"] = hashlib.sha256(raw).hexdigest()
+        lib, = runtime.load_libraries([CATALOG], "sp1")
+        with pytest.raises(ValueError, match="multiple providers"):
+            runtime.add_runtime([lib], {**block_entries(), "_other": extra}, {})

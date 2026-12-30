@@ -13,6 +13,7 @@ from compare import index_objects, read_catalogs, read_entries, select_definitio
 from project import CONFIG, DEV, ROOT, catalogs, library_owners, link_order, read_original
 from retail import Retail
 from runtime import add_runtime, load_libraries
+from runtime_blocks import check_block_map
 from verified import check_records
 
 
@@ -88,6 +89,7 @@ def verify(version: str, snapshot: Path | None = None) -> None:
         if runtime and "application" in CONFIG["link"]:
             runtime = verify_application(version, folder, objects, libraries, runtime,
                                          actual, CONFIG["link"]["application"], read_map)
+        check_block_map(map_path, libraries, runtime)
         for symbol, owner in runtime.items():
             if actual.get(symbol) != owner:
                 raise ValueError(f"expected {symbol} from {owner} in {map_path}")

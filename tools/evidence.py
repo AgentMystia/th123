@@ -117,6 +117,7 @@ def summary(results: list[Result]) -> dict:
     for kind, label in [
         ("function", "functions"),
         ("library", "libraries"),
+        ("library_block", "library_blocks"),
         ("compiler", "compiler_helpers"),
         ("eh_code", "exception_handlers"),
         ("eh_data", "exception_tables"),

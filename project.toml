@@ -574,6 +574,151 @@ members = [
     "build/intel/mt_obj/winsig.obj",
 ]
 
+# These members have a single .text with multiple public entry points.
+# List every entry at its COFF offset. Each complete section counts once.
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/87cdisp.obj"]
+__cintrindisp2 = 0
+__cintrindisp1 = 62
+__ctrandisp2 = 123
+__ctrandisp1 = 529
+__fload = 580
+
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/87disp.obj"]
+__trandisp1 = 0
+__trandisp2 = 103
+__rttospopde = 243
+__rttospop = 248
+__rtnospop = 250
+__rttosnpop = 252
+__rtnospopde = 253
+__rtzeropop = 260
+__rtzeronpop = 262
+__rtonepop = 267
+__rtonenpop = 269
+__tosnan1 = 274
+__nosnan2 = 317
+__tosnan2 = 319
+__nan2 = 359
+__rtindfpop = 422
+__rtindfnpop = 424
+__rttosnpopde = 441
+__rtchsifneg = 451
+
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/87fmod.obj"]
+_fmod = 0
+__CIfmod = 10
+
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/acos.obj"]
+_acos = 0
+__CIacos = 64
+__CIacos_default = 123
+__acos_default = 143
+
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/acos_pentium4.obj"]
+__CIacos_pentium4 = 0
+__acos_pentium4 = 24
+
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/adj_fdiv.obj"]
+_fdiv_main_routine = 0
+__adj_fdiv_r = 279
+__fdivp_sti_st = 1462
+__fdivrp_sti_st = 1481
+__adj_fdiv_m32 = 1500
+__adj_fdiv_m64 = 1576
+__adj_fdiv_m16i = 1652
+__adj_fdiv_m32i = 1704
+__adj_fdivr_m32 = 1756
+__adj_fdivr_m64 = 1832
+__adj_fdivr_m16i = 1908
+__adj_fdivr_m32i = 1960
+__safe_fdiv = 2012
+__safe_fdivr = 2033
+__fprem_common = 2054
+__adj_fprem = 2572
+__fprem1_common = 2750
+__adj_fprem1 = 3268
+__safe_fprem = 3449
+__safe_fprem1 = 3455
+__adj_fpatan = 3461
+__adj_fptan = 3464
+
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/ceil_pentium4.obj"]
+_ceil = 0
+__ceil_pentium4 = 64
+
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/common.obj"]
+__twoToTOS = 0
+__load_CW = 21
+__convertTOStoQNaN = 44
+__fload_withFB = 69
+__checkTOS_withFB = 136
+__fast_exit = 158
+__math_exit = 171
+__check_overflow_exit = 213
+__check_range_exit = 233
+
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/cos.obj"]
+_cos = 0
+__CIcos = 64
+__CIcos_default = 123
+__cos_default = 143
+
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/cos_pentium4.obj"]
+__CIcos_pentium4 = 0
+__cos_pentium4 = 24
+
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/floor_pentium4.obj"]
+_floor = 0
+__floor_pentium4 = 64
+
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/ftol2.obj"]
+__ftol2_sse = 0
+__ftol2_pentium4 = 9
+__ftol2_sse_excpt = 28
+__ftol2 = 54
+
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/genexcep.obj"]
+__startTwoArgErrorHandling = 0
+__startOneArgErrorHandling = 23
+
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/log10.obj"]
+_log10 = 0
+__CIlog10 = 64
+__CIlog10_default = 123
+__log10_default = 143
+
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/log10_pentium4.obj"]
+__CIlog10_pentium4 = 0
+__log10_pentium4 = 24
+
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/modf_pentium4.obj"]
+_modf = 0
+__modf_pentium4 = 64
+
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/pow.obj"]
+_pow = 0
+__CIpow = 64
+__CIpow_default = 123
+__pow_default = 148
+
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/pow_pentium4.obj"]
+__CIpow_pentium4 = 0
+__pow_pentium4 = 25
+
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/sin.obj"]
+_sin = 0
+__CIsin = 64
+__CIsin_default = 123
+__sin_default = 143
+
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/sin_pentium4.obj"]
+__CIsin_pentium4 = 0
+__sin_pentium4 = 24
+
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/sqrt.obj"]
+__CIsqrt = 0
+_sqrt = 20
+
 # First member supplies the symbol in LINK. Every copy is compared.
 [[link.runtime.libcmt.shared]]
 members = [
@@ -637,8 +782,24 @@ only = [
     "_atof",  # 008212c7
     "__mbsrchr_l",  # 008212d5
     "__mbsrchr",  # 00821395
+    "_cos",  # 00821ba0
+    "__CIcos",  # 00821be0
+    "__CIcos_default",  # 00821c1b
+    "__cos_default",  # 00821c2f
+    "_pow",  # 00821ed0
+    "__CIpow",  # 00821f10
+    "__CIpow_default",  # 00821f4b
+    "__pow_default",  # 00821f64
+    "_log10",  # 00822160
+    "__CIlog10",  # 008221a0
+    "__CIlog10_default",  # 008221db
+    "__log10_default",  # 008221ef
     "__snprintf",  # 00822544
+    "_modf",  # 00822730
+    "__modf_pentium4",  # 00822770
     "_frexp",  # 00822878
+    "_floor",  # 00822960
+    "__floor_pentium4",  # 008229a0
     "__fread_nolock_s",  # 00822a81
     "_fread_s",  # 00822c87
     "_fread",  # 00822d1d
@@ -650,6 +811,10 @@ only = [
     "_shortsort",  # 00823a80
     "_qsort",  # 00823b10
     "_ldexp",  # 00823db7
+    "_acos",  # 00824290
+    "__CIacos",  # 008242d0
+    "__CIacos_default",  # 0082430b
+    "__acos_default",  # 0082431f
     "__vsnprintf_helper",  # 0082727b
     "__vsprintf_s_l",  # 00827345
     "__tzset_nolock",  # 00828449
@@ -670,13 +835,21 @@ only = [
     "__heap_init",  # 0082c746
     "__handle_qnan2",  # 0082d34c
     "__except2",  # 0082d465
+    "__CIcos_pentium4",  # 0082d820
+    "__cos_pentium4",  # 0082d838
+    "__CIpow_pentium4",  # 0082da30
+    "__pow_pentium4",  # 0082da49
     "__d_inttype",  # 0082e797
     "__powhlp",  # 0082e7fb
+    "__CIlog10_pentium4",  # 0082e940
+    "__log10_pentium4",  # 0082e958
     "___sbh_heap_init",  # 0082ed77
     "__modf_default",  # 0082f9fa
     "__floor_default",  # 0082fb04
     "__copysign",  # 008315df
     "__fpclass",  # 00831605
+    "__CIacos_pentium4",  # 00831ad0
+    "__acos_pentium4",  # 00831ae8
     "____lc_codepage_func",  # 00833bb0
     "__strnicmp_l",  # 008358f4
     "__mbsnbicoll_l",  # 008359e4
@@ -687,6 +860,7 @@ only = [
     "__strdup",  # 00836558
     "__allshl",  # 0084c9f0
     "??_C@_02CLFPBFFP@TZ?$AA@",  # 008681c0
+    "__half",  # 00894460
 ]
 shared = { "__freea" = "libcmt:a_map.obj" }
 

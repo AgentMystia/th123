@@ -8,7 +8,7 @@ import pytest
 import application_link
 from check_link import read_map
 
-LIBRARY = SimpleNamespace(path=Path("/vc/libcmt.lib"),
+LIBRARY = SimpleNamespace(path=Path("/vc/libcmt.lib"), blocks={},
                           shared={"_move": ["cpp/a.obj", "cpp/b.obj"]})
 RUNTIME = {"_move": "libcmt:a.obj", "_sort": "libcmt:q.obj"}
 OPTIONS = {"only": ["_sort"], "shared": {"_move": "libcmt:b.obj"}}
