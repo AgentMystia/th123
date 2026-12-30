@@ -570,9 +570,8 @@ text_ranges = [
     [0x0044c060, 0x0044dbfb],
     [0x0044dc60, 0x0044ef1e],
     [0x0044f3e0, 0x0044f559],
-    [0x0044f630, 0x00456300],
+    [0x0044f630, 0x004565dc],
     # Scenarios, scene transitions and game modes.
-    [0x00456320, 0x004565dc],
     [0x00456610, 0x00456840],
     [0x00456900, 0x00456a8b],
     [0x00456ac0, 0x00456c74],
