@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 from application_link import verify_application
 from build import compile_objects, run, windows
 from compare import LOCAL_PREFIX, index_objects, read_catalogs, read_entries, select_definitions
+from linked_sdk import link_sdk
 from matcher_archive import matcher_archive
 from project import CONFIG, DEV, ROOT, catalogs, library_owners, link_order, read_original
 from retail import Retail
@@ -88,7 +89,7 @@ def read_map(path: Path, symbols: set[str], *,
     return selected
 
 
-def verify(version: str, snapshot: Path | None = None) -> None:
+def verify(version: str, snapshot: Path | None = None, *, sdk: bool = False) -> None:
     modules, configs = catalogs()
     original = None
     if snapshot is None:
@@ -104,6 +105,8 @@ def verify(version: str, snapshot: Path | None = None) -> None:
     if snapshot is not None:
         progress = (ROOT / "docs" / "progress.md").read_text(encoding="utf-8")
         check_records(snapshot, entries, index, owners, progress)
+    if sdk and (not runtime or not owners or "application" not in CONFIG["link"]):
+        raise ValueError("SDK verification requires the application link")
     participants = set()
     expected = {}
     for symbol in owners:
@@ -155,9 +158,10 @@ def verify(version: str, snapshot: Path | None = None) -> None:
             matcher = matcher_archive(CONFIG["link"].get("matcher"), objects, entries, index,
                                       owners, libraries)
             read_application = partial(read_map, folded=folded, icf=True)
+            extra = link_sdk(work, entries, snapshot) if sdk else None
             runtime = verify_application(version, folder, objects, libraries, runtime,
                                          actual, CONFIG["link"]["application"], read_application, layout,
-                                         matcher, original)
+                                         matcher, original, extra)
             check_text_folds(folder / "application.map", CONFIG["link"].get("text_folds", {}),
                              layout.ordered.end, objects, entries, index, owners)
         check_jump_map(map_path, libraries)
@@ -180,9 +184,11 @@ def main() -> int:
     parser.add_argument("--compiler", choices=CONFIG["compiler"], default=CONFIG["build"]["compiler"])
     parser.add_argument("--snapshot", type=Path,
                         help="verify all records against a published digest and check LINK providers without the PE")
+    parser.add_argument("--sdk", action="store_true",
+                        help="link the x86 SDKs and verify imports, DirectX data and unfinished references")
     args = parser.parse_args()
     try:
-        verify(args.compiler, args.snapshot)
+        verify(args.compiler, args.snapshot, sdk=args.sdk)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print(f"check-link: {error}", file=sys.stderr)
         return 1

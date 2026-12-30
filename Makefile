@@ -38,10 +38,10 @@ test-retail:
 test: test-tools test-cpp
 
 check-link:
-	$(PYTHON) tools/check_link.py --compiler $(COMPILER)
+	$(PYTHON) tools/check_link.py --compiler $(COMPILER) $(if $(filter 1,$(SDK)),--sdk)
 
 check-records:
-	$(PYTHON) tools/check_link.py --compiler $(COMPILER) --snapshot config/verified.json
+	$(PYTHON) tools/check_link.py --compiler $(COMPILER) $(if $(filter 1,$(SDK)),--sdk) --snapshot config/verified.json
 
 check: check-inputs match check-link test
 

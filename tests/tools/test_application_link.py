@@ -30,7 +30,7 @@ MAP = """ diagnostic
 """
 
 
-def verify(monkeypatch, folder, contents, actual=ACTUAL, matcher=None, padding=()):
+def verify(monkeypatch, folder, contents, actual=ACTUAL, matcher=None, padding=(), sdk=None):
     objects = [folder / "a/one.obj", folder / "with space/two.obj"]
     temporary = []
     prefix = TextPrefix(0x401010, {"_first": Placement(0x401000, "one.obj")}, {})
@@ -50,7 +50,9 @@ def verify(monkeypatch, folder, contents, actual=ACTUAL, matcher=None, padding=(
         assert not any(line.startswith(("/INCLUDE", "/ENTRY", "/NOENTRY")) for line in lines)
         inputs = ([objects[0], LIBRARY.path, rsp.parent / "matcher.lib"] if matcher
                   else [*objects, LIBRARY.path])
-        assert lines[-3:] == [f'"{application_link.windows(p)}"' for p in inputs]
+        if sdk:
+            inputs = [*sdk.objects, *inputs, *sdk.libraries]
+        assert lines[-len(inputs):] == [f'"{application_link.windows(p)}"' for p in inputs]
         if matcher:
             assert not any("two.obj" in s for s in lines)
         assert log == folder / "application.log"
@@ -62,7 +64,7 @@ def verify(monkeypatch, folder, contents, actual=ACTUAL, matcher=None, padding=(
     try:
         return application_link.verify_application("sp1", folder, objects, [LIBRARY], RUNTIME,
                                                    actual, OPTIONS, read_map,
-                                                   TextLayout(prefix, ordered), matcher)
+                                                   TextLayout(prefix, ordered), matcher, sdk=sdk)
     finally:
         assert all(not path.exists() for path in temporary)
 
@@ -151,4 +153,22 @@ def test_application_rejects_missing_padding_input_before_publishing_the_map(mon
     # The mock linker writes the expected MAP but leaves the temporary PE empty.
     with pytest.raises(ValueError, match="diagnostic PE"):
         verify(monkeypatch, tmp_path, MAP, padding=(Padding(0x401018, 0x401018, 8),))
+    assert not (tmp_path / "application.map").exists()
+
+
+def test_sdk_members_precede_project_objects_and_a_failed_check_does_not_publish(monkeypatch, tmp_path):
+    calls = []
+
+    def inspect(image, path, log, end):
+        assert image.is_file() and image.parent == path.parent
+        assert path.read_text() == MAP and log == tmp_path / "application.log"
+        assert end == 0x401020
+        calls.append(image)
+        raise ValueError("bad SDK input")
+
+    sdk = SimpleNamespace(objects=[tmp_path / "sdk/a.obj"], libraries=[tmp_path / "sdk/b.lib"],
+                          verify=inspect)
+    with pytest.raises(ValueError, match="bad SDK input"):
+        verify(monkeypatch, tmp_path, MAP, sdk=sdk)
+    assert len(calls) == 1 and not calls[0].exists()
     assert not (tmp_path / "application.map").exists()

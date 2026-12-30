@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 
 from build import run, windows
 from coff import IMAGE_BASE_SYMBOL
+from linked_sdk import LinkSDK
 from matcher_archive import MatcherArchive
 from project import DEV, TARGET
 from retail import Retail
@@ -68,7 +69,7 @@ def verify_application(version: str, folder: Path, objects: list[Path], librarie
                        runtime: dict[str, str], actual: dict[str, str], options: dict,
                        read_map: Callable[[Path, set[str]], dict[str, str]],
                        layout: TextLayout, matcher: MatcherArchive | None = None,
-                       original: Retail | None = None) -> dict[str, str]:
+                       original: Retail | None = None, sdk: LinkSDK | None = None) -> dict[str, str]:
     """Verify every application provider and return the original subset for its own check."""
     subset, application = providers(options, libraries, runtime)
     stale = (runtime.keys() - subset.keys()) & actual.keys()
@@ -80,13 +81,15 @@ def verify_application(version: str, folder: Path, objects: list[Path], librarie
         path = work / "application.map"
         # The regular command line cannot hold the full application object list.
         # Do not force entry points or archive members. Unfinished references may
-        # remain unresolved in this MAP-only diagnostic. Never execute its image.
+        # remain unresolved in this diagnostic. Never execute its image.
         order = work / "text.order"
         layout.ordered.write_order(order)
         inputs = [obj for obj in objects if not matcher or obj not in matcher.inputs]
         inputs.extend(lib.path for lib in libraries)
         if matcher:
             inputs.append(matcher.build(work, linker))
+        if sdk:
+            inputs = [*sdk.objects, *inputs, *sdk.libraries]
         args = [
             '/ORDER:@"' + windows(order) + '"',
             "/NOLOGO", "/SUBSYSTEM:WINDOWS", "/MACHINE:X86", "/INCREMENTAL:NO",
@@ -111,6 +114,8 @@ def verify_application(version: str, folder: Path, objects: list[Path], librarie
                 raise ValueError(f"expected {symbol} from {owner} in the application")
         check_jump_map(path, libraries)
         check_block_map(path, libraries, application)
+        if sdk:
+            sdk.verify(work / "diagnostic.exe", path, folder / "application.log", layout.ordered.end)
         path.replace(folder / path.name)
     count = len(layout.original.symbols)
     print(f"{count} ordered .text symbols verified at their original addresses")

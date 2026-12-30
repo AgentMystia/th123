@@ -32,7 +32,7 @@ POINTER = Struct("<I")
 OBJECT_SIZE = 16  # DIOBJECTDATAFORMAT
 
 
-def load_members(path: Path, digest: str, names: set[str]) -> dict[str, Object]:
+def raw_members(path: Path, digest: str, names: set[str]) -> dict[str, bytes]:
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != digest:
         raise ValueError(f"{path} does not match the April 2007 x86 SDK")
@@ -41,10 +41,14 @@ def load_members(path: Path, digest: str, names: set[str]) -> dict[str, Object]:
         if name in names:
             if name in selected:
                 raise ValueError(f"duplicate SDK member {name}")
-            selected[name] = Object.parse(data)
+            selected[name] = data
     if selected.keys() != names:
         raise ValueError(f"missing SDK member in {path}")
     return selected
+
+
+def load_members(path: Path, digest: str, names: set[str]) -> dict[str, Object]:
+    return {key: Object.parse(raw) for key, raw in raw_members(path, digest, names).items()}
 
 
 def guid_table(obj: Object, base: int) -> tuple[dict[str, int], bytes]:

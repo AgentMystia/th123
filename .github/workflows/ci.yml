@@ -110,8 +110,8 @@ jobs:
       - name: Compile all modules with their pinned compilers
         run: make compile PYTHON=python3
 
-      - name: Check all relocated records against the verified snapshot and inspect LINK maps
-        run: make check-records PYTHON=python3
+      - name: Check relocated records, LINK maps and SDK data in the application image
+        run: make check-records PYTHON=python3 SDK=1
 
       - name: Run x86 behavioral tests
         run: make test-cpp PYTHON=python3
@@ -128,7 +128,7 @@ jobs:
           curl -fSL --retry 3 -o "$TH123_ORIGINAL/th123.exe" "$ORIGINAL_URL"
           echo "f0db93660ceb8635a1921e0ba4686fcfbd5c492311dee6ef7061b7bada16731e  $TH123_ORIGINAL/th123.exe" | sha256sum -c -
           make match PYTHON=python3
-          make check-link PYTHON=python3
+          make check-link PYTHON=python3 SDK=1
           make check-resources PYTHON=python3
           make check-imports PYTHON=python3
           make check-directx PYTHON=python3
