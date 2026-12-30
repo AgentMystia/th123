@@ -10,6 +10,7 @@ flags = ["/nologo", "/O2", "/MT", "/EHsc", "/Gy", "/DNDEBUG", "/D_WIN32_WINNT=0x
 
 [build.module_flags]
 fighters = ["/DTH123_MATCH_RETAIL_LAYOUT"]
+text = ["/DTH123_MATCH_RETAIL_LAYOUT"]
 framework = ["/fp:strict", "/fp:except-"]
 startup = ["/fp:strict", "/fp:except-"]
 core = ["/fp:strict", "/fp:except-"]

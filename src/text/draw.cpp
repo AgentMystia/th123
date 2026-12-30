@@ -3,10 +3,11 @@
 #include "io/text.h"
 
 static void __stdcall BeginText(CFont& font) {
+    const HWND& window = g_System.window;
     font.font = CreateFontA(font.style.height, 0, 0, 0, font.style.weight, font.style.italic,
                             FALSE, FALSE, SHIFTJIS_CHARSET, OUT_TT_PRECIS, CLIP_DEFAULT_PRECIS,
                             PROOF_QUALITY, FIXED_PITCH | FF_MODERN, font.style.face);
-    font.dc = GetDC(g_System.window);
+    font.dc = GetDC(window);
     font.previous = SelectObject(font.dc, font.font);
     TEXTMETRICA metrics;
     GetTextMetricsA(font.dc, &metrics);
@@ -96,7 +97,14 @@ void CFont::Draw(const char* text, int* text_width, int* text_height) {
         unsigned char advance;
         if (IsSjisLeadByte(text[offset])) {
             // GetGlyphOutlineA expects the lead byte in the high half of the code.
-            code = MAKEWORD(text[offset + 1], text[offset]);
+#ifdef TH123_MATCH_RETAIL_LAYOUT
+            // The original fetches four bytes at a lead byte and uses the low word.
+            DWORD pair;
+#else
+            WORD pair;
+#endif
+            memcpy(&pair, text + offset, sizeof(pair));
+            code = (LOBYTE(pair) << 8) | HIBYTE(pair);
             advance = 2;
         } else {
             code = text[offset];

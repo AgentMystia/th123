@@ -30,6 +30,19 @@ their color channels are multiplied by `min(alpha + 33, 256) / 256` with
 integer truncation. Empty pixels retain their RGB values and pick up the
 largest alpha among the four immediate horizontal and vertical neighbors.
 
+## Shift JIS input
+
+At `004129c6` the game loads four bytes at a Shift JIS lead byte and uses
+the low word. It passes the lead byte to GDI in the high half of the
+character code. Only two bytes are consumed. A final lead byte without a
+trail byte produces no glyph.
+
+The matching build defines `TH123_MATCH_RETAIL_LAYOUT` for this module.
+Provide four readable bytes starting at every lead byte, including a
+truncated one. The tests pad short inputs and check the following glyph
+separately. With the macro unset, the draw loop reads only two bytes,
+which can include the string terminator.
+
 ## Markup
 
 [The tag parser](../src/text/tags.cpp) accepts the following forms. A tag
@@ -58,15 +71,14 @@ byte, markup, clipping and the different bounds for automatic and explicit
 line breaks. It runs without game assets or a Direct3D device.
 
 [The manifest](../config/text.csv) records exact functions for binding the
-annotation target, setting and resetting colors, releasing GDI state,
-drawing glyphs, applying outlines and decoding hex digits. It also verifies
+annotation target, setting and resetting colors, acquiring and releasing
+GDI state, walking the input string, drawing glyphs, applying outlines
+and decoding hex digits. It also verifies
 the tag strings and the two identity matrices used for glyphs and dots.
 The following tested routines remain references and contribute no matched
 game bytes.
 
 | Address | Routine | VC8 / original bytes | Remaining difference |
 | --- | --- | --- | --- |
-| `00411c40` | `BeginText` | 291 / 291 | Ordering of the font handle store and the window handle load. |
 | `00412090` | `DrawAccent` | 416 / 417 | Register allocation for the pen and bitmap dimensions. |
 | `00412240` | `ParseTag` | 1744 / 1744 | Local slots, instruction scheduling and exception state around the annotation. |
-| `00412910` | `CFont::Draw` | 326 / 326 | The source reads the two bytes of a Shift JIS pair. The original loads a DWORD and uses its low word. |

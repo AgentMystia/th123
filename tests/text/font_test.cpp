@@ -101,7 +101,8 @@ static void TestGlyph() {
     // Check a complete Shift JIS pair against one GDI request. A substituted
     // face can legitimately lack a glyph for this code.
     SetTarget(font, style);
-    font.Draw("\x82\xa0", &width, &height);
+    // Keep a nonzero byte beyond the terminator for the retail DWORD fetch.
+    font.Draw("\x82\xa0\0X", &width, &height);
     if (kana_size == GDI_ERROR) {
         assert(width == 0 && height == 0 && font.x == style.margin_x);
     } else {
@@ -111,8 +112,15 @@ static void TestGlyph() {
                          static_cast<int>(kana.gmBlackBoxY));
     }
 
+    // A double-byte character consumes exactly two bytes, even when the
+    // same load also sees the next glyph.
+    const int after_kana = font.x;
     SetTarget(font, style);
-    const char truncated[] = {'W', static_cast<char>(0x81), 0};
+    font.Draw("\x82\xa0W", NULL, NULL);
+    assert(font.x == after_kana + box.gmCellIncX + style.spacing);
+
+    SetTarget(font, style);
+    const char truncated[] = {'W', static_cast<char>(0x81), 0, 'X', 'Y'};
     font.Draw(truncated, NULL, NULL);
     assert(memcmp(baseline, pixels, sizeof(pixels)) == 0);
     SetTarget(font, style);
