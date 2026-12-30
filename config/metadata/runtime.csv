@@ -117,6 +117,8 @@ address,size,kind,symbol
 008223f3,195,library,_malloc
 008224b6,142,library,_free
 00822544,173,library,__snprintf
+008225f4,177,library,_longjmp
+008226a8,123,library,__setjmp3
 00822730,328,library_block,_modf
 00822770,,reference,__modf_pentium4
 00822878,218,library,_frexp
@@ -402,6 +404,9 @@ address,size,kind,symbol
 0082f1ae,262,library,___sbh_alloc_new_group
 0082f2b4,735,library,___sbh_resize_block
 0082f593,739,library,___sbh_alloc_block
+0082f8dd,,reference,__local_unwind2
+0082f98d,,reference,__NLG_Notify
+0082f9af,,reference,__rt_probe_read4@4
 0082f9fa,266,library,__modf_default
 0082fb04,209,library,__floor_default
 0082fbd5,288,library,__filbuf

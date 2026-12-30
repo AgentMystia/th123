@@ -13,6 +13,7 @@ from coff import (
 )
 from project import TARGET
 from retail import ImportTable, Retail
+from runtime_jumps import EXCEPT_LIST, absolute_value
 
 LOCAL_PREFIX = "local:"
 CODE_KINDS = {"function", "library", "library_block", "compiler", "eh_code"}
@@ -90,6 +91,8 @@ def read_catalogs(paths: list[Path]) -> dict[str, Entry]:
                 seen.add(name)
                 address = int(row["address"], 16)
                 size = int(row["size"] or 0)
+                if name == EXCEPT_LIST:
+                    raise ValueError(f"{where}: __except_list is an absolute CRT symbol")
                 if name == IMAGE_BASE_SYMBOL and (
                         path.parent.name != "metadata" or path.name != "runtime.csv"
                         or row["kind"] != "reference" or address != TARGET["image_base"]):
@@ -206,6 +209,8 @@ def index_objects(paths: list[Path]) -> dict[str, list[Definition]]:
     index = defaultdict(list)
     for path in paths:
         obj = Object.parse(path.read_bytes())
+        if any(s.name == EXCEPT_LIST or s.fallback == EXCEPT_LIST for s in obj.symbols.values()):
+            raise ValueError(f"{path}: __except_list belongs to the pinned CRT")
         for symbol, section in obj.definitions():
             index[symbol.name].append(Definition(path, symbol, section))
     check_unique_definitions(index)
@@ -283,7 +288,9 @@ def relocate(definition: Definition, entry: Entry, entries: dict[str, Entry],
         if rel.kind not in (DIR32, REL32):
             raise ValueError(f"unsupported relocation type {rel.kind:#x} at {pos:#x}")
         name = definition.target_name(rel.target)
-        if rel.target.section == symbol.section:
+        if name == EXCEPT_LIST:
+            base = absolute_value(definition, rel)
+        elif rel.target.section == symbol.section:
             base = entry.start + rel.target.offset
         elif entry.kind == "eh_data" and name.startswith(("__unwindfunclet$", "__catch$")):
             # These labels are local to the owning object. Their offsets come

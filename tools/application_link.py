@@ -11,6 +11,7 @@ from project import DEV, TARGET
 from retail import Retail
 from runtime import Library
 from runtime_blocks import check_block_map
+from runtime_jumps import check_jump_map
 from text_layout import TextLayout
 
 
@@ -108,6 +109,7 @@ def verify_application(version: str, folder: Path, objects: list[Path], librarie
         for symbol, owner in application.items():
             if linked.get(symbol) != owner:
                 raise ValueError(f"expected {symbol} from {owner} in the application")
+        check_jump_map(path, libraries)
         check_block_map(path, libraries, application)
         path.replace(folder / path.name)
     count = len(layout.original.symbols)

@@ -17,6 +17,7 @@ from project import CONFIG, DEV, ROOT, catalogs, library_owners, link_order, rea
 from retail import Retail
 from runtime import Library, add_runtime, load_libraries
 from runtime_blocks import check_block_map
+from runtime_jumps import check_jump_map
 from text_layout import text_layout
 from verified import check_records
 
@@ -157,6 +158,7 @@ def verify(version: str, snapshot: Path | None = None) -> None:
             runtime = verify_application(version, folder, objects, libraries, runtime,
                                          actual, CONFIG["link"]["application"], read_application, layout,
                                          matcher, original)
+        check_jump_map(map_path, libraries)
         check_block_map(map_path, libraries, runtime)
         for symbol, owner in runtime.items():
             if actual.get(symbol) != owner:

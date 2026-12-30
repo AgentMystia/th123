@@ -630,6 +630,7 @@ members = [
     "build/intel/mt_obj/llshl.obj",
     "build/intel/mt_obj/llshr.obj",
     "build/intel/mt_obj/loctim64.obj",
+    "build/intel/mt_obj/longjmp.obj",
     "build/intel/mt_obj/lseeki64.obj",
     "build/intel/mt_obj/malloc.obj",
     "build/intel/mt_obj/memchr.obj",
@@ -653,6 +654,7 @@ members = [
     "build/intel/mt_obj/realloc.obj",
     "build/intel/mt_obj/sbheap.obj",
     "build/intel/mt_obj/setenv.obj",
+    "build/intel/mt_obj/setjmp3.obj",
     "build/intel/mt_obj/setlocal.obj",
     "build/intel/mt_obj/snprintf.obj",
     "build/intel/mt_obj/splitpath_s.obj",
@@ -1015,6 +1017,8 @@ only = [
     "__CIlog10_default",  # 008221db
     "__log10_default",  # 008221ef
     "__snprintf",  # 00822544
+    "_longjmp",  # 008225f4
+    "__setjmp3",  # 008226a8
     "_modf",  # 00822730
     "__modf_pentium4",  # 00822770
     "_frexp",  # 00822878

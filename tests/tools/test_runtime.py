@@ -270,6 +270,139 @@ def test_single_function_requires_pinned_origin_even_with_matching_path(library)
         runtime.load_libraries([CATALOG], "sp1")
 
 
+# C jump routines import an absolute constant. The defining member does not
+# enter the set of compared .text sections.
+JUMP_ONE = "build/intel/mt_obj/longjmp.obj"
+JUMP_TWO = "build/intel/mt_obj/setjmp3.obj"
+JUMP_SOURCE = "build/intel/mt_obj/exsup.obj"
+ABSOLUTE = ("__except_list", 0, -1, 0, EXTERNAL)
+IMPORTED = ("__except_list", 0, 0, 0, EXTERNAL)
+JUMP_PUBLICS = "  Address  Publics by Value  Rva+Base  Lib:Object\n"
+JUMP_ROW = " 0000:00000000  __except_list  00000000  <absolute>\n"
+
+
+def jump_object(entry=None, symbol=ABSOLUTE, kind=DIR32, addend=0, count=1):
+    data = b"demo" + pack("<I", addend)
+    table = []
+    names = bytearray()
+    symbols = [symbol]
+    if entry is not None:
+        symbols.append((entry, 0, 1, 0x20, EXTERNAL))
+    for name, value, section, type_id, storage in symbols:
+        key = pack("<II", 0, 4 + len(names))
+        names.extend(name.encode() + b"\0")
+        table.append(SYMBOL.pack(key, value, section, type_id, storage, 0))
+    data_at = FILE.size + SECTION.size
+    rel_at = data_at + len(data)
+    rel = RELOCATION.pack(4, 0, kind) * count if entry else b""
+    return b"".join([
+        FILE.pack(0x14C, 1, 0, rel_at + len(rel), len(symbols), 0, 0),
+        SECTION.pack(b".text", 0, 0, len(data), data_at, rel_at, 0, count if entry else 0, 0, CODE),
+        data, rel, *table, pack("<I", 4 + len(names)), names,
+    ])
+
+
+@pytest.fixture
+def jump_library(tmp_path, monkeypatch):
+    path = tmp_path / "libcmt.lib"
+    monkeypatch.setattr(runtime, "archive_path", lambda _: path)
+    options = {"members": [JUMP_ONE, JUMP_TWO]}
+    monkeypatch.setattr(runtime, "CONFIG", {"link": {"runtime": {"libcmt": options}}})
+
+    def make(providers=None, **changes):
+        changes.setdefault("symbol", IMPORTED)
+        parts = [(JUMP_ONE, jump_object("_longjmp", **changes)),
+                 (JUMP_TWO, jump_object("__setjmp3", IMPORTED))]
+        parts += providers if providers is not None else [(JUMP_SOURCE, jump_object())]
+        names = bytearray()
+        data = []
+        for name, body in parts:
+            data.append(record(f"/{len(names)}", body))
+            names.extend(name.encode() + b"\0")
+        raw = MAGIC + record("//", bytes(names)) + b"".join(data)
+        path.write_bytes(raw)
+        options["sp1"] = hashlib.sha256(raw).hexdigest()
+        return runtime.load_libraries([CATALOG], "sp1")[0]
+
+    return make
+
+
+def test_jump_members_cannot_rely_on_an_unverified_partner(jump_library):
+    with pytest.raises(ValueError, match="missing C jump record"):
+        runtime.add_runtime([jump_library()], {}, {})
+    for archive, names in [("libcpmt", [JUMP_ONE, JUMP_TWO]), ("libcmt", [JUMP_ONE]),
+                           ("libcmt", [JUMP_ONE, JUMP_TWO, JUMP_SOURCE])]:
+        with pytest.raises(ValueError, match="two VC8"):
+            runtime.absolute_source(archive, names, iter(()))
+
+
+def test_jump_members_have_one_verified_absolute_import(jump_library, tmp_path):
+    lib = jump_library()
+    assert set(lib.objects) == {JUMP_ONE, JUMP_TWO}
+    assert lib.record()["absolute"] == {"__except_list": {
+        "member": JUMP_SOURCE, "value": 0, "sha256": hashlib.sha256(jump_object()).hexdigest(),
+    }}
+    entries = {key: Entry(address, 8, "library", key, "runtime")
+               for key, address in [("_longjmp", 0x402000), ("__setjmp3", 0x403000)]}
+    index = {}
+    assert runtime.add_runtime([lib], entries, index) == {
+        "_longjmp": "libcmt:longjmp.obj", "__setjmp3": "libcmt:setjmp3.obj",
+    }
+    for key, entry in entries.items():
+        d, = index[key]
+        assert relocate(d, entry, entries, None) == (b"demo" + bytes(4), [])
+        with pytest.raises(ValueError, match="unverified"):
+            forged = replace(d.section, flags=CODE | COMDAT)
+            relocate(Definition(d.path, d.symbol, forged), entry, entries, None)
+    path = tmp_path / "test.map"
+    path.write_text(JUMP_PUBLICS + JUMP_ROW)
+    check_link.check_jump_map(path, [lib])
+    path.write_bytes(jump_object())
+    with pytest.raises(ValueError, match="pinned CRT"):
+        check_link.index_objects([path])
+    path.write_text("address,size,kind,symbol\n00401000,,reference,__except_list\n")
+    with pytest.raises(ValueError, match="absolute CRT symbol"):
+        read_catalogs([path])
+
+
+@pytest.mark.parametrize("providers", [
+    [],
+    [(JUMP_SOURCE, jump_object())] * 2,
+    [(JUMP_SOURCE, jump_object()), ("other.obj", jump_object())],
+    [("other/exsup.obj", jump_object())],
+    [(JUMP_SOURCE, jump_object(symbol=("__except_list", 1, -1, 0, EXTERNAL)))],
+    [(JUMP_SOURCE, jump_object(symbol=("__except_list", 0, -1, 0x20, EXTERNAL)))],
+    [(JUMP_SOURCE, jump_object(symbol=("__except_list", 0, -1, 0, STATIC)))],
+    [(JUMP_SOURCE, jump_object(symbol=IMPORTED))],
+])
+def test_jump_constant_requires_unique_source(jump_library, providers):
+    with pytest.raises(ValueError, match="__except_list"):
+        jump_library(providers)
+
+
+@pytest.mark.parametrize("changes", [
+    {"kind": REL32}, {"addend": 4}, {"count": 0}, {"count": 2},
+    {"symbol": ABSOLUTE}, {"symbol": ("__except_list", 0, 0, 0, STATIC)},
+])
+def test_jump_constant_requires_one_plain_dir32(jump_library, changes):
+    with pytest.raises(ValueError, match="__except_list"):
+        runtime.SingleFunction(jump_library(**changes), JUMP_ONE)
+
+
+@pytest.mark.parametrize("body", [
+    JUMP_PUBLICS, JUMP_ROW, JUMP_PUBLICS + "Static symbols\n" + JUMP_ROW,
+    JUMP_PUBLICS + JUMP_ROW * 2,
+    JUMP_PUBLICS + JUMP_ROW.replace("0000:", "0001:"),
+    JUMP_PUBLICS + JUMP_ROW.replace("  00000000 ", "  00000004 "),
+    JUMP_PUBLICS + JUMP_ROW.replace("<absolute>", "libcmt:exsup.obj"),
+])
+def test_jump_constant_requires_public_absolute_map_row(jump_library, tmp_path, body):
+    path = tmp_path / "test.map"
+    path.write_text(body)
+    with pytest.raises(ValueError, match="__except_list"):
+        check_link.check_jump_map(path, [jump_library()])
+
+
 def shared_object(root, name=b"_shared", data=bytes(4) + b"!", code=True, flags=0, kind=DIR32,
                   offset=0, target=b"_target", value=0, target_section=0,
                   selection=SELECT_ANY, storage=EXTERNAL):

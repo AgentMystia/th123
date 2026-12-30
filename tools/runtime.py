@@ -13,6 +13,7 @@ from coff import (
 from compare import LOCAL_PREFIX, Definition, Entry
 from project import CONFIG, DEV
 from runtime_blocks import CodeBlock, block_members, check_private_table, check_span, check_table
+from runtime_jumps import EXCEPT_LIST, PROVIDER, ROUTINES, absolute_source, jump_reference
 from setup_runtime import archive_path
 
 
@@ -87,6 +88,7 @@ class Library:
 
     path: Path
     sha256: str
+    jump_source: str | None
     objects: Mapping[str, bytes]
     shared: Mapping[str, tuple[str, ...]]
     private: Mapping[tuple[str, str], str]
@@ -126,6 +128,7 @@ class Library:
         requested = requested + list(blocks)
         if not requested or len(set(requested)) != len(requested):
             raise ValueError(f"empty or repeated member selection for {lib}")
+        jump_source = absolute_source(lib, requested, members(raw))
         selected = {}
         # LINK maps name the member only by its basename.
         basenames = {Path(name).name.lower() for name in requested}
@@ -166,6 +169,7 @@ class Library:
         object.__setattr__(self, "shared", MappingProxyType(shared))
         object.__setattr__(self, "path", path)
         object.__setattr__(self, "sha256", digest)
+        object.__setattr__(self, "jump_source", jump_source)
         object.__setattr__(self, "objects", MappingProxyType(selected))
 
     def record(self) -> dict:
@@ -175,6 +179,10 @@ class Library:
             "members": {name: hashlib.sha256(data).hexdigest()
                         for name, data in self.objects.items()},
         }
+        if self.jump_source:
+            record["absolute"] = {EXCEPT_LIST: {
+                "member": PROVIDER, "sha256": self.jump_source, "value": 0,
+            }}
         if self.blocks:
             record["blocks"] = {name: dict(group) for name, group in self.blocks.items()}
         if self.tables:
@@ -203,6 +211,8 @@ def load_libraries(catalogs: list[Path], compiler: str) -> list[Library]:
 class SingleFunction(Definition):
     """A pinned CRT member whose entire .text has one public entry."""
 
+    jump_reference: Relocation | None
+
     def __init__(self, library: Library, name: str):
         if type(library) is not Library:
             raise ValueError("expected a pinned runtime library")
@@ -223,6 +233,10 @@ class SingleFunction(Definition):
         for rel in section.relocations:
             if rel.target.section == number and rel.target.offset >= len(section.data):
                 raise ValueError(f"{name} has an out-of-range local relocation target")
+        ref = jump_reference(name, obj, symbols[0], section)
+        if ref and not library.jump_source:
+            raise ValueError("missing absolute jump symbol")
+        object.__setattr__(self, "jump_reference", ref)
         super().__init__(Path(library.path.name) / Path(name).name, symbols[0], section)
 
     def check_code(self, entry: Entry) -> None:
@@ -442,6 +456,8 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
                 continue
             has_code = False
             obj = Object.parse(data)
+            if name in ROUTINES and ROUTINES[name] not in records:
+                raise ValueError(f"missing C jump record in {owner}")
             table = frozenset()
             if name in library.tables or name in library.private_tables:
                 if name in library.tables:
@@ -482,7 +498,7 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
                         if (local in index or local in found
                                 or selected.setdefault(local, [literal]) != [literal]):
                             raise ValueError(f"multiple providers for runtime symbol {local}")
-                elif records[key].is_code and not section.flags & COMDAT:
+                elif name in ROUTINES or (records[key].is_code and not section.flags & COMDAT):
                     definition = SingleFunction(library, name)
                     definition.check_code(records[key])
                 else:

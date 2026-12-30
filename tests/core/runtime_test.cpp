@@ -3,6 +3,7 @@
 #include <assert.h>
 #include <math.h>
 #include <mbstring.h>
+#include <setjmp.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -45,6 +46,27 @@ static int __cdecl CompareIntegers(const void* left, const void* right) {
     int a = *static_cast<const int*>(left);
     int b = *static_cast<const int*>(right);
     return (a > b) - (a < b);
+}
+
+static void TestNonlocalReturn() {
+    jmp_buf target;
+    switch (setjmp(target)) {
+    case 0:
+        longjmp(target, 17);
+    case 17:
+        break;
+    default:
+        assert(false);
+    }
+    // The C library reports a requested zero return as one.
+    switch (setjmp(target)) {
+    case 0:
+        longjmp(target, 0);
+    case 1:
+        break;
+    default:
+        assert(false);
+    }
 }
 
 static void TestSortingAndGrowth() {
@@ -170,6 +192,7 @@ int main(int argc, char** argv) {
     assert(argv[0][0] && argv[argc] == NULL);
     TestStartup();
     TestEnvironment();
+    TestNonlocalReturn();
     TestSortingAndGrowth();
     TestFields();
     TestNarrowFormatting();
