@@ -18,6 +18,7 @@ CRenderer g_Renderer;
 
 #include "startup_checks.h"
 #include "render_checks.h"
+#include "update_checks.h"
 
 static int resets;
 static int update_calls;
@@ -26,7 +27,6 @@ static int shutdown_step;
 
 void CRenderer::OnDeviceLost() {}
 void CRenderer::OnDeviceReset() {}
-void Application::UpdateLoop() { ++update_calls; }
 
 bool GraphicsDevice::Reset() {
     ++resets;
@@ -51,7 +51,11 @@ struct Manager : ISceneManager {
         assert(destroyed == 4 && !g_Application.current && !g_Application.pending);
         assert(++shutdown_step == 1);
     }
-    virtual void Update() {}
+    virtual void Update() {
+        assert(g_DirectInput.pad_states[0].lX == 11 && g_DirectInput.pad_states[1].lX == 12);
+        ++update_calls;
+        throw 1;
+    }
     virtual bool Draw() { return true; }
     virtual IScene* Create(int id) {
         assert(id == 7);
@@ -92,10 +96,30 @@ void GraphicsDevice::Shutdown() {
 
 static void CheckDisposal() {
     Application& app = g_Application;
+    // Only the frame loop calls the private LTCG list insertion routine.
+    // Queue two owned scenes with an empty slot between them.
+    update_checks::TestManager manager;
+    RenderProbe placeholder;
+    app.manager = &manager;
+    app.current = new Scene;
+    app.current_id = 0;
+    app.disposal_event = CreateEventA(0, FALSE, FALSE, 0);
+    assert(app.disposal_event);
+    for (int id = 1; id <= 3; ++id) {
+        app.requested_id = id;
+        app.pending = id == 2 ? static_cast<IScene*>(new Scene) : &placeholder;
+        update_checks::Frame("M");
+        assert(app.current_id == id && app.retired.size() == id);
+        if (id == 2) {
+            assert(app.retired.back() == &placeholder);
+            app.retired.back() = 0;
+        }
+    }
+    assert(CloseHandle(app.disposal_event));
+    app.disposal_event = 0;
+    app.current = 0;
+    app.manager = 0;
     app.running = true;
-    app.retired.push_back(new Scene);
-    app.retired.push_back(0);
-    app.retired.push_back(new Scene);
 
     // Wait for the worker to publish its event. Deleting the first scene stops
     // the outer loop, but the remaining queue must still drain in this pass.
@@ -153,11 +177,12 @@ int main() {
     app.PumpMessages();
     assert(resets == 1 && !app.running);
 
-    assert(!Application::UpdateThread(0) && update_calls == 1);
+    assert(!Application::UpdateThread(0) && !app.running && g_FrameTimer.events.empty());
     CheckRendering();
-    CheckDisposal();
     CheckWindowMessages();
     CheckFrameTimer();
+    update_checks::CheckUpdateLoop();
+    CheckDisposal();
 
     ApplicationSettings options;
     options.window = GetDesktopWindow();
@@ -180,7 +205,7 @@ int main() {
     assert(app.current_id == -1 && app.requested_id == 7 && !app.current && app.pending);
 
     assert(WaitForSingleObject(app.updates_thread.handle, 5000) == WAIT_OBJECT_0);
-    assert(update_calls == 2);
+    assert(update_calls == 1 && !app.running && g_FrameTimer.events.size() == 2);
     WaitForEventHandle(&app.disposal_event);
     WaitForEventHandle(&app.render_event);
     app.scene_lock.Enter();

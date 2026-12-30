@@ -66,6 +66,18 @@ static ULONG WINAPI ReleasePad(IDirectInputDevice8A* pad) {
     return 0;
 }
 
+static HRESULT WINAPI PollPad(IDirectInputDevice8A* pad) {
+    assert(pad == pads || pad == pads + 1);
+    return DI_OK;
+}
+
+static HRESULT WINAPI ReadPad(IDirectInputDevice8A* pad, DWORD size, void* data) {
+    assert(size == sizeof(DIJOYSTATE));
+    assert(data == &g_DirectInput.pad_states[pad - pads]);
+    static_cast<DIJOYSTATE*>(data)->lX = pad == pads ? 11 : 12;
+    return DI_OK;
+}
+
 static HRESULT WINAPI CreatePad(IDirectInput8A* input, REFGUID id,
                                 IDirectInputDevice8A** device, IUnknown* outer) {
     assert(input == &adapter && !outer && !*device);
@@ -74,6 +86,8 @@ static HRESULT WINAPI CreatePad(IDirectInput8A* input, REFGUID id,
         return DIERR_DEVICENOTREG;
     }
     static IDirectInputDevice8AVtbl methods;
+    methods.Poll = PollPad;
+    methods.GetDeviceState = ReadPad;
     methods.SetDataFormat = SetPadFormat;
     methods.SetCooperativeLevel = SetPadMode;
     methods.GetCapabilities = GetPadCaps;

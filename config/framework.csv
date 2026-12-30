@@ -28,8 +28,9 @@ address,size,kind,symbol
 00407790,54,function,??0ApplicationSettings@@QAE@XZ
 00407970,472,public,?Initialize@Application@@QAE_NABUApplicationSettings@@@Z
 00407b50,245,public,?Shutdown@Application@@QAEXXZ
+00407c50,148,function,?ActivateScene@@YAXXZ
 00407cf0,177,public,?PumpMessages@Application@@QAEXXZ
-00407db0,,reference,?UpdateLoop@Application@@SAXXZ
+00407db0,771,public,?UpdateLoop@Application@@SAXXZ
 004080c0,401,function,?RenderLoop@Application@@SAXXZ
 00408260,240,public,?HandleMessage@Application@@QAGJPAUHWND__@@IIJ@Z
 00408350,126,function,?SetWindowed@Application@@QAE_N_N@Z
@@ -37,7 +38,9 @@ address,size,kind,symbol
 004083f0,28,public,?RenderThread@Application@@SGKPAX@Z
 00408410,48,public,?LoadSceneThread@Application@@SGKPAX@Z
 00408440,281,public,?DisposalThread@Application@@SGKPAX@Z
+00408590,53,library,?push_back@?$list@PAUIScene@@V?$allocator@PAUIScene@@@std@@@std@@QAEXABQAUIScene@@@Z
 00408710,,reference,?_Incsize@?$list@PAXV?$allocator@PAX@std@@@std@@IAEXI@Z
+00408710,,reference,?_Incsize@?$list@PAUIScene@@V?$allocator@PAUIScene@@@std@@@std@@IAEXI@Z
 004088b0,,reference,??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z
 00409550,45,function,?ReportFatalError@@YAXPBD0@Z
 00409890,,reference,?SeedRandom@@YAXI@Z
@@ -47,6 +50,7 @@ address,size,kind,symbol
 0040d6c0,,reference,?ShutdownDirectInput@@YAXXZ
 0040d830,,reference,?InitializeKeyboard@@YA_NXZ
 0040d8f0,176,function,?InitializeGamepads@@YA_NXZ
+0040d9a0,,reference,?PollGamepads@@YAXXZ
 0040dae0,,reference,?InitializeMouse@@YA_NXZ
 0040dcc0,334,function,?AddGamepad@@YGHPBUDIDEVICEINSTANCEA@@PAX@Z
 0040de10,,reference,?SetGamepadRange@@YGHPBUDIDEVICEOBJECTINSTANCEA@@PAX@Z
@@ -79,6 +83,7 @@ address,size,kind,symbol
 00415440,,reference,?Unregister@GraphicsDevice@@SGXPAUIRestore@@@Z
 004154d0,96,library,?erase@?$list@PAXV?$allocator@PAX@std@@@std@@QAE?AV?$_Iterator@$00@12@V312@@Z
 00415530,,reference,?_Buynode@?$list@PAXV?$allocator@PAX@std@@@std@@IAEPAU_Node@?$_List_nod@PAXV?$allocator@PAX@std@@@2@PAU342@0ABQAX@Z
+00415530,,reference,?_Buynode@?$list@PAUIScene@@V?$allocator@PAUIScene@@@std@@@std@@IAEPAU_Node@?$_List_nod@PAUIScene@@V?$allocator@PAUIScene@@@std@@@2@PAU342@0ABQAUIScene@@@Z
 00418810,583,function,?InitializeSound@@YG_NPAUHWND__@@K@Z
 00418a60,,reference,?ReleaseSoundDevice@@YAXXZ
 004192a0,447,public,?TickThread@FrameTimer@@SGKPAX@Z
@@ -202,6 +207,7 @@ address,size,kind,symbol
 00820bb5,,reference,_strcat_s
 00820c26,,reference,_strcpy_s
 00821640,,reference,_strrchr
+0082198e,,reference,__controlfp_s
 0084ca18,,reference,__ehhandler$??1CBattle@@UAE@XZ
 0084caf0,,reference,__ehhandler$?Create@CSceneManager@@UAEPAUIScene@@H@Z
 0084cc03,,reference,__ehhandler$??1Ending@@UAE@XZ
@@ -217,6 +223,7 @@ address,size,kind,symbol
 00851090,,reference,__ehhandler$??$_Insert@V?$_Const_iterator@$00@?$list@HV?$allocator@H@std@@@std@@@?$list@HV?$allocator@H@std@@@std@@QAEXV?$_Iterator@$00@01@V?$_Const_iterator@$00@01@1Uforward_iterator_tag@1@@Z
 008510b8,,reference,__ehhandler$?PrepareOpponent@StoryManager@@QAEXPAUPlayerInfo@@@Z
 008541f0,,reference,__ehhandler$?RenderLoop@Application@@SAXXZ
+00854e70,,reference,__ehhandler$?UpdateLoop@Application@@SAXXZ
 00857484,,reference,??_7IScene@@6B@
 008574a0,,reference,??_7CBattle@@6B@
 008575a4,4,literal,__real@44200000
@@ -261,6 +268,8 @@ address,size,kind,symbol
 008676ac,,reference,_IID_IDirectSound8
 008676bc,,reference,_CLSID_DirectSound8
 008677a0,8,literal,__real@3fe0000000000000
+00871030,1,literal,??_C@_00CNPNBAHC@?$AA@
+00871034,34,literal,??_C@_0CC@JGBJFNFO@?$CFs?5?5?5?5Game?3?$CFdFPS?5?5?5?5Draw?3?$CFd?$CL?$CFdFP@
 00871140,6,literal,??_C@_05NAOIJFC@Error?$AA@
 00871198,13,literal,??_C@_0N@KLOJGBCF@DInput?9Error?$AA@
 008711e4,23,literal,??_C@_0BH@INMFCIEB@?$IL?$KG?$JC?$LC?$ID?$IM?$IDx?$ID?$IL?$IC?L?$JA?$NN?$JC?h?$IC?I?$IO?$LI?$JEs?$AA@
@@ -289,6 +298,7 @@ address,size,kind,symbol
 008a0048,,reference,?g_AssetMode@@3UAssetMode@@A
 008a0088,,reference,?g_System@@3VCSystem@@A
 008a0198,,reference,?g_DirectInput@@3VDirectInput@@A
+008a02dc,,reference,?g_MouseState@@3U_DIMOUSESTATE2@@A
 008a02f0,,reference,?g_Ime@@3UImeState@@A
 008a0d08,,reference,?g_Ini@@3VIniFile@@A
 008a0e10,,reference,?g_GraphicsDevice@@3UGraphicsDevice@@A

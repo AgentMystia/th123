@@ -790,7 +790,7 @@ partial = true
 sources = [
     "application.cpp", "message_dispatch.cpp", "frame_timer.cpp",
     "startup.cpp", "graphics_init.cpp", "sound_init.cpp", "render_loop.cpp",
-    "ime_setup.cpp", "gamepad_enumeration.cpp",
+    "ime_setup.cpp", "gamepad_enumeration.cpp", "update_loop.cpp",
 ]
 partial = true
 
@@ -799,7 +799,8 @@ modules = ["core", "input", "sound", "graphics", "startup"]
 include = [
     "framework/framework_ltcg.obj", "startup/startup_ltcg.obj",
     "core/core_ltcg.obj", "sound/guids.obj", "graphics/renderer.obj",
-    "input/ime.obj", "input/ime_edit.obj", "input/ime_composition.obj", "input/input_ltcg.obj",
+    "input/direct_input.obj", "input/ime.obj", "input/ime_edit.obj", "input/ime_composition.obj",
+    "input/input_ltcg.obj",
 ]
 
 [tests.application_test.providers]
