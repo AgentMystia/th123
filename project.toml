@@ -459,9 +459,6 @@ partial = true
 [link]
 # Exclusive end of the reviewed 16-byte aligned .text prefix for VC8 /ORDER.
 text_prefix_end = 0x004021b0
-# Under /OPT:REF the application uses only the const accessor and c_str.
-# Prove that the unused mutable accessor also links separately under /OPT:NOICF.
-text_unreferenced = { "?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEPADXZ" = "?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IBEPBDXZ" }
 # An isolated subsection for the second copy of the string pair destructor.
 text_folds = { ".text$s" = 0x00456a90 }
 # Half-open intervals from first entry to end of last body. LINK verifies
@@ -514,8 +511,7 @@ text_ranges = [
     [0x00413b30, 0x00413c68],
     [0x00413ce0, 0x00414037],
     [0x00414060, 0x00414621],
-    [0x00414670, 0x00414732],
-    [0x004147b0, 0x0041486d],
+    [0x00414670, 0x0041486d],
     [0x004148e0, 0x00415530],
     [0x00415570, 0x00416027],
     [0x00416430, 0x00416b62],
@@ -529,23 +525,20 @@ text_ranges = [
     [0x0041b390, 0x0041b8f2],
     [0x0041c260, 0x0041c2dc],
     [0x0041d890, 0x0041d9ef],
-    [0x0041da50, 0x0041ec89],
-    [0x0041ecd0, 0x0041f815],
+    [0x0041da50, 0x0041f815],
     [0x0041f830, 0x0041f8ae],
     [0x0041f8f0, 0x00420379],
     # Application, scenes, effects and battle support.
-    [0x00420420, 0x00421363],
+    [0x004203b0, 0x00421363],
     [0x004213a0, 0x0042159d],
     [0x004215d0, 0x00421a1a],
     [0x00421aa0, 0x00421c1e],
-    [0x00421fe0, 0x00422e09],
-    [0x00422e40, 0x004233c6],
+    [0x00421fe0, 0x004233c6],
     [0x004233e0, 0x00426668],
     [0x004266e0, 0x0042a5bc],
     [0x0042a5e0, 0x0042a876],
     [0x0042a940, 0x0042a948],
-    [0x0042a9a0, 0x0042aabe],
-    [0x0042ab10, 0x0042be18],
+    [0x0042a9a0, 0x0042be18],
     [0x0042bea0, 0x00433a46],
     [0x00433ac0, 0x0043949e],
     [0x004394c0, 0x00439947],
@@ -555,8 +548,7 @@ text_ranges = [
     [0x0043cbf0, 0x0043dbde],
     [0x0043dc00, 0x0043ddb4],
     [0x0043ddd0, 0x0043e758],
-    [0x0043e810, 0x0043f2e9],
-    [0x0043f360, 0x0043fab7],
+    [0x0043e810, 0x0043fab7],
     [0x0043fad0, 0x00440110],
     [0x004401b0, 0x0044061e],
     [0x00440b10, 0x00440baa],
@@ -585,8 +577,7 @@ text_ranges = [
     [0x00458040, 0x0045817e],
     [0x00458380, 0x004591bb],
     [0x004592f0, 0x0045c625],
-    [0x0045c640, 0x004649ff],
-    [0x00464a20, 0x00464ee0],
+    [0x0045c640, 0x00464ee0],
     [0x00464f40, 0x00468b9e],
     [0x00468bf0, 0x00475784],
     [0x004757a0, 0x0047908d],
@@ -687,6 +678,15 @@ text_ranges = [
     [0x0084bf30, 0x0084c510],
     [0x0084c640, 0x0084c9f0],
 ]
+
+[link.text_unreferenced]
+# Under /OPT:REF the application uses only the const accessor and c_str.
+# Prove that the unused mutable accessor also links separately under /OPT:NOICF.
+"?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEPADXZ" = "?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IBEPBDXZ"
+# Unused SessionPeer helper names paired with the algorithms that remain in the application.
+"??$_Fill@PAUSessionPeer@@U1@@std@@YAXPAUSessionPeer@@0ABU1@@Z" = "??$fill@PAUSessionPeer@@U1@@std@@YAXPAUSessionPeer@@0ABU1@@Z"
+"??$_Copy_backward_opt@PAUSessionPeer@@PAU1@@std@@YAPAUSessionPeer@@PAU1@00Urandom_access_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z" = "??$_Unchecked_move_backward@PAUSessionPeer@@PAU1@@stdext@@YAPAUSessionPeer@@PAU1@00@Z"
+"??$_Move_backward_opt@PAUSessionPeer@@PAU1@Urandom_access_iterator_tag@std@@U_Undefined_move_tag@3@@std@@YAPAUSessionPeer@@PAU1@00Urandom_access_iterator_tag@0@U_Undefined_move_tag@0@U_Range_checked_iterator_tag@0@@Z" = "??$_Unchecked_move_backward@PAUSessionPeer@@PAU1@@stdext@@YAPAUSessionPeer@@PAU1@00@Z"
 
 # Search these ordinary source objects after VC8's standard library.
 [link.matcher]
@@ -1459,6 +1459,12 @@ network = ["handles"]
 ]
 # Keep erase and its private allocator/tree helpers on the network side.
 "network/network_ltcg.obj" = [
+    # Verify the two live algorithms and their three unused variants separately.
+    "??$_Fill@PAUSessionPeer@@U1@@std@@YAXPAUSessionPeer@@0ABU1@@Z",  # 00414740
+    "??$fill@PAUSessionPeer@@U1@@std@@YAXPAUSessionPeer@@0ABU1@@Z",  # 00414740
+    "??$_Copy_backward_opt@PAUSessionPeer@@PAU1@@std@@YAPAUSessionPeer@@PAU1@00Urandom_access_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z",  # 00414770
+    "??$_Move_backward_opt@PAUSessionPeer@@PAU1@Urandom_access_iterator_tag@std@@U_Undefined_move_tag@3@@std@@YAPAUSessionPeer@@PAU1@00Urandom_access_iterator_tag@0@U_Undefined_move_tag@0@U_Range_checked_iterator_tag@0@@Z",  # 00414770
+    "??$_Unchecked_move_backward@PAUSessionPeer@@PAU1@@stdext@@YAPAUSessionPeer@@PAU1@00@Z",  # 00414770
     # Standalone session_lifetime.obj also defines the node allocator.
     "??$_Allocate@U_Node@?$_Tree_nod@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@@std@@YAPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@0@IPAU120@@Z",  # 004147b0
     "?erase@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@QAE?AViterator@12@V312@@Z",  # 004136a0

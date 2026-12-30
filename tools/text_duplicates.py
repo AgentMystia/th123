@@ -8,7 +8,7 @@ import pefile
 
 from coff import Object
 from compare import Definition, Entry, providers
-from text_layout import START, TextLayout, TextPrefix
+from text_layout import RetainedBody, TextLayout, TextPrefix
 
 
 def check_references(objects: list[Path], names: set[str]) -> None:
@@ -86,10 +86,11 @@ def check_unused_aliases(layout: TextLayout, aliases: dict[str, str],
         return layout
     expected = {}
     unused = {}
-    symbols = layout.original.symbols
+    symbols = layout.ordered.symbols
     for name, kept in aliases.items():
         if (not isinstance(kept, str) or kept in aliases or name not in symbols
-                or symbols[name] != symbols.get(kept)):
+                or symbols[name] != symbols.get(kept)
+                or entries[name].address != entries[kept].address):
             raise ValueError(f"expected distinct library names at the same original address for {name}")
         for key in (name, kept):
             entry = entries[key]
@@ -103,12 +104,13 @@ def check_unused_aliases(layout: TextLayout, aliases: dict[str, str],
             expected[key] = copies[body.path].name, body.section.data
         if expected[name] != expected[kept]:
             raise ValueError(f"unused .text alias differs from {kept}")
-        unused[name] = symbols[name].address, expected[name][1]
+        unused[name] = RetainedBody(entries[name].address, symbols[name].address, expected[name][1])
     check_references(objects, set(unused))
     check_subset(path, image, expected)
 
     def linked(prefix: TextPrefix) -> TextPrefix:
         active = {key: value for key, value in prefix.symbols.items() if key not in unused}
-        return replace(prefix, symbols=active, unreferenced=unused)
+        removed = {key: value for key, value in unused.items() if key in prefix.symbols}
+        return replace(prefix, symbols=active, unreferenced=removed)
 
     return TextLayout(linked(layout.original), linked(layout.ordered))

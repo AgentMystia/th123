@@ -592,6 +592,73 @@ def test_only_the_proven_unused_alias_is_absent_from_the_application(tmp_path):
         layout.ordered.check_image(image, None)
 
 
+def relative_aliases(tmp_path, change=""):
+    entries, index = range_inputs()
+    names = ("__library", "?alias2@@YAXXZ", "?alias3@@YAXXZ")
+    aliases = {name: names[0] for name in names[1:]}
+    owners = {name: RIGHT.as_posix() for name in names}
+    path = tmp_path / "providers.map"
+    image = tmp_path / "providers.dll"
+    data = alignment_image()
+    rows = []
+    for offset, name in zip((64, 96, 128), names):
+        entry = replace(entries["__library"], kind="library", symbol=name)
+        entries[name] = entry
+        index[name] = [definition(entry, RIGHT)]
+        rows.append(f"0001:{offset:08x} {name} {START + offset:08x} f i input001.obj\n")
+    if change == "missing":
+        rows.pop()
+    if change == "wrong-bytes":
+        data[0x29e] ^= 1
+    if change == "wrong-provider":
+        rows[-1] = rows[-1].replace("input001", "input002")
+    if change == "overlap":
+        rows[-1] = rows[-1].replace("00000080", "00000070").replace("00401080", "00401070")
+    path.write_text("".join(rows))
+    image.write_bytes(data)
+    layout = text_layout(START + 48, RANGES, [LEFT, RIGHT], entries, index, owners)
+    return check_unused_aliases(layout, aliases, entries, index, owners, [],
+                                {RIGHT: tmp_path / "input001.obj"}, path, image)
+
+
+def test_relative_aliases_use_the_original_and_packed_addresses(tmp_path):
+    layout = relative_aliases(tmp_path)
+    assert not layout.original.unreferenced
+    assert set(layout.ordered.unreferenced) == {"?alias2@@YAXXZ", "?alias3@@YAXXZ"}
+    path = tmp_path / "application.map"
+    rows = "".join(row for row in ORDERED.splitlines(True) if "?alias2@@" not in row)
+    path.write_text(rows)
+    layout.ordered.check_map(path)
+    path.write_text(ORDERED)
+    with pytest.raises(ValueError, match="unexpected reference"):
+        layout.ordered.check_map(path)
+    path.write_text("".join(row for row in rows.splitlines(True) if "__library" not in row))
+    with pytest.raises(ValueError, match="missing ordered"):
+        layout.ordered.check_map(path)
+
+    def read(va, size, code):
+        assert code
+        if size == 31:
+            assert va == 0x401110
+            return bytes(size)
+        return b"\xcc" * size
+
+    image = tmp_path / "diagnostic.exe"
+    data = alignment_image()
+    image.write_bytes(data)
+    layout.ordered.check_image(image, SimpleNamespace(read=read))
+    data[0x25e] ^= 1
+    image.write_bytes(data)
+    with pytest.raises(ValueError, match="inconsistent retained"):
+        layout.ordered.check_image(image, None)
+
+
+@pytest.mark.parametrize("change", ["missing", "wrong-bytes", "wrong-provider", "overlap"])
+def test_relative_aliases_require_all_separate_copies(tmp_path, change):
+    with pytest.raises(ValueError):
+        relative_aliases(tmp_path, change)
+
+
 @pytest.mark.parametrize("change", [
     "role", "unselected", "different-address", "self", "cycle", "relocation", "different-bytes",
     "provider-bytes", "provider-section", "malformed",

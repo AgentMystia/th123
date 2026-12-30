@@ -121,8 +121,10 @@ def verify_application(version: str, folder: Path, objects: list[Path], librarie
         path.replace(folder / path.name)
     count = len(layout.original.symbols)
     print(f"{count} ordered .text symbols verified at their original addresses")
-    if layout.original.unreferenced:
-        print(f"{len(layout.original.unreferenced)} unused .text aliases verified in separate images")
+    unused = len(layout.ordered.unreferenced)
+    if unused:
+        noun = "alias" if unused == 1 else "aliases"
+        print(f"{unused} unused .text {noun} verified in separate images")
     print(f"{len(layout.ordered.symbols) - count} more .text symbols verified at relative offsets")
     print(f"{sum(gap.size for gap in layout.ordered.padding)} alignment bytes verified "
           f"in {len(layout.ordered.padding)} .text gaps")

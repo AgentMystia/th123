@@ -33,13 +33,22 @@ class Padding:
 
 
 @dataclass(frozen=True)
+class RetainedBody:
+    """Self-contained code kept once when LINK removes a duplicate name."""
+
+    original: int
+    linked: int
+    data: bytes
+
+
+@dataclass(frozen=True)
 class TextPrefix:
     end: int
     symbols: dict[str, Placement]
     aliases: dict[str, Placement]
     catches: dict[str, Placement] = field(default_factory=dict)
     padding: tuple[Padding, ...] = ()
-    unreferenced: dict[str, tuple[int, bytes]] = field(default_factory=dict)
+    unreferenced: dict[str, RetainedBody] = field(default_factory=dict)
 
     def write_order(self, path: Path) -> None:
         # VC8 x86 LINK adds the C linkage underscore itself, including for
@@ -67,10 +76,11 @@ class TextPrefix:
                 or self.end - START > min(section.Misc_VirtualSize, section.SizeOfRawData)
                 or start < pe.OPTIONAL_HEADER.SizeOfHeaders or start + section.SizeOfRawData > len(raw)):
             raise ValueError(f"{path}: missing or truncated initial .text section")
-        for name, (address, code) in self.unreferenced.items():
-            pos = start + address - START
-            if (raw[pos:pos + len(code)] != code or
-                    original is not None and original.read(address, len(code), code=True) != code):
+        for name, body in self.unreferenced.items():
+            pos = start + body.linked - START
+            size = len(body.data)
+            if (raw[pos:pos + size] != body.data or
+                    original is not None and original.read(body.original, size, code=True) != body.data):
                 raise ValueError(f"{path}: inconsistent retained .text bytes for {name}")
         for gap in self.padding:
             expected = b"\xcc" * gap.size
