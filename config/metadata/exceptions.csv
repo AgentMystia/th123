@@ -749,6 +749,7 @@ address,size,kind,symbol
 008549a8,35,eh_code+8,__ehhandler$?Lookup@?$CHandleManagerEx@VBgmBuffer@@@@QAEPAVBgmBuffer@@UResourceHandle@@@Z
 008549f1,60,eh_code+33,__ehhandler$??0?$CHandleManager@PAUIDirect3DTexture9@@@@QAE@XZ
 00854b18,35,eh_code+8,__ehhandler$?LoadFile@CDSBuffer@@QAE_NPBD@Z
+00854d38,102,eh_code+56,__ehhandler$?ParseTag@@YGHAAVCFont@@PBDPAH2@Z
 00854e70,40,eh_code+0,__ehhandler$?UpdateLoop@Application@@SAXXZ
 00854eb3,46,eh_code+19,__ehhandler$??1CScript@@QAE@XZ
 008550b8,35,eh_code+8,__ehhandler$?Allocate@?$CHandleManager@PAUIDirect3DTexture9@@@@QAEPAPAUIDirect3DTexture9@@PAUResourceHandle@@@Z
@@ -1413,6 +1414,7 @@ address,size,kind,symbol
 0088065c,44,eh_data+8,__ehfuncinfo$?Lookup@?$CHandleManagerEx@VBgmBuffer@@@@QAEPAVBgmBuffer@@UResourceHandle@@@Z
 00880698,60,eh_data+24,__ehfuncinfo$??0?$CHandleManager@PAUIDirect3DTexture9@@@@QAE@XZ
 008807fc,44,eh_data+8,__ehfuncinfo$?LoadFile@CDSBuffer@@QAE_NPBD@Z
+00880a7c,68,eh_data+32,__ehfuncinfo$?ParseTag@@YGHAAVCFont@@PBDPAH2@Z
 00880cb4,88,eh_data+52,__ehfuncinfo$?UpdateLoop@Application@@SAXXZ
 00880ce8,52,eh_data+16,__ehfuncinfo$??1CScript@@QAE@XZ
 00880e8c,44,eh_data+8,__ehfuncinfo$?Allocate@?$CHandleManager@PAUIDirect3DTexture9@@@@QAEPAPAUIDirect3DTexture9@@PAUResourceHandle@@@Z

@@ -68,6 +68,12 @@ static void TestGlyph() {
     assert(size && size != GDI_ERROR);
     std::vector<unsigned char> bitmap(size);
     assert(GetGlyphOutlineA(dc, 'W', GGO_GRAY4_BITMAP, &box, size, &bitmap[0], &identity) == size);
+    GLYPHMETRICS dot;
+    DWORD dot_size = GetGlyphOutlineA(dc, '.', GGO_GRAY4_BITMAP, &dot, 0, NULL, &identity);
+    assert(dot_size && dot_size != GDI_ERROR);
+    std::vector<unsigned char> mark(dot_size);
+    assert(GetGlyphOutlineA(dc, '.', GGO_GRAY4_BITMAP, &dot, dot_size, &mark[0],
+                            &identity) == dot_size);
     GLYPHMETRICS kana;
     DWORD kana_size = GetGlyphOutlineA(dc, 0x82a0, GGO_GRAY4_BITMAP, &kana, 0, NULL, &identity);
     SelectObject(dc, old);
@@ -97,6 +103,28 @@ static void TestGlyph() {
         }
     }
     memcpy(baseline, pixels, sizeof(pixels));
+
+    // An accent is centered on the cell advance, independently of the
+    // left bearing of either glyph. It does not change the measured bounds.
+    SetTarget(font, style);
+    int accent_width, accent_height;
+    font.Draw("<accent>W</accent>", &accent_width, &accent_height);
+    assert(width == accent_width && height == accent_height && !font.accent);
+    int dot_x = style.margin_x + box.gmCellIncX / 2 - static_cast<int>(dot.gmBlackBoxX / 2);
+    int dot_y = style.margin_y - style.height + line.tmAscent - dot.gmptGlyphOrigin.y;
+    int dot_pitch = (dot.gmBlackBoxX + 3) & ~3;
+    assert(dot_x >= 0 && dot_y >= 0);
+    for (int y = 0; y < kHeight; ++y) {
+        for (int x = 0; x < kStride; ++x) {
+            unsigned expected = baseline[y * kStride + x];
+            if (x >= dot_x && y >= dot_y && x - dot_x < static_cast<int>(dot.gmBlackBoxX) &&
+                y - dot_y < static_cast<int>(dot.gmBlackBoxY)) {
+                unsigned sample = mark[(y - dot_y) * dot_pitch + x - dot_x];
+                expected = ((sample * 255 / 16) << 24) | kSolid;
+            }
+            assert(pixels[y * kStride + x] == expected);
+        }
+    }
 
     // Check a complete Shift JIS pair against one GDI request. A substituted
     // face can legitimately lack a glyph for this code.
@@ -232,6 +260,43 @@ static void TestMarkup() {
     }
 }
 
+static void CheckRuby(const char* tag, const char* reading, int characters) {
+    FontStyle style = MakeStyle();
+    style.red_bottom = 0x32;
+    CFont font;
+    SetTarget(font, style);
+    font.Draw("WWW", NULL, NULL);
+    memcpy(baseline, pixels, sizeof(pixels));
+    const int span = font.x - style.spacing - style.margin_x;
+
+    // Rasterize a second, independent font into the expected position.
+    // Width estimation uses the byte count, while gaps use characters.
+    FontStyle smaller;
+    strcpy_s(smaller.face, style.face);
+    smaller.height = style.height / 3;
+    smaller.red_top = smaller.red_bottom = style.red_top;
+    smaller.green_top = smaller.green_bottom = style.green_top;
+    smaller.blue_top = smaller.blue_bottom = style.blue_top;
+    int bytes = static_cast<int>(strlen(reading));
+    smaller.margin_x = smaller.spacing = (span - bytes * smaller.height / 2) / (characters + 1);
+    CFont label;
+    label.SetStyle(smaller);
+    label.width = kWidth;
+    label.height = kHeight;
+    label.stride = kStride;
+    label.pixels = label.destination = baseline +
+        (style.margin_y - smaller.height) * kStride + style.margin_x;
+    int expected_width, expected_height;
+    label.Draw(reading, &expected_width, &expected_height);
+
+    SetTarget(font, style);
+    int width, height;
+    font.Draw(tag, &width, &height);
+    assert(!font.in_ruby && font.ruby == reading);
+    assert(width == expected_width && height == expected_height);
+    assert(!memcmp(pixels, baseline, sizeof(pixels)));
+}
+
 static void TestOutline() {
     CFont font;
     FontStyle style = MakeStyle();
@@ -271,6 +336,8 @@ int main() {
     TestGlyph();
     TestLayout();
     TestMarkup();
+    CheckRuby("<ruby=A\x82\xa0W>WWW</ruby>", "A\x82\xa0W", 3);
+    CheckRuby("<ruby=iiiiiiiiiiiiiiii>WWW</ruby>", "iiiiiiiiiiiiiiii", 16);
     TestOutline();
     return 0;
 }

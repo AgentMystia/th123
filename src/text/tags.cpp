@@ -6,11 +6,19 @@
 template __forceinline void std::deque<std::string>::push_back(const std::string&);
 template __declspec(noinline) int std::string::compare(size_t, size_t, const char*, size_t) const;
 
+// Width and stride count pixels. A distinct row count type keeps height
+// on the stack in VC8's private calling convention.
+struct TextHeight {
+    int rows;
+};
+
+TH123_SIZE(TextHeight, 4);
+
 static __declspec(noinline) void __stdcall SetTarget(CFont& font, unsigned* pixels,
-                                                    SIZE size, int stride) {
+                                                     int width, TextHeight height, int stride) {
     font.pixels = font.destination = pixels;
-    font.width = size.cx;
-    font.height = size.cy;
+    font.width = width;
+    font.height = height.rows;
     font.stride = stride;
 }
 
@@ -56,19 +64,33 @@ static unsigned char HexDigit(char value) {
     return 0;
 }
 
+static __forceinline void CopyRubyColor(FontStyle& style, unsigned char red, unsigned char green,
+                                        unsigned char blue) {
+    style.red_top = style.red_bottom = red;
+    style.green_top = style.green_bottom = green;
+    style.blue_top = style.blue_bottom = blue;
+}
+
+static __forceinline int CountRubyCharacters(const std::string& ruby) {
+    int bytes = ruby.size();
+    const char* reading = ruby.c_str();
+    int i = 0;
+    int count = 0;
+    for (; i < bytes; ++count) {
+        if (IsSjisLeadByte(reading[i])) {
+            i += 2;
+        } else {
+            ++i;
+        }
+    }
+    return count;
+}
+
 static __forceinline void SetRubySpacing(const CFont& font, FontStyle& style, int height) {
     int span = font.x - font.style.spacing - font.ruby_x;
     if (span > 0) {
         int bytes = font.ruby.size();
-        const char* reading = font.ruby.c_str();
-        int count = 0;
-        for (int i = 0; i < bytes; ++count) {
-            if (IsSjisLeadByte(reading[i])) {
-                i += 2;
-            } else {
-                ++i;
-            }
-        }
+        int count = CountRubyCharacters(font.ruby);
         // The estimated width uses bytes, but the gaps use character count.
         int gap = (span - bytes * height / 2) / (count + 1);
         style.margin_x = gap;
@@ -78,22 +100,27 @@ static __forceinline void SetRubySpacing(const CFont& font, FontStyle& style, in
     }
 }
 
+static __forceinline void ReadTagFields(std::deque<std::string>& fields, const char* text,
+                                        int length) {
+    char* tag = new char[length + 1];
+    strncpy_s(tag, length + 1, text, length);
+    tag[length] = '\0';
+    char delimiters[] = " =\t\n";
+    char* context;
+    char* field = strtok_s(tag, delimiters, &context);
+    while (field) {
+        fields.push_back(field);
+        field = strtok_s(NULL, delimiters, &context);
+    }
+    delete[] tag;
+}
+
 int __stdcall ParseTag(CFont& font, const char* text, int* text_width, int* text_height) {
     std::deque<std::string> fields;
     const char* end = strchr(text, '>');
     if (end) {
         int length = end - text;
-        char* tag = new char[length + 1];
-        strncpy_s(tag, length + 1, text, length);
-        tag[length] = '\0';
-        char delimiters[] = " =\t\n";
-        char* context;
-        char* field = strtok_s(tag, delimiters, &context);
-        while (field) {
-            fields.push_back(field);
-            field = strtok_s(NULL, delimiters, &context);
-        }
-        delete[] tag;
+        ReadTagFields(fields, text, length);
 
         if (fields[0] == "br") {
             NextTextLine(font);
@@ -112,13 +139,12 @@ int __stdcall ParseTag(CFont& font, const char* text, int* text_width, int* text
                 int height = font.style.height / 3;
                 strcpy_s(style.face, font.style.face);
                 style.height = height;
-                style.red_top = style.red_bottom = font.style.red_top;
-                style.green_top = style.green_bottom = font.style.green_top;
-                style.blue_top = style.blue_bottom = font.style.blue_top;
+                CopyRubyColor(style, font.style.red_top, font.style.green_top, font.style.blue_top);
                 if (font.ruby_y >= height) {
-                    SIZE size = {font.width, font.height};
+                    TextHeight target_height = {font.height};
                     int origin = (font.ruby_y - height) * font.stride + font.ruby_x;
-                    SetTarget(annotation, font.pixels + origin, size, font.stride);
+                    SetTarget(annotation, font.pixels + origin, font.width,
+                              target_height, font.stride);
                     SetRubySpacing(font, style, height);
                     annotation.SetStyle(style);
                     // The annotation reuses the outer measurement pointers.

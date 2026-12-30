@@ -47,7 +47,7 @@ address,size,kind,symbol
 004070e0,,reference,?ScaleZ@CSpriteEx@@QAEXM@Z
 00407180,,reference,?Rotate@CSpriteEx@@QAEXMMMMMM@Z
 004075d0,,reference,?Draw@CSpriteEx@@QAEXXZ
-004085d0,71,library,?_Tidy@?$list@PAIV?$allocator@PAI@std@@@std@@IAEXXZ
+004085d0,,reference,?_Tidy@?$list@PAIV?$allocator@PAI@std@@@std@@IAEXXZ
 00408620,,reference,?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z
 004087b0,251,library,?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z
 004088b0,,reference,??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z
@@ -114,6 +114,7 @@ address,size,kind,symbol
 0040df50,62,library,?clear@?$vector@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@std@@QAEXXZ
 0040df90,43,library,??A?$vector@IV?$allocator@I@std@@@std@@QAEAAII@Z
 0040dfc0,,reference,?push_back@?$vector@HV?$allocator@H@std@@@std@@QAEXABH@Z
+0040dfc0,,reference,?push_back@?$vector@IV?$allocator@I@std@@@std@@QAEXABI@Z
 0040e030,87,public_library,?clear@?$vector@IV?$allocator@I@std@@@std@@QAEXXZ
 0040e090,99,library,?erase@?$vector@PAUIDirectInputDevice8A@@V?$allocator@PAUIDirectInputDevice8A@@@std@@@std@@QAE?AV?$_Vector_iterator@PAUIDirectInputDevice8A@@V?$allocator@PAUIDirectInputDevice8A@@@std@@@2@V32@0@Z
 0040e1b0,,reference,?insert@?$vector@HV?$allocator@H@std@@@std@@QAE?AV?$_Vector_iterator@HV?$allocator@H@std@@@2@V32@ABH@Z
@@ -151,13 +152,13 @@ address,size,kind,symbol
 00411460,187,library,??$_Copy_backward_opt@V?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$0A@@std@@V?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@2@@std@@YA?AV?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@0@V?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$0A@@0@0V10@Urandom_access_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 00411520,170,library,??$_Copy_opt@V?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$0A@@std@@V12@Uforward_iterator_tag@2@@std@@YA?AV?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$0A@@0@V10@00Uforward_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 004115d0,172,library,??$_Copy_backward_opt@V?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$0A@@std@@V12@Uforward_iterator_tag@2@@std@@YA?AV?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$0A@@0@V10@00Uforward_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
-00411680,67,public,??0FontStyle@@QAE@XZ
-004116d0,138,public,??0CFont@@QAE@XZ
-00411760,210,public,??1CFont@@QAE@XZ
-00411840,439,public,?SetStyle@CFont@@QAEXABUFontStyle@@@Z
+00411680,,reference,??0FontStyle@@QAE@XZ
+004116d0,,reference,??0CFont@@QAE@XZ
+00411760,,reference,??1CFont@@QAE@XZ
+00411840,,reference,?SetStyle@CFont@@QAEXABUFontStyle@@@Z
 00412c20,94,library,??A?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEAAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@I@Z
 00412c80,,reference,?_Buynode@?$list@IV?$allocator@I@std@@@std@@IAEPAU_Node@?$_List_nod@IV?$allocator@I@std@@@2@XZ
-00412c80,26,library,?_Buynode@?$list@PAIV?$allocator@PAI@std@@@std@@IAEPAU_Node@?$_List_nod@PAIV?$allocator@PAI@std@@@2@XZ
+00412c80,,reference,?_Buynode@?$list@PAIV?$allocator@PAI@std@@@std@@IAEPAU_Node@?$_List_nod@PAIV?$allocator@PAI@std@@@2@XZ
 00412ca0,53,library,??$?8DU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@PBD@Z
 00413c70,104,library,?_Tidy@?$deque@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@IAEXXZ
 00414040,23,library,?pop_back@?$deque@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@QAEXXZ

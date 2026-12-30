@@ -40,7 +40,7 @@ version = "14.00.50727.42"
 modules = ["io", "core", "replay"]
 include = [
     "file_list.obj", "file_browse.obj", "file_labels.obj", "profile_list.obj", "replay_list.obj",
-    "input_ltcg.obj",
+    "input_ltcg.obj", "input/font.obj",
     "system.obj", "critical_section.obj", "replay_lifetime.obj",
     "input_manager.obj", "input/playback.obj", "direct_input.obj",
 ]
@@ -60,7 +60,8 @@ include = [
     "battle/animation.obj", "battle/playback.obj", "battle/pose.obj", "battle/render.obj",
     "battle/effect_sprite.obj",
     "script_ltcg.obj", "opening_commands.obj",
-    "input_ltcg.obj", "input_lifetime.obj", "profile_lifetime.obj", "controls.obj", "dialog.obj",
+    "input_ltcg.obj", "input/font.obj", "input_lifetime.obj", "profile_lifetime.obj",
+    "controls.obj", "dialog.obj",
     "direct_input.obj", "input_manager.obj", "menu.obj", "menu_cursor.obj", "menu_guide.obj",
     "menu_animation.obj", "menu_setup.obj", "menu_stack.obj", "input/playback.obj",
     "menu_result.obj", "menu_battle.obj", "battle/screen_fade.obj",
@@ -137,7 +138,7 @@ include = ["direct_input.obj", "input_ltcg.obj"]
 
 [tests.input_test]
 include = [
-    "controls.obj", "direct_input.obj", "input_ltcg.obj",
+    "controls.obj", "direct_input.obj", "font.obj", "input_ltcg.obj",
     "input_manager.obj", "input_lifetime.obj", "input_tick.obj", "menu_cursor.obj",
     "menu_stack.obj", "playback.obj",
 ]
@@ -155,13 +156,14 @@ partial = true
 
 [ltcg.input]
 sources = [
-    "keyboard.cpp", "gamepad_setup.cpp", "font.cpp", "ime_lifetime.cpp",
+    "keyboard.cpp", "gamepad_setup.cpp", "ime_lifetime.cpp",
     "direct_input_lifetime.cpp",
 ]
 partial = true
 
 [ltcg.text]
 sources = ["glyph.cpp", "tags.cpp", "draw.cpp"]
+shared_sources = ["input/font.cpp"]
 partial = true
 
 [tests.font_test]
