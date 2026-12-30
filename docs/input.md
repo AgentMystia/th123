@@ -411,7 +411,7 @@ suffix surrounds both states with an independent group, index `-3`.
 Interval bounds accept spaces, a missing upper limit and an escaped
 closing brace. The tests inspect the actual state offsets, repetition
 limits and syntax errors. They supply fixtures for extension groups,
-escapes, sets and finalization.
+escapes and sets.
 
 The [group reader](../src/pattern/parse_group.cpp) saves its enclosing
 branch, capture base and case settings while recursively parsing nested
@@ -420,6 +420,24 @@ have closed. Flag `0x800000` stores the offsets of both parentheses in
 capture order. Flag `0x400000` suppresses capture numbering and offsets.
 The [option reader](../src/pattern/options.cpp) accepts a sequence of
 positive modifiers and at most one negative modifier after a minus sign.
+
+[Finalization](../src/pattern/finalize.cpp) appends an accept state and
+a terminated copy of the expression. The [offset pass](../src/pattern/relocate.cpp)
+now converts all state links to pointers, numbers loops and clears branch
+maps. [Recursive calls](../src/pattern/recursion.cpp) resolve a group
+number or name to its opening state. An unknown destination reports
+error 2.
+
+The [optimizer](../src/pattern/optimize.cpp) checks that lookbehind
+assertions have [fixed width](../src/pattern/width.cpp). It then processes
+the pending branches in reverse order with the case mode saved at each
+branch. A [start map](../src/pattern/build_map.cpp) marks possible initial
+bytes with bit 0 for the first branch and bit 1 for the alternative.
+Bit 2 in entry zero marks a computed map. A separate mask records which
+branches can accept an empty string. A [single-atom loop](../src/pattern/classify.cpp)
+can switch to one of four specialized repeat instructions. The final
+[restart strategy](../src/pattern/restart.cpp) distinguishes word, line
+and buffer starts and the end of the previous match.
 
 The [diagnostic path](../src/pattern/diagnostics.cpp) records the
 first error code and moves the cursor to the end of the expression.

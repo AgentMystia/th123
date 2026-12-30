@@ -7,6 +7,7 @@ namespace pattern {
 
 struct Traits;
 struct Step;
+struct State;
 
 struct StateBuffer {
     char* end;
@@ -79,13 +80,17 @@ struct Program : NamedGroups {
     const char* source;
     unsigned length;
     unsigned capture_count;
-    const Step* first_state;
+    union {
+        State* root;
+        const Step* first_state;
+    };
     unsigned restart;
     unsigned char start_map[256];
     unsigned nullable;
     StateBuffer states;
     unsigned word_class;
     Offsets capture_offsets;
+    bool has_recursion;
 };
 
 TH123_SIZE(SharedTraits, 8);
@@ -94,5 +99,7 @@ TH123_OFFSET(Program, flags, 0x1c);
 TH123_OFFSET(Program, states, 0x13c);
 TH123_OFFSET(Program, word_class, 0x148);
 TH123_OFFSET(Program, capture_offsets, 0x14c);
+TH123_OFFSET(Program, has_recursion, 0x15c);
+TH123_SIZE(Program, 0x160);
 
 }

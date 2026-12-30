@@ -1,6 +1,7 @@
 #include "io/system.h"
 #include <assert.h>
 #include <cstring>
+#include <new>
 #include <stdexcept>
 #include <string>
 
@@ -35,10 +36,31 @@ static void TestExceptionText() {
     }
 }
 
+static void TestExceptionTypes() {
+    try {
+        throw std::length_error("string length");
+    } catch (const std::logic_error& error) {
+        assert(dynamic_cast<const std::length_error*>(&error));
+        assert(!dynamic_cast<const std::out_of_range*>(&error));
+        assert(!strcmp(error.what(), "string length"));
+    }
+
+    // Exercise the allocation exception without exhausting the heap.
+    try {
+        throw std::bad_alloc();
+    } catch (const std::exception& error) {
+        const std::bad_alloc* allocation = dynamic_cast<const std::bad_alloc*>(&error);
+        assert(allocation && !dynamic_cast<const std::logic_error*>(&error));
+        std::bad_alloc copy(*allocation);
+        assert(!strcmp(copy.what(), error.what()));
+    }
+}
+
 int main() {
     TestGrowth(11); // Exactly 15 characters fit in VC8's short string storage.
     TestGrowth(12);
     TestGrowth(96);
     TestExceptionText();
+    TestExceptionTypes();
     return 0;
 }

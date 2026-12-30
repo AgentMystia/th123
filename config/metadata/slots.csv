@@ -518,6 +518,7 @@ address,size,kind,symbol
 007f78c0,,reference,?InitializeAction@NamazuObject@@UAEXXZ
 007fab20,,reference,?HandleCustomEvent@Namazu@@UAE_NH@Z
 0081f6fa,,reference,??3@YAXPAX@Z
+0081fe01,,reference,?what@exception@std@@UBEPBDXZ
 00820028,,reference,??_M@YGXPAXIHP6EX0@Z@Z
 00857658,,reference,??_7IColor@@6B@
 00859cec,,reference,??_7ICommandFactory@CScript@@6B@

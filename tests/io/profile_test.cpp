@@ -7,6 +7,7 @@
 
 #include <assert.h>
 #include <stdio.h>
+#include <stdexcept>
 #include <string.h>
 
 // Exercise the real CSV parser, including the final line terminator.
@@ -48,6 +49,15 @@ static void CheckDefaultDeck() {
     assert(loads == 1 && cards.size() == 20);
     for (int i = 0; i < 20; ++i) {
         assert(cards[i] == 300 + i);
+    }
+    try {
+        cards.at(cards.size());
+        assert(false);
+    } catch (const std::exception& error) {
+        const std::out_of_range* bounds = dynamic_cast<const std::out_of_range*>(&error);
+        assert(bounds && dynamic_cast<const std::logic_error*>(&error));
+        std::out_of_range copy(*bounds);
+        assert(copy.what()[0] && !strcmp(copy.what(), error.what()));
     }
 }
 

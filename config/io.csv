@@ -1,5 +1,11 @@
 address,size,kind,symbol
+00401630,11,library,??1bad_alloc@std@@UAE@XZ
+00401640,36,compiler,??_Gbad_alloc@std@@UAEPAXI@Z
 00401670,,public_reference,??0logic_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z
+004016f0,71,compiler,??_Gout_of_range@std@@UAEPAXI@Z
+00401740,50,library,??1out_of_range@std@@UAE@XZ
+00401780,25,library,??0out_of_range@std@@QAE@ABV01@@Z
+004017a0,,reference,??0logic_error@std@@QAE@ABV01@@Z
 00401dc0,,public_reference,??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@PBD@Z
 00401e00,38,public_library,??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
 00401e00,38,public_library,??1CsvToken@@QAE@XZ
@@ -13,6 +19,7 @@ address,size,kind,symbol
 004024e0,,public_reference,?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXII@Z
 004028c0,,public_reference,??$move_s@U?$char_traits@D@std@@@_Traits_helper@std@@YAPADPADIPBDI@Z
 004028f0,84,public_library,??$_Allocate@D@std@@YAPADIPAD@Z
+00402950,25,library,??0bad_alloc@std@@QAE@ABV01@@Z
 00404190,18,public_library,??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
 004055f0,14,function,??1TextResource@@QAE@XZ
 00405c70,,reference,?compare@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEHIIPBDI@Z
@@ -116,6 +123,8 @@ address,size,kind,symbol
 0081fc46,,reference,_memcpy_s
 0081fcc1,,reference,_memmove_s
 0081fd2d,,reference,??0exception@std@@QAE@ABQBD@Z
+0081fd93,,reference,??0exception@std@@QAE@ABV01@@Z
+0081fdeb,,reference,??1exception@std@@UAE@XZ
 0081ff70,,reference,__invalid_parameter_noinfo
 0081ff80,,reference,__CxxThrowException@8
 00820028,,reference,??_M@YGXPAXIHP6EX0@Z@Z
@@ -145,6 +154,7 @@ address,size,kind,symbol
 008556a0,22,compiler,??__Eg_Config@@YAXXZ
 00855d10,10,compiler,??__Fg_Config@@YAXXZ
 008575d0,,reference,??_7bad_alloc@std@@6B@
+00857604,,reference,??_7logic_error@std@@6B@
 00857610,,reference,??_7out_of_range@std@@6B@
 00857a00,,reference,??_7length_error@std@@6B@
 0085823c,24,vtable,??_7CFileReader@@6B@

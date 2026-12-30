@@ -227,10 +227,12 @@ include = ["io/string_ops.obj", "text/text_ltcg.obj"]
 
 [tests.string_test.providers]
 "string_ops.obj" = [
+    "??0bad_alloc@std@@QAE@ABV01@@Z",  # 00402950
     "?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z",  # 004020d0
     "??$_Allocate@D@std@@YAPADIPAD@Z",  # 004028f0
 ]
 "text_ltcg.obj" = [
+    "??0length_error@std@@QAE@ABV01@@Z",  # 00402620
     "??0logic_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z",  # 00401670
     "??0logic_error@std@@QAE@ABV01@@Z",  # 004017a0
     "?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXII@Z",  # 004024e0
@@ -258,6 +260,7 @@ fixture_sha256 = "1d8c72316caa31a928f4e33a9c7a650855bbbd45e8bc5683222c3a00a40da6
     "?pop_back@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXXZ",  # 004103d0
 ]
 "string_ops.obj" = ["?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z"]
+"input_ltcg.obj" = ["??0out_of_range@std@@QAE@ABV01@@Z"]  # 00401780
 "profile.obj" = ["?_Xran@?$deque@FV?$allocator@F@std@@@std@@KAXXZ"]
 
 [tests.background_test]

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "pattern/program.h"
+#include "pattern/error.h"
 
 #include <map>
 #include <string>
@@ -76,9 +77,11 @@ enum StateType {
     kBufferEnd = 12,
     kBackReference = 13,
     kLongSet = 14,
+    kSet = 15,
     kJump = 16,
     kAlternate = 17,
     kLoop = 18,
+    kGrapheme = 19,
     kSoftEnd = 20,
     kRestart = 21,
     kRepeatDot = 22,
@@ -87,7 +90,8 @@ enum StateType {
     kRepeatLongSet = 25,
     kBackstep = 26,
     kCondition = 27,
-    kCase = 28
+    kCase = 28,
+    kRecurse = 29
 };
 
 enum Syntax {
@@ -111,7 +115,10 @@ enum Syntax {
 
 struct State {
     StateType type;
-    unsigned next;
+    union {
+        unsigned next;
+        State* successor;
+    };
 };
 
 struct Literal : State {
@@ -128,18 +135,50 @@ struct BackReference : State {
     bool ignore_case;
 };
 
+struct SmallSet : State {
+    unsigned char members[256];
+};
+
+struct LongSet : State {
+    unsigned singles;
+    unsigned ranges;
+    unsigned equivalents;
+    unsigned classes;
+    unsigned exclusions;
+    bool negated;
+    bool single_character;
+};
+
+const char* __fastcall TestLongSet(const char* first, const char* last, const LongSet* set,
+                                   const Program* expression, bool ignore_case);
+
+struct BackstepState : State {
+    int count;
+};
+
+struct Recursion : State {
+    union {
+        int index;
+        State* start;
+    };
+};
+
 struct Jump : State {
-    unsigned target;
+    union {
+        unsigned target;
+        State* destination;
+    };
 };
 
 struct Alternate : Jump {
-    unsigned char unknown_0c[0x104];
+    unsigned char map[256];
+    unsigned nullable;
 };
 
 struct Loop : Alternate {
     unsigned minimum;
     unsigned maximum;
-    int id;
+    unsigned id;
     bool leading;
     bool greedy;
 };
@@ -155,13 +194,12 @@ struct CompilerState {
     const Traits* traits;
     State* previous;
     bool ignore_case;
-    unsigned unknown_10;
+    unsigned loop_count;
     bool has_back_reference;
     unsigned closed_groups;
     unsigned unknown_1c;
-    unsigned unknown_20;
-    unsigned unknown_24;
-    bool unknown_28;
+    unsigned __int64 visited;
+    bool has_recursion;
     unsigned word_mask;
     unsigned space_mask;
     unsigned lower_mask;
@@ -206,6 +244,17 @@ struct Compiler : CompilerState {
     bool ParsePerl();
     bool ParseBasic();
     void Parse(const char* start, const char* end, unsigned flags);
+    void ResolveOffsets(State* state);
+    void ResolveRecursion(State* first);
+    StateType ClassifyRepeat(const State* state) const;
+    int FixedWidth(State* state);
+    void Optimize(State* state);
+    void FillMap(unsigned char* map, unsigned char mask) const;
+    bool Seen(const State* state) const;
+    void Visit(const State* state);
+    void BuildStartMap(State* state, unsigned char* map, unsigned* nullable, unsigned char mask);
+    unsigned Restart(const State* state) const;
+    void MarkLeading(State* state);
     void Finalize(const char* start, const char* end);
 
     void SetFlags(unsigned flags) {
@@ -231,6 +280,19 @@ struct Compiler : CompilerState {
         }
     }
 
+    __forceinline void InvalidProgram(int code) {
+        if (!program->status) {
+            program->status = code;
+        }
+        program->source = NULL;
+        program->length = 0;
+        if (!(program->flags & 0x40000)) {
+            std::string message = GetTraits().Message(code);
+            boost::regex_error error(message, code, 0);
+            error.Raise();
+        }
+    }
+
     void Link() {
         program->states.Align();
         if (previous) {
@@ -250,7 +312,9 @@ TH123_SIZE(Literal, 12);
 TH123_SIZE(BackReference, 16);
 TH123_SIZE(Alternate, 0x110);
 TH123_SIZE(Loop, 0x120);
+TH123_SIZE(LongSet, 0x20);
 TH123_SIZE(Case, 12);
+TH123_OFFSET(CompilerState, visited, 0x20);
 TH123_SIZE(CompilerState, 0x40);
 TH123_OFFSET(CompilerState, has_back_reference, 0x14);
 TH123_OFFSET(Compiler, read_one, 0x40);

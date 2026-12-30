@@ -19,7 +19,11 @@ struct ParserInput {
         alphabet.tables = &tables;
         memset(tables.syntax, 0, sizeof tables.syntax);
         memset(tables.classes, 0, sizeof tables.classes);
+        for (unsigned i = 0; i != 256; ++i) {
+            tables.lower[i] = static_cast<char>(i);
+        }
         tables.classes[' '] = 8;
+        tables.classes['x'] = 0x100;
         tables.syntax['('] = kOpenGroup;
         tables.syntax[')'] = kCloseGroup;
         tables.syntax['$'] = kDollar;
@@ -63,11 +67,11 @@ bool Compiler::ParseExtension() { assert(false); return false; }
 bool Compiler::ParseEscape() { assert(false); return false; }
 bool Compiler::ParseSet() { assert(false); return false; }
 
-void Compiler::Finalize(const char* start, const char* end) {
-    assert(start == first && end == last && current == last);
-    assert(ignore_case == ((program->flags & 0x100000) != 0));
-    program->source = start;
-    program->length = end - start;
+// Single-byte input fixture for the locale-sensitive long-set test.
+const char* __fastcall TestLongSet(const char* first, const char* last, const LongSet* set,
+                                   const Program* expression, bool ignore_case) {
+    assert(last == first + 1 && set->single_character && expression && !ignore_case);
+    return *first == 'q' ? last : first;
 }
 
 }
@@ -117,8 +121,9 @@ static void CheckParser() {
     assert(literal.upper_mask == 1 && literal.alpha_mask == 0x100);
     literal.Parse(literal.first, literal.last, 0x100002);
     assert(!literal.output.status && literal.output.capture_count == 1);
-    assert(literal.output.source == literal.first && literal.output.length == 2);
-    Literal* text = static_cast<Literal*>(literal.previous);
+    assert(literal.output.source != literal.first && literal.output.length == 2);
+    assert(!strcmp(literal.output.source, literal.first));
+    Literal* text = static_cast<Literal*>(literal.output.root);
     assert(text->length == 2 && memcmp(text->Text(), "aa", 2) == 0);
 
     Fixture space(" A");
@@ -144,7 +149,7 @@ static void CheckParser() {
 }
 
 static State* Next(State* state) {
-    return reinterpret_cast<State*>(reinterpret_cast<char*>(state) + state->next);
+    return state->successor;
 }
 
 static void CheckGroups() {
@@ -223,7 +228,7 @@ static void CheckSyntax() {
 
     Fixture mixed("x # skip\ny# end");
     mixed.Parse(mixed.first, mixed.last, 0x800);
-    Literal* words = static_cast<Literal*>(mixed.previous);
+    Literal* words = static_cast<Literal*>(Next(mixed.output.root));
     assert(words->length == 2 && !memcmp(words->Text(), "xy", 2));
     Fixture alternate("a\nb");
     alternate.Parse(alternate.first, alternate.last, 0x20001);
@@ -243,12 +248,13 @@ static void CheckQuantifiers() {
     Literal* prefix = static_cast<Literal*>(Next(reinterpret_cast<State*>(letters.output.states.data)));
     assert(prefix->length == 1 && *prefix->Text() == 'a');
     Loop* range = static_cast<Loop*>(Next(prefix));
-    assert(range->type == kLoop && range->minimum == 2 && range->maximum == 4);
+    assert(range->type == kRepeatLiteral && range->minimum == 2 && range->maximum == 4);
     assert(!range->leading && !range->greedy);
     Literal* body = static_cast<Literal*>(Next(range));
     assert(body->length == 1 && *body->Text() == 'b');
     Jump* back = static_cast<Jump*>(Next(body));
-    assert(back->type == kJump && back->target + range->target == sizeof(Jump));
+    assert(back->type == kJump && back->destination == range);
+    assert(range->destination->type == kAccept && !Next(range->destination));
 
     Fixture open("x{3,}");
     open.Parse(open.first, open.last, 0);
@@ -266,9 +272,10 @@ static void CheckQuantifiers() {
     BackReference* group = static_cast<BackReference*>(
         Next(reinterpret_cast<State*>(possessive.output.states.data)));
     assert(group->type == kStart && group->index == -3);
-    assert(Next(group)->type == kJump && Next(Next(group))->type == kLoop);
-    assert(possessive.previous->type == kClose);
-    assert(static_cast<BackReference*>(possessive.previous)->index == -3);
+    assert(Next(group)->type == kJump && Next(Next(group))->type == kRepeatLiteral);
+    State* close = static_cast<Jump*>(Next(group))->destination;
+    assert(close->type == kClose && static_cast<BackReference*>(close)->index == -3);
+    assert(Next(close)->type == kAccept);
 
     const struct { const char* text; int status; } errors[] = {
         { "*", 13 }, { "?x", 13 }, { "^+", 13 }, { "x{", 9 }, { "x{1", 9 },
@@ -279,6 +286,169 @@ static void CheckQuantifiers() {
         invalid.Parse(invalid.first, invalid.last, 0x40000);
         assert(invalid.output.status == errors[i].status);
         assert(invalid.current == invalid.last && !invalid.output.source);
+    }
+}
+
+static void CheckFinalization() {
+    Fixture prefix("x?y");
+    prefix.Parse(prefix.first, prefix.last, 0);
+    Loop* loop = static_cast<Loop*>(Next(prefix.output.root));
+    assert(loop->type == kRepeatLiteral && loop->leading && loop->id == 0);
+    assert(prefix.loop_count == 1 && !prefix.output.has_recursion);
+    assert((loop->map['x'] & 3) == 1 && (loop->map['y'] & 3) == 2);
+    assert((prefix.output.start_map['x'] & 3) == 3);
+    assert((prefix.output.start_map['y'] & 3) == 3);
+    assert(!prefix.output.start_map['z'] && !prefix.output.nullable);
+
+    Fixture optional("a|");
+    optional.Parse(optional.first, optional.last, 0);
+    assert(optional.output.nullable == 3 && !optional.output.restart);
+
+    Fixture line("^x");
+    line.Parse(line.first, line.last, 0);
+    assert(line.output.restart == 2 && line.output.start_map['x'] == 3);
+
+    Fixture buffer("^x");
+    buffer.Parse(buffer.first, buffer.last, 0x400);
+    assert(buffer.output.restart == 3 && buffer.output.start_map['x'] == 3);
+
+    std::string large(800, 'q');
+    Fixture expanded(large.c_str());
+    expanded.Parse(expanded.first, expanded.last, 0);
+    assert(expanded.output.length == 800 && !strcmp(expanded.output.source, large.c_str()));
+    assert(expanded.output.root == reinterpret_cast<State*>(expanded.output.states.data));
+    assert(expanded.output.states.end - expanded.output.states.data == 2048);
+}
+
+static void CheckMaps() {
+    Fixture compiler;
+    unsigned char map[256] = {};
+    unsigned nullable = 0;
+    LongSet set;
+    set.type = kLongSet;
+    set.single_character = true;
+    compiler.BuildStartMap(&set, map, &nullable, 1);
+    assert(map[0] == 4 && map['q'] == 1 && !map['p'] && !nullable);
+    compiler.FillMap(map, 2);
+    assert(map[0] == 6 && map['q'] == 3 && map['p'] == 2);
+
+    State word;
+    word.type = kWordStart;
+    State accept;
+    accept.type = kAccept;
+    accept.successor = NULL;
+    word.successor = &accept;
+    memset(map, 0, sizeof map);
+    compiler.BuildStartMap(&word, map, &nullable, 1);
+    assert(map['x'] == 1 && map['_'] == 1 && !map[' '] && nullable == 1);
+
+    Loop loop;
+    loop.type = kLoop;
+    loop.id = 63;
+    compiler.visited = 0;
+    assert(!compiler.Seen(&loop));
+    compiler.Visit(&loop);
+    assert(compiler.Seen(&loop));
+    // VC8's 64-bit left shift helper returns zero at the word width.
+    loop.id = 64;
+    compiler.Visit(&loop);
+    assert(!compiler.Seen(&loop));
+    loop.id = 65;
+    assert(compiler.Seen(&loop));
+
+    memset(map, 0, sizeof map);
+    nullable = 0;
+    word.type = kWordEnd;
+    compiler.BuildStartMap(&word, map, &nullable, 2);
+    assert(!map['x'] && !map['_'] && map[' '] == 2 && nullable == 2);
+
+    memset(map, 0, sizeof map);
+    nullable = 0;
+    word.type = kLineEnd;
+    compiler.BuildStartMap(&word, map, &nullable, 1);
+    assert(map['\n'] && map['\r'] && map['\f'] && map[0x85] && !map['x']);
+    assert(nullable == 1);
+
+    SmallSet small;
+    memset(small.members, 0, sizeof small.members);
+    small.type = kSet;
+    small.members['a'] = 1;
+    Case change;
+    change.type = kCase;
+    change.ignore_case = true;
+    change.successor = &small;
+    memset(map, 0, sizeof map);
+    compiler.BuildStartMap(&change, map, NULL, 3);
+    assert(map['A'] == 3 && map['a'] == 3 && !map['b'] && !compiler.ignore_case);
+}
+
+static void CheckLookbehindWidth() {
+    Fixture compiler;
+    BackReference close;
+    close.type = kClose;
+    close.index = -1;
+    close.successor = NULL;
+    Jump repeat;
+    repeat.type = kJump;
+    repeat.successor = &close;
+    State atom;
+    atom.type = kDot;
+    atom.successor = &repeat;
+    Loop loop;
+    loop.type = kLoop;
+    loop.successor = &atom;
+    loop.destination = &close;
+    loop.minimum = loop.maximum = 3;
+    repeat.destination = &loop;
+    assert(compiler.FixedWidth(&loop) == 3 && loop.type == kRepeatDot);
+    loop.minimum = 2;
+    assert(compiler.FixedWidth(&loop) == -1);
+
+    LongSet set;
+    set.type = kLongSet;
+    set.successor = &close;
+    set.single_character = true;
+    assert(compiler.FixedWidth(&set) == 1);
+    set.single_character = false;
+    assert(compiler.FixedWidth(&set) == -1);
+}
+
+static void CheckRecursion() {
+    Fixture compiler;
+    BackReference open;
+    Recursion call;
+    open.type = kStart;
+    open.index = 1;
+    open.successor = &call;
+    call.type = kRecurse;
+    call.index = 1;
+    call.successor = NULL;
+    compiler.ResolveRecursion(&open);
+    assert(call.start == &open);
+
+    NamedGroup group = { 1, 10001 };
+    compiler.output.groups.push_back(group);
+    call.index = 10001;
+    compiler.ResolveRecursion(&open);
+    assert(call.start == &open);
+
+    call.index = 7;
+    compiler.output.flags = 0x40000;
+    compiler.output.source = "x";
+    compiler.output.length = 1;
+    compiler.ResolveRecursion(&open);
+    assert(compiler.output.status == 2 && !compiler.output.source && !compiler.output.length);
+
+    BackReference condition;
+    condition.type = kCondition;
+    condition.index = -10003;
+    condition.successor = NULL;
+    compiler.output.status = compiler.output.flags = 0;
+    try {
+        compiler.ResolveRecursion(&condition);
+        assert(false);
+    } catch (const boost::regex_error& error) {
+        assert(error.code == 2 && !error.position && compiler.output.status == 2);
     }
 }
 
@@ -587,6 +757,10 @@ int main() {
     CheckOptions();
     CheckSyntax();
     CheckQuantifiers();
+    CheckFinalization();
+    CheckMaps();
+    CheckLookbehindWidth();
+    CheckRecursion();
     CheckClosingAlternates();
     CheckGroupNames();
     CheckDigits();
