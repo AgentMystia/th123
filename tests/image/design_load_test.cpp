@@ -170,6 +170,23 @@ void CheckEmpty() {
     assert(empty.objects.empty() && empty.by_id.empty() && empty.textures.empty());
     assert(empty.cursor == empty.objects.end());
     assert(DeleteFileA(kLayout));
+
+    // Each atlas region takes 16 bytes. This count cannot fit in a 32-bit
+    // vector, so reject it before reading a filename or uploading a texture.
+    {
+        CFileWriter out(kLayout);
+        assert(out.IsOpen());
+        Integer(out, 1);
+        Integer(out, 0x10000000);
+    }
+    try {
+        empty.Load(kLayout);
+        assert(false);
+    } catch (const std::length_error&) {
+    }
+    assert(empty.objects.empty() && empty.by_id.empty() && empty.textures.empty());
+    assert(!creates && !uploads);
+    assert(DeleteFileA(kLayout));
 #ifndef TH123_MATCH_RETAIL_LAYOUT
     empty.Load(kLayout);
     assert(empty.objects.empty() && empty.textures.empty());
