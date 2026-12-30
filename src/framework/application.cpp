@@ -6,6 +6,9 @@
 #include "io/system.h"
 #include "sound/direct_sound.h"
 
+// Instantiate the unsigned allocation helper before the button-count allocator.
+template unsigned* std::_Allocate(size_t, unsigned*);
+
 void Application::PumpMessages() {
     HANDLE timer = CreateEventA(0, FALSE, FALSE, 0);
     MSG message;

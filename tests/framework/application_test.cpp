@@ -12,6 +12,7 @@
 #include "timer_checks.h"
 
 #include <assert.h>
+#include <stdexcept>
 
 CSystem g_System;
 CRenderer g_Renderer;
@@ -145,6 +146,34 @@ static void CheckButtonCounts() {
     std::vector<unsigned>::iterator entry = counts.insert(counts.begin() + 1, counts.back());
     assert(entry == counts.begin() + 1 && *entry == 6);
     assert(counts.size() == 4 && counts[0] == 6 && counts[2] == 12 && counts[3] == 6);
+
+    // In-place insertion covers both a short and a long trailing range.
+    counts.reserve(15);
+    const unsigned* storage = &counts.front();
+    counts.insert(counts.begin(), 0u, counts.back());
+    assert(counts.size() == 4);
+    counts.insert(counts.begin() + 1, 2u, counts[2]);
+    counts.insert(counts.end() - 1, 3u, counts[1]);
+    const unsigned expected[] = { 6, 12, 12, 6, 12, 12, 12, 12, 6 };
+    assert(counts.size() == 9 && &counts.front() == storage);
+    for (size_t i = 0; i < counts.size(); ++i) {
+        assert(counts[i] == expected[i]);
+    }
+
+    // Grow while the repeated value refers to an element in the old storage.
+    counts.insert(counts.begin() + 3, 15u, counts.front());
+    assert(counts.size() == 24 && counts.capacity() >= 24);
+    for (size_t i = 0; i < counts.size(); ++i) {
+        assert(counts[i] == (i < 3 ? expected[i] : i < 18 ? 6 : expected[i - 15]));
+    }
+
+    // Overflow is rejected before allocation and leaves the sequence intact.
+    try {
+        counts.insert(counts.end(), counts.max_size(), counts.back());
+        assert(false);
+    } catch (const std::length_error&) {
+        assert(counts.size() == 24 && counts[19] == 12 && counts.back() == 6);
+    }
 }
 
 int main() {

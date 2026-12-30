@@ -811,6 +811,7 @@ address,size,kind,symbol
 008548e8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@UDesignRegion@@V?$allocator@UDesignRegion@@@std@@@std@@KAXXZ
 008548e8,35,eh_code+8,__ehhandler$?_Xran@?$vector@UDesignRegion@@V?$allocator@UDesignRegion@@@std@@@std@@KAXXZ
 008548e8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@HV?$allocator@H@std@@@std@@KAXXZ
+008548e8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@IV?$allocator@I@std@@@std@@KAXXZ
 00854918,35,eh_code+8,__ehhandler$??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@0@Z
 00854918,35,eh_code+8,__ehhandler$??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z
 00854918,35,eh_code+8,__ehhandler$??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@PBDABV10@@Z
@@ -1557,6 +1558,7 @@ address,size,kind,symbol
 008805ac,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@UDesignRegion@@V?$allocator@UDesignRegion@@@std@@@std@@KAXXZ
 008805ac,44,eh_data+8,__ehfuncinfo$?_Xran@?$vector@UDesignRegion@@V?$allocator@UDesignRegion@@@std@@@std@@KAXXZ
 008805ac,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@HV?$allocator@H@std@@@std@@KAXXZ
+008805ac,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@IV?$allocator@I@std@@@std@@KAXXZ
 008805d8,44,eh_data+8,__ehfuncinfo$??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@0@Z
 008805d8,44,eh_data+8,__ehfuncinfo$??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z
 008805d8,44,eh_data+8,__ehfuncinfo$??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@PBDABV10@@Z

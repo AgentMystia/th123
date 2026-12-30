@@ -184,6 +184,10 @@ Rich Header 中的 50727 和链接器 8.0 支持使用 VC2005。SP1 的 14.00.50
 
 `0040dfc0` 和 `0040e1b0` 是暂停菜单等处调用的 `std::vector<unsigned>` 追加与插入操作。[框架模块](../config/framework.csv)保留这两个公开入口，VC8 生成 110 和 143 字节的版本。把 `framework/framework_ltcg.obj` 排在 `sound/sound_ltcg.obj` 前面也会使它接管 `00406080` 的无符号整数分配器。两处生成的 86 字节完全相同，另外两种指针分配器的来源仍为声音模块。`004028f0` 的字符分配器由 `io/profile.obj` 提供，长度为 84 字节。
 
+[手柄按键数](../src/framework/gamepad_enumeration.cpp)也使用 `std::vector<unsigned>`。批量插入 `0040e330` 的 475 字节与有符号整数版本相同。扩容时它直接调用 `004106e0`，其它容器仍需要 `00406080` 的 86 字节分配器。[应用程序](../src/framework/application.cpp)先按默认深度实例化 `std::_Allocate<unsigned>`。[独立编译单元](../src/framework/button_allocator.cpp)只实例化分配器的 `allocate`，将内联深度限制为 1。VC8 在文件末尾才处理这个模板，提前恢复默认深度会把分配检查也展开到批量插入中。
+
+`framework/framework_ltcg.obj` 为无符号整数向量提供批量插入、移动、填充和长度检查，沿用该组的追加、单元素插入和分配器。应用程序在扩容时直接调用 `004106e0`，链接器可从这个测试中移除未调用的 `00406080`。全局的 `make check-link` 仍核实后者的提供者。[应用程序测试](../tests/framework/application_test.cpp)核对链接映射，并检查零个元素、两种原地插入、从原数组取值扩容及长度溢出后的内容。
+
 [选人场景](../src/input/select_setup.cpp)的场地和候选项列表保存带符号整数，包括代表空项的 `-1`。[输入优化组](../src/input/select_indices.cpp)单独实例化 `std::vector<int>::push_back`，将追加、单项插入和批量插入保留为公开调用。前两项与无符号版本分别折叠到 `0040dfc0` 和 `0040e1b0`。批量插入 `0040e330` 共 475 字节，扩容时调用 `004106e0` 的双参数分配函数。长度异常 `00413e90` 需要以公开约定调用字符串赋值、析构和 `logic_error` 构造函数。[列表测试](../tests/input/select_indices_test.cpp)核对四个入口的链接来源，并覆盖源元素与插入位置来自同一数组、原地移动和长度溢出。
 
 菜单等处的 `std::vector<unsigned>` 通过 `std::_Allocate<unsigned>` 分配空间。`004106e0` 接收元素个数和类型标记，两个参数都在栈上。框架、声音、图像、输入与启动优化组都要保留这个公开调用约定，普通编译的调用者才能使用任一副本。全部 91 字节逐份比较。[列表测试](../tests/input/select_indices_test.cpp)在普通编译的调用点扩容并检查元素，同时用映射表核对输入组提供的分配函数。

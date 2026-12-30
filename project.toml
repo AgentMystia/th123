@@ -383,6 +383,12 @@ partial = true
     "?allocate@?$allocator@UDIJOYSTATE@@@std@@QAEPAUDIJOYSTATE@@I@Z",  # 0040e2d0
     "?push_back@?$vector@IV?$allocator@I@std@@@std@@QAEXABI@Z",  # 0040dfc0
     "?insert@?$vector@IV?$allocator@I@std@@@std@@QAE?AV?$_Vector_iterator@IV?$allocator@I@std@@@2@V32@ABI@Z",  # 0040e1b0
+    "?_Insert_n@?$vector@IV?$allocator@I@std@@@std@@IAEXV?$_Vector_iterator@IV?$allocator@I@std@@@2@IABI@Z",  # 0040e330
+    "??$fill@PAII@std@@YAXPAI0ABI@Z",  # 00402ab0
+    "??$_Unchecked_move_backward@PAIPAI@stdext@@YAPAIPAI00@Z",  # 00402ad0
+    "??$_Umove@PAI@?$vector@IV?$allocator@I@std@@@std@@IAEPAIPAI00@Z",  # 00402a80
+    "?_Ufill@?$vector@IV?$allocator@I@std@@@std@@IAEPAIPAIIABI@Z",  # 0040e2a0
+    "?_Xlen@?$vector@IV?$allocator@I@std@@@std@@KAXXZ",  # 00413e90
 ]
 "sound/sound_ltcg.obj" = [
     "?_Incsize@?$list@IV?$allocator@I@std@@@std@@IAEXI@Z",  # 004029d0
@@ -982,7 +988,7 @@ partial = true
 
 [ltcg.framework]
 sources = [
-    "application.cpp", "message_dispatch.cpp", "frame_timer.cpp",
+    "application.cpp", "button_allocator.cpp", "message_dispatch.cpp", "frame_timer.cpp",
     "startup.cpp", "graphics_init.cpp", "sound_init.cpp", "render_loop.cpp",
     "ime_setup.cpp", "gamepad_enumeration.cpp", "update_loop.cpp",
 ]
@@ -999,9 +1005,15 @@ include = [
 
 [tests.application_test.providers]
 "framework_ltcg.obj" = [
-    "?allocate@?$allocator@I@std@@QAEPAII@Z",
+    "??$_Allocate@I@std@@YAPAIIPAI@Z",  # 004106e0
     "?push_back@?$vector@IV?$allocator@I@std@@@std@@QAEXABI@Z",
     "?insert@?$vector@IV?$allocator@I@std@@@std@@QAE?AV?$_Vector_iterator@IV?$allocator@I@std@@@2@V32@ABI@Z",
+    "?_Insert_n@?$vector@IV?$allocator@I@std@@@std@@IAEXV?$_Vector_iterator@IV?$allocator@I@std@@@2@IABI@Z",  # 0040e330
+    "??$fill@PAII@std@@YAXPAI0ABI@Z",  # 00402ab0
+    "??$_Unchecked_move_backward@PAIPAI@stdext@@YAPAIPAI00@Z",  # 00402ad0
+    "??$_Umove@PAI@?$vector@IV?$allocator@I@std@@@std@@IAEPAIPAI00@Z",  # 00402a80
+    "?_Ufill@?$vector@IV?$allocator@I@std@@@std@@IAEPAIPAIIABI@Z",  # 0040e2a0
+    "?_Xlen@?$vector@IV?$allocator@I@std@@@std@@KAXXZ",  # 00413e90
     "?_Assign_n@?$vector@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@std@@IAEXIABUDIJOYSTATE@@@Z",
     "?allocate@?$allocator@UDIJOYSTATE@@@std@@QAEPAUDIJOYSTATE@@I@Z",
     "??$unchecked_copy@PAUDIJOYSTATE@@PAU1@@stdext@@YAPAUDIJOYSTATE@@PAU1@00@Z",
