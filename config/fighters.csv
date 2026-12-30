@@ -1026,6 +1026,7 @@ address,size,kind,symbol
 006580c0,126,function,??0Komachi@@QAE@PAUPlayerInfo@@@Z
 00658140,8052,function,?HandleInput@Komachi@@UAEXXZ
 0065a0c0,450,function,?TriggerSpirit@KomachiObject@@QAE_NXZ
+0065a290,35720,function,?Update@KomachiObject@@UAEXXZ
 00662e20,7692,function,?InitializeAction@KomachiObject@@UAEXXZ
 00664c30,1317,function,?HandleCustomEvent@Komachi@@UAE_NH@Z
 00665160,76040,function,?Update@Aya@@UAEXXZ
@@ -2453,6 +2454,9 @@ address,size,kind,symbol
 0085df74,,reference,??_7?$CharacterObjectManager@VKomachi@@VKomachiObject@@@@6B?$TObjectManagerBase@VKomachiObject@@VCharacterObject@@@@@
 0085df7c,,reference,??_7?$CharacterObjectManager@VKomachi@@VKomachiObject@@@@6BICharacterObjectManager@@@
 0085dfac,,reference,??_7Komachi@@6B@
+0085e050,8,literal,__real@40d5f90000000000
+0085e058,8,literal,__real@409d100000000000
+0085e060,8,literal,__real@3f8eb851e0000000
 0085e068,8,literal,__real@bfe0000000000000
 0085e090,4,literal,__real@3fc66666
 0085e0d8,8,literal,__real@c055400000000000
