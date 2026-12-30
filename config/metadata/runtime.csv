@@ -65,6 +65,7 @@ address,size,kind,symbol
 00820bb5,113,library,_strcat_s
 00820c26,101,library,_strcpy_s
 00820c8b,185,library,__onexit_nolock
+00820d44,47,library,___onexitinit
 00820d73,60,library,__onexit
 00820daf,18,library,_atexit
 00820dc1,53,library,___ascii_stricmp
@@ -354,6 +355,8 @@ address,size,kind,symbol
 0082bc18,,reference,__adj_fptan
 0082bc20,456,library_block,__CIsin_pentium4
 0082bc38,,reference,__sin_pentium4
+0082bde8,61,library,?__CxxUnhandledExceptionFilter@@YGJPAU_EXCEPTION_POINTERS@@@Z
+0082be25,14,library,___CxxSetUnhandledExceptionFilter
 0082be33,,reference,__XcptFilter
 0082bf91,93,library,__wincmdln
 0082bfee,219,library,__setenvp
@@ -534,7 +537,9 @@ address,size,kind,symbol
 00861bc0,16,literal,??_C@_0BA@JFNIOLAK@string?5too?5long?$AA@
 00861bd0,24,literal,??_C@_0BI@CFPLBAOH@invalid?5string?5position?$AA@
 00867894,8,vtable,??_7type_info@@6B@
-00867898,,reference,__FPinit
+00867898,12,literal,__FPinit
+0086789c,,reference,__FPmtinit
+008678a0,,reference,__FPmtterm
 008678a8,12,vtable,??_7exception@std@@6B@
 008678b0,18,literal,??_C@_0BC@EOODALEL@Unknown?5exception?$AA@
 008678c4,,reference,?ExceptionTemplate@?1??_CxxThrowException@@9@8@4UEHExceptionRecord@@B

@@ -618,6 +618,109 @@ def test_table_map_requires_every_public_address_relative_to_the_base(table, tmp
 PRIVATE = f"local:libcpmt:{MEMBER}!_emit"
 
 
+@pytest.fixture
+def function_table(library, monkeypatch):
+    """One member exports both an ordinary table and three read-only function pointers."""
+    pairs = [["_first", "_tiny"], ["_next", "_cleanup"], ["_last", "_cleanup"]]
+    library[1].update(tables={MEMBER: {"_low": 0, "_high": 4}}, function_tables={MEMBER: pairs})
+    obj = runtime.Object.parse(object_bytes())
+    root, = [s for s in obj.symbols.values() if s.external]
+    obj.symbols[4] = replace(root, name="_cleanup", section=2)
+    obj.sections[2] = replace(obj.sections[1], data=b"z")
+    entries = {"_tiny": Entry(0x401000, 3, "library", "_tiny", "runtime"),
+               "_cleanup": Entry(0x401010, 1, "library", "_cleanup", "runtime")}
+    refs = []
+    for i, (label, _) in enumerate(pairs):
+        obj.symbols[5 + i] = replace(root, name=label, offset=i * 4, section=3, is_function=False)
+        entries[label] = Entry(0x402000 + i * 4, 0 if i else 12,
+                               "reference" if i else "literal", label, "runtime")
+        refs.append(Relocation(i * 4, obj.symbols[4] if i else root, DIR32))
+    obj.sections[3] = Section(".rdata", 0x40300040, bytes(12), tuple(refs))
+    for i, label in enumerate(("_low", "_high")):
+        obj.symbols[8 + i] = replace(root, name=label, offset=i * 4, section=4, is_function=False)
+        entries[label] = Entry(0x403000 + i * 4, 0 if i else 8,
+                               "reference" if i else "literal", label, "runtime")
+    obj.sections[4] = Section(".data", INITIALIZED, b"low high", ())
+    monkeypatch.setattr(runtime.Object, "parse", lambda raw: obj)
+    return obj, entries
+
+
+def test_function_table_tracks_all_labels_and_targets(function_table, library, tmp_path):
+    _, entries = function_table
+    lib, = runtime.load_libraries([CATALOG], "sp1")
+    assert lib.record()["function_tables"] == library[1]["function_tables"]
+    index = {}
+    providers = runtime.add_runtime([lib], entries, index)
+    assert providers == dict.fromkeys(entries, "libcpmt:tiny.obj")
+    d, = index["_first"]
+    assert relocate(d, entries["_first"], entries, None) == (pack("<III", 0x401000, 0x401010, 0x401010), [])
+    path = tmp_path / "test.map"
+    lines = "".join(f"0002:{e.address:08x} {k} {e.address:08x} libcpmt:tiny.obj\n"
+                    for k, e in entries.items())
+    path.write_text(lines)
+    check_block_map(path, [lib], providers)
+    with pytest.raises(ValueError, match="conflicting provider"):
+        check_block_map(path, [lib], {**providers, "_cleanup": "other.obj"})
+    for bad in (lines.replace("_last 00402008", "_last 00402004"),
+                lines.replace("00402004 _next", "0040200c _next"),
+                lines.replace("_next 00402004 libcpmt:tiny.obj", "_next 00402004 other.obj")):
+        path.write_text(bad)
+        with pytest.raises(ValueError, match="block label"):
+            check_block_map(path, [lib], providers)
+
+
+@pytest.mark.parametrize("pairs", [[], [["_a", "_b"]], [{"_a": "_b"}, ["_c", "_b"]],
+                                    [["_a", "_b"], ["_a", "_c"]], [["_a", "_b"], ["_c", ""]]])
+def test_function_table_rejects_malformed_list(library, pairs):
+    library[1]["function_tables"] = {MEMBER: pairs}
+    with pytest.raises(ValueError, match="function (table|pointer)"):
+        runtime.load_libraries([CATALOG], "sp1")
+
+
+@pytest.mark.parametrize("change", [
+    "weak target", "other object", "alias", "selection", "prefix", "uncounted", "wrong target",
+    "addend", "missing", "duplicate", "rel32", "skew", "hidden", "writable", "extra bytes",
+])
+def test_function_table_requires_matching_local_functions(function_table, change):
+    obj, entries = function_table
+    lib, = runtime.load_libraries([CATALOG], "sp1")
+    section = obj.sections[3]
+    first, second, last = section.relocations
+    if change == "weak target":
+        first = replace(first, target=replace(first.target, fallback="_cleanup"))
+    if change == "other object":
+        first = replace(first, target=replace(first.target, section=0))
+    if change == "alias":
+        obj.symbols[11] = replace(first.target, name="_other")
+    if change == "selection":
+        obj.sections[1] = replace(obj.sections[1], selection=SELECT_ANY)
+    if change == "prefix":
+        entries["_tiny"] = replace(entries["_tiny"], prefix=1)
+    if change == "uncounted":
+        entries["_tiny"] = replace(entries["_tiny"], kind="reference", size=0)
+    if change == "wrong target":
+        first = replace(first, target=second.target)
+    if change == "addend":
+        section = replace(section, data=bytes(11) + b"x")
+    if change == "rel32":
+        first = replace(first, kind=REL32)
+    if change == "duplicate":
+        last = second
+    if change == "skew":
+        second = replace(second, offset=5)
+    if change == "hidden":
+        obj.symbols[6] = replace(obj.symbols[6], external=False, static=True)
+    if change == "writable":
+        section = replace(section, flags=section.flags | 0x80000000)
+    if change == "extra bytes":
+        section = replace(section, data=bytes(16))
+        entries["_first"] = replace(entries["_first"], size=16)
+    refs = (first, second) if change == "missing" else (first, second, last)
+    obj.sections[3] = replace(section, relocations=refs)
+    with pytest.raises(ValueError):
+        runtime.add_runtime([lib], entries, {})
+
+
 def private_object(root=b"_tiny", body=b"abc", storage=STATIC, selection=SELECT_NODUPLICATES,
                    kind=0x20, offset=0, opcode=b"\xe8", addend=0, fixup=REL32, alias=False):
     start = FILE.size + 2 * SECTION.size

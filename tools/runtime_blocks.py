@@ -119,6 +119,61 @@ def check_table(obj: Object, labels: Mapping[str, int],
     return frozenset(symbols[name] for name in labels)
 
 
+def function_tables(groups: dict) -> Mapping[str, tuple[tuple[str, str], ...]]:
+    """List each public pointer and its target in section order."""
+    if not isinstance(groups, dict):
+        raise ValueError("invalid runtime function tables")
+    selected, seen = {}, set()
+    for member, pairs in groups.items():
+        if (not isinstance(member, str) or not member or not isinstance(pairs, list)
+                or len(pairs) < 2 or not all(isinstance(pair, list) and len(pair) == 2
+                    and all(isinstance(k, str) and k and not k.startswith(LOCAL_PREFIX)
+                            for k in pair) for pair in pairs)):
+            raise ValueError(f"invalid runtime function table in {member}")
+        for label, target in pairs:
+            if label in seen or label == target:
+                raise ValueError(f"invalid runtime function pointer {label}")
+            seen.add(label)
+        selected[member] = tuple((k, v) for k, v in pairs)
+    return MappingProxyType(selected)
+
+
+def function_offsets(pairs: tuple[tuple[str, str], ...]) -> dict[str, int]:
+    return {name: i * 4 for i, (name, _) in enumerate(pairs)}
+
+
+def check_function_table(obj: Object, pairs: tuple[tuple[str, str], ...],
+                         entries: dict[str, Entry]) -> frozenset[Symbol]:
+    """Each DWORD must directly name a complete public function in the same object."""
+    labels = function_offsets(pairs)
+    groups = label_groups(obj)
+    matches = [i for i, group in groups.items() if group == labels]
+    if len(matches) != 1:
+        raise ValueError("expected one runtime function table with the declared labels")
+    number, = matches
+    section = obj.sections[number]
+    symbols = _table_symbols(obj, number, labels, entries)
+    if (section.name != ".rdata" or section.flags != runtime_initializers.READONLY_DWORD
+            or section.selection or section.data != bytes(len(labels) * 4)
+            or symbols != {k: Symbol(k, n, number, False) for k, n in labels.items()}
+            or len(section.relocations) != len(labels)):
+        raise ValueError("expected a complete read-only runtime function table")
+    targets = {labels[key]: function for key, function in pairs}
+    for rel in section.relocations:
+        target = rel.target
+        code = obj.sections.get(target.section)
+        if (rel.kind != DIR32 or targets.pop(rel.offset, None) != target.name
+                or target != Symbol(target.name, 0, target.section, True)
+                or [s for s in obj.symbols.values() if s.name == target.name] != [target]
+                or groups.get(target.section) != {target.name: 0}
+                or not code or code.name != ".text" or not code.data
+                or not code.flags & CODE or not code.flags & COMDAT
+                or code.selection != SELECT_NODUPLICATES):
+            raise ValueError(f"invalid runtime function pointer to {target.name}")
+        check_span(entries.get(target.name), target.name, "library", len(code.data))
+    return frozenset(symbols.values())
+
+
 def check_private_table(obj: Object, labels: Mapping[str, int],
                         entries: dict[str, Entry]) -> frozenset[Symbol]:
     """Internal data has no MAP row. Require a complete same-member user per label."""
@@ -288,13 +343,17 @@ def check_block_map(path: Path, libraries: list["Library"], providers: dict[str,
         if lib.initializers:
             owner = f"{lib.path.stem}:{Path(lib.initializers['member']).name}"
             runtime_initializers.check_map(path, owner, providers)
-        for member in (*lib.blocks, *lib.tables):
+        for member in dict.fromkeys((*lib.blocks, *lib.tables, *lib.function_tables)):
             owner = f"{lib.path.stem}:{Path(member).name}"
-            if member in lib.tables:
-                groups = [lib.tables[member]]
+            if member in lib.blocks:
+                groups = list(label_groups(Object.parse(lib.objects[member])).values())
             else:
-                groups = label_groups(Object.parse(lib.objects[member])).values()
+                groups = [lib.tables[member]] if member in lib.tables else []
+            pairs = lib.function_tables.get(member, ())
+            if pairs:
+                groups.append(function_offsets(pairs))
             labels = {key for group in groups for key in group}
+            labels.update(target for _, target in pairs)
             if not labels.intersection(providers):
                 continue
             if any(providers.get(key) != owner for key in labels):

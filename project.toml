@@ -765,6 +765,7 @@ members = [
     "../build/intel/mt_obj/trnsctrl.obj",
     "../build/intel/mt_obj/typinfo.obj",
     "../build/intel/mt_obj/typname.obj",
+    "../build/intel/mt_obj/unhandld.obj",
     "../build/intel/mt_obj/util.obj",
     "../build/intel/mt_obj/x10fout.obj",
     "build/intel/mt_obj/_filbuf.obj",
@@ -1076,6 +1077,13 @@ ___initialmbcinfo = 0
 __mbctype = 544
 __mbcasemap = 808
 ___ptmbcinfo = 1064
+
+[link.runtime.libcmt.function_tables]
+"../build/intel/mt_obj/fpinit.obj" = [
+    ["__FPinit", "__fpmath"],
+    ["__FPmtinit", "__fpclear"],
+    ["__FPmtterm", "__fpclear"],
+]
 
 [link.runtime.libcmt.tables."../build/intel/mt_obj/fpinit.obj"]
 __fltused = 0

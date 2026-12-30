@@ -15,6 +15,11 @@ typedef int (__cdecl* Initializer)();
 extern "C" int __cdecl _initterm_e(Initializer* first, Initializer* last);
 extern "C" char* __cdecl _wincmdln();
 extern "C" char* _acmdln;
+extern "C" void __cdecl _fpmath(int);
+extern "C" void __cdecl _fpclear();
+extern "C" void (__cdecl *const _FPinit)(int);
+extern "C" void (__cdecl *const _FPmtinit)();
+extern "C" void (__cdecl *const _FPmtterm)();
 
 static int initialized;
 static int depth;
@@ -38,8 +43,15 @@ struct Lifetime {
 static Lifetime first(1);
 static Lifetime second(2);
 
+static int exitCalls;
+static const int callbackCount = 40;
+
+static void __cdecl CountExitCall() {
+    ++exitCalls;
+}
+
 static void __cdecl BeforeGlobalDestruction() {
-    assert(depth == 2);
+    assert(depth == 2 && exitCalls == callbackCount);
 }
 
 static int __cdecl ContinueInitialization() {
@@ -54,6 +66,12 @@ static int __cdecl StopInitialization() {
 static void TestStartup() {
     assert(depth == 2);
     assert(atexit(BeforeGlobalDestruction) == 0);
+    // The VC8 exit table initially holds 32 pointers. Earlier registrations
+    // must survive growth and run after all callbacks added below.
+    for (int i = 0; i < callbackCount; ++i)
+        assert(atexit(CountExitCall) == 0);
+    assert(_FPinit == _fpmath);
+    assert(_FPmtinit == _fpclear && _FPmtterm == _fpclear);
     try {
         Lifetime nested(3);
         throw 27;
