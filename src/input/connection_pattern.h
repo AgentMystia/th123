@@ -69,6 +69,9 @@ public:
     typedef std::allocator<Capture> Allocator;
     explicit Matches(const Allocator& allocator = Allocator());
     ~Matches();
+    unsigned Size() const;
+    int LastClosed() const { return last_closed; }
+    const Capture& operator[](int index) const { return At(index); }
     std::string Text(int index = 0) const;
     int Length(int index = 0) const;
     void __fastcall Reset(unsigned count, std::string::const_iterator first,
@@ -82,11 +85,24 @@ public:
 
 private:
     friend struct Matcher;
+    friend struct SavedReturn;
+    Matches(const Matches& other) : captures(other.captures), begin(other.begin) {}
     void SetBase(std::string::const_iterator start) { begin = start; }
+    typedef std::vector<Capture>::iterator Iterator;
+    Iterator Begin();
+    void __fastcall KeepBest(Matches& other);
+    __forceinline void Start(unsigned index, std::string::const_iterator position) {
+        if (!index) {
+            Start(position);
+        } else {
+            captures[index + 2].first = position;
+        }
+    }
     void Restore(const Matches& other) {
         captures = other.captures;
         begin = other.begin;
     }
+
     const Capture& At(int index) const {
         index += 2;
         return index < int(captures.size()) && index >= 0 ? captures[index] : unmatched;

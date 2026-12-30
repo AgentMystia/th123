@@ -278,7 +278,31 @@ static void CheckValidation() {
     }
 }
 
+static void CheckGroupNames() {
+    Program output;
+    const char host[] = "host";
+    const char port[] = "port";
+    const char high[] = "\xff";
+    assert(GroupHash(host, host + 4) == 0x4856a598);
+    assert(GroupHash(high, high + 1) == 0x9e3779b8u);
+    assert(!GroupHash(port, port));
+    assert(output.Resolve(host, host + 4) == -1);
+    NamedGroup entries[] = {
+        { 1, 10000 }, { 2, 506972122 }, { 4, 1213648040 },
+        { 7, 1213648040 }, { 3, 1240951393 }
+    };
+    output.groups.assign(entries, entries + 5);
+    assert(output.Resolve(port, port) == 1);
+    assert(output.Resolve(high, high + 1) == 2);
+    assert(output.Resolve(host, host + 4) == 4);
+    assert(output.Resolve(1213648040) == 4);
+    assert(output.Resolve(port, port + 4) == 3);
+    assert(output.Resolve(1213648039) == -1);
+    assert(output.Resolve(-1) == -1);
+}
+
 int main() {
+    CheckGroupNames();
     CheckDigits();
     CheckLiterals();
     CheckAlternatives();

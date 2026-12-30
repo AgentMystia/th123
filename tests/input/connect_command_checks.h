@@ -5,8 +5,6 @@
 #include "input/menu_connect.h"
 #include "io/system.h"
 
-#include <new>
-
 // The real reader is exercised separately by file_test. Menu tests never
 // open the system clipboard.
 static const char* clipboard_text;
@@ -29,19 +27,25 @@ struct TestControl : ControlBlock {
 static TestControl test_control;
 static Program program;
 static int searches;
-static bool exercise_search;
 static CharacterTables tables;
 static Traits alphabet;
 
 static Step entry = { kStart, NULL };
+static Step accept = { kAccept, NULL };
+static Step single = { kLongSet, &accept };
+static struct {
+    TextStep step;
+    char text[16];
+} endpoint;
 
-const Matcher::StartMethod state_methods[30] = {
-    &Matcher::StepOpen, NULL, &Matcher::StepLiteral
-};
 
 Cursor __fastcall TestLongSet(const Step* set, Cursor first, Cursor last,
                               const Program* expression, bool ignore_case) {
     assert(set && expression == &program && !ignore_case);
+    ++searches;
+    if (first != last && *first == '!') {
+        throw 7;
+    }
     return first != last && *first == 'x' ? first + 1 : first;
 }
 
@@ -54,67 +58,52 @@ void Expression::Compile(const char* first, const char* last, unsigned flags) {
     program.word_class = 24;
     program.capture_count = 4;
     program.restart = 0;
-    program.first_state = &entry;
+    // Feed a synthetic compiled literal to the real search and dispatch
+    // loops. The menu still consumes the resulting prefix and match.
+    endpoint.step.type = kLiteral;
+    endpoint.step.length = 15;
+    endpoint.step.next = &accept;
+    strcpy_s(endpoint.text, "192.0.2.1:12000");
+    program.first_state = &endpoint.step;
     program.nullable = 0;
     alphabet.tables = &tables;
     program.traits = &alphabet;
     memset(program.start_map, 0, sizeof program.start_map);
-    program.start_map['h'] = program.start_map['n'] = 1;
+    program.start_map['1'] = 1;
     storage.object = &program;
     storage.control = &test_control;
 }
 
-// Supply only the entry state. The search and dispatch loops own the
-// stack, choose candidates and handle failed attempts and exceptions.
-bool Matcher::StepOpen() {
-    ++searches;
-    assert(stack && stack_top && *stack_top == 2 && blocks_left == 1024);
-    assert(position == restart && (flags & 0x200) && steps >= 1 && !matched);
-    assert(state == &entry);
-    state = NULL;
-    assert(active->names.object == &program && active->names.control == &test_control);
-    assert(active->captures.size() == ((flags & 0x40000) ? 3 : 6));
-    if (exercise_search) {
-        if (position != last && *position == '!') {
-            throw 7;
-        }
-        if (position != last && *position != 'x') {
-            partial_match = true;
-            return false;
-        }
-        matched = true;
-        if (position != last) {
-            ++position;
-        }
-        active->End(0, position, true, false);
-        return true;
+// The POSIX fixture below only compares "x" and "xx" at one position.
+void __fastcall Matches::KeepBest(Matches& other) {
+    assert(other.Text() == "x" || other.Text() == "xx");
+    if (other.Length() > Length()) {
+        Restore(other);
     }
-    assert(first == base && position == first && flags == (kPerl | 0x200));
-    assert(active == &output && !temporary.value && !partial);
-    assert(!state && !saved_count);
-    assert(repeat == &root && !root.previous && root.id == -1 && root.count == 0);
-    assert(dot_mask == 3 && word_class == 24 && !ignore_case);
-    Matches& result = *active;
-    if (std::string(first, last) == "no address") {
-        return false;
-    }
-    assert(std::string(first, last) == "host=192.0.2.1:12000!");
+}
+
+static void CheckRanges(Expression& expression) {
+    std::string text("host=192.0.2.1:12000!");
+    Cursor first = text.begin();
+    Cursor last = text.end();
+    Matches result;
     result.Reset(4, first, last);
-    assert(result.captures.size() == 6);
+    assert(result.Size() == 4);
     assert(result.Length(-1) == std::distance(first, last));
     assert(result.Text(-1).empty() && !result.Length(-2));
-    for (size_t i = 2; i < result.captures.size(); ++i) {
-        assert(!result.captures[i].matched);
-        assert(result.captures[i].first == last && result.captures[i].last == last);
+    for (unsigned i = 0; i < result.Size(); ++i) {
+        assert(!result[i].matched);
+        assert(result[i].first == last && result[i].last == last);
     }
-    result.last_closed = 3;
-    result.captures[2].matched = true;
+    result.End(3, first, true, false);
+    result.End(0, first, true, false);
+    assert(result.LastClosed() == 3 && result[0].matched);
     result.Reset(2, first, last);
-    assert(!result.last_closed && !result.captures[2].matched);
-    assert(result.captures.size() == 4 && result.captures[1].first == first);
-    result.captures[2].first = first;
+    assert(!result.LastClosed() && !result[0].matched);
+    assert(result.Size() == 2 && result[-1].first == first);
+    result.Start(first);
     result.Reset(2, first, last);
-    assert(result.captures[2].first == last);
+    assert(result[0].first == last);
     result.SetNames(Shared());
     assert(test_control.references == 1);
     {
@@ -122,46 +111,39 @@ bool Matcher::StepOpen() {
         owner = owner;
         assert(owner.object == &program && test_control.references == 2);
         result.SetNames(owner);
-        assert(result.names.control == &test_control && test_control.references == 3);
+        assert(test_control.references == 3);
     }
     assert(test_control.references == 2);
     result.SetNames(Shared());
-    assert(test_control.references == 1 && !result.names.control);
+    assert(test_control.references == 1);
 
     result.Start(first + 5);
     result.End(0, last - 1, true, false);
-    assert(result.captures[0].matched && result.captures[0].Text() == "!");
-    assert(result.unmatched.first == last - 1 && !result.unmatched.matched);
+    assert(result[-2].matched && result[-2].Text() == "!");
+    assert(result[10].first == last - 1 && !result[10].matched);
     assert(result.Text(-1) == "host=" && result.Text(-2).empty());
     assert(result.Length(-1) == 5 && result.Length() == 15);
     assert(!result.Length(1) && !result.Length(2));
     assert(result.Text(1).empty() && result.Text(2).empty());
-    matched = true;
-    return true;
 }
 
 static void CheckUnwind(Matcher& matcher) {
-    SavedPosition alternative = { 4, NULL, matcher.first + 1 };
+    SavedPosition alternative(4, NULL, matcher.first + 1);
     matcher.stack_top = reinterpret_cast<unsigned*>(&alternative);
     assert(!matcher.UnwindAlternative(false));
     assert(matcher.position == matcher.first + 1);
     assert(matcher.stack_top == reinterpret_cast<unsigned*>(&alternative + 1));
 
-    SavedCapture capture;
-    capture.type = 1;
-    capture.index = 1;
-    capture.value.first = matcher.first;
-    capture.value.last = matcher.first + 1;
-    capture.value.matched = true;
+    Capture value;
+    value.first = matcher.first;
+    value.last = matcher.first + 1;
+    value.matched = true;
+    SavedCapture capture(1, value);
     matcher.stack_top = reinterpret_cast<unsigned*>(&capture);
     assert(matcher.UnwindCapture(false));
     assert(matcher.output.Text(1) == "w");
 
-    SavedAssertion assertion;
-    assertion.type = 3;
-    assertion.state = NULL;
-    assertion.position = matcher.first;
-    assertion.positive = false;
+    SavedAssertion assertion(NULL, matcher.first, false);
     matcher.stack_top = reinterpret_cast<unsigned*>(&assertion);
     assert(!matcher.UnwindAssertion(false) && matcher.unwinding);
     assert(matcher.position == matcher.first);
@@ -169,7 +151,7 @@ static void CheckUnwind(Matcher& matcher) {
 }
 
 static void CheckSearch(Expression& expression) {
-    exercise_search = true;
+    program.first_state = &single;
     std::string text("w xx");
     Matches result;
     int before = searches;
@@ -183,6 +165,10 @@ static void CheckSearch(Expression& expression) {
         Matcher matcher(text.begin(), text.end(), result, expression, 0, text.begin());
         assert(matcher.Find() && result.Text() == "x" && result.Text(-1) == "w ");
         assert(!matcher.stack && searches == before + 1);
+        assert(matcher.blocks_left == 1024 && matcher.steps == 2);
+        assert(matcher.active == &result && result.Size() == 4 && matcher.matched);
+        assert(!matcher.independent && !matcher.saved_count && matcher.repeat == &matcher.root);
+        assert(!matcher.root.previous && matcher.root.id == -1 && !matcher.root.count);
         assert(matcher.Find() && result.Text() == "x" && result.Text(-1).empty());
         assert(!matcher.Find() && !matcher.stack && searches == before + 2);
         CheckUnwind(matcher);
@@ -195,8 +181,10 @@ static void CheckSearch(Expression& expression) {
     assert(Search(text, result, expression) && result.Text(-1) == "w\n");
     text = "w\n";
     program.nullable = 1;
+    program.first_state = &accept;
     assert(Search(text, result, expression) && !result.Length());
     program.restart = 3;
+    program.first_state = &single;
     text = "x";
     assert(Search(text, result, expression, 0x40000));
     assert(!Search(text, result, expression, 4));
@@ -204,6 +192,16 @@ static void CheckSearch(Expression& expression) {
     assert(!Search(text, result, expression));
     assert(Search(text, result, expression, 0x1000));
     text = "p";
+    struct {
+        TextStep step;
+        char text[2];
+    } partial;
+    partial.step.type = kLiteral;
+    partial.step.next = &accept;
+    partial.step.length = 2;
+    partial.text[0] = 'p';
+    partial.text[1] = 'x';
+    program.first_state = &partial.step;
     assert(Search(text, result, expression, 0x3000));
     assert(result.Length() == 1 && result.Text().empty());
     {
@@ -216,6 +214,7 @@ static void CheckSearch(Expression& expression) {
         assert(!matcher.Find() && !matcher.stack && searches == before);
     }
     {
+        program.first_state = &single;
         text = "!";
         Matcher matcher(text.begin(), text.end(), result, expression, kPosix | 0x1000, text.begin());
         before = searches;
@@ -227,7 +226,6 @@ static void CheckSearch(Expression& expression) {
         }
         assert(!matcher.stack && searches == before + 1);
     }
-    exercise_search = false;
 }
 
 static void CheckTextSteps(Expression& expression) {
@@ -368,24 +366,59 @@ static void CheckBacktracking(Expression& expression) {
     } catch (const std::runtime_error& error) {
         assert(!strcmp(error.what(), "Regular expression too big"));
     }
-    ReturnBlock(m.stack);
-    m.stack = NULL;
-
-    union {
-        void* align;
-        char bytes[sizeof(SavedReturn)];
-    } storage;
-    SavedReturn* frame = new (storage.bytes) SavedReturn;
-    frame->type = 14;
-    frame->id = 7;
-    frame->continuation = &entry;
-    frame->matches.Reset(2, text.begin(), text.end());
-    frame->matches.Start(text.begin());
-    frame->matches.Finish(text.begin() + 2);
-    m.stack_top = reinterpret_cast<unsigned*>(frame);
-    assert(m.UnwindRestore(false) && m.saved_count == 1);
+    unsigned* top = reinterpret_cast<unsigned*>(m.stack + 1) - 1;
+    m.stack_top = top;
+    *top = 0;
+    m.PushReturn(7, &entry, result);
+    assert(*m.stack_top == 14 && m.UnwindRestore(false) && m.saved_count == 1);
     assert(m.saved[0].id == 7 && m.saved[0].continuation == &entry);
-    assert(m.saved[0].matches.Text() == "xx");
+    assert(m.saved[0].matches.Text() == "xx" && m.stack_top == top);
+    m.saved_count = 0;
+
+    Step end = { kJump, NULL };
+    Capture value;
+    value.first = m.first;
+    value.last = m.first + 1;
+    value.matched = true;
+    m.PushCapture(1, value);
+    assert(*m.stack_top == 1 && m.UnwindCapture(false));
+    assert(result.Text(1) == "x" && m.stack_top == top);
+    m.PushAssertion(&end, true);
+    assert(*m.stack_top == 3 && !m.UnwindAssertion(true));
+    assert(m.state == &end && m.stack_top == top);
+
+    SplitStep split;
+    split.next = &entry;
+    split.target = &end;
+    split.map['x'] = 3;
+    split.nullable = 2;
+    m.state = &split;
+    assert(m.StepFork() && m.state == &entry && *m.stack_top == 4);
+    ++m.position;
+    assert(m.Unwind(false) && m.position == m.first && m.state == &end);
+    m.position = m.last;
+    m.state = &split;
+    assert(m.StepFork() && m.state == &end && m.stack_top == top);
+    split.nullable = 0;
+    m.state = &split;
+    assert(!m.StepFork() && m.stack_top == top);
+
+    GroupStep group;
+    group.index = 2;
+    BranchStep call;
+    call.next = &end;
+    call.target = &group;
+    m.state = &call;
+    assert(m.StepRecurse() && m.saved_count == 1 && *m.stack_top == 15);
+    assert(m.state == &group && m.saved[0].continuation == &end);
+    assert(m.saved[0].id == 2 && m.saved[0].matches.Text(1) == "x");
+    assert(m.UnwindSave(false) && !m.saved_count && m.stack_top == top);
+    m.saved_count = 50;
+    m.state = &call;
+    assert(!m.StepRecurse() && m.saved_count == 50 && *m.stack_top == 15);
+    assert(m.UnwindSave(true) && m.stack_top == top);
+    m.saved_count = 0;
+    m.position = m.first;
 
     RepeatStep loop;
     memset(loop.map, 0, sizeof loop.map);
@@ -396,7 +429,39 @@ static void CheckBacktracking(Expression& expression) {
     loop.maximum = 3;
     loop.leading = false;
     loop.map['z'] = 2;
-    SavedRun run = { 9, 0, &loop, m.first };
+    loop.id = 1;
+    loop.greedy = true;
+    loop.map['x'] = 3;
+    loop.target = &end;
+    m.state = &loop;
+    assert(m.StepLoop() && m.state == &entry && *m.stack_top == 4);
+    assert(m.repeat->id == 1 && m.repeat->count == 1);
+    assert(m.Unwind(false) && m.state == &end && *m.stack_top == 5);
+    m.state = &loop;
+    assert(m.StepLoop() && m.state == &end && m.repeat->count == 3);
+    assert(m.UnwindRepeat(true) && m.repeat == &m.root && m.stack_top == top);
+
+    loop.greedy = false;
+    m.state = &loop;
+    assert(m.StepLoop() && m.state == &end && *m.stack_top == 13);
+    assert(!m.repeat->count && m.Unwind(false) && m.state == &entry);
+    assert(m.repeat->count == 1 && *m.stack_top == 5);
+    m.PushRepeat(2, m.repeat);
+    ++m.position;
+    m.PushRepeat(1, m.repeat);
+    assert(m.repeat->count == 1 && m.repeat->position == m.first);
+    for (unsigned i = 0; i < 3; ++i) {
+        assert(m.UnwindRepeat(false));
+    }
+    assert(m.repeat == &m.root && m.stack_top == top);
+    m.PushRun(2, &loop, m.position, 7);
+    assert(*m.stack_top == 7 && m.UnwindGreedy(true) && m.stack_top == top);
+    ReturnBlock(m.stack);
+    m.stack = NULL;
+
+    loop.target = &entry;
+    loop.map['x'] = 0;
+    SavedRun run(9, 0, &loop, m.first);
     m.stack_top = reinterpret_cast<unsigned*>(&run);
     assert(!m.UnwindAny(false) && run.count == 2 && m.position == m.first + 2);
     assert(m.state == &entry && m.steps == 2);
@@ -472,15 +537,228 @@ static void CheckBacktracking(Expression& expression) {
     Matcher limited(mismatch.begin(), mismatch.end(), failed, expression,
                     kContinuous, mismatch.begin());
     limited.max_steps = 0;
-    exercise_search = true;
+    program.first_state = &single;
     try {
         limited.Find();
         assert(false);
     } catch (const std::runtime_error& error) {
         assert(!strcmp(error.what(), "Memory exhausted"));
     }
-    exercise_search = false;
     assert(!limited.stack && !limited.state);
+}
+
+static void CheckGroups(Expression& expression) {
+    std::string text("xx");
+    Matches result;
+    Matcher m(text.begin(), text.end(), result, expression, 0, text.begin());
+    result.Reset(2, m.first, m.last);
+    result.Start(m.first);
+    m.prefix = m.first;
+    m.steps = 0;
+    m.stack = TakeBlock();
+    unsigned* top = reinterpret_cast<unsigned*>(m.stack + 1) - 1;
+    *top = 0;
+    m.stack_top = top;
+
+    GroupStep open;
+    open.index = 1;
+    open.next = &entry;
+    open.ignore_case = true;
+    GroupStep close;
+    close.index = 1;
+    close.next = &accept;
+    close.ignore_case = false;
+    m.state = &open;
+    assert(m.StepOpen() && m.state == &entry && m.ignore_case);
+    assert(*m.stack_top == 1 && result[1].first == m.first);
+    m.state = &close;
+    ++m.position;
+    assert(m.StepClose() && !m.ignore_case && m.state == &accept);
+    assert(result.Text(1) == "x" && result.LastClosed() == 1);
+
+    NamedGroup named = { 1, 10000 };
+    program.groups.push_back(named);
+    GroupStep condition;
+    condition.type = kCondition;
+    condition.index = 10000;
+    condition.next = &accept;
+    m.state = &condition;
+    assert(m.StepCondition() && m.state == &accept);
+    condition.index = 9999;
+    m.state = &condition;
+    assert(!m.StepCondition() && m.state == &condition);
+    condition.index = -10001;
+    m.saved_count = 1;
+    m.saved[0].id = 1;
+    assert(m.StepCondition() && m.state == &accept);
+    m.saved_count = 0;
+    program.groups.clear();
+
+    assert(m.UnwindCapture(false) && m.stack_top == top && !result[1].matched);
+    BranchStep branch;
+    branch.next = &condition;
+    branch.target = &entry;
+    condition.index = 1;
+    open.index = -4;
+    open.next = &branch;
+    open.ignore_case = false;
+    m.state = &open;
+    assert(m.StepOpen() && m.state == &entry);
+
+    close.index = -1;
+    branch.next = &close;
+    branch.target = &close;
+    open.index = -1;
+    m.state = &open;
+    assert(m.StepOpen() && m.state == &close && *m.stack_top == 3);
+    assert(m.StepClose() && !m.state && !m.UnwindAssertion(true));
+    assert(m.stack_top == top && m.state == &accept);
+    open.index = -3;
+    close.index = -3;
+    close.type = kClose;
+    m.state = &open;
+    assert(m.StepOpen() && m.state == &accept && !m.independent && m.stack_top == top);
+
+    m.position = m.first;
+    m.flags = kPerl | kNotEmpty;
+    assert(!m.StepAccept());
+    m.flags = kPerl | kNotInitialEmpty;
+    assert(!m.StepAccept());
+    m.flags = kPerl | kWholeBuffer;
+    ++m.position;
+    assert(!m.StepAccept());
+    ++m.position;
+    assert(m.StepAccept() && result.Text() == text && !m.state);
+    ReturnBlock(m.stack);
+    m.stack = NULL;
+    m.stack_top = NULL;
+
+    // A complete POSIX search must compare both alternatives. The
+    // any-match mode accepts the first one instead.
+    struct {
+        TextStep step;
+        char bytes[2];
+    } short_text, long_text;
+    short_text.step.type = kLiteral;
+    short_text.step.length = 1;
+    short_text.step.next = &accept;
+    short_text.bytes[0] = 'x';
+    long_text.step = short_text.step;
+    long_text.step.length = 2;
+    long_text.bytes[0] = long_text.bytes[1] = 'x';
+    SplitStep split;
+    split.type = kAlternate;
+    split.next = &short_text.step;
+    split.target = &long_text.step;
+    split.map['x'] = 3;
+    program.first_state = &split;
+    assert(Search(text, result, expression, kPosix | kContinuous));
+    assert(result.Text() == "xx");
+    assert(Search(text, result, expression, kPosix | kContinuous | kAnyMatch));
+    assert(result.Text() == "x");
+    assert(Search(text, result, expression, kPerl | kContinuous | kWholeBuffer));
+    assert(result.Text() == "xx");
+    program.first_state = &single;
+}
+
+static void CheckRepeatStates(Expression& expression) {
+    std::string text("xxz");
+    Matches result;
+    Matcher m(text.begin(), text.end(), result, expression, kPerl, text.begin());
+    m.prefix = m.first;
+    m.stack = TakeBlock();
+    unsigned* top = reinterpret_cast<unsigned*>(m.stack + 1) - 1;
+    m.stack_top = top;
+    *top = 0;
+    m.steps = 0;
+    RepeatStep loop;
+    loop.target = &accept;
+    loop.leading = true;
+    loop.greedy = true;
+    loop.minimum = 1;
+    loop.maximum = 4;
+    loop.nullable = 0;
+    memset(loop.map, 0, sizeof loop.map);
+    loop.map['z'] = 2;
+
+    DotStep dot;
+    dot.next = &accept;
+    dot.mask = 3;
+    loop.type = kRepeatDot;
+    loop.next = &dot;
+    m.state = &loop;
+    assert(m.StepRepeatDot() && m.position == m.last && m.restart == m.last);
+    assert(*m.stack_top == 7 && m.state == &accept && m.UnwindGreedy(true));
+    loop.minimum = 4;
+    m.state = &loop;
+    m.position = m.first;
+    assert(!m.StepRepeatDot() && m.stack_top == top && m.position == m.last);
+
+    m.flags |= kNoNullDot;
+    loop.minimum = 1;
+    m.state = &loop;
+    m.position = m.first;
+    assert(m.StepRepeatDot() && m.position == m.last && *m.stack_top == 7);
+    assert(m.UnwindGreedy(true) && m.stack_top == top);
+    m.flags &= ~kNoNullDot;
+    loop.greedy = false;
+    loop.minimum = 3;
+    m.state = &loop;
+    m.position = m.first;
+    assert(!m.StepRepeatDot() && m.position == m.last && *m.stack_top == 9);
+    assert(m.UnwindAny(true) && m.stack_top == top);
+    loop.nullable = 2;
+    m.state = &loop;
+    m.position = m.first;
+    assert(m.StepRepeatDot() && m.position == m.last && m.state == &accept);
+    assert(m.UnwindAny(true) && m.stack_top == top);
+
+    struct {
+        TextStep step;
+        char byte;
+    } literal;
+    literal.step.length = 1;
+    literal.byte = 'x';
+    loop.next = &literal.step;
+    loop.minimum = 1;
+    loop.type = kRepeatLiteral;
+    m.state = &loop;
+    m.position = m.first;
+    assert(!m.StepRepeatLiteral() && m.position == m.first + 1 && *m.stack_top == 10);
+    assert(m.Unwind(false) && m.state == &accept && m.position == m.first + 2);
+    assert(m.UnwindLiteral(true) && m.stack_top == top);
+
+    SetStep set;
+    memset(set.members, 0, sizeof set.members);
+    set.members['x'] = 1;
+    loop.type = kRepeatSet;
+    loop.next = &set;
+    loop.greedy = true;
+    m.flags |= kAnyMatch;
+    m.state = &loop;
+    m.position = m.first;
+    assert(!m.StepRepeatSet() && m.position == m.first + 1 && *m.stack_top == 11);
+    assert(m.UnwindSet(true) && m.stack_top == top);
+    m.independent = true;
+    m.state = &loop;
+    m.position = m.first;
+    assert(m.StepRepeatSet() && m.position == m.first + 2 && *m.stack_top == 7);
+    assert(m.restart == m.position && m.UnwindGreedy(true));
+
+    loop.type = kRepeatLongSet;
+    loop.next = &single;
+    m.state = &loop;
+    m.position = m.first;
+    assert(m.StepRepeatLongSet() && m.position == m.first + 2 && *m.stack_top == 7);
+    assert(m.UnwindGreedy(true) && m.stack_top == top);
+    loop.minimum = 3;
+    m.state = &loop;
+    m.position = m.first;
+    assert(!m.StepRepeatLongSet() && m.position == m.first + 2 && m.stack_top == top);
+
+    ReturnBlock(m.stack);
+    m.stack = NULL;
+    m.stack_top = NULL;
 }
 
 static void TestMatcher() {
@@ -544,9 +822,12 @@ static void TestMatcher() {
         assert(m.max_steps == ~static_cast<unsigned __int64>(0) - 2);
     }
     program.flags = 0;
+    CheckRanges(expression);
     CheckSearch(expression);
     CheckTextSteps(expression);
     CheckBacktracking(expression);
+    CheckGroups(expression);
+    CheckRepeatStates(expression);
 }
 
 }

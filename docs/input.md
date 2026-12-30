@@ -297,6 +297,23 @@ branch can start. At the end of the input they check the branch's
 nullable mask instead of reading another character. A saved return
 [restores captures](../src/input/connection_stack.cpp) on failure.
 
+[Branch selection](../src/input/connection_fork.cpp) tests each arm
+against the next input byte, or against the empty-string mask at the
+end of the input. When both arms of an alternation are possible it
+[saves the second arm](../src/input/connection_push.cpp) and tries the
+first. A repeat that comes back to the same input position after a
+nonzero count advances to its maximum, so an empty iteration cannot
+keep the loop running. Recursive calls save the continuation and
+capture ranges in one of the matcher's fifty slots.
+
+The [state table](../src/input/connection_dispatch.cpp) at `00870720`
+holds thirty member-function pointers. [Repeated literals and sets](../src/input/connection_runs.cpp)
+limit the lookahead to the remaining input. A greedy repeat records
+where to shorten the match. A lazy repeat stops at its minimum, saves
+the position for a later extension and tests the following branch.
+A dot that can consume any byte advances in one operation. Restrictions
+on NULs or line separators select the [per-byte loop](../src/input/connection_dot.cpp).
+
 The [text states](../src/input/connection_text.cpp) consume literal runs,
 single-byte sets and dot matches. The line anchors keep a CR/LF pair
 together. [Word boundaries](../src/input/connection_search.cpp) compare
@@ -306,6 +323,15 @@ current text to a captured range, translating both sides if case folding
 is active. [Grapheme matching](../src/input/connection_grapheme.cpp) in
 this narrow string specialization consumes a single byte.
 
+[Group states](../src/input/connection_groups.cpp) save captures on entry,
+restore the caller at the end of a recursive subpattern, and delimit the
+nested searches for assertions and atomic groups. Conditional alternatives
+test a [capture or recursion index](../src/input/connection_condition.cpp),
+including a name resolved through the expression's group table. A terminal
+state checks the empty-match and whole-buffer flags before it publishes
+the completed range. In POSIX mode it asks the result to compare candidates
+and keeps searching unless the caller accepts the first match.
+
 The [character set builder](../src/input/connection_tokens.cpp) stores
 individual entries, range endpoints and equivalents in separate vectors.
 An entry with a nonzero second byte also goes into the individual list
@@ -313,6 +339,12 @@ when used in a range or equivalence class. The compiler records the start
 and end offsets of captures in a vector of unsigned pairs at program
 offset `0x14c`. [Token tests](../tests/input/connection_tokens_test.cpp)
 cover single and paired entries, endpoint order and capture vector growth.
+
+The [name table](../src/pattern/names.cpp) at the start of the compiled
+expression maps keys to capture indices. Keys below 10000 are reserved.
+Group names use signed character values and a 32-bit accumulator. A
+binary search returns the first entry with the requested key, or `-1`
+when no entry matches.
 
 The [compiler](../src/pattern/compiler.cpp) stores states in a
 [byte buffer](../src/pattern/storage.cpp) that starts at 1024 bytes

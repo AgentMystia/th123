@@ -18,6 +18,7 @@ struct TextStep : Step {
 
 struct GroupStep : Step {
     int index;
+    bool ignore_case;
 };
 
 struct SetStep : Step {
@@ -40,9 +41,12 @@ struct Backstep : Step {
     int count;
 };
 
-struct RepeatStep : BranchStep {
+struct SplitStep : BranchStep {
     unsigned char map[256];
     unsigned nullable;
+};
+
+struct RepeatStep : SplitStep {
     unsigned minimum;
     unsigned maximum;
     int id;

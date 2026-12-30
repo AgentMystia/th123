@@ -33,10 +33,19 @@ int ReadInteger(const char*& first, const char* last, int radix, const Traits& t
 
 enum StateType {
     kStart = 0,
+    kClose = 1,
     kLiteral = 2,
+    kAccept = 6,
     kBackReference = 13,
+    kLongSet = 14,
     kJump = 16,
     kAlternate = 17,
+    kLoop = 18,
+    kRepeatDot = 22,
+    kRepeatLiteral = 23,
+    kRepeatSet = 24,
+    kRepeatLongSet = 25,
+    kCondition = 27,
     kCase = 28
 };
 

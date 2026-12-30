@@ -9,21 +9,32 @@ struct SavedCapture {
     unsigned type;
     unsigned index;
     Capture value;
+
+    SavedCapture(unsigned index, const Capture& value) : type(1), index(index), value(value) {}
 };
 
 struct SavedPosition {
     unsigned type;
     const Step* state;
     Cursor position;
+
+    SavedPosition(unsigned type, const Step* state, Cursor position)
+        : type(type), state(state), position(position) {}
 };
 
 struct SavedAssertion : SavedPosition {
     bool positive;
+
+    SavedAssertion(const Step* state, Cursor position, bool positive)
+        : SavedPosition(3, state, position), positive(positive) {}
 };
 
 struct SavedRepeat {
     unsigned type;
     Repeat value;
+
+    SavedRepeat(int id, Repeat*& top, Cursor position)
+        : type(5), value(id, top, position) {}
 };
 
 struct RepeatStep;
@@ -33,6 +44,9 @@ struct SavedRun {
     unsigned count;
     const RepeatStep* repeat;
     Cursor position;
+
+    SavedRun(unsigned type, unsigned count, const RepeatStep* repeat, Cursor position)
+        : type(type), count(count), repeat(repeat), position(position) {}
 };
 
 struct SavedReturn {
@@ -40,6 +54,8 @@ struct SavedReturn {
     int id;
     const Step* continuation;
     Matches matches;
+
+    SavedReturn(int id, const Step* continuation, const Matches& matches);
 };
 
 struct SavedBlock {

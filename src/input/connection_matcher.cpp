@@ -12,7 +12,7 @@ static inline const Traits* GetTraits(const Expression& expression) {
 Matcher::Matcher(Cursor first, Cursor last, Matches& output, const Expression& expression,
                  unsigned flags, Cursor base)
     : output(output), first(first), last(last), position(first), base(base),
-      expression(expression), traits(GetTraits(expression)), partial(false),
+      expression(expression), traits(GetTraits(expression)), independent(false),
       repeat(&root), root(repeat), saved_count(0) {
     Initialize(expression, flags);
 }

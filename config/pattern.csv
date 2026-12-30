@@ -30,6 +30,7 @@ address,size,kind,symbol
 00836660,7,library,??1clone_base@exception_detail@boost@@UAE@XZ
 00836670,31,compiler,??_Gclone_base@exception_detail@boost@@UAEPAXI@Z
 00838700,56,library,??0exception@boost@@QAE@ABV01@@Z
+008387b0,50,function,?GroupHash@pattern@@YAIPBD0@Z
 00838940,126,function,?Insert@Compiler@pattern@@QAEPAUState@2@IW4StateType@2@I@Z
 00839790,155,function,?Append@Compiler@pattern@@QAEPAUState@2@W4StateType@2@I@Z
 00839880,194,function,?AppendLiteral@Compiler@pattern@@QAEXD@Z
@@ -80,6 +81,9 @@ address,size,kind,symbol
 0083f3e0,31,library,??$WithClone@U?$error_info_injector@Vinvalid_argument@std@@@exception_detail@boost@@@exception_detail@boost@@YA?AV?$clone_impl@U?$error_info_injector@Vinvalid_argument@std@@@exception_detail@boost@@@01@ABU?$error_info_injector@Vinvalid_argument@std@@@01@@Z
 0083f400,97,function,?ThrowRuntime@pattern@@YAXABVruntime_error@std@@@Z
 0083f500,105,library,?push_back@?$vector@JV?$allocator@J@std@@@std@@QAEXABJ@Z
+008427e0,69,library,??$_Lower_bound@PBUNamedGroup@pattern@@U12@H@std@@YAPBUNamedGroup@pattern@@PBU12@0ABU12@PAH@Z
+00842830,216,function,?Resolve@NamedGroups@pattern@@UBEHPBD0@Z
+00842910,163,function,?Resolve@NamedGroups@pattern@@UBEHH@Z
 008429c0,97,function,?ThrowInvalid@pattern@@YAXABVinvalid_argument@std@@@Z
 00843280,253,function,?AddAlternate@Compiler@pattern@@QAE_NXZ
 0084a4f0,18,function,?DefaultMessage@pattern@@YIPBDH@Z

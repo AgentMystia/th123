@@ -24,9 +24,12 @@ enum MatchMode {
     kNoNullDot = 0x80,
     kPreviousAvailable = 0x100,
     kInitialized = 0x200,
+    kAnyMatch = 0x400,
     kNotEmpty = 0x800,
     kContinuous = 0x1000,
     kAllowPartial = 0x2000,
+    kNotInitialEmpty = 0x4000,
+    kWholeBuffer = 0x8000,
     kPerl = 0x10000,
     kPosix = 0x20000,
     kNoGroups = 0x40000,
@@ -46,11 +49,23 @@ struct Repeat {
     int count;
     Cursor position;
 
+    Repeat(int id, Repeat*& top, Cursor position);
     explicit Repeat(Repeat*& top) {
         head = &top;
         previous = NULL;
         id = -1;
         count = 0;
+    }
+    void CheckProgress(const Cursor& current, unsigned maximum) {
+        bool same = false;
+        if (count) {
+            same = current == position;
+        }
+        if (same) {
+            count = maximum;
+        } else {
+            position = current;
+        }
     }
     ~Repeat() {
         if (previous) {
@@ -65,6 +80,8 @@ struct SavedMatch {
     Matches matches;
     unsigned unknown_40;
 };
+
+struct RepeatStep;
 
 struct Matcher {
     Matcher(Cursor first, Cursor last, Matches& output, const Expression& expression,
@@ -89,6 +106,21 @@ struct Matcher {
     bool UnwindSave(bool matched);
 
     void ExtendStack();
+    void PushCapture(unsigned index, const Capture& value);
+    void PushAssertion(const Step* next, bool positive);
+    void PushAlternative(const Step* next);
+    void PushRepeat(int id, Repeat*& top);
+    void PushRun(unsigned count, const RepeatStep* repeat, Cursor position, unsigned type);
+    void PushLazy(const Step* next);
+    void PushReturn(int id, const Step* next, const Matches& matches);
+    template<class Record> Record* Reserve() {
+        Record* next = reinterpret_cast<Record*>(stack_top) - 1;
+        if (reinterpret_cast<unsigned*>(next) < reinterpret_cast<unsigned*>(stack)) {
+            ExtendStack();
+            next = reinterpret_cast<Record*>(stack_top) - 1;
+        }
+        return next;
+    }
     bool UnwindGreedy(bool matched);
     bool UnwindDot(bool matched);
     bool UnwindAny(bool matched);
@@ -98,6 +130,9 @@ struct Matcher {
     bool UnwindRestore(bool matched);
     bool MatchStates();
     bool StepOpen();
+    bool StepClose();
+    bool StepAccept();
+    bool StepCondition();
     bool StepLiteral();
     bool StepLongSet();
     bool StepLineStart();
@@ -117,6 +152,15 @@ struct Matcher {
     bool StepRestart();
     bool StepBackstep();
     bool StepCase();
+    bool StepFork();
+    bool StepLoop();
+    bool StepRecurse();
+    bool StepRepeatDot();
+    bool StepRepeatLiteral();
+    bool StepRepeatSet();
+    bool StepRepeatLongSet();
+    bool RepeatAny();
+    bool RepeatDot();
 
     bool SearchFromStart();
     bool SearchWord();
@@ -144,7 +188,7 @@ struct Matcher {
     bool ignore_case;
     bool partial_match;
     bool matched;
-    bool partial;
+    bool independent;
     Repeat* repeat;
     Repeat root;
     unsigned word_class;

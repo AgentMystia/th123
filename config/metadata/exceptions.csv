@@ -758,11 +758,13 @@ address,size,kind,symbol
 00853428,35,eh_code+8,__ehhandler$??0?$error_info_injector@Vinvalid_argument@std@@@exception_detail@boost@@QAE@ABU012@@Z
 00853460,56,eh_code+16,__ehhandler$?Fail@Compiler@pattern@@QAEXHI@Z
 00853503,46,eh_code+19,__ehhandler$??0?$clone_impl@U?$error_info_injector@Vinvalid_argument@std@@@exception_detail@boost@@@exception_detail@boost@@QAE@ABU?$error_info_injector@Vinvalid_argument@std@@@12@@Z
+00853610,27,eh_code+0,__ehhandler$??0?$vector@UCapture@pattern@@V?$allocator@UCapture@pattern@@@std@@@std@@QAE@ABV01@@Z
 00853670,56,eh_code+16,__ehhandler$?MatchError@pattern@@YAXABUTraits@1@H@Z
 008536ab,38,eh_code+11,__ehhandler$?ThrowRuntime@pattern@@YAXABVruntime_error@std@@@Z
 008537fb,38,eh_code+11,__ehhandler$?ThrowInvalid@pattern@@YAXABVinvalid_argument@std@@@Z
 00853833,46,eh_code+19,__ehhandler$??0CharacterSet@pattern@@QAE@XZ
 0085389b,67,eh_code+27,__ehhandler$?Initialize@Matcher@pattern@@QAEXABVExpression@2@I@Z
+008538e1,44,eh_code+17,__ehhandler$?PushReturn@Matcher@pattern@@QAEXHPBUStep@2@ABVMatches@2@@Z
 00853b68,35,eh_code+8,__ehhandler$?FindNext@Matcher@pattern@@QAE_NXZ
 00853e18,35,eh_code+8,__ehhandler$?Take@StackPool@pattern@@QAEPAUStackBlock@2@XZ
 00853e48,35,eh_code+8,__ehhandler$??0?$error_info_injector@Vlogic_error@std@@@exception_detail@boost@@QAE@ABU012@@Z
@@ -1487,11 +1489,13 @@ address,size,kind,symbol
 0087ec90,44,eh_data+8,__ehfuncinfo$??0?$error_info_injector@Vinvalid_argument@std@@@exception_detail@boost@@QAE@ABU012@@Z
 0087ecc4,52,eh_data+16,__ehfuncinfo$?Fail@Compiler@pattern@@QAEXHI@Z
 0087ed44,52,eh_data+16,__ehfuncinfo$??0?$clone_impl@U?$error_info_injector@Vinvalid_argument@std@@@exception_detail@boost@@@exception_detail@boost@@QAE@ABU?$error_info_injector@Vinvalid_argument@std@@@12@@Z
+0087ef84,88,eh_data+52,__ehfuncinfo$??0?$vector@UCapture@pattern@@V?$allocator@UCapture@pattern@@@std@@@std@@QAE@ABV01@@Z
 0087efec,60,eh_data+24,__ehfuncinfo$?MatchError@pattern@@YAXABUTraits@1@H@Z
 0087f080,44,eh_data+8,__ehfuncinfo$?ThrowRuntime@pattern@@YAXABVruntime_error@std@@@Z
 0087f1b0,44,eh_data+8,__ehfuncinfo$?ThrowInvalid@pattern@@YAXABVinvalid_argument@std@@@Z
 0087f1e4,52,eh_data+16,__ehfuncinfo$??0CharacterSet@pattern@@QAE@XZ
 0087f254,68,eh_data+32,__ehfuncinfo$?Initialize@Matcher@pattern@@QAEXABVExpression@2@I@Z
+0087f280,44,eh_data+8,__ehfuncinfo$?PushReturn@Matcher@pattern@@QAEXHPBUStep@2@ABVMatches@2@@Z
 0087f554,96,eh_data+60,__ehfuncinfo$?FindNext@Matcher@pattern@@QAE_NXZ
 0087f7c8,44,eh_data+8,__ehfuncinfo$?Take@StackPool@pattern@@QAEPAUStackBlock@2@XZ
 0087f7f4,44,eh_data+8,__ehfuncinfo$??0?$error_info_injector@Vlogic_error@std@@@exception_detail@boost@@QAE@ABU012@@Z

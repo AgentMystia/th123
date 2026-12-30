@@ -33,9 +33,28 @@ private:
     StateBuffer& operator=(const StateBuffer&);
 };
 
+struct NamedGroup {
+    int index;
+    unsigned key;
+
+    bool operator<(const NamedGroup& other) const { return key < other.key; }
+};
+
+unsigned GroupHash(const char* first, const char* last);
+
+struct NamedGroups {
+    typedef std::vector<NamedGroup> Table;
+    Table groups;
+
+    virtual int Resolve(const char* first, const char* last) const;
+    virtual int Resolve(int key) const;
+};
+
+TH123_SIZE(NamedGroup, 8);
+TH123_SIZE(NamedGroups, 0x14);
+
 // Fields read through the compiled expression's shared pointer.
-struct Program {
-    unsigned char unknown_00[0x14];
+struct Program : NamedGroups {
     Traits* traits;
     unsigned unknown_18;
     unsigned flags;
