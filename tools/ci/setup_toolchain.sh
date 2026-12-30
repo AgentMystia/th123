@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Provision TH123_DEV with pinned VC2005 (RTM + SP1), PlatformSDK, DirectX SDK
+# Provision TH123_DEV with pinned VC6, VC2005 (RTM + SP1), PlatformSDK, DirectX SDK
 # (April 2007), Wine wrapper scripts, and a win32 Wine prefix.
 #
 # Usage: TH123_DEV=/path/to/th123-dev ./tools/ci/setup_toolchain.sh
@@ -10,6 +10,9 @@ DEV="${TH123_DEV:-$(dirname "$REPO_ROOT")/th123-dev}"
 TOOLS="$DEV/tools"
 PYTHON="${PYTHON:-python3}"
 
+VC6_COMMIT="93d5bbe2582aa5b78a3a8dddd9498530fdd74061"
+VC6_URL="https://codeload.github.com/isledecomp/MSVC600-8168/tar.gz/$VC6_COMMIT"
+VC6_SHA256="66d40f2e305a20913d036760d2eb6aef5ed370b9833d4a0063f171a8557417e6"
 SP1_URL="https://github.com/Drahsid/ffxiv_msvc8.0sp1/archive/0d6f444cfc120e4e62a092726844fa310c74b1bc.tar.gz"
 RTM_URL="https://github.com/widberg/msvc8.0/archive/d6c4aa208c8345c78a9f68ba6ef911ee94c6a6e1.tar.gz"
 RTM_PDB_URL="https://github.com/widberg/msvc8.0/archive/52c8293f8b8d6441c594cf096542290c17a4d70e.tar.gz"
@@ -145,6 +148,23 @@ provision_effect_compiler() (
     verify_sha256 "$sdk/d3dx9_33.dll" "$D3DX_DLL_SHA256"
 )
 
+provision_codec_compiler() (
+    local compiler="$TOOLS/msvc6-8168" tmp root
+    if [[ ! -f "$compiler/bin/CL.EXE" || ! -d "$compiler/include" ]]; then
+        tmp="$(mktemp -d)"
+        trap 'rm -rf "$tmp"' EXIT
+        download "$VC6_URL" "$tmp/vc6.tar.gz"
+        verify_sha256 "$tmp/vc6.tar.gz" "$VC6_SHA256"
+        root="MSVC600-8168-$VC6_COMMIT/VC98"
+        tar -xzf "$tmp/vc6.tar.gz" -C "$tmp" "$root/Include" \
+            "$root/Bin/"{CL.EXE,C1.DLL,C2.DLL,MSPDB60.DLL}
+        mkdir -p "$compiler/bin" "$compiler/include"
+        cp -a "$tmp/$root/Bin/." "$compiler/bin/"
+        cp -a "$tmp/$root/Include/." "$compiler/include/"
+    fi
+    PYTHONPATH="$REPO_ROOT/tools" TH123_DEV="$DEV" "$PYTHON" -c 'import codec_build; codec_build.verify()'
+)
+
 write_wrappers() {
     mkdir -p "$DEV"
     cat > "$DEV/run-wine-qemu.sh" <<'EOF'
@@ -246,6 +266,7 @@ else
 fi
 
 provision_effect_compiler
+provision_codec_compiler
 write_wrappers
 
 if [[ ! -f "$DEV/wineprefix/system.reg" ]]; then
@@ -265,5 +286,5 @@ sys.path.insert(0, "$REPO_ROOT/tools")
 from project import verify_compiler
 verify_compiler("sp1")
 verify_compiler("rtm")
-print("OK pinned VC2005 SP1 and RTM compiler/linker fingerprints verified")
+print("OK pinned VC6, VC2005 SP1 and RTM compiler/linker fingerprints verified")
 EOF

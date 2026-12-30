@@ -39,6 +39,14 @@
     "dxsdk-apr2007/lib": {
       "files": 4,
       "sha256": "a414b3d4835c5c85038de28733228d86cfdb3f7215f43f3184549e2ed61b4b55"
+    },
+    "msvc6-8168/bin": {
+      "files": 4,
+      "sha256": "965adafe1257933c824e6fed0c9ad7d49cf6949b004cc4666984134c739ac4bd"
+    },
+    "msvc6-8168/include": {
+      "files": 1010,
+      "sha256": "33732780690ee85e6dc054243680178f8ee8e579334f6c0b449497b3ae94c1c3"
     }
   },
   "retail_files": {
@@ -95,6 +103,14 @@
     "src/png/libpng": {
       "files": 20,
       "sha256": "34f3516501662a3b2339564d38c62bd3a45c95e0e3b158024c919504a7dfac1b"
+    },
+    "src/codec/ogg": {
+      "files": 5,
+      "sha256": "d5157e757dee2d02de244c08a2f472c024ad259bfd25a2004af2b90f58201e48"
+    },
+    "src/codec/vorbis": {
+      "files": 43,
+      "sha256": "0c493ced8692d702a1d7b2b9044d0b5381d70e3205b37bd062b4fa7af9357ca1"
     }
   }
 }

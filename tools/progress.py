@@ -56,10 +56,14 @@ def render(report: dict) -> str:
 
     size = text_size(image, owners)
     matched = totals["matched_bytes"]
+    compilers = "VC " + report["compiler"]
+    if "codec" in report.get("flags", {}):
+        from codec_build import VERSION
+        compilers += f"，音频解码库使用 VC {VERSION}"
     lines = [
         "# 逐字节核验进度",
         "",
-        f"目标为 {TARGET['version']}，使用 VC {report['compiler']}。运行 `make progress` 可更新此表。",
+        f"目标为 {TARGET['version']}，使用 {compilers}。运行 `make progress` 可更新此表。",
         "",
         f"已匹配的游戏函数覆盖原版 `.text` 段的 **{matched / size:.2%}**"
         f"（{matched:,} / {size:,} 字节）。",

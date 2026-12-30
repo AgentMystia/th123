@@ -55,10 +55,16 @@ def manifest(groups: list[Module], paths: list[Path], compiler: str) -> dict:
     flags = {}
     for group in groups:
         module = group.output.name
+        if module == "codec":
+            import codec_build
+            codec_build.verify()
         flags[module] = flags_for(module)
         for source in group.regular:
             obj = group.object_for(source)
-            objects[f"{module}/{obj.name}"] = object_record(obj, [source], compiler, flags[module])
+            record = object_record(obj, [source], compiler, flags[module])
+            if module == "codec":
+                record["compiler"] = codec_build.VERSION
+            objects[f"{module}/{obj.name}"] = record
         if group.linked:
             options, link = ltcg_flags(module)
             ltcg[module] = {**CONFIG["ltcg"][module], "flags": options, "link": link}

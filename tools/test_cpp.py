@@ -96,6 +96,8 @@ def run_suite(module: str, version: str, retail: bool, selected_test: str | None
     destination = ROOT / "build" / version / "tests" / module
     destination.mkdir(parents=True, exist_ok=True)
     flags = [flag for flag in flags_for(module) if flag != "/DNDEBUG"]
+    if module == "codec":
+        flags.append("/I" + windows(ROOT / "src/codec"))
     for source in tests:
         exe = destination / source.with_suffix(".exe").name
         obj = exe.with_suffix(".obj")

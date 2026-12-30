@@ -3,3 +3,7 @@ src/core/zlib/* text eol=lf
 src/png/libpng/* text eol=lf
 # Preserve the prebuilt configuration header, including spaces on line 20.
 src/png/libpng/pnglibconf.h whitespace=-blank-at-eol
+# Keep upstream Xiph whitespace so the source directory fingerprints are stable.
+src/codec/ogg/* text eol=lf whitespace=-blank-at-eol,-space-before-tab,-blank-at-eof
+src/codec/vorbis/* text eol=lf whitespace=-blank-at-eol,-space-before-tab,-blank-at-eof
+src/codec/ogg/framing.c -text !eol

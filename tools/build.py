@@ -1,4 +1,4 @@
-"""Build with the supplied VC8 toolchain. Keep RTM and SP1 outputs independent."""
+"""Build the game with VC8 and the audio codec with its own C toolchain."""
 
 import csv
 import fcntl
@@ -24,6 +24,9 @@ def dependencies(source: Path) -> list[Path]:
         from shaders import effect_dependencies
         return effect_dependencies(source)
     paths = set()
+    include = ROOT / "src"
+    if source.is_relative_to(include / "codec"):
+        include /= "codec"
     queue = [source]
     while queue:
         path = queue.pop()
@@ -33,7 +36,7 @@ def dependencies(source: Path) -> list[Path]:
         for quoted, bracketed in INCLUDE.findall(path.read_bytes()):
             relative = Path((quoted or bracketed).decode("ascii"))
             local = path.parent / relative
-            header = local if quoted and local.is_file() else ROOT / "src" / relative
+            header = local if quoted and local.is_file() else include / relative
             # Optional headers in inactive branches may be absent (libpng).
             # Track them as soon as they exist. CL rejects missing active includes.
             if header.is_file():
@@ -62,7 +65,12 @@ def input_hash(sources: list[Path], version: str, options: list[str]) -> str:
     # Only the transitive dependencies below are an unordered set.
     items = [version, options, CONFIG["compiler"][version], [str(path) for path in sources]]
     inputs = {path for source in sources for path in dependencies(source)}
-    inputs.update([Path(__file__), DEV / "msvc-in-container.sh"])
+    inputs.add(Path(__file__))
+    if all(path.is_relative_to(ROOT / "src/codec") for path in sources):
+        import codec_build
+        inputs.update(codec_build.inputs())
+    else:
+        inputs.add(DEV / "msvc-in-container.sh")
     for path in sorted(inputs):
         items.append((str(path), digest(path)))
     return hashlib.sha256(json.dumps(items).encode()).hexdigest()
@@ -96,7 +104,23 @@ def publish(staged: Path, obj: Path, sources: list[Path], version: str,
     return True
 
 
+def compile_vc8(sources: list[Path], output: Path, staging: Path,
+                version: str, flags: list[str]) -> None:
+    generated = {}
+    effects = [source for source in sources if source.suffix == ".fx"]
+    if effects:
+        from shaders import compile_effects
+        generated = compile_effects(effects, staging, version)
+    inputs = [generated.get(source) or compiler_source(source, output) for source in sources]
+    run(str(DEV / "msvc-in-container.sh"), version, *flags, "/c",
+        "/I" + windows(ROOT / "src"), "/Fo" + windows(staging) + "\\",
+        *map(windows, inputs))
+
+
 def compile_regular(sources: list[Path], output: Path, version: str, rebuild: bool) -> list[Path]:
+    if output.name == "codec":
+        import codec_build
+        codec_build.verify()
     flags = flags_for(output.name)
     objects = [output / source.with_suffix(".obj").name for source in sources]
     pending = {}
@@ -106,15 +130,10 @@ def compile_regular(sources: list[Path], output: Path, version: str, rebuild: bo
             pending[source] = (obj, key)
     if pending:
         with TemporaryDirectory(dir=output) as temp:
-            generated = {}
-            effects = [source for source in pending if source.suffix == ".fx"]
-            if effects:
-                from shaders import compile_effects
-                generated = compile_effects(effects, Path(temp), version)
-            inputs = [generated.get(source) or compiler_source(source, output) for source in pending]
-            run(str(DEV / "msvc-in-container.sh"), version, *flags, "/c",
-                "/I" + windows(ROOT / "src"), "/Fo" + windows(Path(temp)) + "\\",
-                *map(windows, inputs))
+            if output.name == "codec":
+                codec_build.compile_codec(list(pending), Path(temp), flags)
+            else:
+                compile_vc8(list(pending), output, Path(temp), version, flags)
             changed = []
             for source, (obj, key) in pending.items():
                 if not publish(Path(temp) / obj.name, obj, [source], version, flags, key):

@@ -38,6 +38,13 @@ version = "14.00.50727.42"
 "c2.dll" = "ebca6ef587d6e028b50cc79fe71dd6155230ecb51014295399e8f00e8865ff86"
 "link.exe" = "3f14f86bf8e079f5c4af4ff54ffc682140eebad1ca2b911ac7f7726540d7bab4"
 
+[tests.codec_test.providers]
+"vorbisfile.obj" = [
+    "_ov_clear", "_ov_open_callbacks", "_ov_info", "_ov_read", "_ov_time_seek", "_ov_time_tell",
+]
+"block.obj" = ["_vorbis_synthesis_pcmout"]
+"framing.obj" = ["_ogg_stream_init", "_ogg_stream_packetin", "_ogg_stream_flush"]
+
 [tests.file_list_test]
 modules = ["io", "core", "replay"]
 include = [

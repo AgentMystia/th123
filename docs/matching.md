@@ -4,7 +4,9 @@
 
 固定日文版 1.10a 的 x86 PE32 文件，映像基址为 `00400000`，入口 RVA 为 `004218b2`。长度 4,816,896 字节，SHA-256 为 `f0db93660ceb8635a1921e0ba4686fcfbd5c492311dee6ef7061b7bada16731e`。这是用户提供的候选基准，尚无发行方独立指纹可对照。
 
-[project.toml](../project.toml) 记录默认编译器、编译选项、测试对象和链接顺序。每次构建核验 CL、C1、C1XX、C2 与 LINK 的 SHA-256。[check_inputs.py](../tools/check_inputs.py) 还验证解压出的 11 个文件、10 个工具目录、[zlib](core.md#库源码与复现) 与 [libpng](graphics.md#png-读取库) 源码目录。目录指纹按相对路径排序，依次写入 UTF-8 路径、一个零字节和文件 SHA-256 的 32 字节二进制值，再对整体求 SHA-256。
+[project.toml](../project.toml) 记录默认编译器、编译选项、测试对象和链接顺序。每次构建核验 CL、C1、C1XX、C2 与 LINK 的 SHA-256。[check_inputs.py](../tools/check_inputs.py) 还验证解压出的 11 个文件、12 个工具目录及 [zlib](core.md#库源码与复现)、[libpng](graphics.md#png-读取库)、[Ogg 与 Vorbis](codec.md) 的源码目录。目录指纹按相对路径排序，依次写入 UTF-8 路径、一个零字节和文件 SHA-256 的 32 字节二进制值，再对整体求 SHA-256。
+
+[Ogg 与 Vorbis](codec.md#构建与核验) 的 22 个 C 对象使用 VC6 12.00.8168，编译器和头文件单独核验。下述 VC2005 版本切换不改变这组库对象的编译器。
 
 Rich Header 中的 50727 和链接器 8.0 支持使用 VC2005。SP1 的 14.00.50727.762 目前能精确生成已登记的函数。RTM 14.00.50727.42 留作对照，使用 `make match COMPILER=rtm` 单独构建。尚不能从局部结果断定发行时所有工具的补丁版本或完整命令行。DirectX 使用环境中的 April 2007 头文件与现有导入库，D3DX 导入库含环境生成版本，D3D9 库来自 August 2007。
 
