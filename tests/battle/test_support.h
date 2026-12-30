@@ -95,7 +95,9 @@ static const Camera kEmptyCamera;
 ScreenFade g_ScreenFade;
 BackgroundManager* g_BackgroundManager;
 WeatherManager* g_WeatherManager;
+#ifndef TH123_TEST_TABLE_LIFETIME
 std::map<int, int> g_WeatherEffects;
+#endif
 unsigned char g_StageId;
 int g_VisibleWeather;
 float g_GroundHeight[kStageWidth];

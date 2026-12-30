@@ -8,8 +8,8 @@ unsigned int g_CardHeight;
 unsigned int g_CardWidth;
 CardTextures g_SystemCardTextures;
 TextureHandle g_CardBannerTexture;
-CFont g_CardFont;
 CardMap g_SystemCards;
+CFont g_CardFont;
 
 int g_WeatherId;
 int g_ForecastId;

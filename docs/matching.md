@@ -358,7 +358,7 @@ N 必须与 COFF 符号偏移一致。运行库成员仍使用其独立的整节
 
 [配置](../project.toml)中的 `link.application.only` 逐项列出只在第二份映射表中保留的符号。如果任一项也出现在第一份表中，核验会报错，要求重新审阅。其余运行库入口与公开常量必须在两份表中均来自指定的成员，包含文件内的局部辅助函数。异常展开表由 COFF 关联节绑定到同一父函数。
 
-数组分配入口 `operator new[]` 位于 `007fb991`，由 `libcpmt:newaop.obj` 提供。它以一条 5 字节的相对跳转转给 `0081fbdc` 的 `operator new`。`make match` 解析这处重定位，应用链接核对源成员。[运行库测试](../tests/core/runtime_test.cpp)另行分配、写入和释放一个含 513 个元素的数组。
+数组分配入口 `operator new[]` 位于 `007fb991`，由 `libcpmt:newaop.obj` 提供。它以一条 5 字节的相对跳转转给 `0081fbdc` 的 `operator new`。`make match` 解析这处重定位，子集和应用链接分别核对源成员。[运行库测试](../tests/core/runtime_test.cpp)另行分配、写入和释放一个含 513 个元素的数组。
 
 `libcpmt.lib` 的 `string.obj` 提供 `std::_String_base::_Xlen` 和 `_Xran`。两个函数从 `007fb8fb` 和 `007fb93a` 开始，各占 63 字节，末尾的 `int 3` 也参与比较。两者共用 `00853066` 的异常处理入口和 `0087e088` 的展开表。[字符串测试](../tests/io/string_test.cpp)检查越界与长度溢出时的异常类型和消息。
 

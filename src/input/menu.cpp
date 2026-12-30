@@ -3,9 +3,6 @@
 #include "input/profile.h"
 #include "graphics/renderer.h"
 
-CDesignBase g_ProfilePanel;
-CSprite g_MenuCursors[3];
-
 void Menu::DrawProfile(PlayerProfile* profile, float x, float y) {
     g_ProfilePanel.Draw(x, y);
     profile->name_sprite.Draw(g_ProfileAnchor->position.x + 88.0 + x,

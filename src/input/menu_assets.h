@@ -4,6 +4,7 @@
 #include "input/menu_cursor.h"
 
 class CFont;
+class CTile;
 
 // Common sprites and layout objects are owned by the menu subsystem.
 const int kUpperGearCount = 21;
@@ -31,6 +32,7 @@ extern CSprite g_ProfileSeat;
 extern TextureHandle g_ProfileSeatTexture;
 extern bool g_UseNetworkNames;
 
+extern CTile g_RewardRows;
 extern int g_RewardCount;
 extern TextureHandle g_RewardsTexture;
 
@@ -43,3 +45,4 @@ extern CDesignSprite* g_NoIdle;
 extern MenuCursor g_DialogCursor;
 extern CFont g_DialogFont;
 extern TextureHandle g_DialogTexture;
+extern CSprite g_DialogText;

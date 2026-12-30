@@ -3,9 +3,6 @@
 #include "input/progress.h"
 #include "graphics/tile.h"
 
-CTile g_RewardRows;
-int g_RewardCount;
-
 void Menu::BuildRewards() {
     g_TextureManager.Release(g_RewardsTexture);
     // Native code constructs two strings and passes only the second to CollectRewards.

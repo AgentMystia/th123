@@ -122,7 +122,7 @@ include = [
     "battle/effect_sprite.obj",
     "script_ltcg.obj", "opening_commands.obj",
     "input_ltcg.obj", "input/font.obj", "input_lifetime.obj", "profile_lifetime.obj",
-    "controls.obj", "dialog.obj",
+    "controls.obj", "dialog.obj", "menu_assets.obj",
     "direct_input.obj", "input_manager.obj", "menu.obj", "menu_cursor.obj", "menu_guide.obj",
     "menu_animation.obj", "menu_setup.obj", "menu_stack.obj", "input/playback.obj",
     "menu_result.obj", "menu_battle.obj", "battle/screen_fade.obj",
@@ -1234,7 +1234,6 @@ only = [
     "??1invalid_argument@std@@UAE@XZ",  # 007fb8ce
     "??_Ginvalid_argument@std@@UAEPAXI@Z",  # 007fb8d9
     "??0invalid_argument@std@@QAE@ABV01@@Z",  # 007fb979
-    "??_U@YAPAXI@Z",  # 007fb991
     "_sprintf_s",  # 0081fe2a
     "__mbschr_l",  # 0082040f
     "__mbschr",  # 008204c9
@@ -1246,8 +1245,6 @@ only = [
     "__stricmp",  # 00820ec9
     "__vswprintf_helper",  # 00820f4b
     "__vswprintf_c_l",  # 00821041
-    "_atoi",  # 0082107a
-    "_strtok_s",  # 0082107f
     "__atof_l",  # 0082121e
     "_atof",  # 008212c7
     "__mbsrchr_l",  # 008212d5
@@ -2410,7 +2407,7 @@ include = [
 group = "character"
 modules = ["graphics"]
 include = [
-    "game/common.obj", "game/common_managers.obj", "graphics/number.obj",
+    "game/common.obj", "game/common_managers.obj", "game/table_lifetime.obj", "graphics/number.obj",
     "core/resource_key.obj", "core/crc32.obj",
 ]
 

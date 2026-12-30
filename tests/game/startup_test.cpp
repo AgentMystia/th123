@@ -34,7 +34,6 @@
 CRenderer g_Renderer;
 CTextureManager g_TextureManager;
 TextureHandle g_FrameRateTexture;
-ResourceHandle g_SystemSounds[128];
 SoundManager g_SoundManager;
 StreamManager g_Streams;
 

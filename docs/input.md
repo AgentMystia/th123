@@ -621,6 +621,12 @@ record playback requests and check the tile coordinates across page boundaries.
 
 ## Menu presentation and profile commands
 
+[Shared menu assets](../src/input/menu_assets.cpp) own the dialog, door,
+cursor, reward, profile and gear objects. Their declarations preserve the 14
+initializer pointers at `00857334` through `00857368`. The COMDAT subset
+also brings in the profile list, so both diagnostic links now select
+`_atoi` and `_strtok_s` from the same runtime members.
+
 `00444050` loads the common layouts and finds the upper gears at IDs 100 through 120,
 the lower gears at 200 through 217 and the two arms at 300 and 301. `004433b0` advances
 the phase by 0.4 degrees. Each pair of meshing gears turns in opposite directions in

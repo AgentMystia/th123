@@ -5,17 +5,6 @@
 #include "input/font.h"
 #include "core/sound.h"
 
-CDesignBase g_DialogDesign;
-CDesignSprite* g_DialogBox;
-CDesignSprite* g_YesSelected;
-CDesignSprite* g_NoSelected;
-CDesignSprite* g_YesIdle;
-CDesignSprite* g_NoIdle;
-MenuCursor g_DialogCursor;
-CFont g_DialogFont;
-TextureHandle g_DialogTexture;
-CSprite g_DialogText;
-
 static __forceinline void SetMessage(const char* text) {
     g_TextureManager.Release(g_DialogTexture);
     g_DialogTexture = g_TextureManager.CreateText(text, &g_DialogFont, 512, 32, NULL, NULL);

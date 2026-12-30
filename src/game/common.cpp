@@ -4,7 +4,6 @@
 
 CNumber g_FrameRateNumber;
 TextureHandle g_FrameRateTexture;
-ResourceHandle g_SystemSounds[128];
 
 void LoadCommonResources() {
     g_FrameRateTexture = g_TextureManager.Load("data/number/0000.bmp", 0, 0);

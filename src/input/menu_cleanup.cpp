@@ -2,8 +2,6 @@
 #include "input/menu_assets.h"
 #include "input/file_list.h"
 
-CProfileList g_ProfileList;
-TextureHandle g_RewardsTexture;
 extern unsigned char g_HiddenMenus;
 
 void ShutdownMenus() {

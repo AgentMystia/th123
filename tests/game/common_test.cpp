@@ -1,3 +1,4 @@
+#define TH123_TEST_TABLE_LIFETIME
 #include "../battle/test_support.h"
 #include "../support/direct_input_stub.h"
 #include "battle/pattern.h"

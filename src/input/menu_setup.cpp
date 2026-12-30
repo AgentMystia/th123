@@ -3,17 +3,6 @@
 #include "input/font.h"
 #include "input/input_manager.h"
 
-CDesignBase g_UpperGears;
-CDesignBase g_LowerGears;
-CDesignBase g_ProfileSelection;
-CDesignSprite* g_ProfileSlots[2];
-CDesignSprite* g_ProfileAnchor;
-CSprite g_MenuDoors[2];
-TextureHandle g_DoorTextures[2];
-TextureHandle g_MenuCursorTextures[3];
-CSprite g_ProfileSeat;
-TextureHandle g_ProfileSeatTexture;
-
 // The two largest size bands both use the 48-tooth ratio.
 static __forceinline void SetGearTeeth(int index, int size) {
     if (size > 350) {
