@@ -19,6 +19,7 @@ from retail import Retail
 from runtime import Library, add_runtime, load_libraries
 from runtime_blocks import check_block_map
 from runtime_jumps import check_jump_map
+from text_duplicates import check_unused_aliases
 from text_layout import check_text_folds, text_layout
 from verified import check_records
 
@@ -155,6 +156,9 @@ def verify(version: str, snapshot: Path | None = None, *, sdk: bool = False) -> 
         if runtime and "application" in CONFIG["link"]:
             layout = text_layout(CONFIG["link"].get("text_prefix_end"),
                                  CONFIG["link"].get("text_ranges"), objects, entries, index, owners)
+            layout = check_unused_aliases(layout, CONFIG["link"].get("text_unreferenced", {}),
+                                          entries, index, owners, objects, copies, map_path,
+                                          work / "providers.dll")
             matcher = matcher_archive(CONFIG["link"].get("matcher"), objects, entries, index,
                                       owners, libraries)
             read_application = partial(read_map, folded=folded, icf=True)

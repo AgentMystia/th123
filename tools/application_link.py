@@ -105,7 +105,7 @@ def verify_application(version: str, folder: Path, objects: list[Path], librarie
         check_entry(path)
         layout.original.check_map(path)
         layout.ordered.check_map(path)
-        layout.ordered.check_padding(work / "diagnostic.exe", original)
+        layout.ordered.check_image(work / "diagnostic.exe", original)
         if matcher:
             matcher.check_map(path)
         linked = read_map(path, set(application))
@@ -119,6 +119,8 @@ def verify_application(version: str, folder: Path, objects: list[Path], librarie
         path.replace(folder / path.name)
     count = len(layout.original.symbols)
     print(f"{count} ordered .text symbols verified at their original addresses")
+    if layout.original.unreferenced:
+        print(f"{len(layout.original.unreferenced)} unused .text aliases verified in separate images")
     print(f"{len(layout.ordered.symbols) - count} more .text symbols verified at relative offsets")
     print(f"{sum(gap.size for gap in layout.ordered.padding)} alignment bytes verified "
           f"in {len(layout.ordered.padding)} .text gaps")

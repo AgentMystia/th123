@@ -458,14 +458,16 @@ partial = true
 
 [link]
 # Exclusive end of the reviewed 16-byte aligned .text prefix for VC8 /ORDER.
-text_prefix_end = 0x00401e30
+text_prefix_end = 0x004021b0
+# Under /OPT:REF the application uses only the const accessor and c_str.
+# Prove that the unused mutable accessor also links separately under /OPT:NOICF.
+text_unreferenced = { "?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEPADXZ" = "?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IBEPBDXZ" }
 # An isolated subsection for the second copy of the string pair destructor.
 text_folds = { ".text$s" = 0x00456a90 }
 # Half-open intervals from first entry to end of last body. LINK verifies
 # relative locations here independently of the absolute prefix above.
 text_ranges = [
     # String helpers, audio, framework and resources.
-    [0x00401e40, 0x004021aa],
     [0x004021c0, 0x0040241c],
     [0x00402470, 0x00402969],
     [0x004029d0, 0x00402a75],

@@ -7,8 +7,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from coff import CODE, COMDAT, FILE, SECTION, SELECT_ANY, SYMBOL, Section, Symbol
+from coff import CODE, COMDAT, FILE, SECTION, SELECT_ANY, SYMBOL, Object, Relocation, Section, Symbol
 from compare import Definition, Entry, index_objects
+from text_duplicates import check_references, check_unused_aliases
 from text_layout import ALIGN_16_BYTES, START, Padding, check_text_folds, text_layout, text_prefix
 
 LEFT = Path("graphics/renderer.obj")
@@ -348,11 +349,11 @@ def test_padding_proof_counts_only_original_intervals_and_checks_both_images(tmp
         reads.append((address, size))
         return b"\xcc" * size
 
-    layout.ordered.check_padding(path, SimpleNamespace(read=read))
+    layout.ordered.check_image(path, SimpleNamespace(read=read))
     assert reads == [(0x401013, 13), (0x40102f, 1), (0x401107, 9)]
-    layout.ordered.check_padding(path, None)
+    layout.ordered.check_image(path, None)
     with pytest.raises(ValueError, match="original .text padding"):
-        layout.ordered.check_padding(path, SimpleNamespace(read=lambda va, n, code: b"\x90" * n))
+        layout.ordered.check_image(path, SimpleNamespace(read=lambda va, n, code: b"\x90" * n))
 
 
 @pytest.mark.parametrize("position", [0x213, 0x21f, 0x22f, 0x237, 0x23b, 0x23f])
@@ -362,7 +363,7 @@ def test_alignment_rejects_other_bytes_without_needing_the_original(tmp_path, po
     path = tmp_path / "temporary.exe"
     path.write_bytes(raw)
     with pytest.raises(ValueError, match="linked .text padding"):
-        alignment_layout().ordered.check_padding(path, None)
+        alignment_layout().ordered.check_image(path, None)
 
 
 @pytest.mark.parametrize("offset, value", [
@@ -378,7 +379,7 @@ def test_alignment_requires_file_backed_code_at_the_expected_base(tmp_path, offs
     path = tmp_path / "temporary.exe"
     path.write_bytes(raw)
     with pytest.raises(ValueError):
-        alignment_layout().ordered.check_padding(path, None)
+        alignment_layout().ordered.check_image(path, None)
 
 
 def test_many_ranges_ignore_complete_gap_functions_and_keep_final_alias():
@@ -514,3 +515,124 @@ def test_fold_rejects_mixed_owners_or_different_catch_sets(tmp_path, change):
     path.write_text(rows)
     with pytest.raises(ValueError):
         layout.ordered.check_map(path)
+
+
+UNUSED = "?alias@@YAXXZ"
+RETAINED = "?other@@YAXXZ"
+PROVIDERS = """ 0001:00000020 ?alias@@YAXXZ 00401020 f i input001.obj
+ 0001:00000040 ?other@@YAXXZ 00401040 f i input001.obj
+"""
+
+
+def discarded_layout(tmp_path, change="", records=PROVIDERS):
+    entries, index = range_inputs()
+    for name in (UNUSED, RETAINED):
+        entries[name] = replace(entries[name], kind="library")
+    aliases = {UNUSED: RETAINED}
+    owners = {name: RIGHT.as_posix() for name in (UNUSED, RETAINED)}
+    image = tmp_path / "providers.dll"
+    path = tmp_path / "providers.map"
+    data = alignment_image()
+    body, = index[UNUSED]
+    if change == "role":
+        entries[UNUSED] = replace(entries[UNUSED], kind="function")
+    if change == "unselected":
+        del owners[UNUSED]
+    if change == "different-address":
+        aliases[UNUSED] = "_first"
+    if change == "self":
+        aliases[UNUSED] = UNUSED
+    if change == "cycle":
+        aliases[RETAINED] = UNUSED
+    if change == "relocation":
+        ref = Relocation(0, Symbol("_ext", 0, 0, True), 0x14)
+        index[UNUSED] = [replace(body, section=replace(body.section, relocations=(ref,)))]
+    if change == "different-bytes":
+        index[UNUSED] = [replace(body, section=replace(body.section, data=b"z" * 15))]
+    if change == "provider-bytes":
+        data[0x22e] ^= 1
+    if change == "provider-section":
+        data[0x178] = ord("x")
+    if change == "malformed":
+        data = b""
+    image.write_bytes(data)
+    path.write_text(records)
+    layout = text_layout(START + 48, RANGES, [LEFT, RIGHT], entries, index, owners)
+    return check_unused_aliases(layout, aliases, entries, index, owners, [],
+                                {RIGHT: tmp_path / "input001.obj"}, path, image)
+
+
+def test_only_the_proven_unused_alias_is_absent_from_the_application(tmp_path):
+    layout = discarded_layout(tmp_path)
+    path = tmp_path / "application.map"
+    rows = "".join(row for row in ORDERED.splitlines(True) if UNUSED not in row)
+    path.write_text(rows)
+    for prefix in (layout.original, layout.ordered):
+        assert UNUSED not in prefix.symbols and RETAINED in prefix.symbols
+        prefix.check_map(path)
+    path.write_text(ORDERED)
+    with pytest.raises(ValueError, match="unexpected reference"):
+        layout.ordered.check_map(path)
+    path.write_text(rows + "0001:00000480 ?alias@@YAXXZ 00401480 f i other.obj\n")
+    with pytest.raises(ValueError, match="unexpected reference"):
+        layout.original.check_map(path)
+    path.write_text("".join(row for row in rows.splitlines(True) if RETAINED not in row))
+    with pytest.raises(ValueError, match="missing ordered"):
+        layout.original.check_map(path)
+
+    image = tmp_path / "diagnostic.exe"
+    data = alignment_image()
+    image.write_bytes(data)
+    layout.ordered.check_image(image, None)
+    with pytest.raises(ValueError, match="inconsistent retained"):
+        layout.ordered.check_image(image, SimpleNamespace(read=lambda va, n, code: b"z" * n))
+    data[0x220] ^= 1
+    image.write_bytes(data)
+    with pytest.raises(ValueError, match="inconsistent retained"):
+        layout.ordered.check_image(image, None)
+
+
+@pytest.mark.parametrize("change", [
+    "role", "unselected", "different-address", "self", "cycle", "relocation", "different-bytes",
+    "provider-bytes", "provider-section", "malformed",
+])
+def test_unused_alias_needs_identical_complete_library_bodies(tmp_path, change):
+    with pytest.raises(ValueError):
+        discarded_layout(tmp_path, change)
+
+
+@pytest.mark.parametrize("records", [
+    "", PROVIDERS.splitlines()[0], PROVIDERS * 2, "Static symbols\n" + PROVIDERS,
+    PROVIDERS.replace(" input001.obj", " input002.obj"), PROVIDERS.replace("00401020", "0040102a"),
+    PROVIDERS.replace("00000040", "00000020").replace("00401040", "00401020"),
+    PROVIDERS.replace("00000040", "00000041").replace("00401040", "00401041"),
+    PROVIDERS.replace("0001:", "0002:"), PROVIDERS.replace(" f i ", " f "),
+])
+def test_unused_alias_requires_two_distinct_noicf_map_entries(tmp_path, records):
+    with pytest.raises(ValueError):
+        discarded_layout(tmp_path, records=records)
+
+
+@pytest.mark.parametrize("kind", ["code", "data", "offset", "flags", "relocation", "weak"])
+def test_only_discardable_fpo_metadata_may_reference_unused_alias(tmp_path, monkeypatch, kind):
+    path = tmp_path / "user.obj"
+    path.write_bytes(UNUSED.encode("ascii"))
+    target = Symbol(UNUSED, 0, 0, True)
+    record = Relocation(0, target, 7)
+    section = Section(".debug$F", 0x42101040, bytes(16), (record,))
+    obj = Object({0: target}, {1: section})
+    monkeypatch.setattr(Object, "parse", lambda data: obj)
+    check_references([path], {UNUSED})
+    if kind in ("code", "data"):
+        section = replace(section, name=".text" if kind == "code" else ".rdata")
+    if kind == "offset":
+        section = replace(section, relocations=(replace(record, offset=4),))
+    if kind == "flags":
+        section = replace(section, flags=0x40101040)
+    if kind == "relocation":
+        section = replace(section, relocations=(replace(record, kind=6),))
+    if kind == "weak":
+        obj.symbols[1] = Symbol("?weak", 0, 0, True, fallback=UNUSED)
+    obj.sections[1] = section
+    with pytest.raises(ValueError, match="reference"):
+        check_references([path], {UNUSED})

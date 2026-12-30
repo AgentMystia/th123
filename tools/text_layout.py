@@ -39,6 +39,7 @@ class TextPrefix:
     aliases: dict[str, Placement]
     catches: dict[str, Placement] = field(default_factory=dict)
     padding: tuple[Padding, ...] = ()
+    unreferenced: dict[str, tuple[int, bytes]] = field(default_factory=dict)
 
     def write_order(self, path: Path) -> None:
         # VC8 x86 LINK adds the C linkage underscore itself, including for
@@ -46,9 +47,9 @@ class TextPrefix:
         path.write_text("".join(name.removeprefix("_") + "\n" for name in self.symbols),
                         encoding="ascii")
 
-    def check_padding(self, path: Path, original: Retail | None) -> None:
-        """Verify file-backed alignment in VC8's temporary image before it is removed."""
-        if not self.padding:
+    def check_image(self, path: Path, original: Retail | None) -> None:
+        """Verify alignment and retained copies of identical library code in the linked image."""
+        if not self.padding and not self.unreferenced:
             return
         raw = path.read_bytes()
         try:
@@ -66,6 +67,11 @@ class TextPrefix:
                 or self.end - START > min(section.Misc_VirtualSize, section.SizeOfRawData)
                 or start < pe.OPTIONAL_HEADER.SizeOfHeaders or start + section.SizeOfRawData > len(raw)):
             raise ValueError(f"{path}: missing or truncated initial .text section")
+        for name, (address, code) in self.unreferenced.items():
+            pos = start + address - START
+            if (raw[pos:pos + len(code)] != code or
+                    original is not None and original.read(address, len(code), code=True) != code):
+                raise ValueError(f"{path}: inconsistent retained .text bytes for {name}")
         for gap in self.padding:
             expected = b"\xcc" * gap.size
             if original is not None and original.read(gap.original, gap.size, code=True) != expected:
@@ -110,6 +116,8 @@ class TextPrefix:
                 sections.append(fields)
                 continue
             name = fields[1]
+            if name in self.unreferenced:
+                raise ValueError(f"{path}: unexpected reference to {name}")
             offset = re.fullmatch(r"([0-9a-fA-F]{4}):([0-9a-fA-F]{8})", fields[0])
             va = (int(fields[2], 16) if len(fields) >= 3
                   and re.fullmatch(r"[0-9a-fA-F]{8}", fields[2]) else 0)
