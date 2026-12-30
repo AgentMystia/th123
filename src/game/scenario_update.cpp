@@ -103,8 +103,14 @@ signed char CScenarioData::Update() {
     // The panel owns the input for its entire animation, including fade-out.
     if (results.Update()) {
         if (ReplayMode() == kReplayPlayback) {
-            if (OnReplayFrame())
+            // Use the word written by Peek here. Reading its return value as
+            // on the guest path changes VC8's deque bounds check.
+            unsigned short marker;
+            ReplayInput::Peek(CurrentReplay(), &marker);
+            if (static_cast<unsigned short>(g_BattleFrame) == marker) {
+                ConsumeFrame(CurrentReplay(), &marker);
                 results.Dismiss();
+            }
         } else if (input->held.buttons[0] == 1 || input->held.buttons[2]) {
             RecordFrame();
             results.Dismiss();

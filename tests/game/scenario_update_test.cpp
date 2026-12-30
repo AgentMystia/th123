@@ -189,14 +189,36 @@ void CheckResults(CScenarioData& scene, CInputManager& input, ReplayRound& round
     scene.results.phase = ScenarioResults::kWait;
     for (int i = 0; i < ScenarioResults::kRows; ++i)
         scene.results.ranks[i] = 0;
-    g_BattleFrame = 55;
+    // The next marker is deliberately equal. A single update may only
+    // consume one, even after another wrap of the battle clock.
+    round.inputs.push_back(56);
+    g_BattleFrame = 0x20037;
     input.held.buttons[2] = 9;
     SetReplayMode(2);
+    assert(scene.Update() == 1 && scene.results.phase == ScenarioResults::kWait);
+    assert(round.inputs.size() == 2 && round.inputs.front() == 56);
+    ++g_BattleFrame;
+    assert(scene.Update() == 1 && scene.results.phase == ScenarioResults::kFadeOut);
+    assert(round.inputs.size() == 1 && round.inputs.front() == 56);
+    ++g_BattleFrame;
+    input.Clear();
+    scene.results.frame = 60;
+    assert(scene.Update() == 1 && !scene.results.visible);
+    assert(scene.Update() == -1 && scene.Update() == 0);
+    assert(round.inputs.size() == 1 && round.inputs.front() == 56);
+    round.inputs.clear();
+
+    // An empty queue still supplies a zero marker at a wrap boundary.
+    scene.Load("Result:\nEnd:\n");
+    assert(scene.Update() == 1 && scene.results.visible);
+    scene.results.phase = ScenarioResults::kWait;
+    for (int i = 0; i < ScenarioResults::kRows; ++i)
+        scene.results.ranks[i] = 0;
+    g_BattleFrame = 0x2ffff;
     assert(scene.Update() == 1 && scene.results.phase == ScenarioResults::kWait);
     ++g_BattleFrame;
     assert(scene.Update() == 1 && scene.results.phase == ScenarioResults::kFadeOut);
     assert(round.inputs.empty());
-    input.Clear();
     scene.results.frame = 60;
     assert(scene.Update() == 1 && !scene.results.visible);
     assert(scene.Update() == -1 && scene.Update() == 0);

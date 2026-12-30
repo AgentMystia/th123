@@ -387,7 +387,7 @@ address,size,kind,symbol
 004606a0,30,compiler,??_G?$SystemEffectManager@VSystemEffectObject@@@@UAEPAXI@Z
 004606c0,476,function,??1CScenarioData@@QAE@XZ
 004608a0,92,function,?Load@CScenarioData@@QAEXPBD@Z
-00460900,,reference,?Update@CScenarioData@@UAECXZ
+00460900,6692,function,?Update@CScenarioData@@UAECXZ
 00462330,1670,function,??0CScenarioData@@QAE@XZ
 004629c0,,reference,?Update@StoryManager@@QAECXZ
 004629d0,,reference,?Draw@StoryManager@@QAEXXZ
@@ -696,6 +696,7 @@ address,size,kind,symbol
 00850d88,,reference,__ehhandler$??$Register@VCComCharacter@@@CScript@@QAEXHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
 00850d88,,reference,__ehhandler$??$Register@VCCommand0@@@CScript@@QAEXHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
 00850ea0,,reference,__ehhandler$??1CScenarioData@@QAE@XZ
+00850f20,,reference,__ehhandler$?Update@CScenarioData@@UAECXZ
 00851000,,reference,__ehhandler$??0CScenarioData@@QAE@XZ
 00851090,,reference,__ehhandler$??$_Insert@V?$_Const_iterator@$00@?$list@HV?$allocator@H@std@@@std@@@?$list@HV?$allocator@H@std@@@std@@QAEXV?$_Iterator@$00@01@V?$_Const_iterator@$00@01@1Uforward_iterator_tag@1@@Z
 00851777,,reference,__ehhandler$?Create@CharacterManager@@AAEXIPAUPlayerInfo@@@Z
