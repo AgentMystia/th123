@@ -1,6 +1,7 @@
 #include "sound/stream_buffer.h"
 
 #include "sound/gain.h"
+#include "sound/decoder.h"
 
 #include <cstring>
 
@@ -84,6 +85,23 @@ void BgmBuffer::Fade(int duration, int delay, float volume, bool release) {
     }
 }
 
+__forceinline void BgmBuffer::WriteBlock() {
+    char block[StreamSource::kBlockSize];
+    DWORD size = source.Read(block);
+    if (size < sizeof(block))
+        end_offset = (previous_offset + size) & (kBufferSize - 1);
+    void *first, *second;
+    DWORD first_size, second_size;
+    output.buffer->Lock(write_offset, sizeof(block), &first, &first_size,
+                        &second, &second_size, 0);
+    std::memcpy(first, block, first_size);
+    if (second)
+        std::memcpy(second, block + first_size, second_size);
+    output.buffer->Unlock(first, first_size, second, second_size);
+    previous_offset = write_offset;
+    write_offset = (write_offset + sizeof(block)) & (kBufferSize - 1);
+}
+
 bool BgmBuffer::Update() {
     if (!loaded)
         return false;
@@ -99,20 +117,7 @@ bool BgmBuffer::Update() {
         }
     } else if (writing >= previous_offset &&
                writing < write_offset + kBufferSize * (write_offset <= previous_offset)) {
-        char block[StreamSource::kBlockSize];
-        DWORD size = source.Read(block);
-        if (size < sizeof(block))
-            end_offset = (previous_offset + size) & (kBufferSize - 1);
-        void *first, *second;
-        DWORD first_size, second_size;
-        output.buffer->Lock(write_offset, sizeof(block), &first, &first_size,
-                            &second, &second_size, 0);
-        std::memcpy(first, block, first_size);
-        if (second)
-            std::memcpy(second, block + first_size, second_size);
-        output.buffer->Unlock(first, first_size, second, second_size);
-        previous_offset = write_offset;
-        write_offset = (write_offset + sizeof(block)) & (kBufferSize - 1);
+        WriteBlock();
     }
 
     if (play_time) {
@@ -149,4 +154,52 @@ bool BgmBuffer::Update() {
         }
     }
     return false;
+}
+
+void BgmBuffer::Sync(BgmBuffer* other) {
+    state = kPlaying;
+    if (!loaded) {
+        previous = other;
+        other->next = this;
+        return;
+    }
+    output.Stop();
+    output.Clear();
+    if (other->loaded) {
+        DWORD playing = other->output.Position();
+        double position = ov_time_tell(other->source.decoder);
+        previous_offset = other->previous_offset;
+        write_offset = other->write_offset;
+        end_offset = other->end_offset;
+        // Compare the cursors in one unwrapped interval. Seeking backs up
+        // by whole decoder blocks, including the block that crosses zero.
+        int blocks = 0;
+        if (previous_offset < playing)
+            previous_offset += kBufferSize;
+        if (write_offset < playing)
+            write_offset += kBufferSize;
+        while (write_offset > playing) {
+            previous_offset -= StreamSource::kBlockSize;
+            write_offset -= StreamSource::kBlockSize;
+            position -= double(StreamSource::kBlockSize) / source.format.nAvgBytesPerSec;
+            ++blocks;
+            if (position <= 0)
+                break;
+        }
+        // An unsigned subtraction can wrap below zero. The first write
+        // uses the preceding offset only to compute the masked end marker.
+        if (previous_offset > kBufferSize)
+            previous_offset += kBufferSize;
+        if (write_offset > kBufferSize)
+            write_offset += kBufferSize;
+        ov_time_seek(source.decoder, position);
+        while (blocks) {
+            WriteBlock();
+            --blocks;
+        }
+        output.PlayLooping();
+        // The outgoing stream kept playing while we refilled the ring.
+        output.SetPosition(other->output.Position());
+        other->next = 0;
+    }
 }

@@ -37,6 +37,9 @@ public:
     bool release_after_fade;
     BgmBuffer* previous;
     BgmBuffer* next;
+
+private:
+    void WriteBlock();
 };
 
 TH123_SIZE(BgmBuffer, 0x1378);

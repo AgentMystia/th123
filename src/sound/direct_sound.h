@@ -26,6 +26,18 @@ public:
     bool Load(const void* data, DWORD bytes, WAVEFORMATEX* format);
     void Clear();
 
+    DWORD Position() {
+        DWORD playing = ~0u, writing = ~0u;
+        if (buffer)
+            IDirectSoundBuffer8_GetCurrentPosition(buffer, &playing, &writing);
+        return playing;
+    }
+
+    void SetPosition(DWORD offset) {
+        if (buffer)
+            IDirectSoundBuffer8_SetCurrentPosition(buffer, offset);
+    }
+
     void Rewind() {
         if (buffer)
             IDirectSoundBuffer8_SetCurrentPosition(buffer, 0);

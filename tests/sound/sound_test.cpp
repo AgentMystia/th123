@@ -25,6 +25,8 @@ DSBUFFERDESC descriptor;
 unsigned char output_data[BgmBuffer::kBufferSize];
 DWORD play_offset;
 DWORD write_offset;
+DWORD cursor_step;
+DWORD last_position;
 DWORD status;
 LONG volume;
 char events[1024];
@@ -102,8 +104,9 @@ HRESULT WINAPI Stop(IDirectSoundBuffer8*) {
 }
 
 HRESULT WINAPI Rewind(IDirectSoundBuffer8*, DWORD offset) {
-    assert(offset == 0);
-    Record('0');
+    assert(offset < descriptor.dwBufferBytes);
+    last_position = offset;
+    Record(offset ? 'J' : '0');
     return S_OK;
 }
 
@@ -122,6 +125,7 @@ HRESULT WINAPI SetVolume(IDirectSoundBuffer8*, LONG value) {
 
 HRESULT WINAPI GetPosition(IDirectSoundBuffer8*, DWORD* play, DWORD* write) {
     *play = play_offset;
+    play_offset += cursor_step;
     *write = write_offset;
     Record('G');
     return S_OK;
@@ -402,6 +406,105 @@ void TestStreamControls() {
     Expect("");
 }
 
+void TestSync() {
+    using namespace decoder_fixture;
+    const DWORD block = StreamSource::kBlockSize;
+    const DWORD ring = BgmBuffer::kBufferSize;
+    Begin(block * 2);
+    status = 0;
+    ResourceHandle from = g_Streams.Allocate();
+    ResourceHandle to = g_Streams.Allocate();
+    assert(g_Streams.Open(from, "voice.wav", false, 1.0f));
+    assert(g_Streams.Open(to, "voice.wav", false, 1.0f));
+    BgmBuffer* current = g_Streams.buffers.entries[from.parts.index];
+    BgmBuffer* incoming = g_Streams.buffers.entries[to.parts.index];
+    Expect("CQTCUV0GKUCQTCUV0GKU");
+
+    // A two-block lead must be rebuilt from the decoder time. The playback
+    // cursor can move during that work, so query it again after starting.
+    Begin(block * 2);
+    seconds = 10.0;
+    const double interval = double(block) / current->source.format.nAvgBytesPerSec;
+    current->previous_offset = block;
+    current->write_offset = block * 2;
+    current->next = incoming;
+    status = DSBSTATUS_PLAYING;
+    play_offset = block / 2;
+    cursor_step = 128;
+    memset(output_data, 0x77, ring);
+    g_Streams.Sync(to, from);
+    Expect("GSCUGKUKULGJ");
+    assert(incoming->state == BgmBuffer::kPlaying && !current->next);
+    assert(incoming->previous_offset == block && incoming->write_offset == block * 2);
+    assert(incoming->end_offset == ~0u && reads == 16 && seeks == 1);
+    assert(seek_to > 10.0 - 2 * interval - 1e-9 && seek_to < 10.0 - 2 * interval + 1e-9);
+    assert(last_position == block / 2 + 128);
+    for (DWORD i = 0; i < block * 2; ++i)
+        assert(output_data[i] == 0x5a);
+    assert(output_data[block * 2] == 0x77);
+
+    // The last write wrapped to zero. A short block is padded, and the end
+    // marker uses the preceding write position, with the ring mask applied.
+    Begin(511);
+    seconds = 2.0;
+    status = 0;
+    cursor_step = 0;
+    play_offset = ring - 64;
+    current->previous_offset = ring - block;
+    current->write_offset = 0;
+    g_Streams.Sync(to, from);
+    Expect("GCUGKULGJ");
+    assert(last_position == ring - 64 && reads == 2 && seeks == 1);
+    assert(incoming->previous_offset == ring - block && !incoming->write_offset);
+    assert(incoming->end_offset == ring - block * 2 + 511);
+    assert(output_data[ring - block + 510] == 0x5a && !output_data[ring - block + 511]);
+
+    // At the start of a stream, stop rewinding after the first block that
+    // crosses time zero. The decoder sees that signed time unchanged.
+    Begin(block);
+    seconds = interval / 2;
+    play_offset = 48;
+    current->previous_offset = block;
+    current->write_offset = 2 * block;
+    g_Streams.Sync(to, from);
+    Expect("GCUGKULGJ");
+    assert(reads == 8 && seeks == 1 && seek_to < 0 && seek_to > -interval);
+    assert(incoming->write_offset == block * 2 && incoming->previous_offset == block);
+    play_offset = 0;
+    g_Streams.Shutdown();
+    CheckStopped();
+    Expect("RR");
+}
+
+void TestPendingSync() {
+    using namespace decoder_fixture;
+    Begin(32);
+    g_Streams.wake = CreateEventA(0, FALSE, FALSE, 0);
+    assert(g_Streams.wake);
+    ResourceHandle playing = g_Streams.Allocate();
+    assert(g_Streams.Open(playing, "voice.wav", false, 1.0f));
+    Expect("CQTCUV0GKU");
+    ResourceHandle from = g_Streams.Allocate();
+    ResourceHandle to = g_Streams.Allocate();
+    assert(g_Streams.Open(from, "voice.wav", true, 1.0f));
+    assert(g_Streams.Open(to, "voice.wav", true, 1.0f));
+    BgmBuffer* current = g_Streams.buffers.entries[from.parts.index];
+    BgmBuffer* incoming = g_Streams.buffers.entries[to.parts.index];
+    // A loaded target stops and clears even if the reference is pending.
+    Begin(0);
+    g_Streams.Sync(playing, from);
+    Expect("GCU");
+    assert(!reads && !seeks);
+    g_Streams.Sync(to, from);
+    assert(!incoming->loaded && incoming->state == BgmBuffer::kPlaying);
+    assert(incoming->previous == current && current->next == incoming);
+    assert(!reads && !seeks);
+    g_Streams.Shutdown();
+    CheckStopped();
+    g_Streams.Sync(to, from);
+    Expect("R");
+}
+
 void TestLoopMetadata() {
     using namespace decoder_fixture;
     {
@@ -463,6 +566,8 @@ int main() {
     TestChannels();
     TestWorkers();
     TestStreamControls();
+    TestSync();
+    TestPendingSync();
     TestLoopMetadata();
     TestFailedOpen();
     return 0;

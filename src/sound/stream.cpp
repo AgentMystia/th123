@@ -190,26 +190,27 @@ void UpdateStreams() {
 }
 
 void LoadStreams() {
-    while (g_Streams.running) {
-        WaitForSingleObject(g_Streams.wake, INFINITE);
-        while (!g_Streams.pending.empty()) {
-            WaitForSingleObject(g_Streams.wake, 1);
-            BgmBuffer* buffer = g_Streams.buffers.Lookup(g_Streams.pending.front());
+    StreamManager& streams = g_Streams;
+    while (streams.running) {
+        WaitForSingleObject(streams.wake, INFINITE);
+        while (!streams.pending.empty()) {
+            WaitForSingleObject(streams.wake, 1);
+            BgmBuffer* buffer = streams.buffers.Lookup(streams.pending.front());
             if (buffer) {
                 if (buffer->Load()) {
-                    EnterCriticalSection(&g_Streams.lock.section);
-                    g_Streams.active.push_back(g_Streams.pending.front());
-                    LeaveCriticalSection(&g_Streams.lock.section);
+                    EnterCriticalSection(&streams.lock.section);
+                    streams.active.push_back(streams.pending.front());
+                    LeaveCriticalSection(&streams.lock.section);
                 } else {
-                    g_Streams.retired.push_back(g_Streams.pending.front());
+                    streams.retired.push_back(streams.pending.front());
                 }
             }
-            g_Streams.pending.pop_front();
+            streams.pending.pop_front();
         }
-        while (!g_Streams.retired.empty()) {
-            WaitForSingleObject(g_Streams.wake, 1);
-            g_Streams.buffers.Free(g_Streams.retired.front());
-            g_Streams.retired.pop_front();
+        while (!streams.retired.empty()) {
+            WaitForSingleObject(streams.wake, 1);
+            streams.buffers.Free(streams.retired.front());
+            streams.retired.pop_front();
         }
     }
 }

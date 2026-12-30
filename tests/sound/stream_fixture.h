@@ -105,7 +105,3 @@ extern "C" int ov_clear(void*) {
     ++decoder_fixture::closed;
     return 0;
 }
-
-void BgmBuffer::Sync(BgmBuffer*) {
-    assert(!"position synchronization is outside this fixture");
-}
