@@ -36,6 +36,9 @@ class UtsuhoObject : public CharacterObjectEx<Utsuho, UtsuhoObject> {
 public:
     virtual void Update();
     virtual void InitializeAction();
+
+    void SetOrbitPosition(float radius, float angle, float rotation, float center_x,
+                          float center_y, float scale_x, float scale_y);
 };
 
 TH123_SIZE(UtsuhoObject, 0x3ac);

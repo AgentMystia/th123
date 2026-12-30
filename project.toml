@@ -822,6 +822,17 @@ include = [
     "fighters/sanae_object_update.obj",
 ]
 
+[tests.utsuho_object_update_test]
+group = "character"
+modules = ["io"]
+include = [
+    "battle/character_setup.obj", "battle/contact.obj", "battle/attack_actions.obj",
+    "fighters/character_object.obj", "fighters/common_object.obj", "fighters/common_object_update.obj",
+    "fighters/object_trail.obj", "fighters/object_trail_setup.obj", "fighters/spawn.obj",
+    "fighters/utsuho.obj", "fighters/utsuho_object_setup.obj",
+    "fighters/utsuho_object_update.obj", "io/ini.obj",
+]
+
 [tests.iku_object_update_test]
 group = "character"
 include = [
