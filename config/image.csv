@@ -20,7 +20,7 @@ address,size,kind,symbol
 00409410,270,function,?RenderText@@YGJPAPAUIDirect3DTexture9@@PBDPAVCFont@@IIPAH3@Z
 0040df90,,public_reference,??A?$vector@IV?$allocator@I@std@@@std@@QAEAAII@Z
 0040dfc0,,public_reference,?push_back@?$vector@IV?$allocator@I@std@@@std@@QAEXABI@Z
-00410350,,reference,?_Xlen@?$deque@PAUIDirect3DTexture9@@V?$allocator@PAUIDirect3DTexture9@@@std@@@std@@KAXXZ
+00410350,118,library,?_Xlen@?$deque@PAUIDirect3DTexture9@@V?$allocator@PAUIDirect3DTexture9@@@std@@@std@@KAXXZ
 00412910,,reference,?Draw@CFont@@QAEXPBDPAH1@Z
 00415530,51,public_library,?_Buynode@?$list@IV?$allocator@I@std@@@std@@IAEPAU_Node@?$_List_nod@IV?$allocator@I@std@@@2@PAU342@0ABI@Z
 0081f6ac,,reference,_D3DXCreateTexture@32
@@ -31,11 +31,13 @@ address,size,kind,symbol
 0081ff70,,reference,__invalid_parameter_noinfo
 0081ff80,,reference,__CxxThrowException@8
 008201b0,,reference,_memset
+00851cc8,,reference,__ehhandler$?_Xlen@?$deque@PAUIDirect3DTexture9@@V?$allocator@PAUIDirect3DTexture9@@@std@@@std@@KAXXZ
 008548e8,,reference,__ehhandler$?_Incsize@?$list@IV?$allocator@I@std@@@std@@IAEXI@Z
 008550b8,,reference,__ehhandler$?Allocate@?$CHandleManager@PAUIDirect3DTexture9@@@@QAEPAPAUIDirect3DTexture9@@PAUResourceHandle@@@Z
 008575d0,,reference,??_7bad_alloc@std@@6B@
 00857a00,,reference,??_7length_error@std@@6B@
 00870fc8,17,literal,??_C@_0BB@MOGOBHAF@list?$DMT?$DO?5too?5long?$AA@
+00870fdc,18,literal,??_C@_0BC@KBDMBKEH@deque?$DMT?$DO?5too?5long?$AA@
 0087fc00,,reference,__TI3?AVlength_error@std@@
 0087fc38,,reference,__TI2?AVbad_alloc@std@@
 008943b8,,reference,___security_cookie

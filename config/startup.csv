@@ -1,7 +1,10 @@
 address,size,kind,symbol
 00401220,50,public_compiler,??_H@YGXPAXIHP6EPAX0@Z@Z
+004021c0,5,library,??1?$deque@PAUIDirect3DTexture9@@V?$allocator@PAUIDirect3DTexture9@@@std@@@std@@QAE@XZ
+004021d0,38,library,??1?$vector@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@std@@QAE@XZ
 00402420,72,public_library,?_Tidy@?$list@IV?$allocator@I@std@@@std@@IAEXXZ
 00402470,102,library,?_Tidy@?$deque@PAUIDirect3DTexture9@@V?$allocator@PAUIDirect3DTexture9@@@std@@@std@@IAEXXZ
+00404360,5,library,??1?$list@PAUIRestore@@V?$allocator@PAUIRestore@@@std@@@std@@QAE@XZ
 004052a0,193,function,??0?$CHandleManager@PAUIDirect3DTexture9@@@@QAE@XZ
 00405370,98,function,??1?$CHandleManager@PAUIDirect3DTexture9@@@@UAE@XZ
 004053e0,30,compiler,??_G?$CHandleManager@PAUIDirect3DTexture9@@@@UAEPAXI@Z

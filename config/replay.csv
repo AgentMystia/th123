@@ -75,10 +75,11 @@ address,size,kind,symbol
 0042e140,140,function,?BeginRound@Replay@@QAEXCPAUMatchSetup@@@Z
 0042e1d0,116,compiler,??0ReplayRound@@QAE@ABU0@@Z
 0042e250,74,library,??$_Copy_opt@PAUReplayRound@@PAU1@@std@@YAPAUReplayRound@@PAU1@00Urandom_access_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
+0042e2a0,76,library,??$_Copy_backward_opt@PAUReplayRound@@PAU1@@std@@YAPAUReplayRound@@PAU1@00Urandom_access_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 0042e2f0,38,library,??$fill@PAUReplayRound@@U1@@std@@YAXPAUReplayRound@@0ABU1@@Z
 0042e320,162,library,??$_Uninit_copy@PAUReplayRound@@PAU1@V?$allocator@UReplayRound@@@std@@@std@@YAPAUReplayRound@@PAU1@00AAV?$allocator@UReplayRound@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 0042e3d0,108,library,?erase@?$vector@UReplayRound@@V?$allocator@UReplayRound@@@std@@@std@@QAE?AV?$_Vector_iterator@UReplayRound@@V?$allocator@UReplayRound@@@std@@@2@V32@0@Z
-0042e440,,reference,??$_Unchecked_move_backward@PAUReplayRound@@PAU1@@stdext@@YAPAUReplayRound@@PAU1@00@Z
+0042e440,43,compiler,??$_Unchecked_move_backward@PAUReplayRound@@PAU1@@stdext@@YAPAUReplayRound@@PAU1@00@Z
 0042e470,162,library,??$_Uninit_fill_n@PAUReplayRound@@IU1@V?$allocator@UReplayRound@@@std@@@std@@YAXPAUReplayRound@@IABU1@AAV?$allocator@UReplayRound@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 0042e520,57,library,?clear@?$vector@UReplayRound@@V?$allocator@UReplayRound@@@std@@@std@@QAEXXZ
 0042e560,56,library,?_Ufill@?$vector@UReplayRound@@V?$allocator@UReplayRound@@@std@@@std@@IAEPAUReplayRound@@PAU3@IABU3@@Z

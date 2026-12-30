@@ -90,6 +90,7 @@ address,size,kind,symbol
 008223f3,,reference,_malloc
 008224b6,,reference,_free
 00837080,99,library,?_Inc@const_iterator@?$_Tree@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@std@@QAEXXZ
+0083a320,38,library,??1?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@QAE@XZ
 008551f0,5,compiler,??__Em_TrigTable@@YAXXZ
 00861be8,182,literal,_deflate_copyright
 00861c20,,reference,_configuration_table

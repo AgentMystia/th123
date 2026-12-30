@@ -162,6 +162,9 @@ include = [
 fixture = "profile/profile1p.pf"
 fixture_sha256 = "1d8c72316caa31a928f4e33a9c7a650855bbbd45e8bc5683222c3a00a40da6e3"
 
+[tests.profile_test.providers]
+"profile.obj" = ["??$_Allocate@D@std@@YAPADIPAD@Z"]
+
 [tests.background_test]
 modules = ["core", "graphics", "battle"]
 include = [
@@ -290,14 +293,19 @@ partial = true
     "?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z",  # 00402200
     "?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@II@Z",  # 004022d0
     "??$move_s@U?$char_traits@D@std@@@_Traits_helper@std@@YAPADPADIPBDI@Z",  # 004028c0
+    "??$_Allocate@D@std@@YAPADIPAD@Z",  # 004028f0
     "??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ",  # 00404190
 ]
 "background/sky.obj" = [
     "?erase@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@QAE?AV?$_Vector_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@2@V32@0@Z",  # 0040c580
 ]
+"framework/framework_ltcg.obj" = [
+    "?allocate@?$allocator@I@std@@QAEPAII@Z",  # 00406080
+    "?push_back@?$vector@IV?$allocator@I@std@@@std@@QAEXABI@Z",  # 0040dfc0
+    "?insert@?$vector@IV?$allocator@I@std@@@std@@QAE?AV?$_Vector_iterator@IV?$allocator@I@std@@@2@V32@ABI@Z",  # 0040e1b0
+]
 "sound/sound_ltcg.obj" = [
     "?_Incsize@?$list@IV?$allocator@I@std@@@std@@IAEXI@Z",  # 004029d0
-    "?allocate@?$allocator@I@std@@QAEPAII@Z",  # 00406080
     "?allocate@?$allocator@PAPAVCDSBuffer@@@std@@QAEPAPAPAVCDSBuffer@@I@Z",  # 00406080
     "?allocate@?$allocator@PAVBgmBuffer@@@std@@QAEPAPAVBgmBuffer@@I@Z",  # 00406080
     "??A?$vector@IV?$allocator@I@std@@@std@@QAEAAII@Z",  # 0040df90
@@ -792,6 +800,13 @@ include = [
     "framework/framework_ltcg.obj", "startup/startup_ltcg.obj",
     "core/core_ltcg.obj", "sound/guids.obj", "graphics/renderer.obj",
     "input/ime.obj", "input/ime_edit.obj", "input/ime_composition.obj", "input/input_ltcg.obj",
+]
+
+[tests.application_test.providers]
+"framework_ltcg.obj" = [
+    "?allocate@?$allocator@I@std@@QAEPAII@Z",
+    "?push_back@?$vector@IV?$allocator@I@std@@@std@@QAEXABI@Z",
+    "?insert@?$vector@IV?$allocator@I@std@@@std@@QAE?AV?$_Vector_iterator@IV?$allocator@I@std@@@2@V32@ABI@Z",
 ]
 
 [tests.battle_scene_test]

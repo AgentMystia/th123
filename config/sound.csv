@@ -1,5 +1,6 @@
 address,size,kind,symbol
 00401670,,public_reference,??0logic_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z
+00401820,15,function,??1CWaveBuffer@@QAE@XZ
 00401830,19,function,?SetVolume@CDSBuffer@@QAEXJ@Z
 00401870,13,public,??1NativeSectionGuard@@QAE@XZ
 00401990,234,public,?Initialize@SoundManager@@QAE_NXZ
@@ -61,7 +62,7 @@ address,size,kind,symbol
 0040d1c0,15,public,??1ResourceReader@@QAE@XZ
 0040df90,43,public_library,??A?$vector@IV?$allocator@I@std@@@std@@QAEAAII@Z
 0040dfc0,,public_reference,?push_back@?$vector@IV?$allocator@I@std@@@std@@QAEXABI@Z
-00410350,,reference,?_Xlen@?$deque@PAVCDSBuffer@@V?$allocator@PAVCDSBuffer@@@std@@@std@@KAXXZ
+00410350,118,library,?_Xlen@?$deque@PAVCDSBuffer@@V?$allocator@PAVCDSBuffer@@@std@@@std@@KAXXZ
 00414cd0,9,public,??0ResourceReader@@QAE@XZ
 00414d30,,reference,?Join@WorkerThread@@QAEXXZ
 00415530,,reference,?_Buynode@?$list@UResourceHandle@@V?$allocator@UResourceHandle@@@std@@@std@@IAEPAU_Node@?$_List_nod@UResourceHandle@@V?$allocator@UResourceHandle@@@std@@@2@PAU342@0ABUResourceHandle@@@Z
@@ -81,6 +82,7 @@ address,size,kind,symbol
 00418a60,82,public,?ReleaseSoundDevice@@YAXXZ
 00418ac0,110,function,?CreateSoundBuffer@@YGJPAU_DSBUFFERDESC@@PAPAUIDirectSoundBuffer8@@@Z
 00418b30,103,function,?VolumeLevel@@YGJM@Z
+00418ba0,15,compiler,??1StreamSource@@QAE@XZ
 00418d10,252,function,?Read@StreamSource@@QAEKPAD@Z
 0042f780,105,library,?find@?$_Tree@V?$_Tset_traits@IU?$less@I@std@@V?$allocator@I@2@$0A@@std@@@std@@QAE?AViterator@12@ABI@Z
 00430ca0,,reference,?MarkTrackHeard@GameProgress@@QAEXPBD@Z
@@ -111,6 +113,7 @@ address,size,kind,symbol
 00820850,,reference,_memcpy
 00820f20,,reference,__chkstk
 00822160,,reference,_log10
+00851cc8,,reference,__ehhandler$?_Xlen@?$deque@PAVCDSBuffer@@V?$allocator@PAVCDSBuffer@@@std@@@std@@KAXXZ
 008540a8,,reference,__ehhandler$??1CDS3DBuffer@@UAE@XZ
 008542de,,reference,__ehhandler$??1BgmBuffer@@QAE@XZ
 008544c8,,reference,__ehhandler$?Prepare@BgmBuffer@@QAEXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MM@Z
@@ -127,6 +130,7 @@ address,size,kind,symbol
 0086767c,16,literal,_IID_IDirectSound3DBuffer
 0086769c,16,literal,_IID_IDirectSoundBuffer8
 00870fc8,17,literal,??_C@_0BB@MOGOBHAF@list?$DMT?$DO?5too?5long?$AA@
+00870fdc,18,literal,??_C@_0BC@KBDMBKEH@deque?$DMT?$DO?5too?5long?$AA@
 0087133c,31,literal,??_C@_0BP@EHOMMIDF@DirectSoundBuffer8?$IC?L?$IO?f?$JD?$LO?$IC?I?$IO?$LI?$JEs?$AA@
 0087135c,33,literal,??_C@_0CB@NDCNJBME@DirectSound3DBuffer8?$IC?L?$IO?f?$JD?$LO?$IC?I?$IO?$LI?$JEs@
 00871384,,reference,??_7CDS3DBuffer@@6B@

@@ -7,7 +7,9 @@ address,size,kind,symbol
 00402200,193,library,?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z
 004022d0,131,library,?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@II@Z
 004024e0,,reference,?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXII@Z
+004028f0,84,library,??$_Allocate@D@std@@YAPADIPAD@Z
 00404190,18,library,??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
+004055f0,14,function,??1TextResource@@QAE@XZ
 00405c70,,reference,?compare@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEHIIPBDI@Z
 004077d0,21,function,??1CFileWriter@@UAE@XZ
 004077f0,35,function,?Write@CFileWriter@@UAE_NPBXK@Z
@@ -75,10 +77,13 @@ address,size,kind,symbol
 0081fbdc,,reference,??2@YAPAXI@Z
 0081fc46,,reference,_memcpy_s
 0081fcc1,,reference,_memmove_s
+0081fd2d,,reference,??0exception@std@@QAE@ABQBD@Z
 0081ff70,,reference,__invalid_parameter_noinfo
+0081ff80,,reference,__CxxThrowException@8
 00820028,,reference,??_M@YGXPAXIHP6EX0@Z@Z
 0082008b,,reference,??_L@YGXPAXIHP6EX0@Z1@Z
 008201b0,,reference,_memset
+00820846,,reference,??_V@YAXPAX@Z
 00820bb5,,reference,_strcat_s
 00820daf,,reference,_atexit
 0082107a,,reference,_atoi
@@ -96,6 +101,7 @@ address,size,kind,symbol
 00854918,,reference,__ehhandler$??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z
 008556a0,22,compiler,??__Eg_Config@@YAXXZ
 00855d10,10,compiler,??__Fg_Config@@YAXXZ
+008575d0,,reference,??_7bad_alloc@std@@6B@
 0085823c,24,vtable,??_7CFileReader@@6B@
 00858254,20,vtable,??_7CFileWriter@@6B@
 00858264,14,literal,??_C@_0O@KHAPHNFE@config123?4dat?$AA@
@@ -117,6 +123,7 @@ address,size,kind,symbol
 00878454,16,rtti,??_R3CFileReader@@8
 00878464,5,rtti,??_R2CFileReader@@8
 0087846c,28,rtti,??_R1A@?0A@EA@CFileReader@@8
+0087fc38,,reference,__TI2?AVbad_alloc@std@@
 0088291c,,reference,_m_Standalone
 008943b8,,reference,___security_cookie
 00896d3c,26,rtti,??_R0?AVCFileWriter@@@8

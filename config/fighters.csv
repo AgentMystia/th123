@@ -341,10 +341,14 @@ address,size,kind,symbol
 00490490,96656,function,?Update@Reimu@@UAEXXZ
 004a7e20,16573,function,?CpuInput@Reimu@@UAEXXZ
 004abee0,1748,function,?StoryInput@Reimu@@UAEXXZ
+004ac5c0,7,function,??1ICharacterObjectManager@@UAE@XZ
+004ac5d0,31,compiler,??_GICharacterObjectManager@@UAEPAXI@Z
+004ac5f0,11,function,??1CharacterEx@@UAE@XZ
 004ac600,103,function,?ResetRound@Reimu@@UAEXXZ
 004ac670,5154,function,?InitializeAction@Reimu@@UAEXXZ
 004adaa0,145,function,??1CharacterObject@@UAE@XZ
 004adb40,30,compiler,??_GCharacterObject@@UAEPAXI@Z
+004adb60,11,function,??1CharacterObjectExBase@@UAE@XZ
 004adb70,36,compiler,??_GCharacterObjectExBase@@UAEPAXI@Z
 004adba0,244,function,??1?$CharacterObjectEx@VReimu@@VReimuObject@@@@UAE@XZ
 004adca0,30,compiler,??_G?$CharacterObjectEx@VReimu@@VReimuObject@@@@UAEPAXI@Z
@@ -364,8 +368,8 @@ address,size,kind,symbol
 004ae380,76,function,?Tick@CharacterObject@@QAEXXZ
 004ae3d0,93,function,?DrawLayer@CharacterObject@@QAEXD@Z
 004ae430,25,function,?ReplaceOpponent@CharacterObject@@QAEXPAVCharacter@@0@Z
-004ae450,,reference,??_9AnimationObject@@$BDA@AE
-004ae460,,reference,??_9AttackObject@@$BEA@AE
+004ae450,5,compiler,??_9AnimationObject@@$BDA@AE
+004ae460,5,compiler,??_9AttackObject@@$BEA@AE
 004ae470,8,compiler,??_E?$CharacterObjectManager@VReimu@@VReimuObject@@@@W3AEPAXI@Z
 004ae480,225,function,?Create@?$CharacterObjectManager@VReimu@@VReimuObject@@@@UAEPAVCharacterObject@@PAV2@PAVCharacter@@FMMDDPBMH@Z
 004ae570,81,compiler,??1?$CharacterObjectManager@VReimu@@VReimuObject@@@@UAE@XZ

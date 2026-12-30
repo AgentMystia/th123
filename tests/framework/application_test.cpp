@@ -109,7 +109,21 @@ static void CheckDisposal() {
     assert(destroyed == 2 && app.retired.empty());
 }
 
+// The gamepad count vector and the pause menu share these public methods.
+// Inserting a value already in the vector tests the source index across growth.
+static void CheckButtonCounts() {
+    std::vector<unsigned> counts;
+    counts.push_back(6);
+    counts.push_back(12);
+    counts.push_back(counts.front());
+    assert(counts.size() == 3 && counts[2] == 6);
+    std::vector<unsigned>::iterator entry = counts.insert(counts.begin() + 1, counts.back());
+    assert(entry == counts.begin() + 1 && *entry == 6);
+    assert(counts.size() == 4 && counts[0] == 6 && counts[2] == 12 && counts[3] == 6);
+}
+
 int main() {
+    CheckButtonCounts();
     assert(!g_GraphicsDevice.direct3d && !g_GraphicsDevice.device);
     assert(!g_GraphicsDevice.swap_chain && g_GraphicsDevice.listeners.empty());
     assert(g_GraphicsDevice.unknown_1a8 == 0);

@@ -51,9 +51,9 @@ address,size,kind,symbol
 0040dcc0,334,function,?AddGamepad@@YGHPBUDIDEVICEINSTANCEA@@PAX@Z
 0040de10,,reference,?SetGamepadRange@@YGHPBUDIDEVICEOBJECTINSTANCEA@@PAX@Z
 0040dec0,67,library,?back@?$vector@PAUIDirectInputDevice8A@@V?$allocator@PAUIDirectInputDevice8A@@@std@@@std@@QAEAAPAUIDirectInputDevice8A@@XZ
-0040dfc0,,public_reference,?push_back@?$vector@IV?$allocator@I@std@@@std@@QAEXABI@Z
+0040dfc0,110,public_library,?push_back@?$vector@IV?$allocator@I@std@@@std@@QAEXABI@Z
 0040e120,,reference,?_Assign_n@?$vector@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@std@@IAEXIABUDIJOYSTATE@@@Z
-0040e1b0,,public_reference,?insert@?$vector@IV?$allocator@I@std@@@std@@QAE?AV?$_Vector_iterator@IV?$allocator@I@std@@@2@V32@ABI@Z
+0040e1b0,143,public_library,?insert@?$vector@IV?$allocator@I@std@@@std@@QAE?AV?$_Vector_iterator@IV?$allocator@I@std@@@2@V32@ABI@Z
 0040e330,,public_reference,?_Insert_n@?$vector@IV?$allocator@I@std@@@std@@IAEXV?$_Vector_iterator@IV?$allocator@I@std@@@2@IABI@Z
 0040e7e0,,public_reference,??$unchecked_copy@PAUDIJOYSTATE@@PAU1@@stdext@@YAPAUDIJOYSTATE@@PAU1@00@Z
 0040e9a0,111,function,?InitializeIme@@YAXXZ
