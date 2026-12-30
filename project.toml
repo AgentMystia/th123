@@ -612,6 +612,16 @@ include = [
     "fighters/iku_object_update.obj",
 ]
 
+[tests.meirin_object_update_test]
+group = "character"
+include = [
+    "battle/character_setup.obj", "battle/contact.obj", "battle/attack_actions.obj",
+    "fighters/character_object.obj", "fighters/common_object.obj", "fighters/common_object_update.obj",
+    "fighters/object_trail.obj", "fighters/object_trail_setup.obj", "fighters/spawn.obj",
+    "fighters/meirin.obj", "fighters/meirin_object_setup.obj",
+    "fighters/meirin_object_update.obj",
+]
+
 [tests.namazu_object_update_test]
 group = "character"
 include = [

@@ -1231,6 +1231,7 @@ address,size,kind,symbol
 0072e450,30,compiler,??_G?$CharacterObjectManager@VMeirin@@VMeirinObject@@@@UAEPAXI@Z
 0072e470,126,function,??0Meirin@@QAE@PAUPlayerInfo@@@Z
 0072e4f0,8148,function,?HandleInput@Meirin@@UAEXXZ
+007304d0,35482,function,?Update@MeirinObject@@UAEXXZ
 00738f70,10936,function,?InitializeAction@MeirinObject@@UAEXXZ
 0073ba30,1919,function,?HandleCustomEvent@Meirin@@UAE_NH@Z
 0073c1b0,60393,function,?Update@Sanae@@UAEXXZ
@@ -2485,6 +2486,11 @@ address,size,kind,symbol
 0085ed04,,reference,??_7?$CharacterObjectManager@VMeirin@@VMeirinObject@@@@6B?$TObjectManagerBase@VMeirinObject@@VCharacterObject@@@@@
 0085ed0c,,reference,??_7?$CharacterObjectManager@VMeirin@@VMeirinObject@@@@6BICharacterObjectManager@@@
 0085ed3c,,reference,??_7Meirin@@6B@
+0085ede0,8,literal,__real@c050000000000000
+0085ede8,4,literal,__real@3cf5c28f
+0085edf0,8,literal,__real@3fa3333340000000
+0085edf8,8,literal,__real@403b800000000000
+0085ee00,8,literal,__real@3ff4ccccc0000000
 0085ee28,4,literal,__real@42a80000
 0085ee30,8,literal,__real@3ff6666660000000
 0085ee78,8,literal,__real@406d600000000000
