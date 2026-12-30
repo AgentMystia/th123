@@ -23,24 +23,24 @@
 | 首个 VA | 登记名数量 | 提供对象 | 内容 |
 | --- | ---: | --- | --- |
 | `00401000` | 7 | `graphics/renderer.obj` | 场景、提交、清屏、绘制和直线 |
-| `00401220` | 1 | `background/workers.obj` | VC8 数组构造辅助函数 |
+| `00401220` | 1 | `startup/startup_ltcg.obj` | VC8 数组构造辅助函数 |
 | `00401260` | 2 | `graphics/renderer.obj` | 两个 `DrawRect` 重载 |
-| `00401430` | 1 | `graphics/graphics_ltcg.obj` | `CRenderer::Initialize` |
+| `00401430` | 1 | `framework/framework_ltcg.obj` | `CRenderer::Initialize` |
 | `004014c0` | 2 | `graphics/render_state.obj` | 设备重置与丢失 |
 | `00401630` | 2 | `io/string_ops.obj` | `std::bad_alloc` 析构与标量删除析构 |
 | `00401670` | 1 | `text/text_ltcg.obj` | `std::logic_error` 的字符串构造函数 |
 | `004016e0` | 1 | `text/text_ltcg.obj` | `std::logic_error::what` |
-| `004016f0` | 3 | `text/text_ltcg.obj`、`sound/sound_ltcg.obj` | `logic_error`、`length_error`、`out_of_range` 的标量删除析构函数 |
-| `00401740` | 3 | `text/text_ltcg.obj`、`sound/sound_ltcg.obj` | 上述三种异常的析构函数 |
-| `00401780` | 1 | `sound/sound_ltcg.obj` | `std::out_of_range` 复制构造函数 |
+| `004016f0` | 3 | `text/text_ltcg.obj`、`input/progress.obj` | `logic_error`、`length_error`、`out_of_range` 的标量删除析构函数 |
+| `00401740` | 3 | `text/text_ltcg.obj`、`input/progress.obj` | 上述三种异常的析构函数 |
+| `00401780` | 1 | `input/progress.obj` | `std::out_of_range` 复制构造函数 |
 | `004017a0` | 1 | `text/text_ltcg.obj` | `std::logic_error` 复制构造函数 |
-| `00401820` | 2 | `sound/sound_ltcg.obj` | `CWaveBuffer` 析构函数、`CDSBuffer::SetVolume` |
-| `00401850` | 2 | `sound/sound_ltcg.obj` | `NativeSectionGuard` 构造和析构 |
+| `00401820` | 2 | `framework/framework_ltcg.obj` | `CWaveBuffer` 析构函数、`CDSBuffer::SetVolume` |
+| `00401850` | 2 | `framework/framework_ltcg.obj` | `NativeSectionGuard` 构造和析构 |
 | `00401880` | 2 | `startup/startup_ltcg.obj` | `SoundManager` 构造和析构 |
-| `00401990` | 7 | `sound/sound_ltcg.obj` | 初始化、关闭、加载、释放、两个音量设置重载和播放 |
+| `00401990` | 7 | `framework/framework_ltcg.obj` | 初始化、关闭、加载、释放、两个音量设置重载和播放 |
 | `00401dc0` | 1 | `io/string_ops.obj` | `std::string` 的 C 字符串构造函数 |
 
-[接收循环](../src/network/session_receive.cpp)处理上游心跳时在 `0041db99` 调用 `NativeSectionGuard` 构造函数。这一调用让 `00401850` 在自然入口链接中得以保留。多个模块生成了相同定义，链接映射表显示最终由声音模块提供。
+[接收循环](../src/network/session_receive.cpp)处理上游心跳时在 `0041db99` 调用 `NativeSectionGuard` 构造函数。这一调用让 `00401850` 在自然入口链接中得以保留。多个模块生成了相同定义。声音与图形等模块合并编译后，链接映射表显示这两个入口都来自 `framework_ltcg.obj`。
 
 [顺序检查](../tools/text_layout.py)从[配置](../project.toml)读取 `link.text_prefix_end` 作为范围的右端点。扩大范围时，地址表需覆盖每个按 16 字节对齐的完整函数 COMDAT。顺序文件仅列出符号名，既不传入地址，也不强制保留任何函数。对象归属按实际输入顺序及 `link.select_any` 计算。映射表只给出对象文件名，遇到同名文件就拒绝推断来源。这一段的映射表中还会出现四个 `??_E` 别名，均须由同一对象内的 COFF 弱引用指向对应的标量删除析构函数。
 
