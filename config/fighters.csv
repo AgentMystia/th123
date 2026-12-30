@@ -15,6 +15,7 @@ address,size,kind,symbol
 004095f0,,reference,?Cos@@YAMM@Z
 00409650,,reference,?Tan@@YAMM@Z
 004096a0,,reference,?Sin@@YAMH@Z
+004096d0,,reference,?Cos@@YAMH@Z
 00409760,,reference,?Atan2@@YAMMM@Z
 004097a0,,reference,?Square@@YAMM@Z
 004098d0,,reference,?RandomU32@@YAIXZ
@@ -1458,6 +1459,7 @@ address,size,kind,symbol
 007ec4a0,30,compiler,??_G?$CharacterObjectManager@VNamazu@@VNamazuObject@@@@UAEPAXI@Z
 007ec4c0,126,function,??0Namazu@@QAE@PAUPlayerInfo@@@Z
 007ec540,7956,function,?HandleInput@Namazu@@UAEXXZ
+007ee460,37972,function,?Update@NamazuObject@@UAEXXZ
 007f78c0,12888,function,?InitializeAction@NamazuObject@@UAEXXZ
 007fab20,1269,function,?HandleCustomEvent@Namazu@@UAE_NH@Z
 007fb150,,reference,?DrawTint@CEffectSprite@@QAEXMMMM@Z
@@ -1756,6 +1758,7 @@ address,size,kind,symbol
 00857998,8,literal,__real@4068000000000000
 008579a0,8,literal,__real@4084000000000000
 008579b0,8,literal,__real@402e000000000000
+008579b8,8,literal,__real@c040000000000000
 008579c8,8,literal,__real@4062000000000000
 008579d8,8,literal,__real@3fe99999a0000000
 00857a00,,reference,??_7length_error@std@@6B@
@@ -2168,6 +2171,7 @@ address,size,kind,symbol
 0085c704,,reference,??_7Sakuya@@6B@
 0085c7ac,4,literal,__real@44af0000
 0085c7b8,4,literal,__real@44340000
+0085c7bc,4,literal,__real@3ba3d70a
 0085c7d0,4,literal,__real@c3b40000
 0085c808,8,literal,__real@3ffb333340000000
 0085c850,4,literal,__real@44110000
@@ -2238,6 +2242,7 @@ address,size,kind,symbol
 0085cde0,8,literal,__real@3fee147ae0000000
 0085cdf0,4,literal,__real@437a0000
 0085cdf8,8,literal,__real@c051800000000000
+0085ce00,8,literal,__real@bfe8000000000000
 0085ce38,4,literal,__real@3d99999a
 0085ce7c,4,literal,__real@439d8000
 0085ce80,4,literal,__real@41cc0000
@@ -2303,6 +2308,7 @@ address,size,kind,symbol
 0085d524,,reference,??_7Yuyuko@@6B@
 0085d5c8,8,literal,__real@409d600000000000
 0085d5d8,8,literal,__real@3fa1eb8520000000
+0085d5e0,8,literal,__real@3fa0000000000000
 0085d648,4,literal,__real@43c80000
 0085d650,8,literal,__real@4061a00000000000
 0085d658,8,literal,__real@4063000000000000
