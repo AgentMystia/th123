@@ -807,6 +807,14 @@ to `find` and the deque in ESI to `push_back`. The single-node erase template
 at `004060e0` also matches all 756 bytes. Its rightmost-node update calls
 the separate 28-byte `_Max` specialization at `004064e0`.
 
+A command registration creates a temporary pair with a mutable string key.
+The factory map stores a pair with a const key. VC8 emits separate cleanup
+calls for the two types. The script manifest retains the public convention
+for the map element destructor at `00401e00`, so the optimizer emits the same
+38-byte body as the scenario and opening command objects. The temporary
+pair destructor has the same body at `00456a90`. Their final positions
+still need separate verification because LINK can fold the two bodies.
+
 The parser fixture checks empty arguments, repeated colons, long prefixes,
 spaces and tabs with and without a fallback handler. It also parses 128
 commands in order across deque growth, then replaces them with a single

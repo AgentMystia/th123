@@ -1,6 +1,7 @@
 address,size,kind,symbol
 00401670,,public_reference,??0logic_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z
 00401e00,,public_reference,??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
+00401e00,38,public_library,??1?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@@std@@QAE@XZ
 004020d0,,public_reference,?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z
 004021c0,5,library,??1?$deque@PAVCCommandBase@@V?$allocator@PAVCCommandBase@@@std@@@std@@QAE@XZ
 00402200,,public_reference,?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z
