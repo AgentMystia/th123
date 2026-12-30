@@ -103,7 +103,7 @@ address,size,kind,symbol
 00418e10,81,function,?StreamSeek@SoundStream@@YAHPAX_JH@Z
 00418e70,25,function,?StreamClose@SoundStream@@YAHPAX@Z
 00418e90,23,function,?StreamTell@SoundStream@@YAJPAX@Z
-00418eb0,,reference,?ReadLoopInfo@@YGXPBDPAVStreamSource@@@Z
+00418eb0,484,function,?ReadLoopInfo@@YGXPBDPAVStreamSource@@@Z
 0042f780,105,library,?find@?$_Tree@V?$_Tset_traits@IU?$less@I@std@@V?$allocator@I@2@$0A@@std@@@std@@QAE?AViterator@12@ABI@Z
 00430ca0,,reference,?MarkTrackHeard@GameProgress@@QAEXPBD@Z
 0043e160,17,function,?StopStageTrack@@YAXXZ
@@ -116,6 +116,7 @@ address,size,kind,symbol
 0043fe10,246,function,?CueStageTrack@@YAXPBD@Z
 0043ff10,292,function,?PlayStageTrack@@YAXPBD@Z
 00440040,208,function,?CrossfadeStageTrack@@YAXPBDH_N@Z
+007fb991,,reference,??_U@YAPAXI@Z
 008106a0,,reference,_ov_clear
 008107a0,,reference,_ov_open_callbacks
 008123d0,,reference,_ov_time_seek
@@ -133,6 +134,7 @@ address,size,kind,symbol
 00820230,,reference,__ftol2_sse
 00820846,,reference,??_V@YAXPAX@Z
 00820850,,reference,_memcpy
+00820c26,,reference,_strcpy_s
 00820daf,,reference,_atexit
 00820f20,,reference,__chkstk
 00822160,,reference,_log10
@@ -144,6 +146,7 @@ address,size,kind,symbol
 008542de,,reference,__ehhandler$??1BgmBuffer@@QAE@XZ
 0085445c,,reference,__ehhandler$??1?$CHandleManagerEx@VBgmBuffer@@@@UAE@XZ
 008544c8,,reference,__ehhandler$?Prepare@BgmBuffer@@QAEXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MM@Z
+0085478b,,reference,__ehhandler$?ReadLoopInfo@@YGXPBDPAVStreamSource@@@Z
 008548e8,,reference,__ehhandler$?_Incsize@?$list@IV?$allocator@I@std@@@std@@IAEXI@Z
 008549a8,,reference,__ehhandler$?Lookup@?$CHandleManager@PAVCDSBuffer@@@@QAEPAPAVCDSBuffer@@UResourceHandle@@@Z
 008549a8,,reference,__ehhandler$?Lookup@?$CHandleManagerEx@VBgmBuffer@@@@QAEPAVBgmBuffer@@UResourceHandle@@@Z

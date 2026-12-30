@@ -1045,6 +1045,7 @@ include = [
     "?Update@BgmBuffer@@QAE_NXZ",  # 00402ef0
     "?UpdateStreams@@YAXXZ",  # 00403e70
     "?LoadFile@CDSBuffer@@QAE_NPBD@Z",  # 00418650
+    "?ReadLoopInfo@@YGXPBDPAVStreamSource@@@Z",  # 00418eb0
     "?allocate@?$allocator@PAPAVCDSBuffer@@@std@@QAEPAPAPAVCDSBuffer@@I@Z",
     "?allocate@?$allocator@I@std@@QAEPAII@Z",
 ]

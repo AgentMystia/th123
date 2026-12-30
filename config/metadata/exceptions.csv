@@ -892,6 +892,7 @@ address,size,kind,symbol
 008546cb,44,eh_code+11,__ehhandler$?Load@Palette@@AAE_NPBDE@Z
 00854728,35,eh_code+8,__ehhandler$?ReadWave@@YA_NPBDPAPADPAKPAUtWAVEFORMATEX@@@Z
 00854758,35,eh_code+8,__ehhandler$?LoadSample@CWaveBuffer@@QAG_NPBD@Z
+0085478b,57,eh_code+11,__ehhandler$?ReadLoopInfo@@YGXPBDPAVStreamSource@@@Z
 008547d6,68,eh_code+22,__ehhandler$?HandleJoin@SessionResources@@QAEXABUsockaddr_in@@ABUSessionJoin@@@Z
 00854826,68,eh_code+22,__ehhandler$?ClosePeer@SessionResources@@QAEXI@Z
 00854879,52,eh_code+25,__ehhandler$??0DirectInput@@QAE@XZ
@@ -1746,6 +1747,7 @@ address,size,kind,symbol
 00880350,44,eh_data+8,__ehfuncinfo$?Load@Palette@@AAE_NPBDE@Z
 008803a8,44,eh_data+8,__ehfuncinfo$?ReadWave@@YA_NPBDPAPADPAKPAUtWAVEFORMATEX@@@Z
 008803d4,44,eh_data+8,__ehfuncinfo$?LoadSample@CWaveBuffer@@QAG_NPBD@Z
+00880400,44,eh_data+8,__ehfuncinfo$?ReadLoopInfo@@YGXPBDPAVStreamSource@@@Z
 00880434,52,eh_data+16,__ehfuncinfo$?HandleJoin@SessionResources@@QAEXABUsockaddr_in@@ABUSessionJoin@@@Z
 00880468,52,eh_data+16,__ehfuncinfo$?ClosePeer@SessionResources@@QAEXI@Z
 0088049c,52,eh_data+16,__ehfuncinfo$??0DirectInput@@QAE@XZ

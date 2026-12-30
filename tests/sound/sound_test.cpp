@@ -691,29 +691,48 @@ void TestStreamFormat() {
     format = original;
 }
 
-void TestLoopMetadata() {
+void CheckLoopMetadata(const char* chunks, DWORD size, double start, double end) {
     using namespace decoder_fixture;
     {
         CFileWriter loop("voice.sfl");
-        char chunks[48] = {};
-        unsigned start = 44100, duration = 88200;
-        memcpy(chunks, "cue ", 4);
-        memcpy(chunks + 16, &start, 4);
-        memcpy(chunks + 24, "adtl", 4);
-        memcpy(chunks + 40, &duration, 4);
-        assert(loop.IsOpen() && loop.Write(chunks, sizeof(chunks)));
+        assert(loop.IsOpen() && loop.Write(chunks, size));
     }
     Begin(StreamSource::kBlockSize);
     seconds = 3.25;
     ResourceHandle id = g_Streams.Allocate();
     assert(g_Streams.Open(id, "voice.wav", false, 1.0f));
+    // The metadata reader closes before the stream itself.
+    assert(DeleteFileA("voice.sfl"));
     BgmBuffer* buffer = g_Streams.buffers.entries[id.parts.index];
-    assert(buffer->source.loop_start == 1.0 && buffer->source.loop_end == 3.0);
-    assert(reads == 8 && seeks == 1 && seek_to == 1.25);
-    assert(buffer->end_offset == ~0u);
+    assert(buffer->source.loop_start == start && buffer->source.loop_end == end);
+    assert(reads == 8 && buffer->end_offset == ~0u);
+    if (end)
+        assert(seeks == 1 && seek_to == 3.25 - end + start);
+    else
+        assert(!seeks);
     g_Streams.Shutdown();
     CheckStopped();
     Expect("CQTCUV0GKUR");
+}
+
+void TestLoopMetadata() {
+    char chunks[72] = {};
+    unsigned start = 44100, duration = 88200;
+    memcpy(chunks, "cue ", 4);
+    memcpy(chunks + 16, &start, 4);
+    memcpy(chunks + 24, "adtl", 4);
+
+    // Neither an empty file nor a zero duration enables looping.
+    CheckLoopMetadata(chunks, 0, 0, 0);
+    CheckLoopMetadata(chunks, 48, 0, 0);
+    memcpy(chunks + 40, &duration, 4);
+    CheckLoopMetadata(chunks, 48, 1.0, 3.0);
+
+    // The last cue wins. Only the first three bytes identify a cue.
+    start = 22050;
+    memcpy(chunks + 48, "cue!", 4);
+    memcpy(chunks + 64, &start, 4);
+    CheckLoopMetadata(chunks, sizeof(chunks), 0.5, 2.5);
 }
 
 void TestFailedOpen() {

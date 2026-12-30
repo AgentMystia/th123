@@ -2,6 +2,7 @@
 #include "sound/stream_source.h"
 #include "sound/decoder.h"
 
+#include <cassert>
 #include <cstring>
 
 void StreamSource::Close() {
@@ -23,12 +24,21 @@ void __stdcall ReadLoopInfo(const char* path, StreamSource* source) {
     file[length - 3] = 's';
     file[length - 2] = 'f';
     file[length - 1] = 'l';
-    ResourceReader input;
-    if (input.Open(file) && input.reader->GetSize()) {
-        int size = input.reader->GetSize();
+    ScopedResource input;
+    const bool opened = input.Open(file);
+    // The original reads the slot once after Open, before testing its result.
+    // Qualify only that load so VC8 keeps it separate from the first GetSize.
+    CFileReader* const reader = static_cast<CFileReader* const volatile&>(input.reader);
+    if (opened && reader->GetSize()) {
+        int size = reader->GetSize();
         char* data = new char[size];
-        input.reader->Read(data, size);
-        unsigned start = 0, duration = 0;
+        reader->Read(data, size);
+
+        // The two 32-bit cue fields share one zero-initialized, aligned slot.
+        ULARGE_INTEGER cue;
+        cue.QuadPart = 0;
+        DWORD& start = cue.LowPart;
+        DWORD& duration = cue.HighPart;
         for (int i = 0; i < size - 3; ++i) {
             if (data[i] == 'c' && data[i + 1] == 'u' && data[i + 2] == 'e')
                 std::memcpy(&start, data + i + 16, sizeof(start));
@@ -37,13 +47,17 @@ void __stdcall ReadLoopInfo(const char* path, StreamSource* source) {
                 std::memcpy(&duration, data + i + 16, sizeof(duration));
         }
         if (start > 0 && duration > 0) {
-            const double begin = static_cast<double>(start) / source->format.nSamplesPerSec;
-            const double end = static_cast<double>(start + duration) / source->format.nSamplesPerSec;
-            source->loop_start = begin;
-            source->loop_end = end;
+            source->loop_start = static_cast<double>(start) / source->format.nSamplesPerSec;
+            source->loop_end = static_cast<double>(start + duration) / source->format.nSamplesPerSec;
         }
         delete[] data;
     }
+
+    // Open keeps no reference to input and the virtual calls receive only
+    // the borrowed reader. The local owner still holds it during unwinding.
+    // VC8 cannot see this contract across the image and sound groups.
+    assert(input.reader == reader);
+    __assume(input.reader == reader);
 }
 
 bool StreamSource::Open(const char* path) {
