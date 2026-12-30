@@ -1066,6 +1066,12 @@ member = "build/intel/mt_obj/crt0init.obj"
 initialize = "__cinit"
 terminate = "local:libcmt:build/intel/mt_obj/crt0dat.obj!_doexit"
 
+[link.runtime.libcmt.callbacks]
+XIC = ["___onexitinit", "___initstdio", "__sse2_mathfcns_init", "___initmbctable", "___sse2_available_init"]
+XIY = ["___CxxSetUnhandledExceptionFilter"]
+XPX = ["___termcon"]
+XPXA = ["___endstdio"]
+
 [link.runtime.libcmt.private_tails]
 "build/intel/mt_obj/wincrt0.obj" = ["_WinMainCRTStartup", "___tmainCRTStartup"]
 

@@ -140,7 +140,7 @@ def verify(version: str, snapshot: Path | None = None, *, sdk: bool = False) -> 
                 shutil.copyfile(path, copy)
                 copies[path] = copy
         map_path = folder / "providers.map"
-        # This diagnostic link is deliberately incomplete. Only the map is read.
+        # This diagnostic link is incomplete. Read its MAP and CRT pointer tables only.
         # No output DLL survives the temporary directory or is ever executed.
         # Search the pinned archives after the regular objects. No runtime
         # symbol is forced into the link with /INCLUDE.
@@ -165,7 +165,7 @@ def verify(version: str, snapshot: Path | None = None, *, sdk: bool = False) -> 
             check_text_folds(folder / "application.map", CONFIG["link"].get("text_folds", {}),
                              layout.ordered.end, objects, entries, index, owners)
         check_jump_map(map_path, libraries)
-        check_block_map(map_path, libraries, runtime)
+        check_block_map(map_path, libraries, runtime, work / "providers.dll")
         for symbol, owner in runtime.items():
             if actual.get(symbol) != owner:
                 raise ValueError(f"expected {symbol} from {owner} in {map_path}")

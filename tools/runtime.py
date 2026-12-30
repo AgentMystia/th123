@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
 
+import runtime_callbacks
 import runtime_initializers
 from coff import (
     CODE, COMDAT, DIR32, INITIALIZED, REL32, SELECT_ANY, SELECT_NODUPLICATES, UNINITIALIZED,
@@ -98,6 +99,7 @@ class Library:
     private: Mapping[tuple[str, str], str]
     private_tails: Mapping[str, tuple[str, str]]
     initializers: Mapping[str, str]
+    callbacks: runtime_callbacks.Callbacks | None
     blocks: Mapping[str, Mapping[str, int]]
     tables: Mapping[str, Mapping[str, int]]
     function_tables: Mapping[str, tuple[tuple[str, str], ...]]
@@ -142,6 +144,12 @@ class Library:
                     or initializers["initialize"] == initializers["terminate"]):
                 raise ValueError("invalid CRT initializer member")
             requested.append(initializers["member"])
+        callbacks = None
+        if "callbacks" in options:
+            if (not initializers or runtime_callbacks.WINDOWS not in requested
+                    or runtime_callbacks.CONSOLE in requested):
+                raise ValueError("runtime callbacks require the VC8 WinMain and boundary members")
+            callbacks = runtime_callbacks.Callbacks(options["callbacks"], members(raw))
         if not requested or len(set(requested)) != len(requested):
             raise ValueError(f"empty or repeated member selection for {lib}")
         jump_source = absolute_source(lib, requested, members(raw))
@@ -189,6 +197,7 @@ class Library:
         tails = {member: tuple(pair) for member, pair in tails.items()}
         object.__setattr__(self, "private_tails", MappingProxyType(tails))
         object.__setattr__(self, "initializers", MappingProxyType(dict(initializers)))
+        object.__setattr__(self, "callbacks", callbacks)
         object.__setattr__(self, "private", MappingProxyType(private))
         object.__setattr__(self, "blocks", blocks)
         object.__setattr__(self, "tables", tables)
@@ -211,6 +220,8 @@ class Library:
         }
         if self.initializers:
             record["initializers"] = dict(self.initializers)
+        if self.callbacks:
+            record["callbacks"] = self.callbacks.record()
         if self.private_tails:
             record["private_tails"] = {k: list(v) for k, v in self.private_tails.items()}
         if self.jump_source:
@@ -625,6 +636,12 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
                 raise ValueError(f"no registered runtime function in {owner}")
         if library.initializers:
             runtime_initializers.check_users(library.initializers, selected, records)
+        if library.callbacks:
+            callbacks = library.callbacks.definitions(library.objects, selected, records)
+            for key, data in callbacks.items():
+                if key in index or key in found or key in selected:
+                    raise ValueError(f"multiple providers for runtime symbol {key}")
+                selected[key] = [data]
         for key, group in library.shared.items():
             if len(selected.get(key, [])) != len(group):
                 raise ValueError(f"missing shared runtime copy of {key}")

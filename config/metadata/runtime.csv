@@ -529,8 +529,15 @@ address,size,kind,symbol
 008572d4,4,literal,___xc_a
 008573c8,4,literal,___xc_z
 008573cc,4,literal,___xi_a
+008573d0,4,literal,local:libcmt:build/intel/mt_obj/onexit.obj!_pinit
+008573d4,4,literal,local:libcmt:build/intel/mt_obj/_file.obj!_pinit
+008573d8,4,literal,local:libcmt:../build/intel/mt_obj/mathfcns.obj!_pinit
+008573dc,4,literal,local:libcmt:build/intel/mt_obj/cpp_obj/mbctype.obj!_pinit
+008573e0,4,literal,local:libcmt:../build/intel/mt_obj/cpu_disp.obj!_pinit
 008573e8,4,literal,___xi_z
 008573ec,4,literal,___xp_a
+008573f0,4,literal,local:libcmt:build/intel/mt_obj/initcon.obj!_pterm
+008573f4,4,literal,local:libcmt:build/intel/mt_obj/_file.obj!_pterm
 008573f8,4,literal,___xp_z
 008573fc,4,literal,___xt_a
 00857400,4,literal,___xt_z

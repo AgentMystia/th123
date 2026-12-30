@@ -336,13 +336,16 @@ class CodeBlock(Definition):
         return target.offset if target.section else 0
 
 
-def check_block_map(path: Path, libraries: list["Library"], providers: dict[str, str]) -> None:
+def check_block_map(path: Path, libraries: list["Library"], providers: dict[str, str],
+                    image: Path | None = None) -> None:
     """Check both section offsets and preferred addresses relative to the first public label."""
     selected = {}
     for lib in libraries:
         if lib.initializers:
             owner = f"{lib.path.stem}:{Path(lib.initializers['member']).name}"
-            runtime_initializers.check_map(path, owner, providers)
+            addresses = runtime_initializers.check_map(path, owner, providers)
+            if lib.callbacks:
+                lib.callbacks.check_link(path, image, providers, addresses)
         for member in dict.fromkeys((*lib.blocks, *lib.tables, *lib.function_tables)):
             owner = f"{lib.path.stem}:{Path(member).name}"
             if member in lib.blocks:

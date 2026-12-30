@@ -370,6 +370,10 @@ N 必须与 COFF 符号偏移一致。运行库成员仍使用其独立的整节
 
 启动时的 `__cinit`、`__RTC_Initialize`、`__RTC_Terminate` 和 `__fpclear` 四个入口共 219 字节。`lowhelpr.obj` 的 `__CallSettingFrame@12` 从 `00825ab0` 起占 76 字节，内部的 `__NLG_Return` 位于偏移 39，两份链接 MAP 都要保留这个标签。[运行库测试](../tests/core/runtime_test.cpp)检查两个全局对象的构造和逆序销毁，并用异常验证局部对象在进入捕获分支前已经析构。
 
+[回调表校验](../tools/runtime_callbacks.py)逐项验证五个 C 初始化指针（`008573d0` 起）与两个退出前回调（`008573f0` 起），共 28 字节。每个成员的私有 `_pinit` 或 `_pterm` 必须独占四字节只读节，直接指向同一成员中完整匹配的函数。地址表按原版顺序排列。两次链接从归档中取出成员的顺序可以不同，核验各自 MAP 的节范围、公开函数和提供者，再读取临时 PE 的实际指针，要求同一小节的每一项都恰好出现一次。
+
+`008573e4` 的异常过滤器安装指针在子集链接来自 `crt0.obj`，应用链接来自 `wincrt0.obj`。两个成员均来自摘要固定的库。各自的 `.CRT$XIY` 必须直接引用 `___CxxSetUnhandledExceptionFilter`，MAP 用 `___app_type` 确认启动成员。这一项保留校验，暂不计入匹配字节。
+
 同批核验两个运行时检查表的四个首尾指针 `008786d8` 至 `008786e8` 之前、`008943c0` 起的浮点标记 `__fltused` 和 `__ldused`，以及 `00894870` 处指向 `__exit` 的初始退出函数指针，合计 28 字节。浮点标记共享同一个数据节，两个符号的间距必须是 4 字节。
 
 [PNG 读取库](../src/png/libpng/pngread.c)使用 `setjmp` 保存返回位置。完整应用从 VC8 的 `libcmt.lib` 取用 `008225f4` 的 `_longjmp` 和 `008226a8` 的 `__setjmp3`，各自核对完整的 177 和 123 字节。[运行库测试](../tests/core/runtime_test.cpp)验证返回值 17 和传入零时返回 1，[图像测试](../tests/png/png_decode_test.cpp)用合成 PNG 覆盖正常读取。

@@ -80,7 +80,7 @@ def check_users(config: Mapping[str, str], definitions: dict[str, list[Definitio
             raise ValueError(f"missing CRT initializer reference to {min(expected)}")
 
 
-def check_map(path: Path, owner: str, providers: dict[str, str]) -> None:
+def check_map(path: Path, owner: str, providers: dict[str, str]) -> dict[str, int]:
     """The arrays may grow, but the named endpoints remain separate DATA rows."""
     segments, addresses = {}, {}
     public = False
@@ -115,3 +115,4 @@ def check_map(path: Path, owner: str, providers: dict[str, str]) -> None:
     if len(addresses) != len(SECTIONS):
         raise ValueError("missing CRT initializer labels")
     check_ranges(addresses)
+    return addresses
