@@ -9,13 +9,13 @@ __forceinline void BeginStrike(Reimu& fighter) {
     fighter.collision_limit = 1;
     fighter.preserve_speed = false;
     fighter.collision = AttackObject::kNoContact;
-    fighter.unknown_8b4[2] = 0;
+    fighter.fantasy_hit_locked = 0;
 }
 
 __forceinline void BeginShot(Reimu& fighter) {
     action_start::ResetShotCounters(fighter);
     fighter.charging = 1;
-    fighter.unknown_8b4[2] = 1;
+    fighter.fantasy_hit_locked = 1;
 }
 
 __forceinline void UseSpell(Reimu& fighter) {
@@ -164,7 +164,7 @@ void Reimu::InitializeAction() {
             Stop();
         }
         collision = kNoContact;
-        unknown_8b4[2] = 0;
+        fantasy_hit_locked = 0;
         collision_limit = 1;
         break;
     case 301:
@@ -174,7 +174,7 @@ void Reimu::InitializeAction() {
             Stop();
         }
         collision = kNoContact;
-        unknown_8b4[2] = 0;
+        fantasy_hit_locked = 0;
         collision_limit = 1;
         break;
     case 302:
@@ -185,14 +185,14 @@ void Reimu::InitializeAction() {
         charging = 1;
         preserve_speed = false;
         collision = kNoContact;
-        unknown_8b4[2] = 0;
+        fantasy_hit_locked = 0;
         break;
     case 303:
         if (!preserve_speed) {
             Stop();
         }
         collision = kNoContact;
-        unknown_8b4[2] = 0;
+        fantasy_hit_locked = 0;
         collision_limit = 6;
         break;
     case 304:
@@ -201,7 +201,7 @@ void Reimu::InitializeAction() {
         charging = 1;
         preserve_speed = false;
         collision = kNoContact;
-        unknown_8b4[2] = 0;
+        fantasy_hit_locked = 0;
         break;
     case 305:
         speed.x = 15;
@@ -210,20 +210,20 @@ void Reimu::InitializeAction() {
     case 306:
         action_data[0] = 0;
         collision = kNoContact;
-        unknown_8b4[2] = 0;
+        fantasy_hit_locked = 0;
         collision_limit = 1;
         break;
     case 307:
         Stop();
         action_data[0] = 0;
         collision = kNoContact;
-        unknown_8b4[2] = 0;
+        fantasy_hit_locked = 0;
         collision_limit = 1;
         break;
     case 308:
     case 309:
         collision = kNoContact;
-        unknown_8b4[2] = 0;
+        fantasy_hit_locked = 0;
         collision_limit = 1;
         break;
     case 310:
@@ -231,7 +231,7 @@ void Reimu::InitializeAction() {
         gravity.y = 0.5f;
         action_data[0] = 0;
         collision = kNoContact;
-        unknown_8b4[2] = 0;
+        fantasy_hit_locked = 0;
         center.x = 0;
         collision_limit = 3;
         center.y = 105;
@@ -240,7 +240,7 @@ void Reimu::InitializeAction() {
         collision_limit = 1;
         preserve_speed = false;
         collision = kNoContact;
-        unknown_8b4[2] = 0;
+        fantasy_hit_locked = 0;
         break;
     case 322:
         // Separate exits keep the moving path shared with action 305 in VC8.
@@ -264,7 +264,7 @@ void Reimu::InitializeAction() {
         break;
     case 402:
         StopAttack(*this, kNoContact);
-        unknown_8b4[2] = 1;
+        fantasy_hit_locked = 1;
         break;
     // An early return keeps the shared speed scaling in the 414 branch in VC8.
     case 404:
@@ -283,7 +283,7 @@ void Reimu::InitializeAction() {
         collision_limit = 1;
         preserve_speed = false;
         collision = kNoContact;
-        unknown_8b4[2] = 0;
+        fantasy_hit_locked = 0;
         break;
     case 414:
     case 416:
@@ -299,7 +299,7 @@ void Reimu::InitializeAction() {
         collision_limit = 1;
         preserve_speed = false;
         collision = kNoContact;
-        unknown_8b4[2] = 0;
+        fantasy_hit_locked = 0;
         break;
 
     // Skills
@@ -345,13 +345,13 @@ void Reimu::InitializeAction() {
         skill_index = 1;
         collision = kNoContact;
         Stop();
-        unknown_8b4[2] = 1;
+        fantasy_hit_locked = 1;
         break;
     case 522:
     case 523:
         skill_index = 1;
         collision = kNoContact;
-        unknown_8b4[2] = 1;
+        fantasy_hit_locked = 1;
         Slow(*this, 0.25f);
         break;
     case 525:
@@ -362,7 +362,7 @@ void Reimu::InitializeAction() {
         action_data[4] = 0;
         collision = kNoContact;
         Stop();
-        unknown_8b4[2] = 1;
+        fantasy_hit_locked = 1;
         break;
     case 527:
     case 528:
@@ -373,7 +373,7 @@ void Reimu::InitializeAction() {
         action_data[1] = 0;
         action_data[4] = 0;
         collision = kNoContact;
-        unknown_8b4[2] = 1;
+        fantasy_hit_locked = 1;
         {
             parameters[0] = 0;
             parameters[1] = 0;
@@ -386,7 +386,7 @@ void Reimu::InitializeAction() {
         skill_index = 9;
         collision = kNoContact;
         Stop();
-        unknown_8b4[2] = 1;
+        fantasy_hit_locked = 1;
         break;
     case 540:
         skill_index = 2;
@@ -394,7 +394,7 @@ void Reimu::InitializeAction() {
         collision_limit = 1;
         preserve_speed = false;
         collision = kNoContact;
-        unknown_8b4[2] = 0;
+        fantasy_hit_locked = 0;
         break;
     case 541:
         skill_index = 2;
@@ -404,7 +404,7 @@ void Reimu::InitializeAction() {
         action_data[2] = 0;
         preserve_speed = false;
         collision = kNoContact;
-        unknown_8b4[2] = 0;
+        fantasy_hit_locked = 0;
         break;
     case 545:
     case 546:
@@ -413,7 +413,7 @@ void Reimu::InitializeAction() {
         collision_limit = 1;
         collision = kHitContact;
         preserve_speed = false;
-        unknown_8b4[2] = 1;
+        fantasy_hit_locked = 1;
         break;
     case 550:
     case 551:
@@ -422,7 +422,7 @@ void Reimu::InitializeAction() {
         collision_limit = 0;
         collision = kNoContact;
         preserve_speed = false;
-        unknown_8b4[2] = 1;
+        fantasy_hit_locked = 1;
         break;
     case 560:
     case 561:
@@ -432,7 +432,7 @@ void Reimu::InitializeAction() {
         gravity.y = 0;
         collision_limit = 1;
         collision = kNoContact;
-        unknown_8b4[2] = 0;
+        fantasy_hit_locked = 0;
         if (skill_levels[3] >= 4 && action == 560) {
             strike_immunity = 2;
         }
@@ -447,7 +447,7 @@ void Reimu::InitializeAction() {
         action_data[2] = 0;
         preserve_speed = false;
         collision = kNoContact;
-        unknown_8b4[2] = 0;
+        fantasy_hit_locked = 0;
         skill_index = 7;
         collision_limit = 1;
         charging = 1;
@@ -459,7 +459,7 @@ void Reimu::InitializeAction() {
         skill_index = 11;
         Stop();
         collision = kNoContact;
-        unknown_8b4[2] = 1;
+        fantasy_hit_locked = 1;
         charging = 1;
         break;
 
@@ -473,19 +473,19 @@ void Reimu::InitializeAction() {
         action_data[1] = 0;
         collision = kHitContact;
         Stop();
-        unknown_8b4[2] = 1;
+        fantasy_hit_locked = 1;
         break;
     case 604:
         collision = kHitContact;
         Stop();
-        unknown_8b4[2] = 1;
+        fantasy_hit_locked = 1;
         break;
     case 607:
     case 657:
         action_values[0] = 0;
         collision = kNoContact;
         Stop();
-        unknown_8b4[2] = 1;
+        fantasy_hit_locked = 1;
         break;
     case 608:
     case 658:
@@ -494,7 +494,7 @@ void Reimu::InitializeAction() {
         action_data[1] = 0;
         collision = kHitContact;
         Stop();
-        unknown_8b4[2] = 1;
+        fantasy_hit_locked = 1;
         break;
     case 609:
         action_data[0] = 0;
@@ -503,7 +503,7 @@ void Reimu::InitializeAction() {
         collision = kHitContact;
         Stop();
         UseSpell(*this);
-        unknown_8b4[2] = 1;
+        fantasy_hit_locked = 1;
         break;
     case 610:
         action_data[0] = 0;
@@ -511,14 +511,14 @@ void Reimu::InitializeAction() {
         collision = kHitContact;
         Stop();
         UseSpell(*this);
-        unknown_8b4[2] = 1;
+        fantasy_hit_locked = 1;
         break;
     case 612:
         Stop();
         collision = kNoContact;
         preserve_speed = false;
         collision_limit = 5;
-        unknown_8b4[2] = 1;
+        fantasy_hit_locked = 1;
         break;
     case 614:
         speed.x = 0;
@@ -526,7 +526,7 @@ void Reimu::InitializeAction() {
         action_data[0] = 0;
         collision = kNoContact;
         gravity.y = 0;
-        unknown_8b4[2] = 0;
+        fantasy_hit_locked = 0;
         break;
     case 616:
         Stop();
@@ -534,16 +534,16 @@ void Reimu::InitializeAction() {
         collision_limit = 5;
         collision = kNoContact;
         preserve_speed = false;
-        unknown_8b4[2] = 1;
+        fantasy_hit_locked = 1;
         break;
     case 619:
         Stop();
         action_values[0] = 0;
-        unknown_8b4[0] = 0;
-        unknown_8b4[1] = 0;
+        fantasy_time = 0;
+        fantasy_hits = 0;
         preserve_speed = false;
         collision = kNoContact;
-        unknown_8b4[2] = 0;
+        fantasy_hit_locked = 0;
         break;
     case 650:
     case 651:
@@ -551,7 +551,7 @@ void Reimu::InitializeAction() {
         action_data[1] = 0;
         collision = kHitContact;
         Stop();
-        unknown_8b4[2] = 1;
+        fantasy_hit_locked = 1;
         gravity.y = 0.25f;
         break;
     case 669:
@@ -561,13 +561,13 @@ void Reimu::InitializeAction() {
         action_data[1] = 0;
         collision = kHitContact;
         Stop();
-        unknown_8b4[2] = 1;
+        fantasy_hit_locked = 1;
         break;
     case 695:
     case 696:
     case 697:
     case 698:
-        unknown_8b4[2] = 0;
+        fantasy_hit_locked = 0;
         // Fall through.
     default:
         InitializeCommonAction();

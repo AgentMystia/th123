@@ -3,6 +3,7 @@
 #include "../support/hud_design.h"
 
 #include "core/sound.h"
+#include "fighters/reimu.h"
 #include "fighters/alice.h"
 #include "fighters/aya.h"
 #include "fighters/sanae.h"
@@ -39,6 +40,7 @@
     void Object::InitializeAction() { assert(attack_frame == frame_data); }     \
     void Object::Update() { assert(false); }
 
+UPDATE_FIXTURE(Reimu, ReimuObject)
 UPDATE_FIXTURE(Alice, AliceObject)
 UPDATE_FIXTURE(Aya, AyaObject)
 UPDATE_FIXTURE(Sanae, SanaeObject)
@@ -175,6 +177,7 @@ void LoopJump(CharacterEx& fighter) {
 
 } // namespace
 
+#include "reimu_update_checks.h"
 #include "alice_update_checks.h"
 #include "aya_update_checks.h"
 #include "sanae_update_checks.h"
@@ -232,6 +235,7 @@ int main() {
     TestMarisaUpdate();
     TestMeirinUpdate();
     TestNamazuUpdate();
+    TestReimuUpdate();
     g_CommonCharacterPatterns.clear();
     g_CommonCharacterTextures.clear();
     return 0;
