@@ -1200,6 +1200,7 @@ address,size,kind,symbol
 006fb810,30,compiler,??_G?$CharacterObjectManager@VChirno@@VChirnoObject@@@@UAEPAXI@Z
 006fb830,126,function,??0Chirno@@QAE@PAUPlayerInfo@@@Z
 006fb8b0,10046,function,?HandleInput@Chirno@@UAEXXZ
+006fdff0,82140,function,?Update@ChirnoObject@@UAEXXZ
 007120d0,31720,function,?InitializeAction@ChirnoObject@@UAEXXZ
 00719cc0,2315,function,?HandleCustomEvent@Chirno@@UAE_NH@Z
 0071a5d0,,reference,_fabsf
@@ -2552,8 +2553,13 @@ address,size,kind,symbol
 0085ea7c,,reference,??_7?$CharacterObjectManager@VChirno@@VChirnoObject@@@@6B?$TObjectManagerBase@VChirnoObject@@VCharacterObject@@@@@
 0085ea84,,reference,??_7?$CharacterObjectManager@VChirno@@VChirnoObject@@@@6BICharacterObjectManager@@@
 0085eab4,,reference,??_7Chirno@@6B@
+0085eb58,8,literal,__real@401a000000000000
+0085eb60,8,literal,__real@3feff7cee0000000
+0085eb68,8,literal,__real@40dfa40000000000
 0085eb70,8,literal,__real@3fb47ae140000000
 0085eb78,8,literal,__real@4073600000000000
+0085eb80,8,literal,__real@c07e000000000000
+0085eb88,8,literal,__real@4099000000000000
 0085ebf0,4,literal,__real@45afc800
 0085ebf4,4,literal,__real@458ca000
 0085ebf8,8,literal,__real@4052800000000000
