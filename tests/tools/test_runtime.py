@@ -150,8 +150,11 @@ def test_link_searches_archive_without_forcing_members(library, monkeypatch, tmp
     monkeypatch.setattr(check_link, "library_owners", lambda: {"_scene": "game/scene.obj"})
 
     def link(*args, log):
-        assert check_link.windows(archive_path) in args
-        assert [arg for arg in args if arg.startswith("/INCLUDE:")] == ["/INCLUDE:_scene"]
+        assert args[2].startswith("@") and args[3] == "/link"
+        cl_rsp = Path(args[2][1:].removeprefix("Z:").replace("\\", "/"))
+        cl_lines = cl_rsp.read_text(encoding="ascii").splitlines()
+        assert check_link.windows(archive_path) in cl_lines
+        assert [arg for arg in args[4:] if arg.startswith("/INCLUDE:")] == ["/INCLUDE:_scene"]
         log.with_suffix(".map").write_text(
             f"0001:0000 _scene 400100 f input000.obj\n{roots}"
             f"0001:0030 {symbol} 403000 f {provider}\n")

@@ -161,12 +161,24 @@ def verify(version: str, snapshot: Path | None = None, *, sdk: bool = False,
         # No output DLL survives the temporary directory or is ever executed.
         # Search the pinned archives after the regular objects. No runtime
         # symbol is forced into the link with /INCLUDE.
-        run(str(DEV / "msvc-in-container.sh"), version, "/nologo", "/LD",
-            "/Fe" + windows(work / "providers.dll"), *map(windows, copies.values()),
+        # Pass the objects and libraries through a response file so deep
+        # checkout paths stay under Windows' 32 KB command-line limit. cl.exe
+        # does not accept /link inside a response file, and does not expand
+        # @files after /link, so the linker options stay on the command line.
+        cl_args = [
+            "/nologo", "/LD", "/Fe" + windows(work / "providers.dll"),
+            *map(windows, copies.values()),
             *(windows(lib.path) for lib in libraries),
-            "/link", "/NOENTRY", "/NODEFAULTLIB", "/INCREMENTAL:NO",
+        ]
+        link_args = [
+            "/NOENTRY", "/NODEFAULTLIB", "/INCREMENTAL:NO",
             "/OPT:REF", "/OPT:NOICF", "/FORCE:UNRESOLVED", "/MAP:" + windows(map_path),
-            *(f"/INCLUDE:{name}" for name in expected), log=folder / "providers.log")
+            *(f"/INCLUDE:{name}" for name in expected),
+        ]
+        cl_response = work / "providers.rsp"
+        cl_response.write_text("\n".join(cl_args) + "\n", encoding="ascii")
+        run(str(DEV / "msvc-in-container.sh"), version, "@" + windows(cl_response),
+            "/link", *link_args, log=folder / "providers.log")
         folded = private_providers(libraries)
         actual = read_map(map_path, set(expected) | set(runtime), folded=folded)
         if runtime and "application" in CONFIG["link"]:
