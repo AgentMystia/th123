@@ -156,13 +156,15 @@ address,size,kind,symbol
 00823fc4,9,library,__lockexit
 00823fcd,9,library,__unlockexit
 00823fd6,24,library,__initterm
+00823fee,32,library,__initterm_e
 0082400e,55,library,__get_osplatform
 00824045,60,library,__get_winmajor
 00824081,,reference,__cinit
 00824113,226,library,_doexit
+008241f5,17,library,_exit
 00824206,17,library,__exit
-00824217,,reference,__cexit
-00824226,,reference,__c_exit
+00824217,15,library,__cexit
+00824226,15,library,__c_exit
 00824290,326,library_block,_acos
 008242d0,,reference,__CIacos
 0082430b,,reference,__CIacos_default
@@ -343,7 +345,7 @@ address,size,kind,symbol
 0082bc20,456,library_block,__CIsin_pentium4
 0082bc38,,reference,__sin_pentium4
 0082be33,,reference,__XcptFilter
-0082bf91,,reference,__wincmdln
+0082bf91,93,library,__wincmdln
 0082bfee,219,library,__setenvp
 0082c0c9,408,library,local:libcmt:build/intel/mt_obj/stdargv.obj!_parse_cmdline
 0082c261,185,library,__setargv
@@ -386,6 +388,8 @@ address,size,kind,symbol
 0082e7fb,318,library,__powhlp
 0082e940,656,library_block,__CIlog10_pentium4
 0082e958,,reference,__log10_pentium4
+0082ebd0,73,library,__mtinitlocks
+0082ec19,85,library,__mtdeletelocks
 0082ec6e,21,library,__unlock
 0082ec83,195,library,__mtinitlocknum
 0082ed46,49,library,__lock
@@ -728,6 +732,7 @@ address,size,kind,symbol
 0089b400,,reference,?f_use@?1??__crtGetEnvironmentStringsA@@9@9
 0089b404,,reference,__crtheap
 0089b408,,reference,__stdbuf
+0089b410,,reference,_lclcritsects
 0089b560,,reference,___sbh_pHeaderDefer
 0089b564,,reference,__newmode
 0089b568,,reference,?f_use@?1??__crtLCMapStringA_stat@@YAHPAUlocaleinfo_struct@@KKPBDHPADHHH@Z@4HA

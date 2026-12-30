@@ -664,6 +664,7 @@ members = [
     "build/intel/mt_obj/ullshr.obj",
     "build/intel/mt_obj/vsnprnc.obj",
     "build/intel/mt_obj/vswprnc.obj",
+    "build/intel/mt_obj/wincmdln.obj",
     "build/intel/mt_obj/wincrt0.obj",
     "build/intel/mt_obj/winsig.obj",
     "build/intel/mt_obj/wtombenv.obj",
@@ -963,6 +964,10 @@ only = [
     "_shortsort",  # 00823a80
     "_qsort",  # 00823b10
     "_ldexp",  # 00823db7
+    "__initterm_e",  # 00823fee
+    "_exit",  # 008241f5
+    "__cexit",  # 00824217
+    "__c_exit",  # 00824226
     "_acos",  # 00824290
     "__CIacos",  # 008242d0
     "__CIacos_default",  # 0082430b
@@ -987,6 +992,7 @@ only = [
     "local:libcmt:build/intel/mt_obj/cpp_obj/woutput.obj!_write_string",  # 008294c0
     "__woutput_l",  # 0082950f
     "__fltin2",  # 0082a073
+    "__wincmdln",  # 0082bf91
     "__setenvp",  # 0082bfee
     "local:libcmt:build/intel/mt_obj/stdargv.obj!_parse_cmdline",  # 0082c0c9
     "__setargv",  # 0082c261
@@ -1003,6 +1009,8 @@ only = [
     "__powhlp",  # 0082e7fb
     "__CIlog10_pentium4",  # 0082e940
     "__log10_pentium4",  # 0082e958
+    "__mtinitlocks",  # 0082ebd0
+    "__mtdeletelocks",  # 0082ec19
     "___sbh_heap_init",  # 0082ed77
     "__modf_default",  # 0082f9fa
     "__floor_default",  # 0082fb04

@@ -9,6 +9,37 @@
 #include <time.h>
 #include <wchar.h>
 
+typedef int (__cdecl* Initializer)();
+extern "C" int __cdecl _initterm_e(Initializer* first, Initializer* last);
+extern "C" char* __cdecl _wincmdln();
+extern "C" char* _acmdln;
+
+static int initialized;
+
+static int __cdecl ContinueInitialization() {
+    ++initialized;
+    return 0;
+}
+
+static int __cdecl StopInitialization() {
+    return 7;
+}
+
+static void TestStartup() {
+    Initializer group[] = {ContinueInitialization, NULL, StopInitialization, ContinueInitialization};
+    assert(_initterm_e(group, group + 2) == 0 && initialized == 1);
+    assert(_initterm_e(group, group + 4) == 7 && initialized == 2);
+
+    char quoted[] = "\"test directory\\program.exe\"  \t --index 7";
+    char plain[] = "program.exe";
+    char* saved = _acmdln;
+    _acmdln = quoted;
+    assert(!strcmp(_wincmdln(), "--index 7"));
+    _acmdln = plain;
+    assert(_wincmdln() == plain + sizeof(plain) - 1);
+    _acmdln = saved;
+}
+
 static int __cdecl CompareIntegers(const void* left, const void* right) {
     int a = *static_cast<const int*>(left);
     int b = *static_cast<const int*>(right);
@@ -101,6 +132,7 @@ static void TestLeapDay() {
 int main(int argc, char** argv) {
     assert(argc > 0 && argc == __argc && argv == __argv);
     assert(argv[0][0] && argv[argc] == NULL);
+    TestStartup();
     TestEnvironment();
     TestSortingAndGrowth();
     TestFields();
