@@ -1040,6 +1040,10 @@ __sin_pentium4 = 24
 __CIsqrt = 0
 _sqrt = 20
 
+[link.runtime.libcmt.blocks."build/intel/mt_obj/alloca16.obj"]
+__alloca_probe_16 = 0
+__alloca_probe_8 = 22
+
 [link.runtime.libcmt.blocks."build/intel/mt_obj/strchr.obj"]
 _strchr = 16
 ___from_strstr_to_strchr = 22

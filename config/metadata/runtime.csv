@@ -525,7 +525,8 @@ address,size,kind,symbol
 00834c5d,225,library,__commit
 00834d3e,71,library,___ansicp
 00834d85,434,library,___convertcp
-00834f40,,reference,__alloca_probe_16
+00834f40,44,library_block,__alloca_probe_16
+00834f56,,reference,__alloca_probe_8
 00834f6c,194,library,__putwch_nolock
 0083502e,2246,library,_$I10_OUTPUT
 008358f4,240,library,__strnicmp_l
