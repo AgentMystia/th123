@@ -454,7 +454,21 @@ partial = true
 
 [link]
 # Exclusive end of the reviewed 16-byte aligned .text prefix for VC8 /ORDER.
-text_prefix_end = 0x00401850
+text_prefix_end = 0x00401e00
+# Half-open intervals from first entry to end of last body. LINK verifies
+# relative locations here independently of the absolute prefix above.
+text_ranges = [
+    [0x00487020, 0x00526fe0],
+    [0x0053ce80, 0x0057a4fa],
+    [0x0057a560, 0x005b8f1d],
+    [0x005b8f50, 0x0060940f],
+    [0x00609430, 0x006335b1],
+    [0x00633640, 0x00657874],
+    [0x006578b0, 0x006fb678],
+    [0x006fb6c0, 0x0072db0e],
+    [0x0072db60, 0x00783a3e],
+    [0x00783a70, 0x007fb8ce],
+]
 
 # Search these ordinary source objects after VC8's standard library.
 [link.matcher]

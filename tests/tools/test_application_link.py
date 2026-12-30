@@ -8,7 +8,7 @@ import pytest
 import application_link
 from check_link import read_map
 from matcher_archive import MatcherArchive
-from text_layout import Placement, TextPrefix
+from text_layout import Placement, TextLayout, TextPrefix
 
 LIBRARY = SimpleNamespace(path=Path("/vc/libcmt.lib"), blocks={},
                           shared={"_move": ["cpp/a.obj", "cpp/b.obj"]})
@@ -20,7 +20,8 @@ MAP = """ diagnostic
  0000:00000000 ___ImageBase           00400000 <linker-defined>
  0001:00000000 00000060H .text CODE
  0001:00000000 _first             00401000 f one.obj
- 0001:00000010 _WinMain@16        00401010 f win_main.obj
+ 0001:00000010 _later             00401010 f one.obj
+ 0001:00000020 _WinMain@16        00401020 f win_main.obj
  0001:00000030 _WinMainCRTStartup 00401030 f libcmt:wincrt0.obj
  0001:00000040 _move              00401040 f i libcmt:b.obj
  0001:00000050 _sort              00401050 f libcmt:q.obj
@@ -32,6 +33,7 @@ def verify(monkeypatch, folder, contents, actual=ACTUAL, matcher=None):
     objects = [folder / "a/one.obj", folder / "with space/two.obj"]
     temporary = []
     prefix = TextPrefix(0x401010, {"_first": Placement(0x401000, "one.obj")}, {})
+    ordered = TextPrefix(0x401020, {**prefix.symbols, "_later": Placement(0x401010, "one.obj")}, {})
 
     def link(*args, log):
         assert args[1].endswith("/msvc8-sp1/bin/link.exe")
@@ -42,7 +44,7 @@ def verify(monkeypatch, folder, contents, actual=ACTUAL, matcher=None):
         assert "/OPT:REF" in lines and "/OPT:ICF" in lines
         order = rsp.parent / "text.order"
         assert f'/ORDER:@"{application_link.windows(order)}"' in lines
-        assert order.read_text() == "_first\n"
+        assert order.read_text() == "first\nlater\n"
         assert not any(line.startswith(("/INCLUDE", "/ENTRY", "/NOENTRY")) for line in lines)
         inputs = ([objects[0], LIBRARY.path, rsp.parent / "matcher.lib"] if matcher
                   else [*objects, LIBRARY.path])
@@ -57,7 +59,8 @@ def verify(monkeypatch, folder, contents, actual=ACTUAL, matcher=None):
     monkeypatch.setattr(application_link, "run", link)
     try:
         return application_link.verify_application("sp1", folder, objects, [LIBRARY], RUNTIME,
-                                                   actual, OPTIONS, read_map, prefix, matcher)
+                                                   actual, OPTIONS, read_map,
+                                                   TextLayout(prefix, ordered), matcher)
     finally:
         assert all(not path.exists() for path in temporary)
 
@@ -119,6 +122,12 @@ def test_application_requires_the_real_linker_base(monkeypatch, tmp_path, change
 def test_application_checks_the_ordered_prefix_before_publishing_the_map(monkeypatch, tmp_path):
     with pytest.raises(ValueError, match="position"):
         verify(monkeypatch, tmp_path, MAP.replace("00401000 f one.obj", "00401010 f one.obj"))
+    assert not (tmp_path / "application.map").exists()
+
+
+def test_application_checks_relative_locations_before_publishing_the_map(monkeypatch, tmp_path):
+    with pytest.raises(ValueError, match="position"):
+        verify(monkeypatch, tmp_path, MAP.replace("00401010 f one.obj", "00401010 f two.obj"))
     assert not (tmp_path / "application.map").exists()
 
 

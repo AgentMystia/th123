@@ -28,8 +28,10 @@ class TextPrefix:
     aliases: dict[str, Placement]
 
     def write_order(self, path: Path) -> None:
-        # /ORDER accepts decorated names, never addresses or object offsets.
-        path.write_text("".join(name + "\n" for name in self.symbols), encoding="ascii")
+        # VC8 x86 LINK adds the C linkage underscore itself, including for
+        # stdcall names. Keep the full COFF spelling for verification.
+        path.write_text("".join(name.removeprefix("_") + "\n" for name in self.symbols),
+                        encoding="ascii")
 
     def check_map(self, path: Path) -> None:
         sections = []
@@ -65,16 +67,50 @@ class TextPrefix:
             raise ValueError(f"{path}: missing ordered .text symbol {min(missing)}")
 
 
+@dataclass(frozen=True)
+class TextLayout:
+    original: TextPrefix
+    ordered: TextPrefix
+
+
+def text_layout(end: int, ranges: list[list[int]], objects: list[Path], entries: dict[str, Entry],
+                index: dict[str, list[Definition]], owners: dict[str, str]) -> TextLayout:
+    """Place each complete interval after the preceding ones, preserving its internal distances."""
+    original = text_prefix(end, objects, entries, index, owners)
+    if not isinstance(ranges, list) or not ranges:
+        raise ValueError("missing reviewed .text ranges")
+    ordered = original
+    for bounds in ranges:
+        if (not isinstance(bounds, list) or len(bounds) != 2
+                or not all(type(i) is int for i in bounds)):
+            raise ValueError("expected a pair of .text addresses")
+        start, stop = bounds
+        if start < end or start % 16 or stop <= start:
+            raise ValueError("invalid, overlapping or out-of-order .text ranges")
+        ordered = _append(ordered, start, stop, objects, entries, index, owners)
+        end = stop
+    return TextLayout(original, ordered)
+
+
 def text_prefix(end: int, objects: list[Path], entries: dict[str, Entry],
                 index: dict[str, list[Definition]], owners: dict[str, str]) -> TextPrefix:
     """Require the complete contiguous sequence, including every registered alias."""
-    if not isinstance(end, int) or end <= START or end % 16:
+    if type(end) is not int or end <= START or end % 16:
         raise ValueError("expected an aligned end for the reviewed .text prefix")
+    return _append(TextPrefix(START, {}, {}), START, end, objects, entries, index, owners)
+
+
+def _append(previous: TextPrefix, start: int, end: int, objects: list[Path],
+            entries: dict[str, Entry], index: dict[str, list[Definition]],
+            owners: dict[str, str]) -> TextPrefix:
     names = Counter(p.name for p in objects)
-    rows = sorted((e for e in entries.values() if e.is_code and e.start < end),
+    rows = sorted((e for e in entries.values() if e.is_code and e.start < end
+                   and (start == START or e.start >= start or e.start + e.size > start)),
                   key=lambda e: (e.start, e.symbol))
-    symbols, aliases = {}, {}
-    following = START
+    symbols, aliases = previous.symbols.copy(), previous.aliases.copy()
+    destructors = {}
+    base = (previous.end + 15) & ~15
+    following = start
     last = None
     for entry in rows:
         name = entry.symbol
@@ -83,7 +119,7 @@ def text_prefix(end: int, objects: list[Path], entries: dict[str, Entry],
             raise ValueError(f"{name}: invalid public .text symbol for /ORDER")
         if (entry.address, entry.size) != last:
             if entry.address != following:
-                raise ValueError(f"{name}: gap or overlap in the reviewed .text prefix")
+                raise ValueError(f"{name}: gap or overlap in the reviewed .text interval")
             last = (entry.address, entry.size)
             following = (entry.address + entry.size + 15) & ~15
 
@@ -99,17 +135,25 @@ def text_prefix(end: int, objects: list[Path], entries: dict[str, Entry],
                 or len(section.data) != entry.size or chosen.path not in objects
                 or names[chosen.path.name] != 1):
             raise ValueError(f"{name}: expected a complete 16-byte aligned COMDAT and unique MAP owner")
-        symbols[name] = Placement(entry.address, chosen.path.name)
+        symbols[name] = Placement(base + entry.address - start, chosen.path.name)
         if name.startswith("??_G"):
             # VC8 also lists the vector deleting destructor when the object
             # declares it as a weak alias for the scalar deleting destructor.
             alias = "??_E" + name[4:]
             if alias not in entries and alias not in index:
-                obj = Object.parse(chosen.path.read_bytes())
-                weak = [s for s in obj.symbols.values() if s.name == alias]
+                if chosen.path not in destructors:
+                    obj = Object.parse(chosen.path.read_bytes())
+                    destructors[chosen.path] = [s for s in obj.symbols.values()
+                                                if s.name.startswith("??_E")]
+                weak = [s for s in destructors[chosen.path] if s.name == alias]
                 if (len(weak) == 1 and weak[0].fallback == name and weak[0].is_function
                         and not weak[0].section and not weak[0].offset):
                     aliases[alias] = symbols[name]
-    if following != end:
-        raise ValueError("incomplete .text prefix")
-    return TextPrefix(end, symbols, aliases)
+    # The prefix ends at the next aligned VA. Later ranges end just past
+    # their last body, potentially adjacent to non-aligned runtime code.
+    if last is None:
+        raise ValueError("empty .text interval")
+    expected_end = following if start == START else last[0] + last[1]
+    if expected_end != end:
+        raise ValueError("incomplete .text interval")
+    return TextPrefix(base + end - start, symbols, aliases)

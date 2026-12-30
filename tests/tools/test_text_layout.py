@@ -8,7 +8,7 @@ import pytest
 
 from coff import CODE, COMDAT, FILE, SECTION, SELECT_ANY, SYMBOL, Section, Symbol
 from compare import Definition, Entry, index_objects
-from text_layout import ALIGN_16_BYTES, START, text_prefix
+from text_layout import ALIGN_16_BYTES, START, text_layout, text_prefix
 
 LEFT = Path("graphics/renderer.obj")
 RIGHT = Path("game/other.obj")
@@ -47,7 +47,7 @@ def test_order_has_names_only_and_map_checks_all_aliases(tmp_path):
     layout = prefix()
     order = tmp_path / "layout.order"
     layout.write_order(order)
-    assert order.read_text() == "_first\n?alias@@YAXXZ\n?other@@YAXXZ\n"
+    assert order.read_text() == "first\n?alias@@YAXXZ\n?other@@YAXXZ\n"
     path = tmp_path / "names.map"
     path.write_text(MAP)
     layout.check_map(path)
@@ -156,3 +156,82 @@ def test_only_real_weak_deleting_destructor_aliases_are_permitted(tmp_path):
     obj.write_bytes(obj.read_bytes().replace(b"??_Ex", b"??_Ey"))
     with pytest.raises(ValueError):
         text_prefix(START + 16, [obj], entries, index_objects([obj]), {}).check_map(path)
+
+
+RANGES = [[0x401100, 0x40112f], [0x401230, 0x40123a]]
+ORDERED = MAP.partition(" 0001:00000030")[0] + """ 0001:00000030 _step@4           00401030 f renderer.obj
+ 0001:00000040 __library         00401040 f other.obj
+ 0001:00000040 ?alias2@@YAXXZ    00401040 f i other.obj
+ 0001:00000060 @end@0            00401060 f other.obj
+"""
+
+
+def range_inputs():
+    entries, index = inputs()
+    for e in (function(0x401230, 10, "@end@0"), function(0x401110, 31, "__library"),
+              function(0x401110, 31, "?alias2@@YAXXZ"), function(0x401100, 7, "_step@4")):
+        entries[e.symbol] = e
+        index[e.symbol] = [definition(e, LEFT if e.symbol == "_step@4" else RIGHT)]
+    return entries, index
+
+
+def test_relative_intervals_follow_the_absolute_prefix_with_complete_aliases(tmp_path):
+    layout = text_layout(START + 48, RANGES, [LEFT, RIGHT], *range_inputs(), {})
+    assert layout.original == prefix()
+    assert layout.ordered.end == 0x40106a
+    assert layout.ordered.symbols["__library"] == layout.ordered.symbols["?alias2@@YAXXZ"]
+    path = tmp_path / "order"
+    layout.ordered.write_order(path)
+    assert path.read_text() == "first\n?alias@@YAXXZ\n?other@@YAXXZ\nstep@4\n?alias2@@YAXXZ\n_library\n@end@0\n"
+    path.write_text(ORDERED)
+    layout.original.check_map(path)
+    layout.ordered.check_map(path)
+
+
+@pytest.mark.parametrize("ranges", [
+    None, [], [None], ["first"], [[]], [[0x401100]], [[0x401100, 0x40112f, 0]],
+    [["0x401100", 0x40112f]], [[0x401100, False]], [[0x401020, 0x40102f]],
+    [[0x401101, 0x40112f]], [[0x401100, 0x401100]], [[0x401100, 0x4010ff]],
+    [[0x4010f0, 0x40112f]], [[0x401100, 0x40112e]], [[0x401100, 0x401130]],
+    [[0x401100, 0x40123a]], [[0x401120, 0x40112f]], [[0x401130, 0x40113f]],
+    [RANGES[1], RANGES[0]], [RANGES[0], RANGES[0]], [RANGES[0], [0x401110, 0x40112f]],
+])
+def test_ranges_must_be_well_formed_ordered_and_cover_only_whole_bodies(ranges):
+    with pytest.raises(ValueError):
+        text_layout(START + 48, ranges, [LEFT, RIGHT], *range_inputs(), {})
+
+
+def test_start_of_interval_rejects_a_body_overlapping_from_before():
+    entries, index = range_inputs()
+    extra = function(0x4010f0, 18, "_overlaps")
+    entries[extra.symbol] = extra
+    index[extra.symbol] = [definition(extra, RIGHT)]
+    with pytest.raises(ValueError, match="overlap"):
+        text_layout(START + 48, RANGES, [LEFT, RIGHT], entries, index, {})
+
+
+def test_relative_intervals_keep_the_same_provider_requirements():
+    entries, index = range_inputs()
+    del index["?alias2@@YAXXZ"]
+    with pytest.raises(ValueError, match="no object"):
+        text_layout(START + 48, RANGES, [LEFT, RIGHT], entries, index, {})
+
+
+@pytest.mark.parametrize("change", [
+    ("00000200H", "00000069H"),
+    ("0001:00000060", "0001:00000070"),
+    ("00401040 f other.obj", "00401050 f other.obj"),
+    ("00401040 f i other.obj", "00401040 f i renderer.obj"),
+    ("0001:00000040 ?alias2@@YAXXZ    00401040", "0001:00000030 ?alias2@@YAXXZ    00401030"),
+    ("0001:00000060 @end@0            00401060", "0001:00000230 @end@0            00401230"),
+    (" 0001:00000040 ?alias2@@YAXXZ    00401040 f i other.obj", ""),
+    ("__library", "_library"),
+    ("00401030 f renderer.obj", "00401030 f renderer.obj\n0001:00000030 _new 00401030 f other.obj"),
+])
+def test_only_the_packed_check_sees_bad_offsets_and_folds_after_the_prefix(tmp_path, change):
+    layout = text_layout(START + 48, RANGES, [LEFT, RIGHT], *range_inputs(), {})
+    path = tmp_path / "bad.map"
+    path.write_text(ORDERED.replace(*change))
+    layout.original.check_map(path)
+    with pytest.raises(ValueError):
+        layout.ordered.check_map(path)

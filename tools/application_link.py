@@ -10,7 +10,7 @@ from matcher_archive import MatcherArchive
 from project import DEV, TARGET
 from runtime import Library
 from runtime_blocks import check_block_map
-from text_layout import TextPrefix
+from text_layout import TextLayout
 
 
 def providers(options: dict, libraries: list[Library],
@@ -65,7 +65,7 @@ def check_entry(path: Path) -> None:
 def verify_application(version: str, folder: Path, objects: list[Path], libraries: list[Library],
                        runtime: dict[str, str], actual: dict[str, str], options: dict,
                        read_map: Callable[[Path, set[str]], dict[str, str]],
-                       prefix: TextPrefix, matcher: MatcherArchive | None = None) -> dict[str, str]:
+                       layout: TextLayout, matcher: MatcherArchive | None = None) -> dict[str, str]:
     """Verify every application provider and return the original subset for its own check."""
     subset, application = providers(options, libraries, runtime)
     stale = (runtime.keys() - subset.keys()) & actual.keys()
@@ -79,7 +79,7 @@ def verify_application(version: str, folder: Path, objects: list[Path], librarie
         # Do not force entry points or archive members. Unfinished references may
         # remain unresolved in this MAP-only diagnostic. Never execute its image.
         order = work / "text.order"
-        prefix.write_order(order)
+        layout.ordered.write_order(order)
         inputs = [obj for obj in objects if not matcher or obj not in matcher.inputs]
         inputs.extend(lib.path for lib in libraries)
         if matcher:
@@ -97,7 +97,8 @@ def verify_application(version: str, folder: Path, objects: list[Path], librarie
         run(str(DEV / "wine-qemu-loader.sh"), str(linker), "@" + windows(response),
             log=folder / "application.log")
         check_entry(path)
-        prefix.check_map(path)
+        layout.original.check_map(path)
+        layout.ordered.check_map(path)
         if matcher:
             matcher.check_map(path)
         linked = read_map(path, set(application))
@@ -106,6 +107,8 @@ def verify_application(version: str, folder: Path, objects: list[Path], librarie
                 raise ValueError(f"expected {symbol} from {owner} in the application")
         check_block_map(path, libraries, application)
         path.replace(folder / path.name)
-    print(f"{len(prefix.symbols)} ordered .text symbols verified at their original addresses")
+    count = len(layout.original.symbols)
+    print(f"{count} ordered .text symbols verified at their original addresses")
+    print(f"{len(layout.ordered.symbols) - count} more .text symbols verified at relative offsets")
     print(f"{len(application)} runtime symbols verified from WinMain by VC8 LINK")
     return subset

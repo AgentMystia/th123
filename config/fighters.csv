@@ -1085,6 +1085,7 @@ address,size,kind,symbol
 0069c4f0,138,function,??0Iku@@QAE@PAUPlayerInfo@@@Z
 0069c580,36,compiler,??_GAlice@@UAEPAXI@Z
 0069c580,36,compiler,??_GAya@@UAEPAXI@Z
+0069c580,36,compiler,??_GCharacterEx@@UAEPAXI@Z
 0069c580,36,compiler,??_GChirno@@UAEPAXI@Z
 0069c580,36,compiler,??_GIku@@UAEPAXI@Z
 0069c580,36,compiler,??_GKomachi@@UAEPAXI@Z

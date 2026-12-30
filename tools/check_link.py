@@ -15,7 +15,7 @@ from project import CONFIG, DEV, ROOT, catalogs, library_owners, link_order, rea
 from retail import Retail
 from runtime import add_runtime, load_libraries
 from runtime_blocks import check_block_map
-from text_layout import text_prefix
+from text_layout import text_layout
 from verified import check_records
 
 
@@ -89,11 +89,12 @@ def verify(version: str, snapshot: Path | None = None) -> None:
             *(f"/INCLUDE:{name}" for name in expected), log=folder / "providers.log")
         actual = read_map(map_path, set(expected) | set(runtime))
         if runtime and "application" in CONFIG["link"]:
-            prefix = text_prefix(CONFIG["link"].get("text_prefix_end"), objects, entries, index, owners)
+            layout = text_layout(CONFIG["link"].get("text_prefix_end"),
+                                 CONFIG["link"].get("text_ranges"), objects, entries, index, owners)
             matcher = matcher_archive(CONFIG["link"].get("matcher"), objects, entries, index,
                                       owners, libraries)
             runtime = verify_application(version, folder, objects, libraries, runtime,
-                                         actual, CONFIG["link"]["application"], read_map, prefix, matcher)
+                                         actual, CONFIG["link"]["application"], read_map, layout, matcher)
         check_block_map(map_path, libraries, runtime)
         for symbol, owner in runtime.items():
             if actual.get(symbol) != owner:

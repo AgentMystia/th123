@@ -18,7 +18,7 @@
 
 ## 首段代码的位置
 
-`make check-link` 的应用链接按[地址表](../config)顺序向 VC8 LINK 传入 `/ORDER` 文件，逐项读取 `application.map` 核对实际布局。当前从 `00401000` 到 `00401850` 之前有 27 个登记名，对应 23 个不同入口。函数正文共 1,929 字节，另有 199 字节的对齐间隔。
+`make check-link` 的应用链接按[地址表](../config)顺序向 VC8 LINK 传入 `/ORDER` 文件，逐项读取 `application.map` 核对实际布局。当前从 `00401000` 到 `00401e00` 之前有 39 个登记名，对应 35 个不同入口。函数正文共 3,335 字节，另有 249 字节的对齐间隔。
 
 | 首个 VA | 登记名数量 | 提供对象 | 内容 |
 | --- | ---: | --- | --- |
@@ -35,14 +35,30 @@
 | `00401780` | 1 | `sound/sound_ltcg.obj` | `std::out_of_range` 复制构造函数 |
 | `004017a0` | 1 | `text/text_ltcg.obj` | `std::logic_error` 复制构造函数 |
 | `00401820` | 2 | `sound/sound_ltcg.obj` | `CWaveBuffer` 析构函数、`CDSBuffer::SetVolume` |
+| `00401850` | 2 | `sound/sound_ltcg.obj` | `NativeSectionGuard` 构造和析构 |
+| `00401880` | 2 | `startup/startup_ltcg.obj` | `SoundManager` 构造和析构 |
+| `00401990` | 7 | `sound/sound_ltcg.obj` | 初始化、关闭、加载、释放、两个音量设置重载和播放 |
+| `00401dc0` | 1 | `io/string_ops.obj` | `std::string` 的 C 字符串构造函数 |
 
-[顺序检查](../tools/text_layout.py)从[配置](../project.toml)读取 `link.text_prefix_end` 作为范围的右端点。扩大范围时，地址表需覆盖每个按 16 字节对齐的完整函数 COMDAT。顺序文件仅列出修饰名，既不传入地址，也不强制保留任何函数。对象归属按实际输入顺序及 `link.select_any` 计算。映射表只给出对象文件名，遇到同名文件就拒绝推断来源。映射表中还会出现四个 `??_E` 别名，均须由同一对象内的 COFF 弱引用指向对应的标量删除析构函数。
+[接收循环](../src/network/session_receive.cpp)处理上游心跳时在 `0041db99` 调用 `NativeSectionGuard` 构造函数。这一调用让 `00401850` 在自然入口链接中得以保留。多个模块生成了相同定义，链接映射表显示最终由声音模块提供。
+
+[顺序检查](../tools/text_layout.py)从[配置](../project.toml)读取 `link.text_prefix_end` 作为范围的右端点。扩大范围时，地址表需覆盖每个按 16 字节对齐的完整函数 COMDAT。顺序文件仅列出符号名，既不传入地址，也不强制保留任何函数。对象归属按实际输入顺序及 `link.select_any` 计算。映射表只给出对象文件名，遇到同名文件就拒绝推断来源。这一段的映射表中还会出现四个 `??_E` 别名，均须由同一对象内的 COFF 弱引用指向对应的标量删除析构函数。
 
 原版的 `std::logic_error::what` 和 `std::runtime_error::what` 各有 14 个相同字节，分别位于 `004016e0` 和 `0083a930`。后者与正则表达式库中的异常处理函数相邻。原版 `boost::regex_error` 和 `std::runtime_error` 的析构函数共用 `0083a8f0`，标量删除析构函数共用 `0083a940`。
 
 重建时将[正则表达式异常](../src/pattern/error.cpp)这一整个翻译单元放入 `.text$p` 子节，按 `link.select_any` 选择其中的 `std::runtime_error::what`。VC8 的相同代码折叠保留在子节内部，两份 `what` 分开，两组析构函数各自共用入口。子节名和编译单元的组织是重建时的选择，无法从成品确认原编译方式。[异常测试](../tests/pattern/compiler_test.cpp)核实这些函数来自正式对象，并检查异常类型和消息。
 
 [静态库输入顺序](matching.md#静态运行库)保证 `std::invalid_argument` 的析构入口由 VC8 库提供，避免与 `004016f0` 和 `00401740` 的代码合并。映射表能验证位置与来源，重定位后的实际内容、对齐字节和其余节仍由 `make check-exe` 作整文件比较。
+
+## 角色代码及程序入口的相对位置
+
+首段之后，应用链接还检查 [`link.text_ranges`](../project.toml) 指定的 10 个区间。每对地址从首个入口开始，到最后一个函数正文结束后的首字节为止。它们覆盖 1,080 个登记名、669 个不同入口和 3,527,660 字节正文。区间内的对齐间隔共 5,073 字节。
+
+[顺序检查](../tools/text_layout.py)从地址表提取区间内所有函数及别名，要求每个入口紧接前一个函数按 16 字节对齐后的末尾。VC8 LINK 在首段后依次排入这些区间，每段开头也对齐到 16 字节。预期位置等于区间在此次链接中的起点加上函数在原区间内的偏移。`application.map` 先单独验证首段的绝对地址，再按这个布局核验完整顺序、节内偏移、提供方和折叠关系。指定区间之外的代码仍参加链接。
+
+例如，首个区间将 `CharacterEx::DecodeCommands` 从原版的 `00487020` 排到 `00401e00`。最后一个区间从 `00783a70` 排到 `006e8790`，其中 `WinMain` 从 `007fb590` 排到 `007602b0`。VC8 x86 的 `/ORDER` 会为 C 函数添加前导下划线，所以顺序文件写 `WinMain@16`、`sinf` 和 `fabsf`，映射表中核对的仍是 `_WinMain@16`、`_sinf` 和 `_fabsf`。
+
+区间之间的原始距离尚待恢复。例如，原版的 `std::list<unsigned>::erase` 和 `std::list<int>::erase` 分别位于 `00402970` 和 `0057a500`，当前应用链接会折叠两者。因此相邻区间分别在 `0057a4fa` 结束、在 `0057a560` 开始。相对位置检查不增加正文覆盖率，最终地址、对齐内容和整文件仍由 `make check-exe` 验证。
 
 ## 动态初始化
 
