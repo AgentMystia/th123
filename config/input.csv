@@ -57,6 +57,8 @@ address,size,kind,symbol
 004097a0,,reference,?Square@@YAMM@Z
 004098d0,,reference,?RandomU32@@YAIXZ
 004099f0,,reference,?RandomRange@@YAII@Z
+00409a10,,reference,?CompressBlock@@YAIPAEI0I@Z
+00409ab0,,reference,?DecompressBlock@@YAIPAEI0I@Z
 00409b50,,reference,?ResourceKey@@YAIPBDH@Z
 00409cb0,,reference,?SetTexture@CTile@@QAEXUTextureHandle@@HHHH@Z
 00409df0,,reference,?Draw@CTile@@QAEXMMHH@Z
@@ -124,6 +126,8 @@ address,size,kind,symbol
 0040ee80,293,function,?DeleteImeCharacter@@YAXXZ
 0040efb0,46,public,?AcceptImeInput@@YAXXZ
 0040efe0,22,function,?TakeEnter@ImeState@@QAE_NXZ
+0040f2d0,,reference,?Open@IniFile@@QAE_NPBD@Z
+0040f340,,reference,?ReadString@IniFile@@QBEKPBD0PADK@Z
 0040f370,,reference,?Load@Csv@@QAE_NPBD@Z
 0040f6a0,,reference,?ReadInt@Csv@@QAEHXZ
 0040f7a0,,reference,?ReadString@Csv@@QAEXAAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
@@ -298,6 +302,7 @@ address,size,kind,symbol
 0042db50,88,library,??$insert@V?$_Deque_const_iterator@FV?$allocator@F@std@@$00@std@@@?$deque@FV?$allocator@F@std@@@std@@QAEXV?$_Deque_iterator@FV?$allocator@F@std@@$00@1@V?$_Deque_const_iterator@FV?$allocator@F@std@@$00@1@1@Z
 0042dbb0,297,library,??4?$deque@FV?$allocator@F@std@@@std@@QAEAAV01@ABV01@@Z
 0042eac0,,reference,?Load@Replay@@QAE_NPBD@Z
+0042ee30,17,function,??1ProgressBuffer@@QAE@XZ
 0042ee50,27,function,??0CInputManagerEx@@QAE@XZ
 0042eeb0,120,function,?RollReward@GameProgress@@QAE_ND@Z
 0042ef30,31,library,?size@?$vector@UStoryCardStats@@V?$allocator@UStoryCardStats@@@std@@@std@@QBEIXZ
@@ -331,7 +336,7 @@ address,size,kind,symbol
 0042f7f0,54,library,?_Ufill@?$vector@UStoryCardStats@@V?$allocator@UStoryCardStats@@@std@@@std@@IAEPAUStoryCardStats@@PAU3@IABU3@@Z
 0042f880,192,function,??0PlayerProfile@@QAE@XZ
 0042f940,205,function,??1PlayerProfile@@QAE@XZ
-0042fa10,,reference,?Save@GameProgress@@QAEXXZ
+0042fa10,1155,function,?Save@GameProgress@@QAEXXZ
 0042fea0,71,function,?HasStage@GameProgress@@QAE_NH@Z
 0042fef0,99,function,?HasHeardTrack@GameProgress@@QAE_NPBD@Z
 0042ff60,41,library,??$_Umove@PAUStoryCardStats@@@?$vector@UStoryCardStats@@V?$allocator@UStoryCardStats@@@std@@@std@@IAEPAUStoryCardStats@@PAU2@00@Z
@@ -343,7 +348,7 @@ address,size,kind,symbol
 00430510,201,library,?erase@?$_Tree@V?$_Tmap_traits@FCU?$less@F@std@@V?$allocator@U?$pair@$$CBFC@std@@@2@$0A@@std@@@std@@QAE?AViterator@12@V312@0@Z
 00430510,201,library,?erase@?$_Tree@V?$_Tset_traits@IU?$less@I@std@@V?$allocator@I@2@$0A@@std@@@std@@QAE?AViterator@12@V312@0@Z
 004305e0,713,library,?_Insert_n@?$vector@UStoryCardStats@@V?$allocator@UStoryCardStats@@@std@@@std@@IAEXV?$_Vector_iterator@UStoryCardStats@@V?$allocator@UStoryCardStats@@@std@@@2@IABUStoryCardStats@@@Z
-004308b0,,reference,?ReadLinkedProgress@GameProgress@@QAEXXZ
+004308b0,937,function,?ReadLinkedProgress@GameProgress@@QAEXXZ
 00430c60,58,function,?UnlockStage@GameProgress@@QAEXH@Z
 00430d70,170,library,?insert@?$vector@UStoryCardStats@@V?$allocator@UStoryCardStats@@@std@@@std@@QAE?AV?$_Vector_iterator@UStoryCardStats@@V?$allocator@UStoryCardStats@@@std@@@2@V32@ABUStoryCardStats@@@Z
 00430e20,160,library,?push_back@?$vector@UStoryCardStats@@V?$allocator@UStoryCardStats@@@std@@@std@@QAEXABUStoryCardStats@@@Z
@@ -360,6 +365,7 @@ address,size,kind,symbol
 00432580,671,function,?QueueDeckRewards@GameProgress@@QAE_NHABV?$deque@FV?$allocator@F@std@@@std@@@Z
 00432820,443,function,?QueueWeightedRewards@GameProgress@@QAE_NHABV?$deque@FV?$allocator@F@std@@@std@@@Z
 004329e0,2384,function,?ResetDefaults@GameProgress@@QAEXXZ
+00433330,1672,function,?Load@GameProgress@@QAE_NXZ
 00433a50,104,library,?_Tidy@?$deque@FV?$allocator@F@std@@@std@@IAEXXZ
 00433a50,104,library,?_Tidy@?$deque@IV?$allocator@I@std@@@std@@IAEXXZ
 00433a50,104,library,?_Tidy@?$deque@PAVCInputManager@@V?$allocator@PAVCInputManager@@@std@@@std@@IAEXXZ
@@ -808,6 +814,7 @@ address,size,kind,symbol
 00820230,,reference,__ftol2_sse
 008204c9,,reference,__mbschr
 00820846,,reference,??_V@YAXPAX@Z
+00820bb5,,reference,_strcat_s
 00820c26,,reference,_strcpy_s
 00820daf,,reference,_atexit
 00820ec9,,reference,__stricmp
@@ -854,7 +861,9 @@ address,size,kind,symbol
 0084dc90,,reference,__ehhandler$??$_Insert@V?$_Deque_const_iterator@FV?$allocator@F@std@@$00@std@@@?$deque@FV?$allocator@F@std@@@std@@QAEXV?$_Deque_iterator@FV?$allocator@F@std@@$00@1@V?$_Deque_const_iterator@FV?$allocator@F@std@@$00@1@1Ubidirectional_iterator_tag@1@@Z
 0084de75,,reference,__ehhandler$??0PlayerProfile@@QAE@XZ
 0084dec5,,reference,__ehhandler$??1PlayerProfile@@QAE@XZ
+0084def8,,reference,__ehhandler$?Save@GameProgress@@QAEXXZ
 0084df20,,reference,__ehhandler$?_Insert_n@?$vector@UStoryCardStats@@V?$allocator@UStoryCardStats@@@std@@@std@@IAEXV?$_Vector_iterator@UStoryCardStats@@V?$allocator@UStoryCardStats@@@std@@@2@IABUStoryCardStats@@@Z
+0084df61,,reference,__ehhandler$?ReadLinkedProgress@GameProgress@@QAEXXZ
 0084df98,,reference,__ehhandler$??0CardCatalog@@QAE@XZ
 0084dfc8,,reference,__ehhandler$??1CardCatalog@@QAE@XZ
 0084dff8,,reference,__ehhandler$?CollectRewards@GameProgress@@QAEHAAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
@@ -863,6 +872,7 @@ address,size,kind,symbol
 0084e088,,reference,__ehhandler$?QueueDeckRewards@GameProgress@@QAE_NHABV?$deque@FV?$allocator@F@std@@@std@@@Z
 0084e0b8,,reference,__ehhandler$?QueueWeightedRewards@GameProgress@@QAE_NHABV?$deque@FV?$allocator@F@std@@@std@@@Z
 0084e122,,reference,__ehhandler$?ResetDefaults@GameProgress@@QAEXXZ
+0084e168,,reference,__ehhandler$?Load@GameProgress@@QAE_NXZ
 0084e19b,,reference,__ehhandler$?CreateNameTexture@PlayerProfile@@QAEXEEE@Z
 0084e1d8,,reference,__ehhandler$??0CProfileList@@QAE@XZ
 0084e1d8,,reference,__ehhandler$??0CReplayList@@QAE@XZ
@@ -1122,6 +1132,7 @@ address,size,kind,symbol
 008581f8,8,literal,__real@4034000000000000
 00858210,8,literal,__real@4014000000000000
 0085823c,,reference,??_7CFileReader@@6B@
+00858254,,reference,??_7CFileWriter@@6B@
 00858338,7,literal,??_C@_06HOJHLELG@replay?$AA@
 00858344,24,vtable,??_7CReplayList@@6B@
 00858358,6,literal,??_C@_05DGOOPBED@?$CK?4rep?$AA@
@@ -1129,7 +1140,12 @@ address,size,kind,symbol
 00858370,6,literal,??_C@_05GFOLEBJA@?$CFs?1?$CFs?$AA@
 00858378,9,literal,??_C@_08JLGOJJMA@?$DM?1color?$DO?$AA@
 00858384,15,literal,??_C@_0P@FLMJOIJD@?$DMcolor?540FF40?$DO?$AA@
+00858408,16,literal,??_C@_0BA@HGFGCCOD@configex123?4ini?$AA@
 0085844c,12,vtable,??_7CInputManagerEx@@6B@
+00858454,13,literal,??_C@_0N@LDJLJKDA@score123?4dat?$AA@
+00858464,11,literal,??_C@_0L@BLHKLHNA@?1score?4dat?$AA@
+00858470,10,literal,??_C@_09DFELKAPC@th105path?$AA@
+0085847c,5,literal,??_C@_04LNEJFJGI@path?$AA@
 008586e8,27,literal,??_C@_0BL@GDHAGBME@?$DMcolor?5FF8080?$DO?5new?$DM?1color?$DO?$AA@
 00858704,5,literal,??_C@_04NKJDMFKO@?$DMbr?$DO?$AA@
 0085870c,11,literal,??_C@_0L@BHIMHHKN@?1story?4csv?$AA@
@@ -1532,4 +1548,5 @@ address,size,kind,symbol
 008a0088,,reference,?g_System@@3VCSystem@@A
 008a0198,,reference,?g_DirectInput@@3VDirectInput@@A
 008a02f0,,reference,?g_Ime@@3UImeState@@A
+008a0d08,,reference,?g_Ini@@3VIniFile@@A
 008a0e10,,reference,?g_GraphicsDevice@@3UGraphicsDevice@@A

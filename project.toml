@@ -93,6 +93,16 @@ include = [
     "number.obj", "core_ltcg.obj", "math.obj", "critical_section.obj",
 ]
 
+[tests.progress_file_test]
+modules = ["io", "core"]
+include = [
+    "input/progress_load.obj", "input/progress_save.obj", "input/progress_linked.obj",
+    "io/file.obj", "io/ini.obj", "io/version.obj",
+    "core/compression.obj", "core/compress.obj", "core/adler32.obj", "core/crc32.obj",
+    "core/deflate.obj", "core/inflate.obj", "core/inffast.obj", "core/inftrees.obj",
+    "core/trees.obj", "core/zutil.obj",
+]
+
 [tests.versus_rewards_test]
 modules = ["io", "game", "core", "battle", "graphics", "text"]
 include = [

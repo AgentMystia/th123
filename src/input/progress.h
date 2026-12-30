@@ -35,6 +35,7 @@ struct GameProgress {
     void UnlockStage(int stage);
     bool HasStage(int stage);
     void ResetDefaults();
+    // Both readers assume trusted progress files with complete, bounded records.
     void ReadLinkedProgress();
     void RefreshUnlocks();
     void CompleteStory(int character, int difficulty);

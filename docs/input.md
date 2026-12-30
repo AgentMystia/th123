@@ -375,13 +375,34 @@ collections and story statistics for all 20 characters. A default deck grants on
 copy per occurrence of each character card. Shared cards in the deck receive at
 least four copies. If an ID belongs to both catalogs, the character card wins.
 The four difficulty columns of each `story.csv` row contribute IDs below 200.
-Each owner and ID pair keeps its first difficulty. The method then calls the
-external linked-progress reader, resets story flags and refreshes unlocks.
+Each owner and ID pair keeps its first difficulty. The method then reads
+linked progress, resets story flags and refreshes unlocks.
 
 [Initialization checks](../tests/input/progress_defaults_checks.h) supply synthetic
 catalogs, decks and story rows. They follow two owners of the same card ID through
 attempts, captures and replay suppression. The linked-progress stub verifies the
 import order and the preservation of existing shared card counts.
+
+[Save](../src/input/progress_save.cpp) at `0042fa10` writes `score123.dat` only
+after initialization. The payload starts with the version and 64 bytes of
+difficulty and character flags. Track and stage sets, system cards and a roster
+count follow. Each roster entry holds card counts and 24-byte story statistics.
+The writer compresses the payload, XORs byte `i` with the low byte of `7 * i`
+and stores the bytes in reverse order.
+
+[Load](../src/input/progress_load.cpp) at `00433330` reads the version without
+checking it. It replaces the saved collections, keeps the first story record for
+each player and card in a given opponent's list, refreshes unlocks and marks the
+progress as loaded. Failure to open or decompress the file calls `ResetDefaults`
+and returns false. As in the original, both readers assume trusted files with
+valid counts and sizes that fit the two 512 KiB buffers.
+
+[ReadLinkedProgress](../src/input/progress_linked.cpp) at `004308b0` looks for
+`score.dat` under the `th105path` section's `path` in `configex123.ini`.
+It copies the flags, adds tracks and stages and takes the larger count for each
+character card already in the local catalog. System cards and story records stay
+local. The [file test](../tests/input/progress_file_test.cpp) checks both readers
+with synthetic progress, including duplicate cards and unavailable files.
 
 [Story card attempts and captures](../src/input/story_cards.cpp) use 24-byte records
 in the vectors at offset `1a4`. The opponent's ID selects the vector. The first entry

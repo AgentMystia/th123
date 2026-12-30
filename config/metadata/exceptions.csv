@@ -166,7 +166,9 @@ address,size,kind,symbol
 0084de0b,73,eh_code+27,__ehhandler$?Load@Replay@@QAE_NPBD@Z
 0084de75,80,eh_code+53,__ehhandler$??0PlayerProfile@@QAE@XZ
 0084dec5,80,eh_code+53,__ehhandler$??1PlayerProfile@@QAE@XZ
+0084def8,51,eh_code+24,__ehhandler$?Save@GameProgress@@QAEXXZ
 0084df20,27,eh_code+0,__ehhandler$?_Insert_n@?$vector@UStoryCardStats@@V?$allocator@UStoryCardStats@@@std@@@std@@IAEXV?$_Vector_iterator@UStoryCardStats@@V?$allocator@UStoryCardStats@@@std@@@2@IABUStoryCardStats@@@Z
+0084df61,79,eh_code+33,__ehhandler$?ReadLinkedProgress@GameProgress@@QAEXXZ
 0084df98,35,eh_code+8,__ehhandler$??0CardCatalog@@QAE@XZ
 0084dfc8,35,eh_code+8,__ehhandler$??1CardCatalog@@QAE@XZ
 0084dff8,41,eh_code+8,__ehhandler$?CollectRewards@GameProgress@@QAEHAAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
@@ -175,6 +177,7 @@ address,size,kind,symbol
 0084e088,35,eh_code+8,__ehhandler$?QueueDeckRewards@GameProgress@@QAE_NHABV?$deque@FV?$allocator@F@std@@@std@@@Z
 0084e0b8,35,eh_code+8,__ehhandler$?QueueWeightedRewards@GameProgress@@QAE_NHABV?$deque@FV?$allocator@F@std@@@std@@@Z
 0084e122,112,eh_code+66,__ehhandler$?ResetDefaults@GameProgress@@QAEXXZ
+0084e168,57,eh_code+24,__ehhandler$?Load@GameProgress@@QAE_NXZ
 0084e19b,57,eh_code+11,__ehhandler$?CreateNameTexture@PlayerProfile@@QAEXEEE@Z
 0084e1d8,35,eh_code+8,__ehhandler$??0CProfileList@@QAE@XZ
 0084e1d8,35,eh_code+8,__ehhandler$??0CReplayList@@QAE@XZ
@@ -815,7 +818,9 @@ address,size,kind,symbol
 00879790,60,eh_data+24,__ehfuncinfo$?Load@Replay@@QAE_NPBD@Z
 008797d4,68,eh_data+32,__ehfuncinfo$??0PlayerProfile@@QAE@XZ
 00879818,68,eh_data+32,__ehfuncinfo$??1PlayerProfile@@QAE@XZ
+00879854,60,eh_data+24,__ehfuncinfo$?Save@GameProgress@@QAEXXZ
 008798b8,140,eh_data+64,__ehfuncinfo$?_Insert_n@?$vector@UStoryCardStats@@V?$allocator@UStoryCardStats@@@std@@@std@@IAEXV?$_Vector_iterator@UStoryCardStats@@V?$allocator@UStoryCardStats@@@std@@@2@IABUStoryCardStats@@@Z
+0087991c,60,eh_data+24,__ehfuncinfo$?ReadLinkedProgress@GameProgress@@QAEXXZ
 00879948,44,eh_data+8,__ehfuncinfo$??0CardCatalog@@QAE@XZ
 00879974,44,eh_data+8,__ehfuncinfo$??1CardCatalog@@QAE@XZ
 008799a0,44,eh_data+8,__ehfuncinfo$?CollectRewards@GameProgress@@QAEHAAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
@@ -824,6 +829,7 @@ address,size,kind,symbol
 00879a2c,44,eh_data+8,__ehfuncinfo$?QueueDeckRewards@GameProgress@@QAE_NHABV?$deque@FV?$allocator@F@std@@@std@@@Z
 00879a58,44,eh_data+8,__ehfuncinfo$?QueueWeightedRewards@GameProgress@@QAE_NHABV?$deque@FV?$allocator@F@std@@@std@@@Z
 00879a7c,84,eh_data+0,__ehfuncinfo$?ResetDefaults@GameProgress@@QAEXXZ
+00879ae8,60,eh_data+24,__ehfuncinfo$?Load@GameProgress@@QAE_NXZ
 00879b14,44,eh_data+8,__ehfuncinfo$?CreateNameTexture@PlayerProfile@@QAEXEEE@Z
 00879b40,44,eh_data+8,__ehfuncinfo$??0CProfileList@@QAE@XZ
 00879b40,44,eh_data+8,__ehfuncinfo$??0CReplayList@@QAE@XZ
