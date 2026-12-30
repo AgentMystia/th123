@@ -90,6 +90,10 @@ Rich Header 中的 50727 和链接器 8.0 支持使用 VC2005。SP1 的 14.00.50
 
 [大鲶鱼对象 811](../src/fighters/namazu_object_update.cpp) 的序列 0 至 3 在开始淡出的第一帧向父对象报告一次。匹配构建按原版在 `007ef74e` 处取父对象指针，在 `007ef754` 处直接递增其计数，要求此时链接仍然有效。普通构建若缺失父对象则回收该对象。[逐帧测试](../tests/fighters/namazu_object_update_test.cpp)核验正常对象链的计数和散射数量，并在普通构建下检查断链行为。
 
+[灵梦对象](../src/fighters/reimu_object_update.cpp) 801 的序列 1 每五帧生成一次轨迹光点，`004b1541` 传入参数个数 3，`004b1593` 调用 `Spawn`。[初始化](../src/fighters/reimu_object_setup.cpp)在 `004bae1f` 还会读取第四项，超出对象池复制的范围。匹配构建保留三项参数，普通构建为光点补入零值，表示没有蓄力。
+
+[剧情屏障](../src/fighters/reimu_object_story.h) 930 的两处难度分派依次给出 500、1000、1100 和 1200 的耐久阈值。越界时 `004b9bbc` 和 `004b9ff4` 会读取本次分派未赋值的栈槽。普通构建直接结束该对象。[对象逐帧测试](../tests/fighters/reimu_object_update_test.cpp)只在普通构建中触发轨迹光点和非法难度。
+
 每个模块直接编译顶层的 `.cpp` 和模块目录树下的 `.c` 文件，CL 按扩展名选择前端。第三方 C 文件继续从本目录查找私有头文件。对象统一写入模块目录，即使源文件路径不同，输出文件名忽略大小写后也不能重复。
 
 部分翻译单元需要全程序优化。构建器通过 `/GL`、`/LTCG` 和 `/LTCGOUT` 取得优化后的原生 COFF，保留段与重定位。标为 `partial` 的组使用 `/NOENTRY /NODEFAULTLIB /FORCE:UNRESOLVED` 生成中间对象。这个步骤允许不完整的链接依赖，临时 DLL 随即删除且不会运行。比较时任何未能求值的重定位都会导致该项失败。
