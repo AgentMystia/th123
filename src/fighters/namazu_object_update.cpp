@@ -32,18 +32,7 @@ void NamazuObject::Update() {
                 Scatter(*this, 800, 4, 4);
                 return;
             }
-            if (scale.x < 1) {
-                scale.x += 0.02f;
-                if (scale.x > 1) {
-                    scale.x = 1;
-                }
-                scale.y = scale.x;
-            } else {
-                scale.y = scale.x += 0.01f;
-            }
-            parameters[1] += 0.2f;
-            StartMotion(*this);
-            rotation.z = parameters[0];
+            GrowRock(*this, 0.2f);
             break;
         case 4:
         case 5:
@@ -116,7 +105,7 @@ void NamazuObject::Update() {
                 return;
             }
             TrailPulse(*this);
-            SteerShot(*this);
+            SteerShot(*this, 0.3f, 8);
             CheckGraze(5);
             if (collision != kNoContact) {
                 --lifetime;
@@ -247,127 +236,7 @@ void NamazuObject::Update() {
 
     // Each stopped rock notifies the fan once and then fades.
     case 811:
-        if (collision == kClashCanceled) {
-            --lifetime;
-            return;
-        }
-        switch (sequence) {
-        case 0:
-        case 1:
-        case 2:
-        case 3:
-            if (SpawnOnHit(0, 1, 4)) {
-                --lifetime;
-                return;
-            }
-            if (action_data[0] == 0) {
-                if (position.y <= GroundHeight()) {
-                    action_data[0] = 1;
-                    parameters[1] = 0;
-                }
-                if (sequence_time % 5 == 0) {
-                    Scatter(*this, 811, 1, 4);
-                }
-                if (OutsideStage(*this)) {
-                    action_data[0] = 1;
-                    parameters[1] = 0;
-                }
-                StartMotion(*this);
-            } else {
-                if (action_data[1] == 0) {
-                    action_data[1] = 1;
-#ifndef TH123_MATCH_RETAIL_LAYOUT
-                    if (!linked_parent) {
-                        --lifetime;
-                        return;
-                    }
-#endif
-                    ++linked_parent->action_data[1];
-                    Scatter(*this, 811, 8, 4);
-                }
-                speed.y = speed.x = 0;
-                scale.y = scale.x *= 0.95f;
-                if (scale.x <= 0.3f && !Fade(*this, 12)) {
-                    --lifetime;
-                    return;
-                }
-            }
-            break;
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-            SpinDust(*this);
-            if (!ShrinkDust(*this)) {
-                --lifetime;
-                return;
-            }
-            break;
-        case 8:
-        case 9:
-        case 10:
-        case 11:
-            SetExtraBox(static_cast<int>(-32 * scale.x), 10, 0, -10,
-                        static_cast<short>(rotation.z), 0, 0);
-            if (!linked_parent) {
-                --lifetime;
-                return;
-            }
-            UpdateLink(*this);
-            if (linked_parent->action_data[0] == 1) {
-                collision_limit = 0;
-                if (!Fade(*this, 10)) {
-                    --lifetime;
-                    return;
-                }
-            }
-            break;
-        case 12:
-            if (Interrupted(*this)) {
-                for (int i = 0; i < 4; ++i) {
-                    CreateEffect(201, position.x, position.y, direction, 1);
-                }
-                --lifetime;
-                return;
-            }
-            if (sequence_time % 3 == 0) {
-                SpawnMote(*this, 811, 13, 50);
-            }
-            if (position.x >= g_Camera.right || position.x <= g_Camera.left ||
-                position.y >= g_Camera.top) {
-                --lifetime;
-                fighter->PlayCharacterSound(15);
-                float args[] = {parameters[0], 0, 14};
-                Spawn(811, position.x, position.y, direction, 1, args, 3);
-                return;
-            }
-            StartMotion(*this);
-            break;
-        case 13:
-            if (!Fade(*this, 13)) {
-                --lifetime;
-                return;
-            }
-            RisingMote(*this);
-            break;
-        case 14:
-            if (action_data[0] == 0 &&
-                ((fighter->action >= 50 && fighter->action <= 149) ||
-                 action_data[1] >= action_data[4])) {
-                action_data[0] = 1;
-            }
-            if (action_data[0] >= 1) {
-                ++action_data[0];
-                scale.y = scale.x *= 0.98f;
-                if (action_data[0] >= 15 && !Fade(*this, 10)) {
-                    --lifetime;
-                    return;
-                }
-            }
-            break;
-        }
-        Move(*this);
-        AdvanceLifetime(*this);
+        UpdateFan(*this);
         return;
     case 812:
         if (collision == kClashCanceled) {
@@ -384,7 +253,7 @@ void NamazuObject::Update() {
             StartMotion(*this);
             speed.y *= 0.25f;
             if (sequence_time >= 90) {
-                BurstMine(*this);
+                BurstMine(*this, 4);
                 --lifetime;
                 return;
             }
@@ -582,12 +451,7 @@ void NamazuObject::Update() {
             }
             break;
         case 14:
-            burst_params = parameters;
-            scale.y = scale.x += burst_params[1];
-            burst_params[1] *= 0.85f;
-            if (burst_params[1] <= 0.05f) {
-                burst_params[1] = 0.05f;
-            }
+            ExpandBurst(*this, burst_params);
             if (sequence_time >= 10 && !Fade(*this, 10)) {
                 --lifetime;
                 return;
@@ -989,219 +853,16 @@ void NamazuObject::Update() {
         }
         return;
     case 850:
-        if (collision == kClashCanceled) {
-            --lifetime;
-            return;
-        }
-        switch (sequence) {
-        case 0:
-        case 1:
-        case 2:
-        case 3:
-            if (sequence_time >= 90) {
-                --lifetime;
-                Scatter(*this, 850, 3, 4);
-                return;
-            }
-            RollRock(*this);
-            StartMotion(*this);
-            rotation.z = parameters[0];
-            break;
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-            SpinDust(*this);
-            if (!ShrinkDust(*this)) {
-                --lifetime;
-                return;
-            }
-            break;
-        case 8:
-        case 9:
-        case 10:
-        case 11:
-            speed.y = speed.x = 0;
-            if (!linked_parent) {
-                --lifetime;
-                return;
-            }
-            RockOverlay(*this);
-            break;
-        }
-        Move(*this);
-        AdvanceLifetime(*this);
+        UpdateRoll(*this);
         return;
     case 851:
-        if (collision == kClashCanceled) {
-            --lifetime;
-            return;
-        }
-        switch (sequence) {
-        case 1:
-            if (position.x > 1480 || position.x < -200) {
-                --lifetime;
-                return;
-            }
-            if (collision_limit > 0) {
-                speed.x += 0.05f;
-                speed.y = Sin(-parameters[0]) * 5 +
-                          Sin(static_cast<float>(sequence_time * 3)) * action_values[1];
-            }
-            CheckGraze(10);
-            if (collision_limit <= 0) {
-                SpawnPuff(*this, 851);
-                --lifetime;
-                return;
-            }
-            break;
-        case 2:
-            if (!Fade(*this, 13)) {
-                --lifetime;
-                return;
-            }
-            StartMotion(*this);
-            Drift(*this, action_values[0]);
-            break;
-        case 4:
-            GrowEmitter(*this);
-            if (action_data[0] <= 1) {
-                FollowEmitter(*this);
-            }
-            break;
-        }
-        Move(*this);
-        AdvanceLifetime(*this);
+        UpdateEmitter(*this, false);
         return;
     case 852:
-        if (collision == kClashCanceled) {
-            --lifetime;
-            return;
-        }
-        switch (sequence) {
-        case 0:
-            if (position.x > 1480 || position.x < -200) {
-                --lifetime;
-                return;
-            }
-            CloudTrail(*this, 852);
-            if (collision == kHitContact || collision == kArmoredHit) {
-                CatchTarget(*this);
-                return;
-            }
-            if (collision_limit <= 0) {
-                SpawnPuff(*this, 852);
-                --lifetime;
-                return;
-            }
-            StartMotion(*this);
-            break;
-        case 1:
-            if (!Fade(*this, 13)) {
-                --lifetime;
-                return;
-            }
-            StartMotion(*this);
-            action_values[0] += 0.2f;
-            speed.y += action_values[1];
-            break;
-        case 2:
-            if (!Fade(*this, 13)) {
-                --lifetime;
-                return;
-            }
-            StartMotion(*this);
-            Drift(*this, action_values[0]);
-            break;
-        case 3:
-            action_values[0] += action_values[1];
-            if (linked_parent) {
-                position.x = opponent->position.x + Cos(-action_values[0]) * parameters[0] * direction;
-                position.y = opponent->position.y + Sin(-action_values[0]) * parameters[0] * 0.2f +
-                             parameters[1];
-                CloudLayer(*this, action_values[0]);
-                if (sequence_time >= action_data[0] || linked_parent->action_data[0] == 1) {
-                    if (!Fade(*this, 5)) {
-                        --lifetime;
-                        return;
-                    }
-                } else {
-                    Brighten(*this, 10);
-                }
-            } else if (!Fade(*this, 5)) {
-                --lifetime;
-                return;
-            }
-            break;
-        case 4:
-            CloudPulse(*this);
-            if (action_data[0] == 0) {
-                DrainTarget(*this);
-            }
-            if (action_data[0] == 1) {
-                scale.x *= 0.98f;
-                scale.x = scale.y;
-                if (!Fade(*this, 5)) {
-                    --lifetime;
-                    return;
-                }
-            }
-            break;
-        }
-        Move(*this);
-        AdvanceLifetime(*this);
+        UpdateDrain(*this, 6, 300);
         return;
     case 853:
-        if (collision == kClashCanceled) {
-            --lifetime;
-            return;
-        }
-        switch (sequence) {
-        case 0:
-        case 1:
-        case 2:
-        case 3:
-            if (sequence_time >= 90) {
-                parameters[1] += 0.3f;
-                if (collision_limit <= 0) {
-                    --lifetime;
-                    Scatter(*this, 853, 3, 4);
-                    return;
-                }
-                if (OutsideStage(*this)) {
-                    --lifetime;
-                    return;
-                }
-            } else {
-                RollRock(*this);
-            }
-            StartMotion(*this);
-            rotation.z = parameters[0];
-            break;
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-            SpinDust(*this);
-            if (!ShrinkDust(*this)) {
-                --lifetime;
-                return;
-            }
-            break;
-        case 8:
-        case 9:
-        case 10:
-        case 11:
-            speed.y = speed.x = 0;
-            if (!linked_parent) {
-                --lifetime;
-                return;
-            }
-            RockOverlay(*this);
-            break;
-        }
-        Move(*this);
-        AdvanceLifetime(*this);
+        UpdateCloudRock(*this);
         return;
     case 854:
         if (collision == kClashCanceled) {
@@ -1403,229 +1064,13 @@ void NamazuObject::Update() {
         AdvanceLifetime(*this);
         return;
     case 856:
-        if (collision == kClashCanceled) {
-            --lifetime;
-            return;
-        }
-        if (sequence <= 3) {
-            if (fighter->hp <= 0) {
-                --lifetime;
-                Scatter(*this, 856, 3, 4);
-                return;
-            }
-            if (collision != kNoContact || sequence_time >= 180) {
-                --lifetime;
-                Scatter(*this, 856, 3, 4);
-                return;
-            }
-            parameters[1] += 0.2f;
-            StartMotion(*this);
-            rotation.z = parameters[0];
-        }
-        if (sequence >= 4 && sequence <= 7) {
-            SpinDust(*this);
-            if (!ShrinkDust(*this)) {
-                --lifetime;
-                return;
-            }
-        }
-        if (sequence >= 8 && sequence <= 11) {
-            speed.y = speed.x = 0;
-            if (!linked_parent) {
-                --lifetime;
-                return;
-            }
-            RockOverlay(*this);
-        }
-        if (sequence == 12) {
-            if (fighter->hp <= 0) {
-                --lifetime;
-                return;
-            }
-            if (sequence_time % 3 == 0) {
-                SpawnMote(*this, 856, 13, 50);
-            }
-            if (position.x >= g_Camera.right || position.x <= g_Camera.left ||
-                position.y >= g_Camera.top) {
-                --lifetime;
-                SplitRock(*this, 856);
-                return;
-            }
-            StartMotion(*this);
-        }
-        if (sequence == 13) {
-            if (!Fade(*this, 13)) {
-                --lifetime;
-                return;
-            }
-            RisingMote(*this);
-        }
-        if (OutsideStage(*this)) {
-            --lifetime;
-            return;
-        }
-        Move(*this);
-        AdvanceLifetime(*this);
+        UpdateSpellRock(*this);
         return;
     case 857:
-        if (collision == kClashCanceled) {
-            --lifetime;
-            return;
-        }
-        switch (sequence) {
-        case 0:
-        case 1:
-        case 2:
-        case 3:
-            if (fighter->hp <= 0) {
-                --lifetime;
-                return;
-            }
-            if (collision != kNoContact || sequence_time >= 180) {
-                --lifetime;
-                Scatter(*this, 857, 3, 4);
-                return;
-            }
-            SlowBurstRock(*this);
-            break;
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-            SpinDust(*this);
-            if (!ShrinkDust(*this)) {
-                --lifetime;
-                return;
-            }
-            break;
-        case 8:
-        case 9:
-        case 10:
-        case 11:
-            speed.y = speed.x = 0;
-            if (!linked_parent) {
-                --lifetime;
-                return;
-            }
-            RockOverlay(*this);
-            break;
-        case 12:
-            if (action_data[0] == 0) {
-                if (fighter->hp <= 0) {
-                    collision_limit = 0;
-                    action_data[0] = 1;
-                }
-                scale.x += 0.5f;
-                if (scale.x >= 10) {
-                    scale.x = 10;
-                }
-                scale.y = scale.x;
-                CheckGraze(0);
-                CheckCancel(3);
-                SetExtraBox(0, static_cast<int>(scale.y * 5), static_cast<int>(scale.x * 100),
-                            static_cast<int>(scale.y * -5), static_cast<short>(rotation.z), 0, 0);
-            }
-            if (action_data[0] == 1) {
-                scale.x *= 0.98f;
-                scale.y *= 0.85f;
-                if (!Fade(*this, 10)) {
-                    --lifetime;
-                    return;
-                }
-            }
-            break;
-        case 13:
-            scale.y = scale.x *= 0.98f;
-            if (scale.x <= 0.55f && !Fade(*this, 10)) {
-                --lifetime;
-                return;
-            }
-            break;
-        case 14:
-            ChargeBurst(*this);
-            if (action_data[0] == 2) {
-                scale.x *= 0.9f;
-                if (!Fade(*this, 10)) {
-                    --lifetime;
-                    return;
-                }
-            }
-            break;
-        case 15:
-            burst_params = parameters;
-            scale.y = scale.x += burst_params[1];
-            burst_params[1] *= 0.85f;
-            if (burst_params[1] <= 0.05f) {
-                burst_params[1] = 0.05f;
-            }
-            if (sequence_time >= 10 && !Fade(*this, 10)) {
-                --lifetime;
-                return;
-            }
-            break;
-        }
-        if (position.x > 1880 || position.x < -600 || position.y > 1060 || position.y < -100) {
-            --lifetime;
-            return;
-        }
-        Move(*this);
-        AdvanceLifetime(*this);
+        UpdateSpellBurst(*this, burst_params);
         return;
     case 858:
-        if (sequence == 1) {
-            if (action_data[0] == 0) {
-                if (channels.alpha <= 250) {
-                    channels.alpha += 5;
-                } else {
-                    channels.alpha = 255;
-                    collision_limit = 1;
-                    action_data[0] = 1;
-                }
-            } else {
-                CheckGraze(0);
-                if (sequence_time % 3 == 0) {
-                    SpawnMote(*this, 858, 3, 50);
-                }
-                if (collision != kNoContact) {
-                    ++action_data[1];
-                    if (action_data[1] >= 10) {
-                        action_data[1] = 0;
-                        collision = kNoContact;
-                        collision_limit = 1;
-                    }
-                }
-            }
-            parameters[1] -= 2;
-            if (fighter->hp <= 0 || opponent->hp <= 0) {
-                NextSequence();
-                return;
-            }
-            ++action_data[4];
-            position.x = Cos(parameters[0] + action_data[4] * 6) * parameters[1] * direction +
-                         action_values[0];
-            position.y = Sin(parameters[0] + action_data[4] * 6) * parameters[1] + action_values[1];
-            if (parameters[1] <= 100) {
-                NextSequence();
-                return;
-            }
-        }
-        if (sequence == 2) {
-            if (!Fade(*this, 13)) {
-                --lifetime;
-                return;
-            }
-            scale.y = scale.x *= 0.94f;
-        }
-        if (sequence == 3) {
-            if (!Fade(*this, 13)) {
-                --lifetime;
-                return;
-            }
-            scale.y = scale.x *= 0.94f;
-            speed.y += 0.1f;
-        }
-        Move(*this);
-        AdvanceLifetime(*this);
+        UpdateCloud(*this);
         return;
     case 900:
         switch (sequence) {

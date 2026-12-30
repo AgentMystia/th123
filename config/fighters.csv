@@ -694,6 +694,7 @@ address,size,kind,symbol
 005b9740,30,compiler,??_G?$CharacterObjectManager@VYuyuko@@VYuyukoObject@@@@UAEPAXI@Z
 005b9760,126,function,??0Yuyuko@@QAE@PAUPlayerInfo@@@Z
 005b97e0,8980,function,?HandleInput@Yuyuko@@UAEXXZ
+005bbb00,45724,function,?Update@YuyukoObject@@UAEXXZ
 005c6da0,14063,function,?InitializeAction@YuyukoObject@@UAEXXZ
 005ca490,1181,function,?HandleCustomEvent@Yuyuko@@UAE_NH@Z
 005ca930,71416,function,?Update@Yukari@@UAEXXZ
@@ -2317,6 +2318,7 @@ address,size,kind,symbol
 0085d4f4,,reference,??_7?$CharacterObjectManager@VYuyuko@@VYuyukoObject@@@@6BICharacterObjectManager@@@
 0085d524,,reference,??_7Yuyuko@@6B@
 0085d5c8,8,literal,__real@409d600000000000
+0085d5d0,8,literal,__real@c02c000000000000
 0085d5d8,8,literal,__real@3fa1eb8520000000
 0085d5e0,8,literal,__real@3fa0000000000000
 0085d648,4,literal,__real@43c80000

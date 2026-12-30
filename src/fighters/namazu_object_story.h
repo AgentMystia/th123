@@ -166,9 +166,4 @@ __forceinline void ShardPosition(Object& o) {
     o.position.y = o.action_values[2] + Sin(-o.parameters[0]) * o.parameters[1];
 }
 
-__forceinline void GuardPosition(Object& o, float y) {
-    o.position.x = o.fighter->position.x + o.direction * 57;
-    o.position.y = o.fighter->position.y + y;
-}
-
 } // namespace namazu_objects
