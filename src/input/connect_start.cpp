@@ -13,7 +13,7 @@ void CMenuConnect::StartHost() {
     if (IsStandalone()) {
         network->session.alternate = StandaloneVersion();
     }
-    network->session.unknown_11c = 1;
+    network->session.peer_limit = 1;
 }
 
 void CMenuConnect::StartClient() {
@@ -30,7 +30,7 @@ void CMenuConnect::StartClient() {
         network->session.Open(LinkedVersion(), local_port);
         network->session.alternate = StandaloneVersion();
     }
-    network->session.unknown_11c = 1;
+    network->session.peer_limit = 1;
     SessionRequest request;
     if (playing) {
         request.playing = true;
@@ -41,5 +41,5 @@ void CMenuConnect::StartClient() {
         request.name_length = 0;
     }
     network->session.Request(endpoint.c_str(), static_cast<unsigned short>(port),
-                             request, sizeof request);
+                             &request, sizeof request);
 }

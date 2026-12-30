@@ -173,7 +173,7 @@ address,size,kind,symbol
 00414040,23,library,?pop_back@?$deque@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@QAEXXZ
 00414870,,reference,?SetTexture@CNumber@@QAEXUTextureHandle@@HHHHHMHH_N@Z
 00414940,,reference,?DrawInteger@CNumber@@QAEXHMMHD@Z
-00415610,,reference,?Request@SessionResources@@QAE_NPBDGABUSessionRequest@@G@Z
+00415610,,reference,?Request@SessionResources@@QAE_NPBDGPBUSessionRequest@@G@Z
 00416020,,reference,?Status@SessionResources@@QBEHXZ
 004174d0,50,library,?pop_front@?$deque@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@QAEXXZ
 00417510,117,library,?push_back@?$deque@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@QAEXABUTextureHandle@@@Z

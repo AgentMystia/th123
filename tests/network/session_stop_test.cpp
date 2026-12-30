@@ -20,7 +20,10 @@ static void Record(char tag) {
 
 static bool fail_startup;
 static unsigned attempts;
-static bool workers[3];
+static bool received;
+static bool native_workers;
+
+static bool CheckDatagram(const char* data, int count, const sockaddr* address);
 
 extern "C" int WSAAPI WSAStartup(WORD version, WSADATA* output) {
     assert(g_SocketLock.section.RecursionCount == 1 && !g_SocketUsers);
@@ -56,22 +59,10 @@ extern "C" int WSAAPI bind(SOCKET socket, const sockaddr* address, int length) {
     return 0;
 }
 
-// Launch exercises the native thread handles, but all three callbacks are local.
-DWORD WINAPI MonitorSession(void* owner) {
-    assert(owner == session);
-    workers[0] = true;
-    return 0;
-}
-
+// Keep the actual two sending workers. No receive worker should access a network.
 DWORD WINAPI ReceivePackets(void* owner) {
     assert(owner == session);
-    workers[1] = true;
-    return 0;
-}
-
-DWORD WINAPI SendPackets(void* owner) {
-    assert(owner == session);
-    workers[2] = true;
+    received = true;
     return 0;
 }
 
@@ -89,6 +80,8 @@ extern "C" int WSAAPI sendto(SOCKET socket, const char* bytes, int count, int fl
                               const sockaddr* address, int size) {
     assert(session->running && socket == session->socket);
     assert(size == sizeof(session->remote) && !flags);
+    if (CheckDatagram(bytes, count, address))
+        return SOCKET_ERROR;
     assert(count == 1 && bytes[0] == 11);
     if (address == reinterpret_cast<sockaddr*>(&session->remote)) {
         assert(session->send_lock.section.RecursionCount == 1);
@@ -165,7 +158,8 @@ void WorkerThread::Join() {
         assert(CloseHandle(handle));
         handle = 0;
     }
-    assert(WaitForSingleObject(session->wake, 0) == WAIT_OBJECT_0);
+    if (!native_workers)
+        assert(WaitForSingleObject(session->wake, 0) == WAIT_OBJECT_0);
     if (this == &session->request)
         Record('q');
     else if (this == &session->sender)
@@ -200,6 +194,8 @@ static void AddPeers(SessionResources& current, unsigned int count) {
         current.by_address.insert(std::make_pair(peer.address.sin_addr.s_addr, &peer));
     }
 }
+
+#include "session_queue_checks.h"
 
 static void CheckPeerIndex() {
     SessionResources current;
@@ -267,8 +263,8 @@ static void CheckOpen() {
     session = &current;
     used = 0;
     current.running = false;
-    current.wake = CreateEventA(0, TRUE, FALSE, 0);
-    assert(current.wake);
+    current.wake = 0;
+    native_workers = true;
     current.buffer = new unsigned char[12];
     current.listener = 0;
     current.peer_count = 9;
@@ -278,14 +274,14 @@ static void CheckOpen() {
     assert(!current.Open(version, 12000));
     assert(!strcmp(calls, "AA") && !g_SocketUsers && current.buffer && !current.running);
     assert(!g_SocketLock.section.RecursionCount && current.status == 1);
-    assert(!current.peer_count && current.peers.size() == 16 && current.unknown_11c == 16);
+    assert(!current.peer_count && current.peers.size() == 16 && current.peer_limit == 16);
     for (unsigned i = 0; i < current.peers.size(); ++i)
         assert(current.peers[i].id == -1);
     assert(!memcmp(&current.version, &version, sizeof(version)));
     assert(!memcmp(&current.alternate, &version, sizeof(version)));
 
     current.peers[5].id = 5;
-    current.packets.push_back(SessionPacket());
+    current.packets.push_back(ResourceHandle());
     version = StandaloneVersion();
     fail_startup = false;
     attempts = 0;
@@ -294,10 +290,13 @@ static void CheckOpen() {
     assert(current.packets.empty() && !current.buffer && current.peers[5].id == -1);
     assert(!memcmp(&current.version, &version, sizeof(version)));
     assert(!memcmp(&current.alternate, &version, sizeof(version)));
+    // Do not race Stop against publication of the auto-reset wake event.
+    WaitForWake(current);
     current.Stop();
     assert(!strcmp(calls, "AAAADBMRTNqsSRCmrW"));
-    assert(!current.running && !g_SocketUsers && workers[0] && workers[1] && workers[2]);
-    assert(CloseHandle(current.wake));
+    assert(!current.running && !g_SocketUsers && received);
+    assert(!current.wake);
+    native_workers = false;
 }
 
 int main() {
@@ -307,6 +306,8 @@ int main() {
     assert(linked.words[0] == 0xd965736e && linked.words[3] == 0x95723431);
     assert(standalone.words[0] == 0xc867c946 && standalone.words[3] == 0x4a40d5d4);
     CheckPeerIndex();
+    CheckQueue();
+    CheckHeartbeat();
     Stop(2, 2, "Na0b1qsSRCmr");
     Stop(1, 1, "Na0qsSRCmrW");
     Stop(0, 0, "NqsSRCmr");

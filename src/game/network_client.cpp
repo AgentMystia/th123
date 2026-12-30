@@ -29,7 +29,7 @@ void CNetworkClient::Accepted(int flags, const SessionIdentity* data, unsigned i
     reply = flags;
     if (flags & 1) {
         spectator = 1;
-        session.unknown_11c = 4;
+        session.peer_limit = 4;
     } else {
         spectator = 0;
     }

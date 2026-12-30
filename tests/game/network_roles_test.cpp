@@ -411,7 +411,7 @@ static void TestClient() {
     SessionIdentity info = {{"host", "guest"}, 1};
     installed->Accepted(0x11, &info, sizeof info);
     assert(role->reply == 0x11 && client->spectator == 1 && role->allow_spectators);
-    assert(role->session.unknown_11c == 4 && role->standalone == 1);
+    assert(role->session.peer_limit == 4 && role->standalone == 1);
     assert(!memcmp(&role->identity, &info, sizeof info));
     SessionRequest request = {};
     const SessionIdentity* answer = 0;

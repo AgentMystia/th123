@@ -78,20 +78,20 @@ bool SessionResources::Open(const SessionVersion& selected, unsigned short port)
         assert(selected.words[0] == (standalone ? 20 : 10));
     }
     version = alternate = selected;
-    unknown_11c = 16;
+    peer_limit = 16;
     return true;
 }
 
 bool SessionResources::Request(const char* address, unsigned short port,
-                               const SessionRequest& request, unsigned short size) {
-    assert(this == &g_Network->session && unknown_11c == 1);
+                               const SessionRequest* request, unsigned short size) {
+    assert(this == &g_Network->session && peer_limit == 1);
     assert(!strcmp(address, "test-host") && port == 10800 && size == 40);
     assert(alternate.words[3] == (standalone ? 13 : 23));
     if (session_requests == 2) {
-        assert(request.playing && request.name_length == 31);
-        assert(Profile(0)->display_name == request.name);
+        assert(request->playing && request->name_length == 31);
+        assert(Profile(0)->display_name == request->name);
     } else {
-        assert(session_requests == 3 && !request.playing && !request.name_length);
+        assert(session_requests == 3 && !request->playing && !request->name_length);
     }
     return true;
 }
@@ -218,7 +218,7 @@ static void TestConnectDialogs(CMenuConnect& menu, SessionFixture& peer) {
     assert(menu.Update() && menu.allow_spectators && session_requests == 1);
     g_MenuController->Clear();
     assert(peer.allow_spectators && peer.identity.names[0] == Profile(0)->display_name);
-    assert(peer.session.alternate.words[0] == 20 && peer.session.unknown_11c == 1);
+    assert(peer.session.alternate.words[0] == 20 && peer.session.peer_limit == 1);
     peer.host_ready = true;
     assert(menu.Update() && menu.step == CMenuConnect::kLeaving);
     assert(g_RequestedMenu == kSceneSelectSV && g_ActiveMenu == 4);

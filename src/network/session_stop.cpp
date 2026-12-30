@@ -7,7 +7,7 @@ unsigned int g_SocketUsers;
 const char kClose = 11;
 
 void SessionResources::NotifyClose() {
-    __declspec(align(8)) SessionPacket packet;
+    __declspec(align(8)) NET_PACKET_UDP_BUFFER packet;
     packet.data[0] = kClose;
     EnterCriticalSection(&send_lock.section);
     sendto(socket, packet.data, 1, 0, reinterpret_cast<sockaddr*>(&remote), sizeof(remote));
@@ -63,7 +63,7 @@ SessionResources::PeerIndex::iterator SessionResources::FindPeer(const sockaddr_
 void SessionResources::ClosePeer(unsigned int index) {
     NativeSectionGuard guard(peer_lock);
     if (peers[index].id != -1) {
-        __declspec(align(8)) SessionPacket packet;
+        __declspec(align(8)) NET_PACKET_UDP_BUFFER packet;
         packet.data[0] = kClose;
         sendto(socket, packet.data, 1, 0,
                reinterpret_cast<sockaddr*>(&peers[index].address), sizeof(sockaddr_in));

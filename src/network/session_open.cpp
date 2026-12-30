@@ -49,7 +49,7 @@ DWORD WINAPI SendPackets(void* session);
 
 bool SessionResources::Open(const SessionVersion& selected, unsigned short port) {
     status = 1;
-    unknown_11c = 16;
+    peer_limit = 16;
     // Only the id distinguishes a free slot. Other fields are filled on acceptance.
     SessionPeer empty;
     empty.id = -1;

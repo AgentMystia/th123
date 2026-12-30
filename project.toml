@@ -227,7 +227,7 @@ sources = ["connect_choices.cpp"]
 partial = true
 
 [ltcg.network]
-sources = ["session_stop.cpp", "session_open.cpp"]
+sources = ["session_stop.cpp", "session_open.cpp", "session_queue.cpp"]
 partial = true
 
 [ltcg.input]
@@ -920,6 +920,7 @@ shared = { "__freea" = "libcmt:a_map.obj" }
     "?_Xlen@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@KAXXZ",  # 00410430
 ]
 "framework/framework_ltcg.obj" = [
+    "??$_Allocate@I@std@@YAPAIIPAI@Z",  # 004106e0
     "?allocate@?$allocator@PAUIDirectInputDevice8A@@@std@@QAEPAPAUIDirectInputDevice8A@@I@Z",  # 00406080
     "?allocate@?$allocator@I@std@@QAEPAII@Z",  # 00406080
     "?allocate@?$allocator@UDIJOYSTATE@@@std@@QAEPAUDIJOYSTATE@@I@Z",  # 0040e2d0
@@ -976,6 +977,8 @@ shared = { "__freea" = "libcmt:a_map.obj" }
 ]
 # Keep erase and its private allocator/tree helpers on the network side.
 "network/network_ltcg.obj" = [
+    "?allocate@?$allocator@PAUNET_PACKET_UDP_BUFFER@@@std@@QAEPAPAUNET_PACKET_UDP_BUFFER@@I@Z",  # 00406080
+    "?_Xlen@?$vector@PAUNET_PACKET_UDP_BUFFER@@V?$allocator@PAUNET_PACKET_UDP_BUFFER@@@std@@@std@@KAXXZ",  # 00413e90
     "?_Max@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@KAPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@2@PAU342@@Z",  # 00413b50
     "?allocate@?$allocator@USessionPeer@@@std@@QAEPAUSessionPeer@@I@Z",  # 00413e30
 ]
@@ -1179,6 +1182,13 @@ include = ["network/network_ltcg.obj", "network/version.obj", "core/critical_sec
     "?allocate@?$allocator@USessionPeer@@@std@@QAEPAUSessionPeer@@I@Z",
     "?erase@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@QAE?AViterator@12@V312@@Z",
     "?Open@SessionResources@@QAE_NABUSessionVersion@@G@Z",
+    "?QueueMessage@SessionResources@@QAEXPBEIIPAI@Z",
+    "?QueuePeerMessage@SessionResources@@QAEXIPBEIIPAI@Z",
+    "?Dispatch@SessionResources@@QAEXXZ",
+    "?MonitorSession@@YGKPAX@Z", "?SendPackets@@YGKPAX@Z",
+    "?Allocate@?$CHandleManager@UNET_PACKET_UDP_BUFFER@@@@QAEPAUNET_PACKET_UDP_BUFFER@@PAUResourceHandle@@@Z",
+    "?Lookup@?$CHandleManager@UNET_PACKET_UDP_BUFFER@@@@QAEPAUNET_PACKET_UDP_BUFFER@@UResourceHandle@@@Z",
+    "?Free@?$CHandleManager@UNET_PACKET_UDP_BUFFER@@@@QAEXUResourceHandle@@@Z",
     "?Stop@SessionResources@@QAEXXZ", "?NotifyClose@SessionResources@@QAEXXZ",
     "?PeerExpired@SessionResources@@QAE_NI@Z",
     "?ClosePeer@SessionResources@@QAEXI@Z", "?SetListener@SessionResources@@QAEXPAVINetworkUDPEventProc@@@Z",

@@ -496,6 +496,8 @@ address,size,kind,symbol
 00851cc8,35,eh_code+8,__ehhandler$?_Incsize@?$list@UResourceHandle@@V?$allocator@UResourceHandle@@@std@@@std@@IAEXI@Z
 00851cc8,35,eh_code+8,__ehhandler$?_Xran@?$vector@PAPAVCDSBuffer@@V?$allocator@PAPAVCDSBuffer@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xran@?$vector@PAVBgmBuffer@@V?$allocator@PAVBgmBuffer@@@std@@@std@@KAXXZ
+00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$deque@UNET_PACKET_UDP_BUFFER@@V?$allocator@UNET_PACKET_UDP_BUFFER@@@std@@@std@@KAXXZ
+00851cc8,35,eh_code+8,__ehhandler$?_Xran@?$vector@PAUNET_PACKET_UDP_BUFFER@@V?$allocator@PAUNET_PACKET_UDP_BUFFER@@@std@@@std@@KAXXZ
 00851d1c,71,eh_code+44,__ehhandler$??0CBattleManagerBase@@QAE@XZ
 00851d1c,71,eh_code+44,__ehhandler$??1CBattleManagerBase@@UAE@XZ
 00851d4b,38,eh_code+11,__ehhandler$??0?$TObjectManagerBase@VInfoEffectObject@@VEffectObjectBase@@@@QAE@XZ
@@ -870,6 +872,8 @@ address,size,kind,symbol
 008548e8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@PAUIDirectInputDevice8A@@V?$allocator@PAUIDirectInputDevice8A@@@std@@@std@@KAXXZ
 008548e8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@std@@KAXXZ
 008548e8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@std@@KAXXZ
+008548e8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@PAUNET_PACKET_UDP_BUFFER@@V?$allocator@PAUNET_PACKET_UDP_BUFFER@@@std@@@std@@KAXXZ
+008548e8,35,eh_code+8,__ehhandler$?_Xlen@?$deque@UResourceHandle@@V?$allocator@UResourceHandle@@@std@@@std@@KAXXZ
 00854918,35,eh_code+8,__ehhandler$??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@0@Z
 00854918,35,eh_code+8,__ehhandler$??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z
 00854918,35,eh_code+8,__ehhandler$??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@PBDABV10@@Z
@@ -879,6 +883,7 @@ address,size,kind,symbol
 008549a8,35,eh_code+8,__ehhandler$?Lookup@?$CHandleManager@PAUIDirect3DTexture9@@@@QAEPAPAUIDirect3DTexture9@@UResourceHandle@@@Z
 008549a8,35,eh_code+8,__ehhandler$?Lookup@?$CHandleManager@PAVCDSBuffer@@@@QAEPAPAVCDSBuffer@@UResourceHandle@@@Z
 008549a8,35,eh_code+8,__ehhandler$?Lookup@?$CHandleManagerEx@VBgmBuffer@@@@QAEPAVBgmBuffer@@UResourceHandle@@@Z
+008549a8,35,eh_code+8,__ehhandler$?Lookup@?$CHandleManager@UNET_PACKET_UDP_BUFFER@@@@QAEPAUNET_PACKET_UDP_BUFFER@@UResourceHandle@@@Z
 008549f1,60,eh_code+33,__ehhandler$??0?$CHandleManager@PAUIDirect3DTexture9@@@@QAE@XZ
 008549f1,60,eh_code+33,__ehhandler$??0?$CHandleManager@PAVCWaveBuffer@@@@QAE@XZ
 00854a3b,70,eh_code+43,__ehhandler$??0SoundManager@@QAE@XZ
@@ -893,6 +898,7 @@ address,size,kind,symbol
 00854eb3,46,eh_code+19,__ehhandler$??1CScript@@QAE@XZ
 00854ee6,49,eh_code+22,__ehhandler$??0?$CHandleManagerEx@VBgmBuffer@@@@QAE@XZ
 00854f55,96,eh_code+69,__ehhandler$??0StreamManager@@QAE@XZ
+00854fdb,44,eh_code+11,__ehhandler$?Allocate@?$CHandleManager@UNET_PACKET_UDP_BUFFER@@@@QAEPAUNET_PACKET_UDP_BUFFER@@PAUResourceHandle@@@Z
 008550b8,35,eh_code+8,__ehhandler$?Allocate@?$CHandleManager@PAUIDirect3DTexture9@@@@QAEPAPAUIDirect3DTexture9@@PAUResourceHandle@@@Z
 008550b8,35,eh_code+8,__ehhandler$?Allocate@?$CHandleManagerEx@VBgmBuffer@@@@QAEPAVBgmBuffer@@PAUResourceHandle@@@Z
 008550b8,35,eh_code+8,__ehhandler$?Allocate@?$CHandleManager@PAVCDSBuffer@@@@QAEPAPAVCDSBuffer@@PAUResourceHandle@@@Z
@@ -1304,6 +1310,8 @@ address,size,kind,symbol
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Incsize@?$list@UResourceHandle@@V?$allocator@UResourceHandle@@@std@@@std@@IAEXI@Z
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xran@?$vector@PAPAVCDSBuffer@@V?$allocator@PAPAVCDSBuffer@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xran@?$vector@PAVBgmBuffer@@V?$allocator@PAVBgmBuffer@@@std@@@std@@KAXXZ
+0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$deque@UNET_PACKET_UDP_BUFFER@@V?$allocator@UNET_PACKET_UDP_BUFFER@@@std@@@std@@KAXXZ
+0087cee0,44,eh_data+8,__ehfuncinfo$?_Xran@?$vector@PAUNET_PACKET_UDP_BUFFER@@V?$allocator@PAUNET_PACKET_UDP_BUFFER@@@std@@@std@@KAXXZ
 0087cf14,52,eh_data+16,__ehfuncinfo$??0CBattleManagerBase@@QAE@XZ
 0087cf14,52,eh_data+16,__ehfuncinfo$??1CBattleManagerBase@@UAE@XZ
 0087cf40,44,eh_data+8,__ehfuncinfo$??0?$TObjectManagerBase@VInfoEffectObject@@VEffectObjectBase@@@@QAE@XZ
@@ -1678,6 +1686,8 @@ address,size,kind,symbol
 008805ac,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@PAUIDirectInputDevice8A@@V?$allocator@PAUIDirectInputDevice8A@@@std@@@std@@KAXXZ
 008805ac,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@std@@KAXXZ
 008805ac,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@std@@KAXXZ
+008805ac,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@PAUNET_PACKET_UDP_BUFFER@@V?$allocator@PAUNET_PACKET_UDP_BUFFER@@@std@@@std@@KAXXZ
+008805ac,44,eh_data+8,__ehfuncinfo$?_Xlen@?$deque@UResourceHandle@@V?$allocator@UResourceHandle@@@std@@@std@@KAXXZ
 008805d8,44,eh_data+8,__ehfuncinfo$??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@0@Z
 008805d8,44,eh_data+8,__ehfuncinfo$??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z
 008805d8,44,eh_data+8,__ehfuncinfo$??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@PBDABV10@@Z
@@ -1687,6 +1697,7 @@ address,size,kind,symbol
 0088065c,44,eh_data+8,__ehfuncinfo$?Lookup@?$CHandleManager@PAUIDirect3DTexture9@@@@QAEPAPAUIDirect3DTexture9@@UResourceHandle@@@Z
 0088065c,44,eh_data+8,__ehfuncinfo$?Lookup@?$CHandleManager@PAVCDSBuffer@@@@QAEPAPAVCDSBuffer@@UResourceHandle@@@Z
 0088065c,44,eh_data+8,__ehfuncinfo$?Lookup@?$CHandleManagerEx@VBgmBuffer@@@@QAEPAVBgmBuffer@@UResourceHandle@@@Z
+0088065c,44,eh_data+8,__ehfuncinfo$?Lookup@?$CHandleManager@UNET_PACKET_UDP_BUFFER@@@@QAEPAUNET_PACKET_UDP_BUFFER@@UResourceHandle@@@Z
 00880698,60,eh_data+24,__ehfuncinfo$??0?$CHandleManager@PAUIDirect3DTexture9@@@@QAE@XZ
 00880698,60,eh_data+24,__ehfuncinfo$??0?$CHandleManager@PAVCWaveBuffer@@@@QAE@XZ
 008806d4,60,eh_data+24,__ehfuncinfo$??0SoundManager@@QAE@XZ
@@ -1701,6 +1712,7 @@ address,size,kind,symbol
 00880ce8,52,eh_data+16,__ehfuncinfo$??1CScript@@QAE@XZ
 00880d1c,52,eh_data+16,__ehfuncinfo$??0?$CHandleManagerEx@VBgmBuffer@@@@QAE@XZ
 00880d70,84,eh_data+48,__ehfuncinfo$??0StreamManager@@QAE@XZ
+00880de0,44,eh_data+8,__ehfuncinfo$?Allocate@?$CHandleManager@UNET_PACKET_UDP_BUFFER@@@@QAEPAUNET_PACKET_UDP_BUFFER@@PAUResourceHandle@@@Z
 00880e8c,44,eh_data+8,__ehfuncinfo$?Allocate@?$CHandleManager@PAUIDirect3DTexture9@@@@QAEPAPAUIDirect3DTexture9@@PAUResourceHandle@@@Z
 00880e8c,44,eh_data+8,__ehfuncinfo$?Allocate@?$CHandleManagerEx@VBgmBuffer@@@@QAEPAVBgmBuffer@@PAUResourceHandle@@@Z
 00880e8c,44,eh_data+8,__ehfuncinfo$?Allocate@?$CHandleManager@PAVCDSBuffer@@@@QAEPAPAVCDSBuffer@@PAUResourceHandle@@@Z
