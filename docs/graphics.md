@@ -17,9 +17,10 @@
 全局图形设备位于 `008a0e10`。该对象的[构造和清理](startup.md)与 Direct3D 接口的创建和释放分步进行。
 
 - `00401430` 登记渲染器，清除颜色和深度缓冲区，重置模板掩码和模板缓冲区。`004153a0` 对重复登记的监听器只保留一项。
+- `00415440` 在设备锁内查找指定的监听器。命中时调用 `004154d0` 的链表删除函数移除第一项，未命中时保持原顺序。两条路径均释放锁。
 - `00415100` 遇到 `D3DERR_DEVICELOST` 时直接返回，不通知监听器。设备重置失败时交换链已释放。成功时先重新取得交换链，再通知监听器。全屏切换 `00415220` 失败时只还原窗口模式标志。`00415340` 依次释放交换链、设备和 Direct3D 接口。
 - `00418150–00418244` 的 `CBaseEffect` 先登记，再尝试创建特效。即使创建失败，调用方仍须通过 `Release` 注销。析构函数只释放 COM 对象。
-- [device_lifecycle.cpp](../src/graphics/device_lifecycle.cpp) 在链接时代码生成中让渲染器和特效通过相同的私有寄存器约定调用 `GraphicsDevice::Register`。`std::string` 的赋值和析构方法、`std::logic_error` 的构造函数登记为 `public_reference`，保留外部调用约定，均不计入匹配量。
+- [device_lifecycle.cpp](../src/graphics/device_lifecycle.cpp) 在链接时代码生成中让渲染器和特效通过相同的私有寄存器约定调用 `GraphicsDevice::Register`。`Unregister` 由 `CBaseEffect::Release` 保留在同一个优化组内。局部迭代器的 8 字节对齐使 VC8 将链表删除函数的参数全部放在栈上。`std::string` 的赋值和析构方法、`std::logic_error` 的构造函数登记为 `public_reference`，保留外部调用约定，均不计入匹配量。
 
 ## 精灵与绘制
 
@@ -169,7 +170,7 @@ python tools/test_cpp.py --module graphics --module texture --module image
 
 [渲染管线测试](../tests/graphics/pipeline_test.cpp) 通过 Direct3D 9 SDK 的 C 接口记录调用，检查帧提交的成功和失败路径、另一线程观察到的锁状态、状态切换、重置、图元几何、纹理坐标、顶点颜色、变换和槽条。三角函数、句柄查找和表面尺寸查询均使用引擎实现。测试提供 128 × 64 的模拟表面，检查图块旋转、越界 UV 及连续绘制时的纹理绑定。
 
-[生命周期测试](../tests/graphics/lifecycle_checks.h) 模拟设备重置失败和恢复，检查回调顺序并记录 COM 释放操作。特效创建和监听器注销由测试替身完成。数字显示测试从提交的顶点读取每个字形的 UV 和屏幕坐标，包括符号和小数点位置。
+[生命周期测试](../tests/graphics/lifecycle_checks.h) 模拟设备重置失败和恢复，检查回调顺序并记录 COM 释放操作。特效创建由测试替身完成。监听器注销使用实际实现，覆盖空表、删除首尾项、未命中和无特效对象的释放，并由另一线程确认设备锁已经释放。数字显示测试从提交的顶点读取每个字形的 UV 和屏幕坐标，包括符号和小数点位置。
 
 管线中的界面测试直接构造对象链表，检查查找、绘制到指定 ID、游标回绕和释放顺序。纹理查找使用合成条目，清理时检查八个采样级的解绑、COM 释放和空闲槽位回收。
 

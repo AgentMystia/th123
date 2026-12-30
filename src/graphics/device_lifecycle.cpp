@@ -37,6 +37,22 @@ void GraphicsDevice::Register(IRestore* listener) {
     LeaveCriticalSection(&lock.section);
 }
 
+// Keep the checked list erase as a separate call in the LTCG group.
+template __declspec(noinline) GraphicsDevice::Listeners::iterator
+std::list<IRestore*>::erase(GraphicsDevice::Listeners::iterator);
+
+__declspec(noinline) void __stdcall GraphicsDevice::Unregister(IRestore* listener) {
+    GraphicsDevice& graphics = g_GraphicsDevice;
+    EnterCriticalSection(&graphics.lock.section);
+    Listeners& listeners = graphics.listeners;
+    __declspec(align(8)) Listeners::iterator it =
+        std::find(listeners.begin(), listeners.end(), listener);
+    if (it != listeners.end()) {
+        listeners.erase(it);
+    }
+    LeaveCriticalSection(&graphics.lock.section);
+}
+
 bool GraphicsDevice::Reset() {
     GraphicsDevice& graphics = g_GraphicsDevice;
     if (!graphics.direct3d || !graphics.device || graphics.status == D3DERR_DEVICELOST) {

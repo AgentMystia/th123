@@ -236,7 +236,7 @@ D3DX 的 FX9 名称记录包含长度、以零结尾的名称及四字节对齐�
 
 `link.select_any` 按完整修饰名指定 VC8 对可合并定义的取用顺序。不同类型的分配器可能折叠到同一个地址，例如 `00406080`。其中一个模板实例的来源规则不适用于另一个实例。没有明确规则的符号仍逐份比较全部定义。`make check-link` 通过真实的 LINK 映射表核实每个选定符号的提供者。
 
-`0040dfc0` 和 `0040e1b0` 是暂停菜单等处调用的 `std::vector<unsigned>` 追加与插入操作。[框架模块](../config/framework.csv)保留这两个公开入口，VC8 生成 110 和 143 字节的版本。把 `framework/framework_ltcg.obj` 排在 `sound/sound_ltcg.obj` 前面也会使它接管 `00406080` 的无符号整数分配器。两处生成的 86 字节完全相同，另外两种指针分配器的来源仍为声音模块。`004028f0` 的字符分配器由 `io/profile.obj` 提供，长度为 84 字节。
+`0040dfc0` 和 `0040e1b0` 是暂停菜单等处调用的 `std::vector<unsigned>` 追加与插入操作。[框架模块](../config/framework.csv)保留这两个公开入口，VC8 生成 110 和 143 字节的版本。把 `framework/framework_ltcg.obj` 排在 `sound/sound_ltcg.obj` 前面也会使它接管 `00406080` 的无符号整数分配器。两处生成的 86 字节完全相同，另外两种指针分配器的来源仍为声音模块。`004028f0` 的字符分配器由 `io/string_ops.obj` 提供，长度为 84 字节。
 
 [手柄按键数](../src/framework/gamepad_enumeration.cpp)也使用 `std::vector<unsigned>`。批量插入 `0040e330` 的 475 字节与有符号整数版本相同。扩容时它直接调用 `004106e0`，其它容器仍需要 `00406080` 的 86 字节分配器。[应用程序](../src/framework/application.cpp)先按默认深度实例化 `std::_Allocate<unsigned>`。[独立编译单元](../src/framework/button_allocator.cpp)只实例化分配器的 `allocate`，将内联深度限制为 1。VC8 在文件末尾才处理这个模板，提前恢复默认深度会把分配检查也展开到批量插入中。
 
@@ -254,11 +254,15 @@ D3DX 的 FX9 名称记录包含长度、以零结尾的名称及四字节对齐�
 
 [输入管理器数组](../src/game/initialize.cpp)的复制与反向复制从 `0043e810` 和 `0043e880` 开始，分别是 101 字节。[天气和背景特效](../config/background.csv)的同类操作在 `0046f4f0` 和 `0046f530`，长度均为 56 字节。逐层核对调用目标可以区分正向和反向操作，也能把外层范围检查与实际复制循环分别记账。
 
-[字符串的容量检查](../config/io.csv) `00402360` 由 `io/profile.obj` 提供，共 188 字节。[地址捕获](../src/input/connection_capture.cpp)在取出文本时调用它。字符串比较器 `00405d80` 由 `game/scenario.obj` 提供 50 字节的版本。
+[字符串的容量检查](../config/io.csv) `00402360` 由 `io/string_ops.obj` 提供，共 188 字节。[地址捕获](../src/input/connection_capture.cpp)在取出文本时调用它。字符串比较器 `00405d80` 由 `game/scenario.obj` 提供 50 字节的版本。
+
+[常规字符串实例](../src/io/string_ops.cpp)提供构造、赋值、容量检查和双参数字符分配器。VC8 在普通编译和链接时优化下给 `_Copy` 生成不同的异常表顺序。`004024e0` 的 316 字节包含两次分配尝试和两个捕获块。它使用[文本模块](../src/text/tags.cpp)的单参数分配器 `00402640`，共 86 字节。`0087ff78` 的异常信息在 140 字节数据段中，距段首 104 字节。
+
+链接时先取 `io/string_ops.obj`，再取 `text/text_ltcg.obj`。文本模块提供 `_Copy`，还提供 `std::logic_error` 的构造函数 `00401670` 和复制构造函数 `004017a0`，分别为 107 和 113 字节。异常消息访问器 `004016e0` 占 14 字节。`std::length_error` 的复制构造函数位于 `00402620`，两种异常共用 `004016f0` 和 `00401740` 的析构代码。[字符串测试](../tests/io/string_test.cpp)核对两个对象的六个入口，并在短字符串边界两侧检查扩容、自身追加和异常消息复制。档案和启动测试同样从文本模块取用 `_Copy`，避免选中输入模块的私有调用约定。档案保存时的卡组越界异常 `0046b920` 仍由 `io/profile.obj` 提供。
 
 [文本字段](../src/text/tags.cpp)与 [CSV 解析器](../src/io/csv_parse.cpp)都用 `std::deque<std::string>`。[全局链接](../project.toml)从 `text/text_ltcg.obj` 选取 `00410050` 的 341 字节扩容函数和 `00410430` 的 124 字节长度检查。普通编译时前者推迟保存三个寄存器，后者只有 118 字节。[字体测试](../tests/text/font_test.cpp)用 20 个字段触发多次扩容，并核对这两个入口的链接来源。扩容调用的分配函数位于 `004106e0`，长度检查的异常处理和展开表分别位于 `008548e8` 与 `008805ac`。
 
-`004106e0` 分配行内指针数组，`00410600` 分配字符串存储。文本与表格模块都保留这两个入口的公开调用约定，分别检查 91 和 97 个字节。`pop_back` 和分配器的 `destroy` 也逐份核对其 85 和 42 个字节。单独运行[档案测试](../tests/io/profile_test.cpp)时，链接映射显示 `pop_back` 来自 `io/io_ltcg.obj`。
+`004106e0` 分配行内指针数组，`00410600` 分配字符串存储。文本与表格模块都保留这两个入口的公开调用约定，分别检查 91 和 97 个字节。`pop_back` 和分配器的 `destroy` 也逐份核对其 85 和 42 个字节。[表格测试](../tests/io/csv_test.cpp)核对 `io/io_ltcg.obj` 里的 `pop_back`。[档案测试](../tests/io/profile_test.cpp)还会链接文本模块，核对从 `text/text_ltcg.obj` 取用的同一函数。
 
 [表格模块](../config/io.csv)将加载和解析合在同一优化组。[加载函数](../src/io/csv_load.cpp)中 `TextResource` 的 8 字节对齐会影响整组私有调用约定。表尾追加函数 `0040fa60` 用 ESI 接收表，扩容函数 `0040fe70` 从栈上取得表。字符串的普通字符路径直接构造带所属容器的末尾迭代器，对应 VC8 `xstring` 中的 `end()` 实现。其余路径保留独立调用。清空字段的 `CsvToken::Clear` 以 ESI 传入字符串，普通编译的 `std::string::clear` 用 ECX。分开命名可以避免两个调用约定在链接时混用。[字段测试](../tests/io/csv_test.cpp)通过映射表核对表尾追加、扩容、区间删除和末尾迭代器的提供者。全局链接也从 `io/io_ltcg.obj` 选取 `0040fd00` 与 `0040fe10`，普通编译的 `game/scenario_update.obj` 分别生成 195 和 39 个字节的版本。
 
@@ -276,7 +280,7 @@ D3DX 的 FX9 名称记录包含长度、以零结尾的名称及四字节对齐�
 
 例如 `0040a130` 的 `CInputManager` 标量删除析构函数在两个对象里都有定义。[输入管理器](../src/input/input_manager.cpp)能内联基类析构函数，结果为 31 字节。[启动模块](../src/game/initialize.cpp)只能调用外部析构函数，结果为 30 字节。把 `input/input_manager.obj` 排在前面，分别用禁用相同代码折叠的诊断链接和开启折叠的[启动测试](../tests/game/startup_test.cpp)检查映射表。保留下来的 31 字节按编译器辅助代码核验。选择规则只适用于明确登记的库函数和 `??_G` 标量删除析构函数，游戏函数始终核对所有定义。
 
-启动测试的映射表也确认，`00402200` 的 `std::string::assign(const char*, unsigned)` 来自 `io/profile.obj`，采用标准 `__thiscall` 约定，长度为 193 字节。输入优化组也要保留公开调用约定以便构造长度异常，其 145 字节版本调用的下层字符串函数仍经过单独优化。映射表继续核对完整的 193 字节版本。
+启动测试的映射表也确认，`00402200` 的 `std::string::assign(const char*, unsigned)` 来自 `io/string_ops.obj`，采用标准 `__thiscall` 约定，长度为 193 字节。输入优化组也要保留公开调用约定以便构造长度异常，其 145 字节版本调用的下层字符串函数仍经过单独优化。映射表继续核对完整的 193 字节版本。
 
 `00409520` 的 `fabs(float)`（`?fabs@@YAMM@Z`）同样通过 `link.select_any` 选择 [fabs_float.cpp](../src/core/fabs_float.cpp) 提供的 46 字节 `/fp:strict` 64 字节对齐版本，覆盖战斗和角色模块生成的 15 字节 `/fp:precise` 副本。将大型角色 `Update` 拆入 `__forceinline` 辅助头文件时，在头文件引入处包裹 `#pragma inline_depth(0)`，可避免常规内联的 `<math.h>` 函数提前展开，同时保留 VC8 对其无副作用的调用点优化（如 `Tenshi` 561、`AliceObj` 与 `SanaeObj` 的表达式复用）以及 `Tenshi` 606 的独立 `_sinf` 调用（`006ab300`，18 字节）。
 

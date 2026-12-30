@@ -138,7 +138,7 @@ include = [
     "input/progress_defaults.obj", "input/story_cards.obj",
     "input/reward_draw.obj", "input/reward_roll.obj",
     "game/mode.obj", "game/controls_state.obj", "game/match_versus.obj", "game/unlocks.obj",
-    "io/file.obj", "io/profile.obj", "io/deck.obj", "io/csv_read.obj",
+    "io/file.obj", "io/string_ops.obj", "io/profile.obj", "io/deck.obj", "io/csv_read.obj",
     "io/io_ltcg.obj", "io/config_lifetime.obj", "io/game_config.obj", "io/system.obj", "io/version.obj",
     "battle/cards.obj", "battle/card_reader.obj",
     "core/core_ltcg.obj", "core/critical_section.obj", "core/character_name.obj", "core/math.obj",
@@ -221,10 +221,27 @@ partial = true
 [tests.file_test]
 include = ["file.obj", "system.obj", "clipboard.obj"]
 
+[tests.string_test]
+modules = ["text"]
+include = ["io/string_ops.obj", "text/text_ltcg.obj"]
+
+[tests.string_test.providers]
+"string_ops.obj" = [
+    "?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z",  # 004020d0
+    "??$_Allocate@D@std@@YAPADIPAD@Z",  # 004028f0
+]
+"text_ltcg.obj" = [
+    "??0logic_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z",  # 00401670
+    "??0logic_error@std@@QAE@ABV01@@Z",  # 004017a0
+    "?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXII@Z",  # 004024e0
+    "?allocate@?$allocator@D@std@@QAEPADI@Z",  # 00402640
+]
+
 [tests.profile_test]
-modules = ["input", "graphics", "core"]
+modules = ["input", "graphics", "core", "text"]
 include = [
-    "file.obj", "system.obj", "profile.obj", "profile_lifetime.obj", "io/deck.obj",
+    "text/text_ltcg.obj",
+    "file.obj", "system.obj", "string_ops.obj", "profile.obj", "profile_lifetime.obj", "io/deck.obj",
     "character_name.obj", "profiles.obj", "csv_read.obj", "io_ltcg.obj",
     "game_config.obj",
     "config_lifetime.obj", "version.obj",
@@ -236,8 +253,12 @@ fixture = "profile/profile1p.pf"
 fixture_sha256 = "1d8c72316caa31a928f4e33a9c7a650855bbbd45e8bc5683222c3a00a40da6e3"
 
 [tests.profile_test.providers]
-"profile.obj" = ["??$_Allocate@D@std@@YAPADIPAD@Z"]
-"io_ltcg.obj" = ["?pop_back@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXXZ"]
+"text_ltcg.obj" = [
+    "?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXII@Z",  # 004024e0
+    "?pop_back@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXXZ",  # 004103d0
+]
+"string_ops.obj" = ["?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z"]
+"profile.obj" = ["?_Xran@?$deque@FV?$allocator@F@std@@@std@@KAXXZ"]
 
 [tests.background_test]
 modules = ["core", "graphics", "battle", "effects"]
@@ -370,7 +391,7 @@ partial = true
 "core/fabs_float.obj" = [
     "?fabs@@YAMM@Z",  # 00409520
 ]
-"io/profile.obj" = [
+"io/string_ops.obj" = [
     "??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@PBD@Z",  # 00401dc0
     "??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ",  # 00401e00
     "?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEPADXZ",  # 00401e30
@@ -383,6 +404,14 @@ partial = true
     "??$move_s@U?$char_traits@D@std@@@_Traits_helper@std@@YAPADPADIPBDI@Z",  # 004028c0
     "??$_Allocate@D@std@@YAPADIPAD@Z",  # 004028f0
     "??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ",  # 00404190
+]
+"text/text_ltcg.obj" = [
+    "??0logic_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z",  # 00401670
+    "??0logic_error@std@@QAE@ABV01@@Z",  # 004017a0
+    "?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXII@Z",  # 004024e0
+    "?allocate@?$allocator@D@std@@QAEPADI@Z",  # 00402640
+    "?_Growmap@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@IAEXI@Z",  # 00410050
+    "?_Xlen@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@KAXXZ",  # 00410430
 ]
 "framework/framework_ltcg.obj" = [
     "?allocate@?$allocator@PAUIDirectInputDevice8A@@@std@@QAEPAPAUIDirectInputDevice8A@@I@Z",  # 00406080
@@ -402,10 +431,6 @@ partial = true
     "?allocate@?$allocator@PAPAVCDSBuffer@@@std@@QAEPAPAPAVCDSBuffer@@I@Z",  # 00406080
     "?allocate@?$allocator@PAVBgmBuffer@@@std@@QAEPAPAVBgmBuffer@@I@Z",  # 00406080
     "??A?$vector@IV?$allocator@I@std@@@std@@QAEAAII@Z",  # 0040df90
-]
-"text/text_ltcg.obj" = [
-    "?_Growmap@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@IAEXI@Z",  # 00410050
-    "?_Xlen@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@KAXXZ",  # 00410430
 ]
 "graphics/graphics_ltcg.obj" = [
     "?at@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@QAEAAUTextureHandle@@I@Z",  # 0040c410
@@ -477,6 +502,7 @@ include = ["file.obj", "csv_read.obj", "io_ltcg.obj"]
 
 [tests.csv_test.providers]
 "io_ltcg.obj" = [
+    "?pop_back@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXXZ",  # 004103d0
     "?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE?AV?$_String_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@2@V32@0@Z",  # 0040fd00
     "?end@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE?AV?$_String_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ",  # 0040fe10
     "?push_back@?$deque@V?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@V?$allocator@V?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@@2@@std@@QAEXABV?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@2@@Z",  # 0040fa60
@@ -550,10 +576,11 @@ include = [
 ]
 
 [tests.startup_test]
-modules = ["io", "input", "core", "graphics"]
+modules = ["io", "input", "core", "graphics", "text"]
 include = [
+    "text/text_ltcg.obj",
     "game/initialize.obj", "game/shutdown.obj", "game/initial_tables.obj", "game/scene.obj",
-    "game/mode.obj", "game/controls_state.obj", "io/profile.obj",
+    "game/mode.obj", "game/controls_state.obj", "io/string_ops.obj", "io/profile.obj",
     "io/config_lifetime.obj", "io/game_config.obj", "io/system.obj", "io/version.obj", "io/file.obj",
     "input/profile_lifetime.obj", "input/profile_setup.obj", "input/progress_lifetime.obj",
     "input/input_lifetime.obj", "input/input_manager.obj", "input/playback.obj", "direct_input.obj",
@@ -562,9 +589,10 @@ include = [
     "core/character_name.obj", "core/resource_key.obj", "core/crc32.obj", "core/worker_thread.obj",
 ]
 
-# Both providers must precede the variants in the other translation units.
+# Keep the public string and input methods ahead of the other variants.
 [tests.startup_test.providers]
-"profile.obj" = [
+"text_ltcg.obj" = ["?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXII@Z"]
+"string_ops.obj" = [
     "?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z",
 ]
 "input_manager.obj" = ["??_GCInputManager@@UAEPAXI@Z"]

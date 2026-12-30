@@ -2,6 +2,8 @@
 #include "io/text.h"
 #include <deque>
 
+// Both growth attempts in string::_Copy use the one-argument allocator.
+template __declspec(noinline) char* std::allocator<char>::allocate(size_t);
 // Growing the field map calls the two-argument allocation helper directly.
 template __declspec(noinline) std::string** std::_Allocate(size_t, std::string**);
 // VC8 expands token insertion but calls the checked string comparison.

@@ -107,7 +107,7 @@ address,size,kind,symbol
 0043f610,213,function,?EnsureDefaultProfiles@@YAXXZ
 0043fce0,48,function,?SavePlayerSelection@@YAXXZ
 00440b10,154,compiler,??1GameConfig@@QAE@XZ
-0046b920,,reference,?_Xran@?$deque@FV?$allocator@F@std@@@std@@KAXXZ
+0046b920,118,library,?_Xran@?$deque@FV?$allocator@F@std@@@std@@KAXXZ
 007fb8fb,,reference,?_Xlen@_String_base@std@@SAXXZ
 007fb93a,,reference,?_Xran@_String_base@std@@SAXXZ
 0081f6fa,,reference,??3@YAXPAX@Z
@@ -137,6 +137,7 @@ address,size,kind,symbol
 0084ebbb,,reference,__ehhandler$?EnsureDefaultProfiles@@YAXXZ
 0084ed73,,reference,__ehhandler$??1GameConfig@@QAE@XZ
 00851cc8,,reference,__ehhandler$?_Xlen@?$deque@V?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@V?$allocator@V?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@@2@@std@@KAXXZ
+00851cc8,,reference,__ehhandler$?_Xran@?$deque@FV?$allocator@F@std@@@std@@KAXXZ
 008538e1,,reference,__ehhandler$?push_back@?$deque@V?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@V?$allocator@V?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@@2@@std@@QAEXABV?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@2@@Z
 00854918,,reference,__ehhandler$??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z
 00854db0,,reference,__ehhandler$??0?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAE@ABV01@@Z
@@ -144,6 +145,7 @@ address,size,kind,symbol
 008556a0,22,compiler,??__Eg_Config@@YAXXZ
 00855d10,10,compiler,??__Fg_Config@@YAXXZ
 008575d0,,reference,??_7bad_alloc@std@@6B@
+00857610,,reference,??_7out_of_range@std@@6B@
 00857a00,,reference,??_7length_error@std@@6B@
 0085823c,24,vtable,??_7CFileReader@@6B@
 00858254,20,vtable,??_7CFileWriter@@6B@
@@ -151,6 +153,7 @@ address,size,kind,symbol
 00858274,14,literal,??_C@_0O@MFGPIIOF@Profile2P?4dat?$AA@
 00858284,14,literal,??_C@_0O@PEIHJCHI@Profile1P?4dat?$AA@
 00858718,10,literal,??_C@_09JJDIOHNM@data?1csv?1?$AA@
+00858774,28,literal,??_C@_0BM@IIOPPBAA@invalid?5deque?5?$DMT?$DO?5subscript?$AA@
 008587b8,9,literal,??_C@_08BNKBACAD@profile?1?$AA@
 008587c4,10,literal,??_C@_09JLHKNJLD@?1deck?4csv?$AA@
 00858be8,13,literal,??_C@_0N@KEAKBHAH@profile2p?4pf?$AA@
@@ -167,6 +170,7 @@ address,size,kind,symbol
 00878454,16,rtti,??_R3CFileReader@@8
 00878464,5,rtti,??_R2CFileReader@@8
 0087846c,28,rtti,??_R1A@?0A@EA@CFileReader@@8
+0087fbc4,,reference,__TI3?AVout_of_range@std@@
 0087fc00,,reference,__TI3?AVlength_error@std@@
 0087fc38,,reference,__TI2?AVbad_alloc@std@@
 0088291c,,reference,_m_Standalone

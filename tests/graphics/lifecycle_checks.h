@@ -5,7 +5,6 @@
 
 #include "effect_api.h"
 
-#include <algorithm>
 #include <assert.h>
 
 static IDirect3D9 g_Direct3D;
@@ -15,6 +14,7 @@ static ID3DXEffect g_Effect;
 static HRESULT g_CreateResult;
 static HRESULT g_ResetResult;
 static int g_Creates;
+static size_t g_ExpectedListeners = 1;
 static int g_Clears;
 
 enum Event {
@@ -23,7 +23,6 @@ enum Event {
     kReset,
     kGetChain,
     kRestored,
-    kUnregister,
     kDropEffect,
     kDropDevice,
     kDropDirect3D
@@ -37,21 +36,14 @@ static void Record(Event event) {
     g_Events[g_EventCount++] = event;
 }
 
-// Boundaries outside the matched device lifecycle.
-void __stdcall GraphicsDevice::Unregister(IRestore* listener) {
-    Record(kUnregister);
-    Listeners& listeners = g_GraphicsDevice.listeners;
-    Listeners::iterator it = std::find(listeners.begin(), listeners.end(), listener);
-    assert(it != listeners.end());
-    listeners.erase(it);
-}
+static bool DeviceAvailable();
 
 HRESULT WINAPI D3DXCreateEffect(IDirect3DDevice9* device, const void* source, UINT size,
                                 const D3DXMACRO* defines, ID3DXInclude* include, DWORD flags,
                                 ID3DXEffectPool* pool, ID3DXEffect** out, ID3DXBuffer** errors) {
     assert(device == &g_Device && source && size == 1);
     assert(!defines && !include && !flags && !pool && !errors);
-    assert(g_GraphicsDevice.listeners.size() == 1);
+    assert(g_GraphicsDevice.listeners.size() == g_ExpectedListeners);
     ++g_Creates;
     if (g_CreateResult == D3D_OK) {
         *out = &g_Effect;
@@ -91,6 +83,8 @@ static ULONG WINAPI DropChain(IDirect3DSwapChain9*) {
 }
 
 static ULONG WINAPI DropEffect(ID3DXEffect*) {
+    // Release must unregister the listener before handing back the COM object.
+    assert(g_GraphicsDevice.listeners.empty());
     Record(kDropEffect);
     return 0;
 }
@@ -173,14 +167,40 @@ static void TestLifecycleReset() {
     assert(g_Events[3] == kLost && g_Events[4] == kReset);
     assert(g_Events[5] == kGetChain && g_Events[6] == kRestored);
     effect.Release();
-    assert(g_Events[7] == kUnregister && g_Events[8] == kDropEffect && g_EventCount == 9);
+    assert(g_Events[7] == kDropEffect && g_EventCount == 8);
     assert(!effect.effect && g_GraphicsDevice.listeners.empty());
+}
+
+static void TestUnregister() {
+    CBaseEffect first, second;
+    GraphicsDevice::Listeners& listeners = g_GraphicsDevice.listeners;
+    GraphicsDevice::Unregister(&first);
+    assert(listeners.empty() && DeviceAvailable());
+
+    unsigned char source = 0;
+    g_CreateResult = E_FAIL;
+    assert(!first.Create(&source, 1));
+    g_ExpectedListeners = 2;
+    assert(!second.Create(&source, 1));
+    assert(listeners.front() == &first && listeners.back() == &second);
+    GraphicsDevice::Unregister(&second);
+    assert(listeners.size() == 1 && listeners.front() == &first);
+    assert(DeviceAvailable());
+    assert(!second.Create(&source, 1));
+    g_ExpectedListeners = 1;
+    first.Release();
+    assert(listeners.size() == 1 && listeners.front() == &second);
+    first.Release();
+    assert(listeners.size() == 1 && listeners.front() == &second);
+    second.Release();
+    assert(listeners.empty() && DeviceAvailable());
 }
 
 static void TestLifecycle() {
     assert(!GraphicsDevice::Reset());
     Attach();
     TestLifecycleReset();
+    TestUnregister();
 
     g_Renderer.clear_color = 0xffffffff;
     g_Renderer.present_pending = true;
@@ -193,9 +213,10 @@ static void TestLifecycle() {
     GraphicsDevice::Shutdown();
     GraphicsDevice::Shutdown();
     assert(!g_GraphicsDevice.swap_chain && !g_GraphicsDevice.device && !g_GraphicsDevice.direct3d);
-    assert(g_EventCount == 12);
-    assert(g_Events[9] == kDropChain && g_Events[10] == kDropDevice);
-    assert(g_Events[11] == kDropDirect3D);
-    g_GraphicsDevice.listeners.clear();
+    assert(g_EventCount == 11);
+    assert(g_Events[8] == kDropChain && g_Events[9] == kDropDevice);
+    assert(g_Events[10] == kDropDirect3D);
+    GraphicsDevice::Unregister(&g_Renderer);
+    assert(g_GraphicsDevice.listeners.empty() && DeviceAvailable());
     g_GraphicsDevice.status = D3D_OK;
 }

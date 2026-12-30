@@ -124,7 +124,8 @@ address,size,kind,symbol
 00415220,286,public,?ToggleFullscreen@GraphicsDevice@@SAXXZ
 00415340,82,public,?Shutdown@GraphicsDevice@@SAXXZ
 004153a0,157,function,?Register@GraphicsDevice@@AAEXPAUIRestore@@@Z
-00415440,,reference,?Unregister@GraphicsDevice@@SGXPAUIRestore@@@Z
+00415440,140,function,?Unregister@GraphicsDevice@@SGXPAUIRestore@@@Z
+004154d0,96,library,?erase@?$list@PAUIRestore@@V?$allocator@PAUIRestore@@@std@@@std@@QAE?AV?$_Iterator@$00@12@V312@@Z
 00415530,51,library,?_Buynode@?$list@PAUIRestore@@V?$allocator@PAUIRestore@@@std@@@std@@IAEPAU_Node@?$_List_nod@PAUIRestore@@V?$allocator@PAUIRestore@@@std@@@2@PAU342@0ABQAUIRestore@@@Z
 00415530,51,public_library,?_Buynode@?$list@IV?$allocator@I@std@@@std@@IAEPAU_Node@?$_List_nod@IV?$allocator@I@std@@@2@PAU342@0ABI@Z
 00418150,16,public,??0CBaseEffect@@QAE@XZ

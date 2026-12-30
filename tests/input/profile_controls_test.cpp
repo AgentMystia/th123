@@ -328,10 +328,6 @@ static ULONG WINAPI ReleaseTexture(IDirect3DTexture9* texture) {
     return 0;
 }
 
-void __stdcall GraphicsDevice::Unregister(IRestore*) {
-    assert(false);
-}
-
 HRESULT WINAPI D3DXCreateEffect(IDirect3DDevice9*, const void*, UINT, const D3DXMACRO*,
                                 ID3DXInclude*, DWORD, ID3DXEffectPool*, ID3DXEffect**,
                                 ID3DXBuffer**) {
