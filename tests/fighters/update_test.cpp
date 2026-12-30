@@ -19,6 +19,7 @@
 #include "fighters/remilia.h"
 #include "fighters/marisa.h"
 #include "fighters/meirin.h"
+#include "fighters/namazu.h"
 #include "fighters/youmu.h"
 #include "input/profile.h"
 #include "sound/track.h"
@@ -54,6 +55,7 @@ UPDATE_FIXTURE(Chirno, ChirnoObject)
 UPDATE_FIXTURE(Remilia, RemiliaObject)
 UPDATE_FIXTURE(Marisa, MarisaObject)
 UPDATE_FIXTURE(Meirin, MeirinObject)
+UPDATE_FIXTURE(Namazu, NamazuObject)
 UPDATE_FIXTURE(Youmu, YoumuObject)
 
 #undef UPDATE_FIXTURE
@@ -189,6 +191,7 @@ void LoopJump(CharacterEx& fighter) {
 #include "remilia_update_checks.h"
 #include "marisa_update_checks.h"
 #include "meirin_update_checks.h"
+#include "namazu_update_checks.h"
 #include "youmu_update_checks.h"
 
 int main() {
@@ -228,6 +231,7 @@ int main() {
     TestRemiliaUpdate();
     TestMarisaUpdate();
     TestMeirinUpdate();
+    TestNamazuUpdate();
     g_CommonCharacterPatterns.clear();
     g_CommonCharacterTextures.clear();
     return 0;

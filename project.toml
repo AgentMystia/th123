@@ -576,6 +576,7 @@ include = [
     "fighters/remilia.obj", "fighters/remilia_actions.obj", "fighters/remilia_update.obj",
     "fighters/marisa.obj", "fighters/marisa_actions.obj", "fighters/marisa_update.obj",
     "fighters/meirin.obj", "fighters/meirin_actions.obj", "fighters/meirin_update.obj",
+    "fighters/namazu.obj", "fighters/namazu_actions.obj", "fighters/namazu_update.obj",
 ]
 
 [tests.iku_object_update_test]

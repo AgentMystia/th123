@@ -1390,6 +1390,7 @@ address,size,kind,symbol
 007b79c0,10045,function,?HandleInput@Utsuho@@UAEXXZ
 007cef20,19852,function,?InitializeAction@UtsuhoObject@@UAEXXZ
 007d3cb0,1872,function,?HandleCustomEvent@Utsuho@@UAE_NH@Z
+007d4400,90852,function,?Update@Namazu@@UAEXXZ
 007ea6f0,212,function,?CpuInput@Namazu@@UAEXXZ
 007ea7d0,1728,function,?StoryInput@Namazu@@UAEXXZ
 007eae90,43,function,?ResetRound@Namazu@@UAEXXZ
@@ -1865,6 +1866,7 @@ address,size,kind,symbol
 0085ae94,4,literal,__real@41a00000
 0085afe0,8,literal,__real@c089000000000000
 0085afe8,4,literal,__real@44480000
+0085aff0,4,literal,__real@c3a00000
 0085b000,4,literal,__real@c3960000
 0085b230,4,literal,__real@c2c80000
 0085b3a8,8,literal,__real@408f400000000000
@@ -2218,6 +2220,7 @@ address,size,kind,symbol
 0085ccf4,,reference,??_7?$CharacterObjectManager@VPatchouli@@VPatchouliObject@@@@6B?$TObjectManagerBase@VPatchouliObject@@VCharacterObject@@@@@
 0085ccfc,,reference,??_7?$CharacterObjectManager@VPatchouli@@VPatchouliObject@@@@6BICharacterObjectManager@@@
 0085cd2c,,reference,??_7Patchouli@@6B@
+0085cdd0,4,literal,__real@43520000
 0085cdd4,4,literal,__real@44910000
 0085cde0,8,literal,__real@3fee147ae0000000
 0085cdf0,4,literal,__real@437a0000
@@ -2481,6 +2484,7 @@ address,size,kind,symbol
 0085f5b4,,reference,??_7?$CharacterObjectManager@VUtsuho@@VUtsuhoObject@@@@6B?$TObjectManagerBase@VUtsuhoObject@@VCharacterObject@@@@@
 0085f5bc,,reference,??_7?$CharacterObjectManager@VUtsuho@@VUtsuhoObject@@@@6BICharacterObjectManager@@@
 0085f5e4,35,literal,??_C@_0CD@FHAELJFO@data?1character?1utsuho?1backA000?4b@
+0085f6f0,8,literal,__real@4075400000000000
 0085f73c,,reference,??_7?$CharacterObjectEx@VNamazu@@VNamazuObject@@@@6B@
 0085f78c,,reference,??_7?$CHandleManagerEx@VNamazuObject@@@@6B@
 0085f794,,reference,??_7NamazuObject@@6B@

@@ -11,60 +11,6 @@ namespace yuyuko_update {
 using namespace action_update;
 using namespace butterfly_update;
 
-__forceinline void StartGroundAttack(Yuyuko& fighter) {
-    if (fighter.preserve_speed) {
-        BrakeSlide(fighter, 0.5f);
-    }
-}
-
-__forceinline void StartLowAttack(Yuyuko& fighter) {
-    if (fighter.preserve_speed > 0) {
-        BrakeSlide(fighter, 0.6f);
-    }
-}
-
-__forceinline void ChargeFlash(Yuyuko& fighter, int behind, int height) {
-    fighter.NextSequence();
-    fighter.CreateEffect(62, fighter.position.x - fighter.direction * behind,
-                         fighter.position.y + height, fighter.direction, 1);
-}
-
-__forceinline void AdvanceLow(Yuyuko& fighter) {
-    if (fighter.Advance()) {
-        fighter.SetAction(Character::kCrouching);
-    }
-}
-
-__forceinline bool AirAttack(Yuyuko& fighter) {
-    fighter.speed.y -= fighter.gravity.y;
-    if (fighter.IsLanding()) {
-        Land(fighter);
-        return false;
-    }
-    AdvanceOrFall(fighter);
-    return true;
-}
-
-__forceinline void SlidingStrike(Yuyuko& fighter) {
-    if (InterruptGroundAttack(fighter, false)) {
-        return;
-    }
-    StartGroundAttack(fighter);
-    if (fighter.frame >= 5) {
-        BrakeForward(fighter, 0.15f);
-    }
-    AdvanceOrIdle(fighter);
-    if (EnteredFrame(fighter, 2)) {
-        fighter.speed.x = 4;
-        fighter.preserve_speed = false;
-        AttackEffect(fighter, 3);
-    }
-    if (EnteredFrame(fighter, 3)) {
-        fighter.PlayCharacterSound(0);
-        fighter.preserve_speed = false;
-    }
-}
-
 // The two calls in each pair share their origin. The second is pose zero.
 __forceinline void EmitArc(Yuyuko& fighter, int interval, int last, bool reverse) {
     if (!(fighter.action_data[1] % interval) && fighter.action_data[2] <= last) {

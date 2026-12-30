@@ -244,4 +244,58 @@ __forceinline void EmitCircle(CharacterEx& fighter) {
     fighter.collision = AttackObject::kHitContact;
 }
 
+__forceinline void StartGroundAttack(CharacterEx& fighter) {
+    if (fighter.preserve_speed) {
+        BrakeSlide(fighter, 0.5f);
+    }
+}
+
+__forceinline void StartLowAttack(CharacterEx& fighter) {
+    if (fighter.preserve_speed > 0) {
+        BrakeSlide(fighter, 0.6f);
+    }
+}
+
+__forceinline void ChargeFlash(CharacterEx& fighter, int behind, int height) {
+    fighter.NextSequence();
+    fighter.CreateEffect(62, fighter.position.x - fighter.direction * behind,
+                         fighter.position.y + height, fighter.direction, 1);
+}
+
+__forceinline void AdvanceLow(CharacterEx& fighter) {
+    if (fighter.Advance()) {
+        fighter.SetAction(Character::kCrouching);
+    }
+}
+
+__forceinline bool AirAttack(CharacterEx& fighter) {
+    fighter.speed.y -= fighter.gravity.y;
+    if (fighter.IsLanding()) {
+        Land(fighter);
+        return false;
+    }
+    AdvanceOrFall(fighter);
+    return true;
+}
+
+__forceinline void SlidingStrike(CharacterEx& fighter) {
+    if (InterruptGroundAttack(fighter, false)) {
+        return;
+    }
+    StartGroundAttack(fighter);
+    if (fighter.frame >= 5) {
+        BrakeForward(fighter, 0.15f);
+    }
+    AdvanceOrIdle(fighter);
+    if (EnteredFrame(fighter, 2)) {
+        fighter.speed.x = 4;
+        fighter.preserve_speed = false;
+        AttackEffect(fighter, 3);
+    }
+    if (EnteredFrame(fighter, 3)) {
+        fighter.PlayCharacterSound(0);
+        fighter.preserve_speed = false;
+    }
+}
+
 } // namespace butterfly_update
