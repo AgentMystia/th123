@@ -10,6 +10,7 @@ address,size,kind,symbol
 004096d0,,reference,?Cos@@YAMH@Z
 00409760,,reference,?Atan2@@YAMMM@Z
 004099f0,,reference,?RandomRange@@YAII@Z
+0040af10,,reference,??1CCriticalSection@@UAE@XZ
 0040c5f0,,reference,?_Assign_n@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@IAEXIABUTextureHandle@@@Z
 0040c660,,reference,?_Xran@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@KAXXZ
 0040d1c0,,reference,??1ResourceReader@@QAE@XZ
@@ -20,6 +21,7 @@ address,size,kind,symbol
 00418160,,reference,??1CBaseEffect@@QAE@XZ
 00418190,,reference,?Create@CBaseEffect@@QAE_NPBXI@Z
 004181e0,,reference,?Release@CBaseEffect@@QAEXXZ
+00421af0,263,function,??1?$CHandleManagerEx@VCSelectObject@@@@UAE@XZ
 00422e10,,reference,?size@?$vector@VFrameData@@V?$allocator@VFrameData@@@std@@@std@@QBEIXZ
 00422ed0,97,library,??$_Allocate@VFrameData@@@std@@YAPAVFrameData@@IPAV1@@Z
 00422fb0,105,library,??$_Copy_backward_opt@PAVFrameData@@PAV1@Uforward_iterator_tag@std@@@std@@YAPAVFrameData@@PAV1@00Uforward_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
@@ -47,6 +49,8 @@ address,size,kind,symbol
 00438c60,,reference,?Advance@AnimationObject@@QAE_NXZ
 00439020,,reference,?SetUV@AnimationObject@@QAEXMM@Z
 00439880,137,library,?_Dec@const_iterator@?$_Tree@V?$_Tmap_traits@HPAVPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVPatternData@@@std@@@3@$0A@@std@@@std@@QAEXXZ
+00439a30,263,function,??1?$CHandleManagerEx@VWeatherEffectObject@@@@UAE@XZ
+00439b40,263,function,??1?$CHandleManagerEx@VEffectObject@@@@UAE@XZ
 00439e00,,reference,?erase@?$_Tree@V?$_Tmap_traits@HPAVPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVPatternData@@@std@@@3@$0A@@std@@@std@@QAE?AViterator@12@V312@@Z
 0043b460,2608,function,?LoadPatterns@?$CEffectManager@VCSelectObject@@@@QAEXPBD@Z
 0043b460,2608,function,?LoadPatterns@?$CEffectManager@VEffectObject@@@@QAEXPBD@Z
@@ -59,10 +63,12 @@ address,size,kind,symbol
 0044dc00,91,library,??$_Allocate@PAVPatternData@@@std@@YAPAPAVPatternData@@IPAPAV1@@Z
 004573f0,509,library,?_Insert@?$_Tree@V?$_Tmap_traits@HPAVPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVPatternData@@@std@@@3@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HPAVPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVPatternData@@@std@@@3@$0A@@std@@@2@ABU?$pair@$$CBHPAVPatternData@@@2@@Z
 00457be0,185,library,?insert@?$_Tree@V?$_Tmap_traits@HPAVPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVPatternData@@@std@@@3@$0A@@std@@@std@@QAE?AU?$pair@Viterator@?$_Tree@V?$_Tmap_traits@HPAVPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVPatternData@@@std@@@3@$0A@@std@@@std@@_N@2@ABU?$pair@$$CBHPAVPatternData@@@2@@Z
+0045d300,263,function,??1?$CHandleManagerEx@VSystemEffectObject@@@@UAE@XZ
 004659f0,341,library,?_Growmap@?$deque@VPatternData@@V?$allocator@VPatternData@@@std@@@std@@IAEXI@Z
 00477600,,reference,?CreateEffect@WeatherManager@@QAEXFMMDD@Z
 00479090,118,library,?_Xlen@?$deque@VPatternData@@V?$allocator@VPatternData@@@std@@@std@@KAXXZ
 0047d030,,reference,?_Incsize@?$list@HV?$allocator@H@std@@@std@@IAEXI@Z
+0047dfa0,263,function,??1?$CHandleManagerEx@VInfoEffectObject@@@@UAE@XZ
 00609410,,reference,?_Buynode@?$list@HV?$allocator@H@std@@@std@@IAEPAU_Node@?$_List_nod@HV?$allocator@H@std@@@2@XZ
 006dcf60,16648,function,?UpdateStageWeather@@YAXH@Z
 006e1070,6139,function,?Update@WeatherEffectObject@@UAEXXZ
@@ -95,6 +101,11 @@ address,size,kind,symbol
 0084e802,,reference,__ehhandler$?LoadPatterns@?$CEffectManager@VWeatherEffectObject@@@@QAEXPBD@Z
 00851cc8,,reference,__ehhandler$?_Xlen@?$deque@VPatternData@@V?$allocator@VPatternData@@@std@@@std@@KAXXZ
 00851cc8,,reference,__ehhandler$?_Xlen@?$vector@VFrameData@@V?$allocator@VFrameData@@@std@@@std@@KAXXZ
+00852ecc,,reference,__ehhandler$??1?$CHandleManagerEx@VCSelectObject@@@@UAE@XZ
+00852ecc,,reference,__ehhandler$??1?$CHandleManagerEx@VWeatherEffectObject@@@@UAE@XZ
+00852ecc,,reference,__ehhandler$??1?$CHandleManagerEx@VEffectObject@@@@UAE@XZ
+00852ecc,,reference,__ehhandler$??1?$CHandleManagerEx@VSystemEffectObject@@@@UAE@XZ
+00852ecc,,reference,__ehhandler$??1?$CHandleManagerEx@VInfoEffectObject@@@@UAE@XZ
 008532b8,,reference,__ehhandler$?_Insert@?$_Tree@V?$_Tmap_traits@HPAVPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVPatternData@@@std@@@3@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HPAVPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVPatternData@@@std@@@3@$0A@@std@@@2@ABU?$pair@$$CBHPAVPatternData@@@2@@Z
 00855920,22,compiler,??__Eg_SpriteEffect@@YAXXZ
 00855940,22,compiler,??__Eg_SecondarySpriteEffect@@YAXXZ
@@ -107,6 +118,7 @@ address,size,kind,symbol
 00857938,8,literal,__real@4054000000000000
 00857990,8,literal,__real@4049000000000000
 008579d8,8,literal,__real@3fe99999a0000000
+008579f8,,reference,??_7?$CHandleManagerEx@VCSelectObject@@@@6B@
 00857a00,,reference,??_7length_error@std@@6B@
 00857a8c,,reference,??_7FrameData@@6B@
 00857b18,,reference,??_7PatternData@@6B@
@@ -119,6 +131,8 @@ address,size,kind,symbol
 00858210,8,literal,__real@4014000000000000
 00858820,8,literal,__real@3fe8000000000000
 00858990,8,literal,__real@4044000000000000
+008589e4,,reference,??_7?$CHandleManagerEx@VWeatherEffectObject@@@@6B@
+008589ec,,reference,??_7?$CHandleManagerEx@VEffectObject@@@@6B@
 008589f0,4,literal,__real@40000000
 00858c08,8,literal,__real@3f847ae140000000
 00858e98,8,literal,__real@4056800000000000
@@ -128,10 +142,12 @@ address,size,kind,symbol
 00859b00,8,literal,__real@4039000000000000
 00859dec,2,literal,??_C@_01EANLCPLP@y?$AA@
 00859df0,2,literal,??_C@_01FJMABOPO@x?$AA@
+0085a08c,,reference,??_7?$CHandleManagerEx@VSystemEffectObject@@@@6B@
 0085aae0,7,literal,??_C@_06EELLHCJD@v4Arg0?$AA@
 0085aaf4,4,literal,__real@bf000000
 0085abe8,8,literal,__real@4004000000000000
 0085ae7c,4,literal,__real@3d4ccccd
+0085b48c,,reference,??_7?$CHandleManagerEx@VInfoEffectObject@@@@6B@
 0085b848,8,literal,__real@3fe3333340000000
 0085b8f4,4,literal,__real@44a00000
 0085b908,4,literal,__real@c1200000

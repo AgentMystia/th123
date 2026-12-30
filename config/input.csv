@@ -149,6 +149,7 @@ address,size,kind,symbol
 004106e0,91,library,??$_Allocate@PAUTextureHandle@@@std@@YAPAPAUTextureHandle@@IPAPAU1@@Z
 004106e0,91,public_library,??$_Allocate@H@std@@YAPAHIPAH@Z
 004106e0,91,public_library,??$_Allocate@I@std@@YAPAIIPAI@Z
+004106e0,91,public_library,??$_Allocate@PAUIDirectInputDevice8A@@@std@@YAPAPAUIDirectInputDevice8A@@IPAPAU1@@Z
 004111e0,115,library,??$copy@V?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@std@@V12@@std@@YA?AV?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@0@V10@00@Z
 00411260,115,library,??$copy_backward@V?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@std@@V12@@std@@YA?AV?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@0@V10@00@Z
 004113a0,183,library,??$_Copy_opt@V?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$0A@@std@@V?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@2@@std@@YA?AV?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@0@V?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$0A@@0@0V10@Urandom_access_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
@@ -277,6 +278,7 @@ address,size,kind,symbol
 0042a050,584,function,?Draw@TextField@@QAEXMM@Z
 0042a2a0,33,function,??0TextField@@QAE@XZ
 0042a5c0,23,library,?pop_back@?$deque@FV?$allocator@F@std@@@std@@QAEXXZ
+0042a8e0,90,public_library,??$_Allocate@UDIJOYSTATE@@@std@@YAPAUDIJOYSTATE@@IPAU1@@Z
 0042aa60,46,library,?begin@?$deque@FV?$allocator@F@std@@@std@@QAE?AV?$_Deque_iterator@FV?$allocator@F@std@@$00@2@XZ
 0042aa60,46,library,?begin@?$deque@FV?$allocator@F@std@@@std@@QBE?AV?$_Deque_const_iterator@FV?$allocator@F@std@@$00@2@XZ
 0042aa90,46,library,?end@?$deque@FV?$allocator@F@std@@@std@@QAE?AV?$_Deque_iterator@FV?$allocator@F@std@@$00@2@XZ

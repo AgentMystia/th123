@@ -139,6 +139,13 @@ fixture_sha256 = "1d8c72316caa31a928f4e33a9c7a650855bbbd45e8bc5683222c3a00a40da6
 [tests.gamepad_test]
 include = ["direct_input.obj", "input_ltcg.obj"]
 
+[tests.gamepad_test.providers]
+"input_ltcg.obj" = [
+    "??$_Allocate@I@std@@YAPAIIPAI@Z",  # 004106e0
+    "??$_Allocate@PAUIDirectInputDevice8A@@@std@@YAPAPAUIDirectInputDevice8A@@IPAPAU1@@Z",  # 004106e0
+    "??$_Allocate@UDIJOYSTATE@@@std@@YAPAUDIJOYSTATE@@IPAU1@@Z",  # 0042a8e0
+]
+
 [tests.select_indices_test]
 include = ["direct_input.obj", "input_ltcg.obj"]
 
@@ -458,6 +465,17 @@ include = ["game/overlay.obj"]
 
 [tests.ini_test]
 include = ["io/ini.obj"]
+
+[tests.slot_storage_test]
+include = ["core/critical_section.obj"]
+
+[tests.storage_link_test]
+modules = ["core", "fighters"]
+include = ["core/critical_section.obj", "effects/effect_storage.obj", "fighters/character_storage.obj"]
+
+[tests.storage_link_test.providers]
+"character_storage.obj" = ["??1?$CHandleManagerEx@VReimuObject@@@@UAE@XZ"]
+"effect_storage.obj" = ["??1?$CHandleManagerEx@VCSelectObject@@@@UAE@XZ"]
 
 [tests.worker_test]
 include = ["core/worker_thread.obj"]

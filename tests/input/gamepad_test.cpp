@@ -183,6 +183,12 @@ int main() {
     g_DirectInput.mouse = &mouse;
     g_DirectInput.keyboard = &keyboard;
     g_DirectInput.button_counts.resize(3);
+    g_DirectInput.button_counts[0] = 12;
+    g_DirectInput.button_counts[2] = 8;
+    g_DirectInput.button_counts.reserve(8);
+    assert(g_DirectInput.button_counts.size() == 3);
+    assert(g_DirectInput.button_counts[0] == 12 && !g_DirectInput.button_counts[1]);
+    assert(g_DirectInput.button_counts[2] == 8);
     ShutdownDirectInput();
     assert(!g_DirectInput.input && shutdown_step == 9);
     assert(g_DirectInput.pad_count == 3);
