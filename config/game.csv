@@ -112,7 +112,7 @@ address,size,kind,symbol
 0042a2d0,,reference,?Reset@PracticeSettings@@QAEXXZ
 0042a310,684,function,?Update@PracticeSettings@@QAEXXZ
 0042a5e0,662,function,?HandleShortcuts@PracticeSettings@@QAEXXZ
-0042aac0,,reference,?front@?$deque@GV?$allocator@G@std@@@std@@QAEAAGXZ
+0042aac0,71,library,?front@?$deque@GV?$allocator@G@std@@@std@@QAEAAGXZ
 0042ad40,,reference,?PopInput@ReplayRound@@QAEGPAG@Z
 0042adb0,,reference,?PlayFrame@Replay@@QAEXXZ
 0042aea0,,reference,??0?$deque@GV?$allocator@G@std@@@std@@QAE@XZ

@@ -24,7 +24,7 @@ address,size,kind,symbol
 0042aa60,46,library,?begin@?$deque@GV?$allocator@G@std@@@std@@QBE?AV?$_Deque_const_iterator@GV?$allocator@G@std@@$00@2@XZ
 0042aa90,46,library,?end@?$deque@GV?$allocator@G@std@@@std@@QAE?AV?$_Deque_iterator@GV?$allocator@G@std@@$00@2@XZ
 0042aa90,46,library,?end@?$deque@GV?$allocator@G@std@@@std@@QBE?AV?$_Deque_const_iterator@GV?$allocator@G@std@@$00@2@XZ
-0042aac0,,reference,?front@?$deque@GV?$allocator@G@std@@@std@@QAEAAGXZ
+0042aac0,71,library,?front@?$deque@GV?$allocator@G@std@@@std@@QAEAAGXZ
 0042ab10,52,library,?pop_front@?$deque@GV?$allocator@G@std@@@std@@QAEXXZ
 0042ab50,96,library,??A?$_Deque_iterator@GV?$allocator@G@std@@$00@std@@QBEAAGH@Z
 0042abb0,192,library,??$_Copy_opt@V?$_Deque_const_iterator@GV?$allocator@G@std@@$0A@@std@@V?$_Deque_iterator@GV?$allocator@G@std@@$0A@@2@Uforward_iterator_tag@2@@std@@YA?AV?$_Deque_iterator@GV?$allocator@G@std@@$0A@@0@V?$_Deque_const_iterator@GV?$allocator@G@std@@$0A@@0@0V10@Uforward_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z

@@ -1006,6 +1006,7 @@ address,size,kind,symbol
 008585c0,18,literal,??_C@_0BC@JLKFHCCB@data?1bgm?1st05?4ogg?$AA@
 00858704,5,literal,??_C@_04NKJDMFKO@?$DMbr?$DO?$AA@
 00858764,14,literal,??_C@_0O@LAEHDGPN@?$ICl?$ICr?5?$IDS?$IDV?$IDb?$IDN?$AA@
+00858774,28,literal,??_C@_0BM@IIOPPBAA@invalid?5deque?5?$DMT?$DO?5subscript?$AA@
 00858810,8,literal,__real@4083600000000000
 00858818,8,literal,__real@407b800000000000
 00858820,8,literal,__real@3fe8000000000000
@@ -1198,7 +1199,10 @@ address,size,kind,symbol
 00867850,8,literal,__real@c000000000000000
 00867860,4,literal,__real@40800000
 00867888,4,literal,__real@42000000
+00870f98,19,literal,??_C@_0BD@OLBABOEK@vector?$DMT?$DO?5too?5long?$AA@
+00870fac,28,literal,??_C@_0BM@NMJKDPPO@invalid?5vector?$DMT?$DO?5subscript?$AA@
 00870fc8,17,literal,??_C@_0BB@MOGOBHAF@list?$DMT?$DO?5too?5long?$AA@
+00870fdc,18,literal,??_C@_0BC@KBDMBKEH@deque?$DMT?$DO?5too?5long?$AA@
 00871014,28,literal,??_C@_0BM@PAPJHAGI@invalid?5map?1set?$DMT?$DO?5iterator?$AA@
 00871030,1,literal,??_C@_00CNPNBAHC@?$AA@
 00871084,20,literal,??_C@_0BE@JONHPENG@map?1set?$DMT?$DO?5too?5long?$AA@
