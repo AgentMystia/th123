@@ -75,6 +75,7 @@ address,size,kind,symbol
 00438880,,reference,?ChangeStage@Environment@@QAEXHH@Z
 004388b0,,reference,?SetBackgroundOffset@Environment@@QAEXMM@Z
 00438930,,reference,?SetWeather@Environment@@QAEXH@Z
+00438980,,reference,?SetGroundHeight@Environment@@QAEXMMM@Z
 004389d0,,reference,?Begin@SpriteMask@@QAEXXZ
 00438b90,,reference,?End@SpriteMask@@QAEXXZ
 00438bb0,,reference,?Reset@AnimationObjectBase@@QAEXXZ
@@ -1130,6 +1131,7 @@ address,size,kind,symbol
 006c1310,30,compiler,??_G?$CharacterObjectManager@VTenshi@@VTenshiObject@@@@UAEPAXI@Z
 006c1330,126,function,??0Tenshi@@QAE@PAUPlayerInfo@@@Z
 006c13b0,9620,function,?HandleInput@Tenshi@@UAEXXZ
+006c3950,58412,function,?Update@TenshiObject@@UAEXXZ
 006d1d80,10898,function,?InitializeAction@TenshiObject@@UAEXXZ
 006d4820,1655,function,?HandleCustomEvent@Tenshi@@UAE_NH@Z
 006e3100,153,function,?ControlDescent@Chirno@@QAEXXZ
@@ -1918,6 +1920,7 @@ address,size,kind,symbol
 0085b94c,4,literal,__real@3fa00000
 0085b950,4,literal,__real@3f733333
 0085b954,4,literal,__real@3fc00000
+0085b958,8,literal,__real@4063e00000000000
 0085b960,4,literal,__real@c1400000
 0085b968,8,literal,__real@3f999999a0000000
 0085b970,8,literal,__real@c069000000000000
@@ -2387,6 +2390,7 @@ address,size,kind,symbol
 0085da4c,,reference,??_7?$CharacterObjectManager@VSuika@@VSuikaObject@@@@6B?$TObjectManagerBase@VSuikaObject@@VCharacterObject@@@@@
 0085da54,,reference,??_7?$CharacterObjectManager@VSuika@@VSuikaObject@@@@6BICharacterObjectManager@@@
 0085da84,,reference,??_7Suika@@6B@
+0085db30,8,literal,__real@40c3880000000000
 0085db58,4,literal,__real@42160000
 0085db60,8,literal,__real@3faeb851e0000000
 0085db88,4,literal,__real@be19999a
@@ -2411,6 +2415,7 @@ address,size,kind,symbol
 0085dd24,,reference,??_7?$CharacterObjectManager@VUdonge@@VUdongeObject@@@@6B?$TObjectManagerBase@VUdongeObject@@VCharacterObject@@@@@
 0085dd2c,,reference,??_7?$CharacterObjectManager@VUdonge@@VUdongeObject@@@@6BICharacterObjectManager@@@
 0085dd5c,,reference,??_7Udonge@@6B@
+0085de00,8,literal,__real@c052c00000000000
 0085de28,4,literal,__real@3f35c28f
 0085de70,8,literal,__real@4042c00000000000
 0085de78,4,literal,__real@40100000
@@ -2470,6 +2475,8 @@ address,size,kind,symbol
 0085e6e4,,reference,??_7?$CharacterObjectManager@VTenshi@@VTenshiObject@@@@6B?$TObjectManagerBase@VTenshiObject@@VCharacterObject@@@@@
 0085e6ec,,reference,??_7?$CharacterObjectManager@VTenshi@@VTenshiObject@@@@6BICharacterObjectManager@@@
 0085e71c,,reference,??_7Tenshi@@6B@
+0085e7c0,4,literal,__real@44a78000
+0085e7c4,4,literal,__real@be800000
 0085e970,8,literal,__real@405f000000000000
 0085e978,8,literal,__real@4026000000000000
 0085e980,8,literal,__real@4069a00000000000

@@ -652,6 +652,16 @@ include = [
     "fighters/youmu_object_update.obj",
 ]
 
+[tests.tenshi_object_update_test]
+group = "character"
+include = [
+    "battle/character_setup.obj", "battle/contact.obj", "battle/attack_actions.obj",
+    "fighters/character_object.obj", "fighters/common_object.obj", "fighters/common_object_update.obj",
+    "fighters/object_trail.obj", "fighters/object_trail_setup.obj", "fighters/spawn.obj",
+    "fighters/tenshi.obj", "fighters/tenshi_object_setup.obj",
+    "fighters/tenshi_object_update.obj",
+]
+
 [tests.yuyuko_object_update_test]
 group = "character"
 include = [
