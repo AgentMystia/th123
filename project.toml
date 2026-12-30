@@ -512,7 +512,7 @@ text_ranges = [
     [0x00413a00, 0x00413b02],
     [0x00413b30, 0x00413c68],
     [0x00413ce0, 0x00414037],
-    [0x00414060, 0x0041457a],
+    [0x00414060, 0x004145b7],
     [0x00414670, 0x00414732],
     [0x00414810, 0x0041486d],
     [0x004148e0, 0x00415530],
@@ -2265,6 +2265,7 @@ include = [
 [tests.application_test.providers]
 "startup_ltcg.obj" = [
     "?_Buynode@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@IAEPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@2@XZ",  # 00414580
+    "?_Buynode@?$_Tree@V?$_Tmap_traits@KIU?$less@K@std@@V?$allocator@U?$pair@$$CBKI@std@@@2@$0A@@std@@@std@@IAEPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KIU?$less@K@std@@V?$allocator@U?$pair@$$CBKI@std@@@2@$0A@@std@@@2@XZ",  # 00414580
     "??0CNetworkUDP@@QAE@XZ", "??1CNetworkUDP@@UAE@XZ", "??_GCNetworkUDP@@UAEPAXI@Z",
     "??0?$CHandleManager@UNET_PACKET_UDP_BUFFER@@@@QAE@XZ",
     "??1?$CHandleManager@UNET_PACKET_UDP_BUFFER@@@@UAE@XZ",
