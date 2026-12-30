@@ -12,9 +12,9 @@ void CNetworkServer::Reset() {
     state_lock.Enter();
     CNetworkBase::Reset();
     delay[0] = 2;
-    unknown_6e8 = 0;
-    unknown_6ec = 0;
-    unknown_6f0 = 0;
+    delay_samples = 0;
+    delay_total = 0;
+    acknowledged_frame = 0;
     state_lock.Leave();
 }
 

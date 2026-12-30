@@ -23,8 +23,8 @@ struct MatchSession : SessionFixture {
         labels = 0;
         delay[0] = delay[1] = 0;
         server_scene.scene = client_scene.scene = input_packet.scene = 0;
-        unknown_6c0 = true;
-        unknown_6c4 = replay_length = unknown_6cc = 23;
+        replay_id = 1;
+        replay_offset = replay_length = catchup_frames = 23;
     }
 
     // Observe the handoff without opening any network connections.
@@ -34,9 +34,9 @@ struct MatchSession : SessionFixture {
         assert(local_player == &g_PlayerProfiles[0].controller);
         assert(players[0].manager == &inputs[0].manager);
         assert(players[1].manager == &inputs[1].manager);
-        assert(delay[0] && delay[1] && !unknown_6c0);
+        assert(delay[0] && delay[1] && !replay_id);
         assert(server_scene.scene == -1 && client_scene.scene == -1 && input_packet.scene == -1);
-        assert(unknown_6c4 == 23 && replay_length == 23 && unknown_6cc == 23);
+        assert(replay_offset == 23 && replay_length == 23 && catchup_frames == 23);
         ++bindings;
     }
 
@@ -53,7 +53,7 @@ struct MatchSession : SessionFixture {
 
 TextureHandle CTextureManager::CreateText(const char* text, CFont* font, unsigned width,
                                           unsigned height, int* text_width, int* text_height) {
-    assert(g_Network->unknown_6c4 == -1 && !g_Network->replay_length && !g_Network->unknown_6cc);
+    assert(g_Network->replay_offset == -1 && !g_Network->replay_length && !g_Network->catchup_frames);
     assert(width == 128 && height == 32 && !text_width && !text_height);
     assert(labels < 2 && !strcmp(text, g_Network->identity.names[labels]));
     const FontStyle& style = font->style;

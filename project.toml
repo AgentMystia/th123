@@ -1106,12 +1106,13 @@ include = [
 "input_manager.obj" = ["??_GCInputManager@@UAEPAXI@Z"]
 
 [tests.network_roles_test]
-modules = ["io", "input", "core", "graphics"]
+modules = ["io", "input", "core", "graphics", "replay"]
 include = [
     "game/mode.obj", "game/network_factory.obj", "game/network_base.obj",
     "game/network_roles.obj", "game/network_client.obj", "game/network_server.obj",
     "game/network_packets.obj", "game/network_status.obj", "game/network_watch.obj",
-    "io/version.obj", "input/input_manager.obj", "input/playback.obj", "input/direct_input.obj",
+    "io/config_lifetime.obj", "io/game_config.obj", "io/system.obj", "io/file.obj",
+    "replay/replay_lifetime.obj", "io/version.obj", "input/input_manager.obj", "input/playback.obj", "input/direct_input.obj",
     "input_ltcg.obj", "core/core_ltcg.obj", "core/critical_section.obj", "core/worker_thread.obj",
     "core/math.obj", "graphics/renderer.obj", "graphics/render_state.obj",
     "graphics/sprite.obj", "graphics/basic_sprite.obj",
@@ -1122,6 +1123,14 @@ include = [
     "?CreateHost@@YAPAVCNetworkBase@@XZ", "?CreateClient@@YAPAVCNetworkBase@@XZ",
 ]
 "network_base.obj" = ["??0CNetworkBase@@QAE@XZ", "??1CNetworkBase@@UAE@XZ", "?Reset@CNetworkBase@@UAEXXZ"]
+"network_client.obj" = [
+    "?EnterScene@CNetworkClient@@UAE_NH@Z", "?PollInputs@CNetworkClient@@UAEXXZ",
+    "?AdvanceFrame@CNetworkClient@@UAE_NXZ", "?SetDelay@CNetworkClient@@UAEXH@Z",
+]
+"network_server.obj" = [
+    "?EnterScene@CNetworkServer@@UAE_NH@Z", "?PollInputs@CNetworkServer@@UAEXXZ",
+    "?AdvanceFrame@CNetworkServer@@UAE_NXZ", "?SetDelay@CNetworkServer@@UAEXH@Z",
+]
 "network_watch.obj" = ["?PollWatch@CNetworkBase@@QAEXXZ"]
 
 [tests.session_stop_test]

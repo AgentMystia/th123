@@ -47,10 +47,10 @@ void CNetworkBase::BindInputs(CInputManager* manager, PlayerProfile* profile) {
     client_scene.scene = -1;
     server_scene.scene = -1;
     input_packet.scene = -1;
-    unknown_6c0 = false;
+    replay_id = 0;
     Reset();
-    unknown_6c4 = -1;
-    unknown_6cc = 0;
+    replay_offset = -1;
+    catchup_frames = 0;
     replay_length = 0;
     CreateNameTextures();
 }

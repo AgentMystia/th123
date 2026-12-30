@@ -27,9 +27,9 @@ public:
     virtual int Admission(unsigned int peer, int* flags, const SessionRequest* request,
                           unsigned int size, const SessionIdentity** identity, unsigned short* length);
 
-    int unknown_6e8;
-    int unknown_6ec;
-    int unknown_6f0;
+    int delay_samples;
+    int delay_total;
+    unsigned int acknowledged_frame;
 };
 
 class CNetworkClient : public CNetworkBase, public INetworkUDPEventProc {
@@ -65,5 +65,5 @@ public:
 
 TH123_SIZE(CNetworkServer, 0x6f4);
 TH123_SIZE(CNetworkClient, 0x6f0);
-TH123_OFFSET(CNetworkServer, unknown_6e8, 0x6e8);
+TH123_OFFSET(CNetworkServer, delay_samples, 0x6e8);
 TH123_OFFSET(CNetworkClient, unknown_6ec, 0x6ec);

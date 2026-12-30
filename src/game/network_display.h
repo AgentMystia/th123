@@ -13,6 +13,12 @@ class Replay;
 struct NetworkPlayerInput {
     NetworkPlayerInput();
 
+    void Append(unsigned short value) {
+        pending.push_back(value);
+    }
+
+    void Advance();
+
     void Reset() {
         pending.clear();
         manager.Clear();
@@ -55,6 +61,24 @@ public:
                              track ? &packet.serial : 0);
     }
 
+    __forceinline void QueuePeer(IPacket& packet, unsigned int interval, bool track) {
+        session.QueuePeerMessage(0, session.message, packet.Write(session.message), interval,
+                                 track ? &packet.serial : 0);
+    }
+
+    unsigned int SampleButtons() const {
+        return static_cast<CInputManagerEx*>(selected_input)->output & 0x3ff;
+    }
+
+    __forceinline void CopySetup(MatchSetup& match) {
+        match.players[0] = setup.players[0];
+        match.players[1] = setup.players[1];
+        match.music = setup.music;
+        match.stage = setup.stage;
+        match.seed = setup.seed;
+        received_deck = false;
+    }
+
     void PollWatch();
     void CopyReplayInputs();
     void SaveWatchReplay();
@@ -75,13 +99,13 @@ public:
     CCriticalSection state_lock;
     CDPP_SCENE server_scene;
     CDPP_SCENE client_scene;
-    unsigned short unknown_07c[2];
+    unsigned short buttons[2];
     signed char delay[2];
-    bool unknown_082;
-    bool unknown_083;
-    int unknown_084;
-    int unknown_088;
-    int unknown_08c;
+    signed char burst_frames;
+    signed char wait_frames;
+    int extra_frames;
+    int missed_frames;
+    int frame_corrections;
     CDPP_INPUT input_packet;
     std::deque<unsigned short> queues[2];
     CCriticalSection replay_lock;
@@ -96,7 +120,7 @@ public:
     CSprite name_sprites[2];
     bool host_ready;
     bool received_deck;
-    bool unknown_3ae;
+    bool submitted;
     bool setup_ready;
     bool allow_spectators;
     unsigned char unknown_3b1[0x3b4 - 0x3b1];
@@ -104,10 +128,10 @@ public:
     int standalone;
     SessionResources session;
     Replay* replay;
-    bool unknown_6c0;
-    int unknown_6c4;
+    unsigned char replay_id;
+    int replay_offset;
     unsigned int replay_length;
-    int unknown_6cc;
+    int catchup_frames;
     std::deque<unsigned short> recorded_inputs;
 };
 
@@ -116,7 +140,11 @@ TH123_OFFSET(CNetworkBase, identity, 0x04);
 TH123_OFFSET(CNetworkBase, state_lock, 0x48);
 TH123_OFFSET(CNetworkBase, server_scene, 0x64);
 TH123_OFFSET(CNetworkBase, client_scene, 0x70);
+TH123_OFFSET(CNetworkBase, buttons, 0x7c);
 TH123_OFFSET(CNetworkBase, delay, 0x80);
+TH123_OFFSET(CNetworkBase, burst_frames, 0x82);
+TH123_OFFSET(CNetworkBase, wait_frames, 0x83);
+TH123_OFFSET(CNetworkBase, frame_corrections, 0x8c);
 TH123_OFFSET(CNetworkBase, input_packet, 0x90);
 TH123_OFFSET(CNetworkBase, queues, 0xb4);
 TH123_OFFSET(CNetworkBase, replay_lock, 0xdc);
@@ -130,13 +158,14 @@ TH123_OFFSET(CNetworkBase, setup_lock, 0x260);
 TH123_OFFSET(CNetworkBase, name_textures, 0x27c);
 TH123_OFFSET(CNetworkBase, name_sprites, 0x284);
 TH123_OFFSET(CNetworkBase, host_ready, 0x3ac);
+TH123_OFFSET(CNetworkBase, submitted, 0x3ae);
 TH123_OFFSET(CNetworkBase, allow_spectators, 0x3b0);
 TH123_OFFSET(CNetworkBase, reply, 0x3b4);
 TH123_OFFSET(CNetworkBase, standalone, 0x3b8);
 TH123_OFFSET(CNetworkBase, session, 0x3bc);
 TH123_OFFSET(CNetworkBase, replay, 0x6bc);
-TH123_OFFSET(CNetworkBase, unknown_6c0, 0x6c0);
-TH123_OFFSET(CNetworkBase, unknown_6c4, 0x6c4);
+TH123_OFFSET(CNetworkBase, replay_id, 0x6c0);
+TH123_OFFSET(CNetworkBase, replay_offset, 0x6c4);
 TH123_OFFSET(CNetworkBase, replay_length, 0x6c8);
-TH123_OFFSET(CNetworkBase, unknown_6cc, 0x6cc);
+TH123_OFFSET(CNetworkBase, catchup_frames, 0x6cc);
 TH123_OFFSET(CNetworkBase, recorded_inputs, 0x6d0);

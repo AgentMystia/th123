@@ -27,18 +27,25 @@ void CNetworkBase::Reset() {
     selected_input->Clear();
     inputs[0].Reset();
     inputs[1].Reset();
-    unknown_083 = false;
-    unknown_082 = false;
-    unknown_084 = 0;
-    unknown_088 = 0;
-    unknown_08c = 0;
-    unknown_07c[0] = 0;
-    unknown_07c[1] = 0;
+    wait_frames = 0;
+    burst_frames = 0;
+    extra_frames = 0;
+    missed_frames = 0;
+    frame_corrections = 0;
+    buttons[0] = 0;
+    buttons[1] = 0;
     input_packet.frame = 0;
     input_packet.inputs.clear();
     received_deck = false;
-    unknown_3ae = false;
+    submitted = false;
     setup_ready = false;
     replay_lock.Leave();
     state_lock.Leave();
+}
+
+void NetworkPlayerInput::Advance() {
+    if (!pending.empty()) {
+        manager.input = pending.front();
+        pending.pop_front();
+    }
 }

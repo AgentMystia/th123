@@ -80,6 +80,8 @@ struct SessionResources {
     void Stop();
     void QueueMessage(const unsigned char* data, unsigned int size, unsigned int interval,
                       unsigned int* serial);
+    void QueuePeerMessage(unsigned int peer, const unsigned char* data, unsigned int size,
+                          unsigned int interval, unsigned int* serial);
     int Status() const;
     void NotifyClose();
     PeerIndex::iterator FindPeer(const sockaddr_in& address);
