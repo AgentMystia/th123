@@ -1,3 +1,8 @@
+// VC8 folds identical functions within a code subsection. Keep the pattern
+// exceptions together so regex_error can share its destructors with
+// runtime_error while logic_error::what stays in the main code section.
+#pragma code_seg(push, ".text$p")
+
 #include "pattern/error.h"
 #include "pattern/exception.h"
 
@@ -54,3 +59,5 @@ void ThrowError(const boost::regex_error& error) {
 }
 
 }
+
+#pragma code_seg(pop)

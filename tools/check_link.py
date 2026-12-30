@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 from application_link import verify_application
 from build import compile_objects, run, windows
 from compare import index_objects, read_catalogs, read_entries, select_definitions
+from matcher_archive import matcher_archive
 from project import CONFIG, DEV, ROOT, catalogs, library_owners, link_order, read_original
 from retail import Retail
 from runtime import add_runtime, load_libraries
@@ -89,8 +90,10 @@ def verify(version: str, snapshot: Path | None = None) -> None:
         actual = read_map(map_path, set(expected) | set(runtime))
         if runtime and "application" in CONFIG["link"]:
             prefix = text_prefix(CONFIG["link"].get("text_prefix_end"), objects, entries, index, owners)
+            matcher = matcher_archive(CONFIG["link"].get("matcher"), objects, entries, index,
+                                      owners, libraries)
             runtime = verify_application(version, folder, objects, libraries, runtime,
-                                         actual, CONFIG["link"]["application"], read_map, prefix)
+                                         actual, CONFIG["link"]["application"], read_map, prefix, matcher)
         check_block_map(map_path, libraries, runtime)
         for symbol, owner in runtime.items():
             if actual.get(symbol) != owner:

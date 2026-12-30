@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 
 from build import run, windows
 from coff import IMAGE_BASE_SYMBOL
+from matcher_archive import MatcherArchive
 from project import DEV, TARGET
 from runtime import Library
 from runtime_blocks import check_block_map
@@ -64,7 +65,7 @@ def check_entry(path: Path) -> None:
 def verify_application(version: str, folder: Path, objects: list[Path], libraries: list[Library],
                        runtime: dict[str, str], actual: dict[str, str], options: dict,
                        read_map: Callable[[Path, set[str]], dict[str, str]],
-                       prefix: TextPrefix) -> dict[str, str]:
+                       prefix: TextPrefix, matcher: MatcherArchive | None = None) -> dict[str, str]:
     """Verify every application provider and return the original subset for its own check."""
     subset, application = providers(options, libraries, runtime)
     stale = (runtime.keys() - subset.keys()) & actual.keys()
@@ -79,14 +80,17 @@ def verify_application(version: str, folder: Path, objects: list[Path], librarie
         # remain unresolved in this MAP-only diagnostic. Never execute its image.
         order = work / "text.order"
         prefix.write_order(order)
+        inputs = [obj for obj in objects if not matcher or obj not in matcher.inputs]
+        inputs.extend(lib.path for lib in libraries)
+        if matcher:
+            inputs.append(matcher.build(work, linker))
         args = [
             '/ORDER:@"' + windows(order) + '"',
             "/NOLOGO", "/SUBSYSTEM:WINDOWS", "/MACHINE:X86", "/INCREMENTAL:NO",
             "/OPT:REF", "/OPT:ICF", "/NODEFAULTLIB", "/FORCE:UNRESOLVED",
             '/OUT:"' + windows(work / "diagnostic.exe") + '"',
             '/MAP:"' + windows(path) + '"',
-            *(f'"{windows(obj)}"' for obj in objects),
-            *(f'"{windows(lib.path)}"' for lib in libraries),
+            *(f'"{windows(p)}"' for p in inputs),
         ]
         response = work / "application.rsp"
         response.write_text("\n".join(args) + "\n", encoding="ascii")
@@ -94,6 +98,8 @@ def verify_application(version: str, folder: Path, objects: list[Path], librarie
             log=folder / "application.log")
         check_entry(path)
         prefix.check_map(path)
+        if matcher:
+            matcher.check_map(path)
         linked = read_map(path, set(application))
         for symbol, owner in application.items():
             if linked.get(symbol) != owner:

@@ -18,9 +18,9 @@
 
 ## 首段代码的位置
 
-`make check-link` 的应用链接按[地址表](../config)顺序向 VC8 LINK 传入 `/ORDER` 文件，逐项读取 `application.map` 核对实际布局。当前从 `00401000` 到 `004016e0` 之前有 16 个入口，函数正文共 1,622 字节，另有 138 字节的对齐间隔。
+`make check-link` 的应用链接按[地址表](../config)顺序向 VC8 LINK 传入 `/ORDER` 文件，逐项读取 `application.map` 核对实际布局。当前从 `00401000` 到 `00401850` 之前有 27 个登记名，对应 23 个不同入口。函数正文共 1,929 字节，另有 199 字节的对齐间隔。
 
-| 首个 VA | 入口数 | 提供对象 | 内容 |
+| 首个 VA | 登记名数量 | 提供对象 | 内容 |
 | --- | ---: | --- | --- |
 | `00401000` | 7 | `graphics/renderer.obj` | 场景、提交、清屏、绘制和直线 |
 | `00401220` | 1 | `background/workers.obj` | VC8 数组构造辅助函数 |
@@ -29,10 +29,20 @@
 | `004014c0` | 2 | `graphics/render_state.obj` | 设备重置与丢失 |
 | `00401630` | 2 | `io/string_ops.obj` | `std::bad_alloc` 析构与标量删除析构 |
 | `00401670` | 1 | `text/text_ltcg.obj` | `std::logic_error` 的字符串构造函数 |
+| `004016e0` | 1 | `text/text_ltcg.obj` | `std::logic_error::what` |
+| `004016f0` | 3 | `text/text_ltcg.obj`、`sound/sound_ltcg.obj` | `logic_error`、`length_error`、`out_of_range` 的标量删除析构函数 |
+| `00401740` | 3 | `text/text_ltcg.obj`、`sound/sound_ltcg.obj` | 上述三种异常的析构函数 |
+| `00401780` | 1 | `sound/sound_ltcg.obj` | `std::out_of_range` 复制构造函数 |
+| `004017a0` | 1 | `text/text_ltcg.obj` | `std::logic_error` 复制构造函数 |
+| `00401820` | 2 | `sound/sound_ltcg.obj` | `CWaveBuffer` 析构函数、`CDSBuffer::SetVolume` |
 
-[顺序检查](../tools/text_layout.py)从[配置](../project.toml)读取 `link.text_prefix_end` 作为范围的右端点。扩大范围时，地址表需覆盖每个按 16 字节对齐的完整函数 COMDAT。顺序文件仅列出修饰名，既不传入地址，也不强制保留任何函数。对象归属按实际输入顺序及 `link.select_any` 计算。映射表只给出对象文件名，遇到同名文件就拒绝推断来源。额外的 `??_Ebad_alloc` 入口须由该对象内的 COFF 弱引用指向标量删除析构函数。
+[顺序检查](../tools/text_layout.py)从[配置](../project.toml)读取 `link.text_prefix_end` 作为范围的右端点。扩大范围时，地址表需覆盖每个按 16 字节对齐的完整函数 COMDAT。顺序文件仅列出修饰名，既不传入地址，也不强制保留任何函数。对象归属按实际输入顺序及 `link.select_any` 计算。映射表只给出对象文件名，遇到同名文件就拒绝推断来源。映射表中还会出现四个 `??_E` 别名，均须由同一对象内的 COFF 弱引用指向对应的标量删除析构函数。
 
-目前 `std::logic_error::what` 和 `std::runtime_error::what` 在原版分别位于 `004016e0` 和 `0083a930`，诊断链接会将二者合并。待解决这组折叠后再继续核验后续入口。映射表能验证位置与来源，重定位后的实际内容、对齐字节和其余节仍由 `make check-exe` 作整文件比较。
+原版的 `std::logic_error::what` 和 `std::runtime_error::what` 各有 14 个相同字节，分别位于 `004016e0` 和 `0083a930`。后者与正则表达式库中的异常处理函数相邻。原版 `boost::regex_error` 和 `std::runtime_error` 的析构函数共用 `0083a8f0`，标量删除析构函数共用 `0083a940`。
+
+重建时将[正则表达式异常](../src/pattern/error.cpp)这一整个翻译单元放入 `.text$p` 子节，按 `link.select_any` 选择其中的 `std::runtime_error::what`。VC8 的相同代码折叠保留在子节内部，两份 `what` 分开，两组析构函数各自共用入口。子节名和编译单元的组织是重建时的选择，无法从成品确认原编译方式。[异常测试](../tests/pattern/compiler_test.cpp)核实这些函数来自正式对象，并检查异常类型和消息。
+
+[静态库输入顺序](matching.md#静态运行库)保证 `std::invalid_argument` 的析构入口由 VC8 库提供，避免与 `004016f0` 和 `00401740` 的代码合并。映射表能验证位置与来源，重定位后的实际内容、对齐字节和其余节仍由 `make check-exe` 作整文件比较。
 
 ## 动态初始化
 

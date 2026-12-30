@@ -7,6 +7,7 @@ import pytest
 
 import application_link
 from check_link import read_map
+from matcher_archive import MatcherArchive
 from text_layout import Placement, TextPrefix
 
 LIBRARY = SimpleNamespace(path=Path("/vc/libcmt.lib"), blocks={},
@@ -27,7 +28,7 @@ MAP = """ diagnostic
 """
 
 
-def verify(monkeypatch, folder, contents, actual=ACTUAL):
+def verify(monkeypatch, folder, contents, actual=ACTUAL, matcher=None):
     objects = [folder / "a/one.obj", folder / "with space/two.obj"]
     temporary = []
     prefix = TextPrefix(0x401010, {"_first": Placement(0x401000, "one.obj")}, {})
@@ -43,7 +44,11 @@ def verify(monkeypatch, folder, contents, actual=ACTUAL):
         assert f'/ORDER:@"{application_link.windows(order)}"' in lines
         assert order.read_text() == "_first\n"
         assert not any(line.startswith(("/INCLUDE", "/ENTRY", "/NOENTRY")) for line in lines)
-        assert lines[-3:] == [f'"{application_link.windows(p)}"' for p in [*objects, LIBRARY.path]]
+        inputs = ([objects[0], LIBRARY.path, rsp.parent / "matcher.lib"] if matcher
+                  else [*objects, LIBRARY.path])
+        assert lines[-3:] == [f'"{application_link.windows(p)}"' for p in inputs]
+        if matcher:
+            assert not any("two.obj" in s for s in lines)
         assert log == folder / "application.log"
         (rsp.parent / "diagnostic.exe").touch()
         (rsp.parent / "application.map").write_text(contents)
@@ -52,7 +57,7 @@ def verify(monkeypatch, folder, contents, actual=ACTUAL):
     monkeypatch.setattr(application_link, "run", link)
     try:
         return application_link.verify_application("sp1", folder, objects, [LIBRARY], RUNTIME,
-                                                   actual, OPTIONS, read_map, prefix)
+                                                   actual, OPTIONS, read_map, prefix, matcher)
     finally:
         assert all(not path.exists() for path in temporary)
 
@@ -115,3 +120,12 @@ def test_application_checks_the_ordered_prefix_before_publishing_the_map(monkeyp
     with pytest.raises(ValueError, match="position"):
         verify(monkeypatch, tmp_path, MAP.replace("00401000 f one.obj", "00401010 f one.obj"))
     assert not (tmp_path / "application.map").exists()
+
+
+def test_matcher_members_are_only_searched_after_the_runtime(monkeypatch, tmp_path):
+    matcher = MatcherArchive((tmp_path / "with space/two.obj",), {"_two": "matcher:two.obj"}, {})
+    monkeypatch.setattr(MatcherArchive, "build", lambda self, work, linker: work / "matcher.lib")
+    contents = MAP + " 0001:00000060 _two 00401060 f matcher:two.obj\n"
+    assert verify(monkeypatch, tmp_path, contents, matcher=matcher) == ACTUAL
+    with pytest.raises(ValueError, match="missing matcher"):
+        verify(monkeypatch, tmp_path, MAP, matcher=matcher)

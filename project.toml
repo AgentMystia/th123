@@ -76,6 +76,13 @@ include = [
     "pattern/width.obj",
 ]
 
+[tests.compiler_test.providers]
+"error.obj" = [
+    "?what@runtime_error@std@@UBEPBDXZ",
+    "??_Gruntime_error@std@@UAEPAXI@Z",
+    "??_Gregex_error@boost@@UAEPAXI@Z",
+]
+
 [tests.connection_tokens_test]
 include = ["connection_tokens.obj"]
 
@@ -425,7 +432,18 @@ partial = true
 
 [link]
 # Exclusive end of the reviewed 16-byte aligned .text prefix for VC8 /ORDER.
-text_prefix_end = 0x004016e0
+text_prefix_end = 0x00401850
+
+# Search these ordinary source objects after VC8's standard library.
+[link.matcher]
+members = ["input/connection_matcher.obj", "pattern/throw_standard.obj"]
+
+[link.matcher.references]
+"libcpmt:string.obj" = [
+    "??0invalid_argument@std@@QAE@ABV01@@Z",
+    "??1invalid_argument@std@@UAE@XZ",
+    "??_Einvalid_argument@std@@UAEPAXI@Z",
+]
 
 [link.runtime.libcpmt]
 sp1 = "e1b17cb213bfcf77e3c0988f8cb33ec8be143872d1c52de62c5da07ea1eb8031"
@@ -960,6 +978,11 @@ shared = { "__freea" = "libcmt:a_map.obj" }
 "network/network_ltcg.obj" = [
     "?_Max@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@KAPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@2@PAU342@@Z",  # 00413b50
     "?allocate@?$allocator@USessionPeer@@@std@@QAEPAUSessionPeer@@I@Z",  # 00413e30
+]
+
+# Keep the pattern library's runtime_error separate from logic_error.
+"pattern/error.obj" = [
+    "?what@runtime_error@std@@UBEPBDXZ",  # 0083a930
 ]
 
 [ltcg.sound]
