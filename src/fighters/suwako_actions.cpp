@@ -176,7 +176,7 @@ void Suwako::InitializeAction() {
         collision = kNoContact;
         Stop();
         action_data[0] = 0;
-        unknown_891 = false;
+        release_orbiting_shots = false;
         charging = 1;
         break;
     case 414:
@@ -184,7 +184,7 @@ void Suwako::InitializeAction() {
         collision = kNoContact;
         action_data[0] = 0;
         Slow(*this, 0.1f);
-        unknown_891 = false;
+        release_orbiting_shots = false;
         charging = 1;
         break;
     case 416:

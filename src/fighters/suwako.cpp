@@ -12,13 +12,13 @@ void Suwako::ResetRound() {
     shadow_offset = -6.0f;
     CharacterEx::ResetRound();
     unknown_890 = false;
-    unknown_891 = false;
-    unknown_894 = 0;
-    unknown_898 = 0;
-    unknown_89c = false;
-    unknown_89d = false;
-    unknown_8a0 = 0;
-    unknown_8a4 = 0;
+    release_orbiting_shots = false;
+    curse_type = 0;
+    bonus_condition = 0;
+    bonus_orbs_active = false;
+    bonus_orbs_fast = false;
+    curse_time = 0;
+    attack_bonus_time = 0;
 
     float args[3] = { 0.0f, 0.0f, 4.0f };
     Spawn(990, position.x, position.y, direction, -1, args, 3);

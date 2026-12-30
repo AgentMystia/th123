@@ -513,7 +513,7 @@ void Suwako::HandleInput() {
                 // Down can roll the variant before ordinary card handling.
                 if (input.vertical > 0 && lock <= ActionLock(690) &&
                     hand[0].id == 111 && CanCancelAction(*this)) {
-                    unknown_898 = RandomRange(4) + 1;
+                    bonus_condition = RandomRange(4) + 1;
                 }
                 if ((Pose(*this) == kStanding || Pose(*this) == kLeaf) && TrySystemCard(lock))
                 return;
@@ -608,7 +608,7 @@ void Suwako::HandleInput() {
                     case 111:
                         if (Pose(*this) == kStanding) {
                             Start(*this, lock, 3, 690);
-                            unknown_898 = RandomRange(4) + 1;
+                            bonus_condition = RandomRange(4) + 1;
                             return;
                         }
                         break;

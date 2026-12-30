@@ -17,6 +17,7 @@
 #include "fighters/iku.h"
 #include "fighters/tenshi.h"
 #include "fighters/chirno.h"
+#include "fighters/suwako.h"
 #include "fighters/utsuho.h"
 #include "fighters/remilia.h"
 #include "fighters/marisa.h"
@@ -55,6 +56,7 @@ UPDATE_FIXTURE(Udonge, UdongeObject)
 UPDATE_FIXTURE(Iku, IkuObject)
 UPDATE_FIXTURE(Tenshi, TenshiObject)
 UPDATE_FIXTURE(Chirno, ChirnoObject)
+UPDATE_FIXTURE(Suwako, SuwakoObject)
 UPDATE_FIXTURE(Utsuho, UtsuhoObject)
 UPDATE_FIXTURE(Remilia, RemiliaObject)
 UPDATE_FIXTURE(Marisa, MarisaObject)
@@ -195,6 +197,7 @@ void LoopJump(CharacterEx& fighter) {
 #include "iku_update_checks.h"
 #include "tenshi_update_checks.h"
 #include "chirno_update_checks.h"
+#include "suwako_update_checks.h"
 #include "utsuho_update_checks.h"
 #include "remilia_update_checks.h"
 #include "marisa_update_checks.h"
@@ -236,6 +239,7 @@ int main() {
     TestIkuUpdate();
     TestTenshiUpdate();
     TestChirnoUpdate();
+    TestSuwakoUpdate();
     TestUtsuhoUpdate();
     TestRemiliaUpdate();
     TestMarisaUpdate();
