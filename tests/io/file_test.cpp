@@ -145,6 +145,11 @@ static void TestBufferedFile() {
     rewind(file);
     char buffer[16];
     assert(fgets(buffer, sizeof(buffer), file) && !strcmp(buffer, "row 07"));
+    rewind(file);
+    assert(fread_s(buffer, sizeof(buffer), 2, 2, file) == 2);
+    assert(!memcmp(buffer, "row ", 4));
+    assert(fread(buffer, 1, 4, file) == 2 && feof(file));
+    assert(!memcmp(buffer, "07", 2));
     assert(fclose(file) == 0);
     assert(DeleteFileA(path));
 }

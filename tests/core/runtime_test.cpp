@@ -1,0 +1,65 @@
+#include "core/character_name.h"
+
+#include <assert.h>
+#include <math.h>
+#include <mbstring.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+static int __cdecl CompareIntegers(const void* left, const void* right) {
+    int a = *static_cast<const int*>(left);
+    int b = *static_cast<const int*>(right);
+    return (a > b) - (a < b);
+}
+
+static void TestSortingAndGrowth() {
+    const int source[] = {3, 7, -1, 4, 4, 3, 0, -2, 10, 7, 6, 1};
+    const int sorted[] = {-2, -1, 0, 1, 3, 3, 4, 4, 6, 7, 7, 10};
+    int* data = static_cast<int*>(calloc(12, sizeof(int)));
+    assert(data && !data[0] && !data[11]);
+    memcpy(data, source, sizeof(source));
+    qsort(data, 12, sizeof(int), CompareIntegers);
+    assert(!memcmp(data, sorted, sizeof(sorted)));
+    data = static_cast<int*>(_recalloc(data, 512, sizeof(int)));
+    assert(data && !memcmp(data, sorted, sizeof(sorted)) && !data[511]);
+    free(data);
+}
+
+static void TestFields() {
+    g_CharacterNames[7] = "Guest";
+    char* row = _strdup("guest,42,-0.5");
+    assert(row && strcspn(row, ",;") == 5 && strpbrk(row, ",;") == row + 5);
+    const unsigned char* bytes = reinterpret_cast<const unsigned char*>(row);
+    assert(_mbschr(bytes, ',') == bytes + 5 && _mbsrchr(bytes, ',') == bytes + 8);
+    char* next = NULL;
+    assert(FindCharacterId(strtok_s(row, ",", &next)) == 7);
+    assert(atoi(strtok_s(NULL, ",", &next)) == 42);
+    double value = atof(strtok_s(NULL, ",", &next));
+    assert(value == -0.5 && !strtok_s(NULL, ",", &next));
+    int exponent;
+    assert(frexp(value, &exponent) == -0.5 && exponent == 0);
+    assert(ldexp(value, 3) == -4.0 && _copysign(value, 1.0) == 0.5);
+    free(row);
+}
+
+static void TestLeapDay() {
+    // Pin the zone in this test process so UTC and local time agree.
+    assert(_putenv("TZ=UTC0") == 0);
+    _tzset();
+    const __time64_t leap_day = 951827696;
+    struct tm utc, local;
+    assert(_gmtime64_s(&utc, &leap_day) == 0);
+    assert(utc.tm_year == 100 && utc.tm_mon == 1 && utc.tm_mday == 29);
+    assert(utc.tm_hour == 12 && utc.tm_min == 34 && utc.tm_sec == 56);
+    assert(utc.tm_yday == 59 && utc.tm_wday == 2);
+    assert(_localtime64_s(&local, &leap_day) == 0);
+    assert(local.tm_yday == utc.tm_yday && local.tm_hour == utc.tm_hour);
+}
+
+int main() {
+    TestSortingAndGrowth();
+    TestFields();
+    TestLeapDay();
+    return 0;
+}

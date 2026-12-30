@@ -244,6 +244,9 @@ include = ["text_ltcg.obj"]
 sources = ["script.cpp"]
 partial = true
 
+[tests.runtime_test]
+include = ["character_name.obj"]
+
 [tests.file_test]
 include = ["file.obj", "system.obj", "clipboard.obj"]
 
@@ -427,10 +430,12 @@ rtm = "b20711704d94d164b53000be4be4819b42c6025609adc1429c6949d2fd62714a"
 members = [
     "../build/intel/mt_obj/87except.obj",
     "../build/intel/mt_obj/ceil.obj",
+    "../build/intel/mt_obj/cfin.obj",
     "../build/intel/mt_obj/cfout.obj",
     "../build/intel/mt_obj/contrlfp.obj",
     "../build/intel/mt_obj/cpp_obj/cvt.obj",
     "../build/intel/mt_obj/ehprolg3.obj",
+    "../build/intel/mt_obj/ehvccctr.obj",
     "../build/intel/mt_obj/ehvecctr.obj",
     "../build/intel/mt_obj/ehvecdtr.obj",
     "../build/intel/mt_obj/fabs.obj",
@@ -438,13 +443,18 @@ members = [
     "../build/intel/mt_obj/fpexcept.obj",
     "../build/intel/mt_obj/fpinit.obj",
     "../build/intel/mt_obj/frame.obj",
+    "../build/intel/mt_obj/frexp.obj",
     "../build/intel/mt_obj/frnd.obj",
+    "../build/intel/mt_obj/ftol.obj",
     "../build/intel/mt_obj/hooks.obj",
     "../build/intel/mt_obj/ieee87.obj",
+    "../build/intel/mt_obj/ieeemisc.obj",
     "../build/intel/mt_obj/intrncvt.obj",
+    "../build/intel/mt_obj/ldexp.obj",
     "../build/intel/mt_obj/libm_error.obj",
     "../build/intel/mt_obj/mantold.obj",
     "../build/intel/mt_obj/matherr.obj",
+    "../build/intel/mt_obj/powhlp.obj",
     "../build/intel/mt_obj/stdexcpt.obj",
     "../build/intel/mt_obj/strgtold.obj",
     "../build/intel/mt_obj/testfdiv.obj",
@@ -459,6 +469,7 @@ members = [
     "build/intel/mt_obj/_freebuf.obj",
     "build/intel/mt_obj/_getbuf.obj",
     "build/intel/mt_obj/_sftbuf.obj",
+    "build/intel/mt_obj/_strnicm.obj",
     "build/intel/mt_obj/abort.obj",
     "build/intel/mt_obj/atox.obj",
     "build/intel/mt_obj/calloc.obj",
@@ -466,14 +477,22 @@ members = [
     "build/intel/mt_obj/convrtcp.obj",
     "build/intel/mt_obj/cpp_obj/_ctype.obj",
     "build/intel/mt_obj/cpp_obj/_wctype.obj",
+    "build/intel/mt_obj/cpp_obj/a_cmp.obj",
     "build/intel/mt_obj/cpp_obj/a_map.obj",
     "build/intel/mt_obj/cpp_obj/a_str.obj",
     "build/intel/mt_obj/cpp_obj/atodbl.obj",
+    "build/intel/mt_obj/cpp_obj/atof.obj",
     "build/intel/mt_obj/cpp_obj/invarg.obj",
     "build/intel/mt_obj/cpp_obj/isctype.obj",
     "build/intel/mt_obj/cpp_obj/ismbbyte.obj",
     "build/intel/mt_obj/cpp_obj/mbctype.obj",
+    "build/intel/mt_obj/cpp_obj/mbschr.obj",
+    "build/intel/mt_obj/cpp_obj/mbsnbico.obj",
+    "build/intel/mt_obj/cpp_obj/mbsrchr.obj",
     "build/intel/mt_obj/cpp_obj/mbtowc.obj",
+    "build/intel/mt_obj/cpp_obj/stricmp.obj",
+    "build/intel/mt_obj/cpp_obj/strnicmp.obj",
+    "build/intel/mt_obj/cpp_obj/strnicol.obj",
     "build/intel/mt_obj/cpp_obj/strtol.obj",
     "build/intel/mt_obj/cpp_obj/tolower.obj",
     "build/intel/mt_obj/cpp_obj/w_loc.obj",
@@ -490,15 +509,23 @@ members = [
     "build/intel/mt_obj/fflush.obj",
     "build/intel/mt_obj/fileno.obj",
     "build/intel/mt_obj/fp8.obj",
+    "build/intel/mt_obj/fread.obj",
     "build/intel/mt_obj/free.obj",
+    "build/intel/mt_obj/gmtime64.obj",
     "build/intel/mt_obj/handler.obj",
+    "build/intel/mt_obj/heapinit.obj",
     "build/intel/mt_obj/initcrit.obj",
+    "build/intel/mt_obj/initctyp.obj",
     "build/intel/mt_obj/initmon.obj",
     "build/intel/mt_obj/initnum.obj",
     "build/intel/mt_obj/inittime.obj",
     "build/intel/mt_obj/lldiv.obj",
     "build/intel/mt_obj/lldvrm.obj",
     "build/intel/mt_obj/llmul.obj",
+    "build/intel/mt_obj/llrem.obj",
+    "build/intel/mt_obj/llshl.obj",
+    "build/intel/mt_obj/llshr.obj",
+    "build/intel/mt_obj/loctim64.obj",
     "build/intel/mt_obj/malloc.obj",
     "build/intel/mt_obj/memchr.obj",
     "build/intel/mt_obj/memcpy.obj",
@@ -514,19 +541,32 @@ members = [
     "build/intel/mt_obj/p4_memset.obj",
     "build/intel/mt_obj/printf.obj",
     "build/intel/mt_obj/purevirt.obj",
+    "build/intel/mt_obj/qsort.obj",
     "build/intel/mt_obj/realloc.obj",
     "build/intel/mt_obj/sbheap.obj",
     "build/intel/mt_obj/setlocal.obj",
+    "build/intel/mt_obj/snprintf.obj",
     "build/intel/mt_obj/splitpath_s.obj",
+    "build/intel/mt_obj/sprintf.obj",
     "build/intel/mt_obj/strcat_s.obj",
     "build/intel/mt_obj/strcmp.obj",
     "build/intel/mt_obj/strcpy_s.obj",
+    "build/intel/mt_obj/strcspn.obj",
+    "build/intel/mt_obj/strdup.obj",
     "build/intel/mt_obj/strlen.obj",
     "build/intel/mt_obj/strncpy_s.obj",
+    "build/intel/mt_obj/strpbrk.obj",
     "build/intel/mt_obj/strrchr.obj",
+    "build/intel/mt_obj/strtok_s.obj",
     "build/intel/mt_obj/tidtable.obj",
+    "build/intel/mt_obj/time64.obj",
+    "build/intel/mt_obj/timeset.obj",
+    "build/intel/mt_obj/tzset.obj",
     "build/intel/mt_obj/ulldiv.obj",
+    "build/intel/mt_obj/ulldvrm.obj",
     "build/intel/mt_obj/ullshr.obj",
+    "build/intel/mt_obj/vsnprnc.obj",
+    "build/intel/mt_obj/vswprnc.obj",
     "build/intel/mt_obj/winsig.obj",
 ]
 
@@ -535,6 +575,7 @@ members = [
 members = [
     "build/intel/mt_obj/cpp_obj/w_loc.obj",
     "build/intel/mt_obj/cpp_obj/a_map.obj",
+    "build/intel/mt_obj/cpp_obj/a_cmp.obj",
     "build/intel/mt_obj/cpp_obj/a_str.obj",
     "build/intel/mt_obj/convrtcp.obj",
 ]
@@ -545,6 +586,7 @@ symbols = [
 [[link.runtime.libcmt.shared]]
 members = [
     "build/intel/mt_obj/cpp_obj/a_map.obj",
+    "build/intel/mt_obj/cpp_obj/a_cmp.obj",
     "build/intel/mt_obj/cpp_obj/a_str.obj",
 ]
 symbols = [
@@ -571,6 +613,76 @@ symbols = [
     "??_C@_03KHJOGHMM@exp?$AA@",
     "??_C@_03JGHBODFD@pow?$AA@",
 ]
+
+[link.application]
+# Reachable from WinMain, absent from the smaller COMDAT provider link.
+only = [
+    "_sprintf_s",  # 0081fe2a
+    "__mbschr_l",  # 0082040f
+    "__mbschr",  # 008204c9
+    "__localtime64_s",  # 008204dc
+    "__time64",  # 008207a1
+    "??__C@YGXPAX0IHP6EX00@ZP6EX0@Z@Z",  # 008207dd
+    "___ascii_stricmp",  # 00820dc1
+    "__stricmp_l",  # 00820df6
+    "__stricmp",  # 00820ec9
+    "__vswprintf_helper",  # 00820f4b
+    "_atoi",  # 0082107a
+    "_strtok_s",  # 0082107f
+    "__atof_l",  # 0082121e
+    "_atof",  # 008212c7
+    "__mbsrchr_l",  # 008212d5
+    "__mbsrchr",  # 00821395
+    "__snprintf",  # 00822544
+    "_frexp",  # 00822878
+    "__fread_nolock_s",  # 00822a81
+    "_fread_s",  # 00822c87
+    "_fread",  # 00822d1d
+    "_calloc",  # 00823146
+    "__recalloc",  # 008234d5
+    "__ftol",  # 00823640
+    "__allshr",  # 00823a20
+    "_swap",  # 00823a50
+    "_shortsort",  # 00823a80
+    "_qsort",  # 00823b10
+    "_ldexp",  # 00823db7
+    "__vsnprintf_helper",  # 0082727b
+    "__vsprintf_s_l",  # 00827345
+    "__tzset_nolock",  # 00828449
+    "_cvtdate",  # 00828792
+    "___tzset",  # 00828b5d
+    "__isindst",  # 00828bac
+    "__gmtime64_s",  # 00828bed
+    "__get_daylight",  # 00828e29
+    "__get_dstbias",  # 00828e5d
+    "__get_timezone",  # 00828e91
+    "___daylight",  # 00828ec5
+    "___dstbias",  # 00828ecb
+    "___timezone",  # 00828ed1
+    "___tzname",  # 00828ed7
+    "__recalloc_crt",  # 00829245
+    "__fltin2",  # 0082a073
+    "___heap_select",  # 0082c6eb
+    "__heap_init",  # 0082c746
+    "__handle_qnan2",  # 0082d34c
+    "__except2",  # 0082d465
+    "__d_inttype",  # 0082e797
+    "__powhlp",  # 0082e7fb
+    "___sbh_heap_init",  # 0082ed77
+    "__copysign",  # 008315df
+    "__fpclass",  # 00831605
+    "____lc_codepage_func",  # 00833bb0
+    "__strnicmp_l",  # 008358f4
+    "__mbsnbicoll_l",  # 008359e4
+    "__mbsnbicoll",  # 00835ad0
+    "?__crtCompareStringA_stat@@YAHPAUlocaleinfo_struct@@KKPBDH1HH@Z",  # 00835da1
+    "___crtCompareStringA",  # 0083612a
+    "__strnicoll_l",  # 0083616a
+    "__strdup",  # 00836558
+    "__allshl",  # 0084c9f0
+    "??_C@_02CLFPBFFP@TZ?$AA@",  # 008681c0
+]
+shared = { "__freea" = "libcmt:a_map.obj" }
 
 [link.select_any]
 # VC8 selects a COMDAT by symbol name before folding identical bytes at one address.
