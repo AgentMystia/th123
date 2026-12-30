@@ -54,6 +54,7 @@ address,size,kind,symbol
 0040dfc0,,public_reference,?push_back@?$vector@IV?$allocator@I@std@@@std@@QAEXABI@Z
 00410350,118,library,?_Xlen@?$deque@PAUIDirect3DTexture9@@V?$allocator@PAUIDirect3DTexture9@@@std@@@std@@KAXXZ
 004106e0,91,public_library,??$_Allocate@UTextureHandle@@@std@@YAPAUTextureHandle@@IPAU1@@Z
+004106e0,91,public_library,??$_Allocate@I@std@@YAPAIIPAI@Z
 00412910,,reference,?Draw@CFont@@QAEXPBDPAH1@Z
 00413e90,124,public_library,?_Xlen@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@KAXXZ
 00413e90,124,public_library,?_Xlen@?$vector@UDesignRegion@@V?$allocator@UDesignRegion@@@std@@@std@@KAXXZ

@@ -732,12 +732,14 @@ address,size,kind,symbol
 008537fb,38,eh_code+11,__ehhandler$?ThrowInvalid@pattern@@YAXABVinvalid_argument@std@@@Z
 00853833,46,eh_code+19,__ehhandler$??0CharacterSet@pattern@@QAE@XZ
 0085389b,67,eh_code+27,__ehhandler$?Initialize@Matcher@pattern@@QAEXABVExpression@2@I@Z
+00853e18,35,eh_code+8,__ehhandler$?Take@StackPool@pattern@@QAEPAUStackBlock@2@XZ
 00853e48,35,eh_code+8,__ehhandler$??0?$error_info_injector@Vlogic_error@std@@@exception_detail@boost@@QAE@ABU012@@Z
 00853e83,46,eh_code+19,__ehhandler$??0?$clone_impl@U?$error_info_injector@Vlogic_error@std@@@exception_detail@boost@@@exception_detail@boost@@QAE@ABU?$error_info_injector@Vlogic_error@std@@@12@@Z
 00853ea8,35,eh_code+8,__ehhandler$??0?$error_info_injector@Vregex_error@boost@@@exception_detail@boost@@QAE@ABU012@@Z
 00853ea8,35,eh_code+8,__ehhandler$??0?$error_info_injector@Vruntime_error@std@@@exception_detail@boost@@QAE@ABU012@@Z
 00853ee3,46,eh_code+19,__ehhandler$??0?$clone_impl@U?$error_info_injector@Vregex_error@boost@@@exception_detail@boost@@@exception_detail@boost@@QAE@ABU?$error_info_injector@Vregex_error@boost@@@12@@Z
 00853f0b,38,eh_code+11,__ehhandler$?ThrowLogic@pattern@@YAXABVlogic_error@std@@@Z
+00853f40,56,eh_code+16,__ehhandler$?Validate@pattern@@YIXII@Z
 00853f78,41,eh_code+8,__ehhandler$?ThrowError@pattern@@YAXABVregex_error@boost@@@Z
 008540a8,35,eh_code+8,__ehhandler$??1CDS3DBuffer@@UAE@XZ
 00854146,49,eh_code+22,__ehhandler$??1GraphicsDevice@@QAE@XZ
@@ -768,6 +770,7 @@ address,size,kind,symbol
 008548e8,35,eh_code+8,__ehhandler$?_Xran@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@KAXXZ
 008548e8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@UDesignRegion@@V?$allocator@UDesignRegion@@@std@@@std@@KAXXZ
 008548e8,35,eh_code+8,__ehhandler$?_Xran@?$vector@UDesignRegion@@V?$allocator@UDesignRegion@@@std@@@std@@KAXXZ
+008548e8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@HV?$allocator@H@std@@@std@@KAXXZ
 00854918,35,eh_code+8,__ehhandler$??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@0@Z
 00854918,35,eh_code+8,__ehhandler$??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z
 00854918,35,eh_code+8,__ehhandler$??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@PBDABV10@@Z
@@ -1426,12 +1429,14 @@ address,size,kind,symbol
 0087f1b0,44,eh_data+8,__ehfuncinfo$?ThrowInvalid@pattern@@YAXABVinvalid_argument@std@@@Z
 0087f1e4,52,eh_data+16,__ehfuncinfo$??0CharacterSet@pattern@@QAE@XZ
 0087f254,68,eh_data+32,__ehfuncinfo$?Initialize@Matcher@pattern@@QAEXABVExpression@2@I@Z
+0087f7c8,44,eh_data+8,__ehfuncinfo$?Take@StackPool@pattern@@QAEPAUStackBlock@2@XZ
 0087f7f4,44,eh_data+8,__ehfuncinfo$??0?$error_info_injector@Vlogic_error@std@@@exception_detail@boost@@QAE@ABU012@@Z
 0087f828,52,eh_data+16,__ehfuncinfo$??0?$clone_impl@U?$error_info_injector@Vlogic_error@std@@@exception_detail@boost@@@exception_detail@boost@@QAE@ABU?$error_info_injector@Vlogic_error@std@@@12@@Z
 0087f854,44,eh_data+8,__ehfuncinfo$??0?$error_info_injector@Vregex_error@boost@@@exception_detail@boost@@QAE@ABU012@@Z
 0087f854,44,eh_data+8,__ehfuncinfo$??0?$error_info_injector@Vruntime_error@std@@@exception_detail@boost@@QAE@ABU012@@Z
 0087f8ec,52,eh_data+16,__ehfuncinfo$??0?$clone_impl@U?$error_info_injector@Vregex_error@boost@@@exception_detail@boost@@@exception_detail@boost@@QAE@ABU?$error_info_injector@Vregex_error@boost@@@12@@Z
 0087f918,44,eh_data+8,__ehfuncinfo$?ThrowLogic@pattern@@YAXABVlogic_error@std@@@Z
+0087fa10,60,eh_data+24,__ehfuncinfo$?Validate@pattern@@YIXII@Z
 0087fa3c,44,eh_data+8,__ehfuncinfo$?ThrowError@pattern@@YAXABVregex_error@boost@@@Z
 0087fc84,44,eh_data+8,__ehfuncinfo$??1CDS3DBuffer@@UAE@XZ
 0087fd18,52,eh_data+16,__ehfuncinfo$??1GraphicsDevice@@QAE@XZ
@@ -1462,6 +1467,7 @@ address,size,kind,symbol
 008805ac,44,eh_data+8,__ehfuncinfo$?_Xran@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@KAXXZ
 008805ac,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@UDesignRegion@@V?$allocator@UDesignRegion@@@std@@@std@@KAXXZ
 008805ac,44,eh_data+8,__ehfuncinfo$?_Xran@?$vector@UDesignRegion@@V?$allocator@UDesignRegion@@@std@@@std@@KAXXZ
+008805ac,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@HV?$allocator@H@std@@@std@@KAXXZ
 008805d8,44,eh_data+8,__ehfuncinfo$??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@0@Z
 008805d8,44,eh_data+8,__ehfuncinfo$??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z
 008805d8,44,eh_data+8,__ehfuncinfo$??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@PBDABV10@@Z

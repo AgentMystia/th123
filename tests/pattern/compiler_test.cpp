@@ -1,6 +1,7 @@
 #include "pattern/compiler.h"
 #include "pattern/error.h"
 #include "pattern/exception.h"
+#include "pattern/stack_pool.h"
 
 #include <assert.h>
 #include <string.h>
@@ -232,6 +233,51 @@ static void CheckStandardErrors() {
     }
 }
 
+static void CheckPool() {
+    volatile long lock = 0;
+    {
+        StackLock guard(lock, false);
+        assert(lock == 0);
+        guard.Acquire();
+        assert(lock == 1);
+        guard.Acquire();
+        assert(lock == 1);
+    }
+    assert(lock == 0);
+
+    assert(!stack_pool.head && !stack_pool.count && !stack_pool.lock);
+    StackBlock* blocks[17];
+    for (unsigned i = 0; i < 17; ++i) {
+        blocks[i] = TakeBlock();
+        assert(blocks[i] && !stack_pool.lock);
+    }
+    for (unsigned i = 0; i < 17; ++i) {
+        ReturnBlock(blocks[i]);
+        assert(!stack_pool.lock);
+    }
+    assert(stack_pool.count == 16 && stack_pool.head == blocks[15]);
+    for (unsigned i = 16; i; --i) {
+        StackBlock* block = TakeBlock();
+        assert(block == blocks[i - 1] && stack_pool.count == i - 1);
+    }
+    assert(!stack_pool.head);
+    for (unsigned i = 0; i < 16; ++i) {
+        ReturnBlock(blocks[i]);
+    }
+}
+
+static void CheckValidation() {
+    Validate(0xa0000, 0);
+    Validate(0, 0x20000);
+    Validate(0, 0x80000);
+    try {
+        Validate(0, 0xa0000);
+        assert(false);
+    } catch (const std::logic_error& error) {
+        assert(strstr(error.what(), "POSIX matching rules"));
+    }
+}
+
 int main() {
     CheckDigits();
     CheckLiterals();
@@ -241,5 +287,7 @@ int main() {
     CheckCloning();
     CheckContext();
     CheckStandardErrors();
+    CheckPool();
+    CheckValidation();
     return 0;
 }

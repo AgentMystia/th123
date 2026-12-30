@@ -301,6 +301,13 @@ attach a reference-counted context to this type and the
 matcher. Tests catch the original type, clone the exception, rethrow it
 and check the diagnostic context after the first exception has expired.
 
+The [matcher stack pool](../src/pattern/stack_pool.cpp) reuses up to
+16 blocks of 4096 bytes in last-in, first-out order. A
+[lock](../src/pattern/stack_lock.cpp) protects the free list. Its
+destructor releases the lock on the normal and exceptional paths.
+[Flag validation](../src/pattern/validation.cpp) rejects simultaneous
+POSIX matching and capture history before dispatching a search.
+
 The [step limit](../src/input/connection_match_limit.cpp) at `00839d50`
 uses at least one character for both input length `n` and expression
 length `m`. It takes the greater of `100000 + n*m*m` and

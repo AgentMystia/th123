@@ -25,6 +25,7 @@ address,size,kind,symbol
 0081ff70,,reference,__invalid_parameter_noinfo
 0081ff80,,reference,__CxxThrowException@8
 00820850,,reference,_memcpy
+00820daf,,reference,_atexit
 008236b0,,reference,_memmove
 00836660,7,library,??1clone_base@exception_detail@boost@@UAE@XZ
 00836670,31,compiler,??_Gclone_base@exception_detail@boost@@UAEPAXI@Z
@@ -84,6 +85,10 @@ address,size,kind,symbol
 0084a4f0,18,function,?DefaultMessage@pattern@@YIPBDH@Z
 0084a6e0,98,function,?Expand@StateBuffer@pattern@@QAIXI@Z
 0084a750,72,function,?Insert@StateBuffer@pattern@@QAIPADII@Z
+0084a7a0,163,function,?Take@StackPool@pattern@@QAEPAUStackBlock@2@XZ
+0084a850,86,function,?Return@StackPool@pattern@@QAEXPAUStackBlock@2@@Z
+0084a8b0,10,function,?TakeBlock@pattern@@YAPAUStackBlock@1@XZ
+0084a8c0,12,function,?ReturnBlock@pattern@@YIXPAUStackBlock@1@@Z
 0084a8d0,87,library,??1?$error_info_injector@Vregex_error@boost@@@exception_detail@boost@@UAE@XZ
 0084a930,8,compiler,??_E?$error_info_injector@Vregex_error@boost@@@exception_detail@boost@@WDA@AEPAXI@Z
 0084a940,32,library,??1?$clone_impl@U?$error_info_injector@Vregex_error@boost@@@exception_detail@boost@@@exception_detail@boost@@UAE@XZ
@@ -115,8 +120,12 @@ address,size,kind,symbol
 0084b070,120,library,?Clone@?$clone_impl@U?$error_info_injector@Vregex_error@boost@@@exception_detail@boost@@@exception_detail@boost@@UBEPAVclone_base@23@XZ
 0084b0f0,56,library,?Rethrow@?$clone_impl@U?$error_info_injector@Vregex_error@boost@@@exception_detail@boost@@@exception_detail@boost@@UBEXXZ
 0084b130,31,library,??$WithClone@U?$error_info_injector@Vregex_error@boost@@@exception_detail@boost@@@exception_detail@boost@@YA?AV?$clone_impl@U?$error_info_injector@Vregex_error@boost@@@exception_detail@boost@@@01@ABU?$error_info_injector@Vregex_error@boost@@@01@@Z
+0084b160,194,function,?Validate@pattern@@YIXII@Z
 0084b230,100,function,?ThrowError@pattern@@YAXABVregex_error@boost@@@Z
 0084b2a0,7,function,?Raise@regex_error@boost@@QBEXXZ
+0084bb40,61,function,?Acquire@StackLock@pattern@@QAEXXZ
+0084bb80,31,function,??0StackLock@pattern@@QAE@ACJ_N@Z
+0084bba0,26,function,??1StackLock@pattern@@QAE@XZ
 008501cb,,reference,__ehhandler$?Clone@?$clone_impl@U?$error_info_injector@Vinvalid_argument@std@@@exception_detail@boost@@@exception_detail@boost@@UBEPAVclone_base@23@XZ
 008501cb,,reference,__ehhandler$?Clone@?$clone_impl@U?$error_info_injector@Vlogic_error@std@@@exception_detail@boost@@@exception_detail@boost@@UBEPAVclone_base@23@XZ
 008501cb,,reference,__ehhandler$?Clone@?$clone_impl@U?$error_info_injector@Vregex_error@boost@@@exception_detail@boost@@@exception_detail@boost@@UBEPAVclone_base@23@XZ
@@ -130,15 +139,19 @@ address,size,kind,symbol
 00853503,,reference,__ehhandler$??0?$clone_impl@U?$error_info_injector@Vinvalid_argument@std@@@exception_detail@boost@@@exception_detail@boost@@QAE@ABU?$error_info_injector@Vinvalid_argument@std@@@12@@Z
 008536ab,,reference,__ehhandler$?ThrowRuntime@pattern@@YAXABVruntime_error@std@@@Z
 008537fb,,reference,__ehhandler$?ThrowInvalid@pattern@@YAXABVinvalid_argument@std@@@Z
+00853e18,,reference,__ehhandler$?Take@StackPool@pattern@@QAEPAUStackBlock@2@XZ
 00853e48,,reference,__ehhandler$??0?$error_info_injector@Vlogic_error@std@@@exception_detail@boost@@QAE@ABU012@@Z
 00853e83,,reference,__ehhandler$??0?$clone_impl@U?$error_info_injector@Vlogic_error@std@@@exception_detail@boost@@@exception_detail@boost@@QAE@ABU?$error_info_injector@Vlogic_error@std@@@12@@Z
 00853ea8,,reference,__ehhandler$??0?$error_info_injector@Vregex_error@boost@@@exception_detail@boost@@QAE@ABU012@@Z
 00853ea8,,reference,__ehhandler$??0?$error_info_injector@Vruntime_error@std@@@exception_detail@boost@@QAE@ABU012@@Z
 00853ee3,,reference,__ehhandler$??0?$clone_impl@U?$error_info_injector@Vregex_error@boost@@@exception_detail@boost@@@exception_detail@boost@@QAE@ABU?$error_info_injector@Vregex_error@boost@@@12@@Z
 00853f0b,,reference,__ehhandler$?ThrowLogic@pattern@@YAXABVlogic_error@std@@@Z
+00853f40,,reference,__ehhandler$?Validate@pattern@@YIXII@Z
 00853f78,,reference,__ehhandler$?ThrowError@pattern@@YAXABVregex_error@boost@@@Z
 00854328,,reference,__ehhandler$??0runtime_error@std@@QAE@ABV01@@Z
 00854358,,reference,__ehhandler$??0runtime_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z
+00855960,12,compiler,??__Estack_pool@pattern@@YAXXZ
+00856020,43,compiler,??__Fstack_pool@pattern@@YAXXZ
 008575d0,,reference,??_7bad_alloc@std@@6B@
 00857604,12,vtable,??_7logic_error@std@@6B@
 00857a00,,reference,??_7length_error@std@@6B@
@@ -190,6 +203,7 @@ address,size,kind,symbol
 00870ef8,8,vtable,??_7?$clone_impl@U?$error_info_injector@Vlogic_error@std@@@exception_detail@boost@@@exception_detail@boost@@6Bexception@2@@
 00870f00,12,vtable,??_7?$clone_impl@U?$error_info_injector@Vlogic_error@std@@@exception_detail@boost@@@exception_detail@boost@@6Blogic_error@std@@@
 00870f0c,12,vtable,??_7regex_error@boost@@6B@
+00870f18,77,literal,??_C@_0EN@MJEHBMDJ@Usage?5Error?3?5Can?8t?5mix?5regular?5e@
 00870f98,19,literal,??_C@_0BD@OLBABOEK@vector?$DMT?$DO?5too?5long?$AA@
 00877470,20,rtti,??_R4invalid_argument@std@@6B@
 00877484,16,rtti,??_R3invalid_argument@std@@8
@@ -309,3 +323,4 @@ address,size,kind,symbol
 00896510,117,rtti,??_R0?AV?$clone_impl@U?$error_info_injector@Vlogic_error@std@@@exception_detail@boost@@@exception_detail@boost@@@8
 00896c3c,28,rtti,??_R0?AVexception@std@@@8
 00896c78,30,rtti,??_R0?AVlogic_error@std@@@8
+0089b654,,reference,?stack_pool@pattern@@3UStackPool@1@A

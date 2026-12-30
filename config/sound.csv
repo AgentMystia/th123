@@ -68,6 +68,7 @@ address,size,kind,symbol
 0040df90,43,public_library,??A?$vector@IV?$allocator@I@std@@@std@@QAEAAII@Z
 0040dfc0,,public_reference,?push_back@?$vector@IV?$allocator@I@std@@@std@@QAEXABI@Z
 00410350,118,library,?_Xlen@?$deque@PAVCDSBuffer@@V?$allocator@PAVCDSBuffer@@@std@@@std@@KAXXZ
+004106e0,91,public_library,??$_Allocate@I@std@@YAPAIIPAI@Z
 00414cd0,9,public,??0ResourceReader@@QAE@XZ
 00414d30,,reference,?Join@WorkerThread@@QAEXXZ
 00415530,,reference,?_Buynode@?$list@UResourceHandle@@V?$allocator@UResourceHandle@@@std@@@std@@IAEPAU_Node@?$_List_nod@UResourceHandle@@V?$allocator@UResourceHandle@@@std@@@2@PAU342@0ABUResourceHandle@@@Z

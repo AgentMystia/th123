@@ -139,6 +139,18 @@ fixture_sha256 = "1d8c72316caa31a928f4e33a9c7a650855bbbd45e8bc5683222c3a00a40da6
 [tests.gamepad_test]
 include = ["direct_input.obj", "input_ltcg.obj"]
 
+[tests.select_indices_test]
+include = ["direct_input.obj", "input_ltcg.obj"]
+
+[tests.select_indices_test.providers]
+"input_ltcg.obj" = [
+    "??$_Allocate@I@std@@YAPAIIPAI@Z",  # 004106e0
+    "?push_back@?$vector@HV?$allocator@H@std@@@std@@QAEXABH@Z",  # 0040dfc0
+    "?insert@?$vector@HV?$allocator@H@std@@@std@@QAE?AV?$_Vector_iterator@HV?$allocator@H@std@@@2@V32@ABH@Z",  # 0040e1b0
+    "?_Insert_n@?$vector@HV?$allocator@H@std@@@std@@IAEXV?$_Vector_iterator@HV?$allocator@H@std@@@2@IABH@Z",  # 0040e330
+    "?_Xlen@?$vector@HV?$allocator@H@std@@@std@@KAXXZ",  # 00413e90
+]
+
 [tests.input_test]
 include = [
     "controls.obj", "direct_input.obj", "font.obj", "input_ltcg.obj",
@@ -160,7 +172,7 @@ partial = true
 [ltcg.input]
 sources = [
     "keyboard.cpp", "gamepad_setup.cpp", "ime_lifetime.cpp",
-    "direct_input_lifetime.cpp",
+    "direct_input_lifetime.cpp", "select_indices.cpp",
 ]
 partial = true
 
@@ -376,6 +388,10 @@ partial = true
     "?_Xlen@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@KAXXZ",  # 00413e90
 ]
 "input/input_ltcg.obj" = [
+    "?push_back@?$vector@HV?$allocator@H@std@@@std@@QAEXABH@Z",  # 0040dfc0
+    "?insert@?$vector@HV?$allocator@H@std@@@std@@QAE?AV?$_Vector_iterator@HV?$allocator@H@std@@@2@V32@ABH@Z",  # 0040e1b0
+    "?_Insert_n@?$vector@HV?$allocator@H@std@@@std@@IAEXV?$_Vector_iterator@HV?$allocator@H@std@@@2@IABH@Z",  # 0040e330
+    "?_Xlen@?$vector@HV?$allocator@H@std@@@std@@KAXXZ",  # 00413e90
     "?clear@?$vector@IV?$allocator@I@std@@@std@@QAEXXZ",  # 0040e030
 ]
 

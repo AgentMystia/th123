@@ -173,6 +173,10 @@ Rich Header 中的 50727 和链接器 8.0 支持使用 VC2005。SP1 的 14.00.50
 
 `0040dfc0` 和 `0040e1b0` 是暂停菜单等处调用的 `std::vector<unsigned>` 追加与插入操作。[框架模块](../config/framework.csv)保留这两个公开入口，VC8 生成 110 和 143 字节的版本。把 `framework/framework_ltcg.obj` 排在 `sound/sound_ltcg.obj` 前面也会使它接管 `00406080` 的无符号整数分配器。两处生成的 86 字节完全相同，另外两种指针分配器的来源仍为声音模块。`004028f0` 的字符分配器由 `io/profile.obj` 提供，长度为 84 字节。
 
+[选人场景](../src/input/select_setup.cpp)的场地和候选项列表保存带符号整数，包括代表空项的 `-1`。[输入优化组](../src/input/select_indices.cpp)单独实例化 `std::vector<int>::push_back`，将追加、单项插入和批量插入保留为公开调用。前两项与无符号版本分别折叠到 `0040dfc0` 和 `0040e1b0`。批量插入 `0040e330` 共 475 字节，扩容时调用 `004106e0` 的双参数分配函数。长度异常 `00413e90` 需要以公开约定调用字符串赋值、析构和 `logic_error` 构造函数。[列表测试](../tests/input/select_indices_test.cpp)核对四个入口的链接来源，并覆盖源元素与插入位置来自同一数组、原地移动和长度溢出。
+
+菜单等处的 `std::vector<unsigned>` 通过 `std::_Allocate<unsigned>` 分配空间。`004106e0` 接收元素个数和类型标记，两个参数都在栈上。框架、声音、图像、输入与启动优化组都要保留这个公开调用约定，普通编译的调用者才能使用任一副本。全部 91 字节逐份比较。[列表测试](../tests/input/select_indices_test.cpp)在普通编译的调用点扩容并检查元素，同时用映射表核对输入组提供的分配函数。
+
 [声音](../config/sound.csv)和[图像](../config/image.csv)模块的两种指针双端队列都在 `00410350` 构造长度异常。另一些队列的同类检查从 `00479090` 开始。这两段主体各有 118 字节，异常处理入口却都在 `00851cc8`，函数信息也共用 `0087cee0`。[异常目录](../config/metadata/exceptions.csv)保留各模板的完整修饰名，分别验证同一对象内的清理段和展开表。
 
 [输入管理器数组](../src/game/initialize.cpp)的复制与反向复制从 `0043e810` 和 `0043e880` 开始，分别是 101 字节。[天气和背景特效](../config/background.csv)的同类操作在 `0046f4f0` 和 `0046f530`，长度均为 56 字节。逐层核对调用目标可以区分正向和反向操作，也能把外层范围检查与实际复制循环分别记账。
@@ -195,7 +199,7 @@ Rich Header 中的 50727 和链接器 8.0 支持使用 VC2005。SP1 的 14.00.50
 
 例如 `0040a130` 的 `CInputManager` 标量删除析构函数在两个对象里都有定义。[输入管理器](../src/input/input_manager.cpp)能内联基类析构函数，结果为 31 字节。[启动模块](../src/game/initialize.cpp)只能调用外部析构函数，结果为 30 字节。把 `input/input_manager.obj` 排在前面，分别用禁用相同代码折叠的诊断链接和开启折叠的[启动测试](../tests/game/startup_test.cpp)检查映射表。保留下来的 31 字节按编译器辅助代码核验。选择规则只适用于明确登记的库函数和 `??_G` 标量删除析构函数，游戏函数始终核对所有定义。
 
-启动测试的映射表也确认，`00402200` 的 `std::string::assign(const char*, unsigned)` 来自 `io/profile.obj`，采用标准 `__thiscall` 约定，长度为 193 字节。`input_ltcg.obj` 的 136 字节版本使用全程序优化后的内部调用约定，供普通调用点使用会导致启动崩溃。
+启动测试的映射表也确认，`00402200` 的 `std::string::assign(const char*, unsigned)` 来自 `io/profile.obj`，采用标准 `__thiscall` 约定，长度为 193 字节。输入优化组也要保留公开调用约定以便构造长度异常，其 145 字节版本调用的下层字符串函数仍经过单独优化。映射表继续核对完整的 193 字节版本。
 
 `00409520` 的 `fabs(float)`（`?fabs@@YAMM@Z`）同样通过 `link.select_any` 选择 [fabs_float.cpp](../src/core/fabs_float.cpp) 提供的 46 字节 `/fp:strict` 64 字节对齐版本，覆盖战斗和角色模块生成的 15 字节 `/fp:precise` 副本。将大型角色 `Update` 拆入 `__forceinline` 辅助头文件时，在头文件引入处包裹 `#pragma inline_depth(0)`，可避免常规内联的 `<math.h>` 函数提前展开，同时保留 VC8 对其无副作用的调用点优化（如 `Tenshi` 561、`AliceObj` 与 `SanaeObj` 的表达式复用）以及 `Tenshi` 606 的独立 `_sinf` 调用（`006ab300`，18 字节）。
 

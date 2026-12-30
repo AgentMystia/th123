@@ -19,6 +19,7 @@ address,size,kind,symbol
 0040af30,11,public,?Enter@CCriticalSection@@QAEXXZ
 0040af40,11,public,?Leave@CCriticalSection@@QAEXXZ
 0040c550,42,public_library,??1?$vector@IV?$allocator@I@std@@@std@@QAE@XZ
+004106e0,91,public_library,??$_Allocate@I@std@@YAPAIIPAI@Z
 00412c80,26,public_library,?_Buynode@?$list@IV?$allocator@I@std@@@std@@IAEPAU_Node@?$_List_nod@IV?$allocator@I@std@@@2@XZ
 00412c80,,reference,?_Buynode@?$list@PAUIRestore@@V?$allocator@PAUIRestore@@@std@@@std@@IAEPAU_Node@?$_List_nod@PAUIRestore@@V?$allocator@PAUIRestore@@@std@@@2@XZ
 00412c80,,reference,?_Buynode@?$list@PAUIScene@@V?$allocator@PAUIScene@@@std@@@std@@IAEPAU_Node@?$_List_nod@PAUIScene@@V?$allocator@PAUIScene@@@std@@@2@XZ
@@ -37,7 +38,9 @@ address,size,kind,symbol
 004192a0,,reference,?TickThread@FrameTimer@@SGKPAX@Z
 0081f6fa,,reference,??3@YAXPAX@Z
 0081fbdc,,reference,??2@YAPAXI@Z
+0081fd2d,,reference,??0exception@std@@QAE@ABQBD@Z
 0081ff70,,reference,__invalid_parameter_noinfo
+0081ff80,,reference,__CxxThrowException@8
 00820daf,,reference,_atexit
 00854146,,reference,__ehhandler$??1GraphicsDevice@@QAE@XZ
 00854178,,reference,__ehhandler$??0GraphicsDevice@@QAE@XZ
@@ -54,8 +57,10 @@ address,size,kind,symbol
 00855a00,17,compiler,??__Fg_Palette@@YAXXZ
 00855a70,5,compiler,??__Fg_GraphicsDevice@@YAXXZ
 00855a90,5,compiler,??__Fg_FrameTimer@@YAXXZ
+008575d0,,reference,??_7bad_alloc@std@@6B@
 0087100c,,reference,??_7?$CHandleManager@PAUIDirect3DTexture9@@@@6B@
 00871078,,reference,??_7CCriticalSection@@6B@
+0087fc38,,reference,__TI2?AVbad_alloc@std@@
 008943b8,,reference,___security_cookie
 00896b88,,reference,?g_Palette@@3UPalette@@A
 0089ff08,,reference,?g_TextureManager@@3VCTextureManager@@A

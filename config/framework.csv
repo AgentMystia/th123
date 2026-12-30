@@ -83,6 +83,7 @@ address,size,kind,symbol
 0040f7a0,,reference,?ReadString@Csv@@QAEXAAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
 0040f8a0,,reference,?NextRow@Csv@@QAE_NXZ
 0040ffd0,,reference,?_Tidy@?$deque@V?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@V?$allocator@V?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@@2@@std@@IAEXXZ
+004106e0,91,public_library,??$_Allocate@I@std@@YAPAIIPAI@Z
 00414d30,,reference,?Join@WorkerThread@@QAEXXZ
 00414ed0,547,function,?Initialize@GraphicsDevice@@AAE_NPAUHWND__@@HH_N@Z
 00415100,,reference,?Reset@GraphicsDevice@@SA_NXZ
