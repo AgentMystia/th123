@@ -3,6 +3,9 @@
 
 // VC8 shares the checked tree increment between Clear and range erasure.
 template __declspec(noinline) void CScript::Factories::const_iterator::_Inc();
+// A single-node erase relinks the rightmost node through this VC8 helper.
+template __declspec(noinline) CScript::Factories::_Nodeptr
+    CScript::Factories::_Mybase::_Max(CScript::Factories::_Nodeptr);
 
 CScript::CScript() {
     fallback = NULL;
@@ -65,7 +68,8 @@ void __stdcall CScript::ParseLine(char* line) {
 }
 
 bool CScript::Load(const char* path, int) {
-    TextResource file;
+    // The resource alignment also determines the VC8 private ABI for find and push_back.
+    __declspec(align(8)) TextResource file;
     if (!file.Load(path)) {
         return false;
     }

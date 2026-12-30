@@ -625,11 +625,17 @@ deletes the factories and the fallback.
 [Script checks](../tests/script/script_test.cpp) use writable strings to exercise
 tokenization, replacement, iteration, typed argument conversion and object
 lifetime. [The script manifest](../config/script.csv) tracks the loader, registry
-cleanup and command templates. `CScript::ParseLine` at `00405930` remains a
-reference. Its 399-byte body has the original length. Register choices in
-the map lookup and deque insertion differ. [The parser fixture](../tests/script/script_test.cpp)
-checks empty arguments, repeated colons, long prefixes, spaces and tabs
-with and without a fallback handler.
+cleanup and command templates. `CScript::ParseLine` at `00405930` matches all
+399 bytes, including the calls to the factory lookup and the command deque.
+The 8-byte alignment of the resource in `Load` lets VC8 pass the map in EDI
+to `find` and the deque in ESI to `push_back`. The single-node erase template
+at `004060e0` also matches all 756 bytes. Its rightmost-node update calls
+the separate 28-byte `_Max` specialization at `004064e0`.
+
+The parser fixture checks empty arguments, repeated colons, long prefixes,
+spaces and tabs with and without a fallback handler. It also parses 128
+commands in order across deque growth, then replaces them with a single
+command and checks that the previous objects were destroyed.
 
 [Opening commands](../src/script/opening_commands.cpp) share their argument
 types with the [timeline loader](../src/input/opening_load.cpp). Pictures and

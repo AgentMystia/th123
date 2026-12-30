@@ -76,6 +76,33 @@ static void TestRegistry() {
     assert(script.Load("fixture") && alive == 1);
 }
 
+static void TestLongSequence() {
+    CScript script;
+    script.Register<Message>(1, "long-registered-name");
+    script.Register<Message>(2, "alpha");
+    script.Register<Message>(3, "zeta");
+    script.Register<Message>(4, "");
+
+    // Force several deque map expansions while looking up both ends of the tree.
+    std::string lines;
+    for (int i = 0; i < 32; ++i) {
+        lines += "zeta:z\nlong-registered-name :text:more\r\nalpha:a\nother:x\n";
+    }
+    source = lines.c_str();
+    assert(script.Load("fixture") && alive == 128);
+    for (int i = 0; i < 32; ++i) {
+        assert(Next<Message>(script, 3)->value == "z");
+        assert(Next<Message>(script, 1)->value == "text:more");
+        assert(Next<Message>(script, 2)->value == "a");
+        assert(Next<Message>(script, 4)->value == "other:x");
+    }
+    assert(!script.Next());
+    source = "alpha:after";
+    assert(script.Load("fixture") && alive == 1);
+    assert(Next<Message>(script, 2)->value == "after");
+    assert(!script.Next());
+}
+
 // The script registry is independent of the layer renderer.
 OpeningScript::OpeningScript() {}
 OpeningScript::~OpeningScript() {}
@@ -118,6 +145,8 @@ static void TestCommands() {
 
 int main() {
     TestRegistry();
+    assert(!alive);
+    TestLongSequence();
     assert(!alive);
     TestCommands();
     return 0;
