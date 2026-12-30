@@ -36,13 +36,16 @@ jobs:
       - name: Install Python dependencies
         run: python3 -m pip install --upgrade pip pefile pytest capstone
 
-      - name: Run Python tests
+      - name: Check setup script syntax
+        run: bash -n tools/ci/setup_toolchain.sh
+
+      - name: Test Python tools and verify bundled sources
         run: make test-tools PYTHON=python3
 
   build-and-test-cpp:
-    name: MSVC8 reproducible build & x86 tests
+    name: Pinned x86 build and behavior tests
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     env:
       TH123_DEV: ${{ github.workspace }}/../th123-dev
       TH123_ORIGINAL: ${{ github.workspace }}/../th123-original
@@ -76,11 +79,11 @@ jobs:
       - name: Install Python dependencies
         run: python3 -m pip install --upgrade pip pefile pytest capstone
 
-      - name: Cache MSVC8 / PlatformSDK / DXSDK toolchain
+      - name: Cache compilers and SDKs
         uses: actions/cache@v4
         with:
           path: ${{ github.workspace }}/../th123-dev/tools
-          key: toolchain-v1-${{ hashFiles('tools/ci/setup_toolchain.sh', 'project.toml') }}
+          key: toolchain-v1-${{ hashFiles('tools/ci/setup_toolchain.sh', 'config/inputs.json') }}
           restore-keys: |
             toolchain-v1-
 
@@ -91,11 +94,11 @@ jobs:
         uses: actions/cache@v4
         with:
           path: build/sp1
-          key: build-sp1-${{ hashFiles('src/**', 'config/**', 'project.toml', 'tools/build.py', 'tools/build_plan.py') }}
+          key: build-sp1-${{ hashFiles('src/**', 'config/**', 'project.toml', 'tools/build*.py', 'tools/shaders.py', 'tools/compile_fx.cpp', 'tools/codec_build.py', 'tools/ci/setup_toolchain.sh') }}
           restore-keys: |
             build-sp1-
 
-      - name: Compile all modules with pinned VC2005 SP1
+      - name: Compile all modules with their pinned compilers
         run: make compile PYTHON=python3
 
       - name: Run x86 behavioral tests
@@ -106,7 +109,7 @@ jobs:
           ORIGINAL_URL: ${{ secrets.TH123_ORIGINAL_EXE_URL }}
         run: |
           if [ -z "$ORIGINAL_URL" ]; then
-            echo "TH123_ORIGINAL_EXE_URL secret not configured; skipping retail byte comparison."
+            echo "The original EXE is unavailable. Byte comparison did not run." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           mkdir -p "$TH123_ORIGINAL"
@@ -116,3 +119,4 @@ jobs:
           make check-link PYTHON=python3
           make progress PYTHON=python3
           git diff --exit-code docs/progress.md
+          cat docs/progress.md >> "$GITHUB_STEP_SUMMARY"

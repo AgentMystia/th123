@@ -1,10 +1,12 @@
 """Source pins cover the exact upstream files, including their names."""
 
 import hashlib
+import json
 
 import pytest
 
 from check_inputs import tree_hash
+from project import ROOT
 
 
 def test_source_tree_binds_directory_case_order_and_contents(tmp_path):
@@ -30,3 +32,11 @@ def test_source_tree_binds_directory_case_order_and_contents(tmp_path):
     source.write_bytes(b"body\n")
     header.rename(directory / "include" / "API.h")
     assert tree_hash(directory)["sha256"] != expected
+
+
+def test_bundled_source_directories_match_their_pins():
+    # This part of check-inputs needs neither the SDKs nor the original game.
+    pins = json.loads((ROOT / "config/inputs.json").read_text(encoding="utf-8"))
+    assert pins["source_directories"]
+    for path, expected in pins["source_directories"].items():
+        assert tree_hash(ROOT / path) == expected, path
