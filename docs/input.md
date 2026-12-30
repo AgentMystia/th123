@@ -281,6 +281,26 @@ and end offsets of captures in a vector of unsigned pairs at program
 offset `0x14c`. [Token tests](../tests/input/connection_tokens_test.cpp)
 cover single and paired entries, endpoint order and capture vector growth.
 
+The [compiler](../src/pattern/compiler.cpp) stores states in a
+[byte buffer](../src/pattern/storage.cpp) that starts at 1024 bytes
+and doubles on demand. It aligns each state to four bytes and combines
+adjacent literals into one run. To begin an alternative it appends a
+jump and inserts a split before the preceding branch. The pending jumps
+are offsets so they survive reallocation. [Compiler tests](../tests/pattern/compiler_test.cpp)
+exercise growth during both operations, case translation, empty branches
+and numeric input in bases 8, 10 and 16.
+
+The [diagnostic path](../src/pattern/diagnostics.cpp) records the
+first error code and moves the cursor to the end of the expression.
+It checks the traits' message map before consulting the
+[default messages](../src/pattern/error.cpp). Flag `0x40000` suppresses
+the exception. Otherwise `boost::regex_error` carries the text, code
+and position. The [exception templates](../src/pattern/exception.h)
+attach a reference-counted context to this type and the
+[standard exceptions](../src/pattern/throw_standard.cpp) used by the
+matcher. Tests catch the original type, clone the exception, rethrow it
+and check the diagnostic context after the first exception has expired.
+
 The [step limit](../src/input/connection_match_limit.cpp) at `00839d50`
 uses at least one character for both input length `n` and expression
 length `m`. It takes the greater of `100000 + n*m*m` and

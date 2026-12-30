@@ -38,10 +38,6 @@ void Expression::Compile(const char* first, const char* last, unsigned flags) {
     storage.control = &test_control;
 }
 
-void ThrowInvalid(const std::invalid_argument& error) {
-    throw error;
-}
-
 // Supply one result at the boundary of the search engine. The menu uses
 // capture zero for the whole match and strips the surrounding text.
 bool Matcher::FindNext() {

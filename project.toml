@@ -9,6 +9,7 @@ compiler = "sp1"
 flags = ["/nologo", "/O2", "/MT", "/EHsc", "/Gy", "/DNDEBUG", "/D_WIN32_WINNT=0x0501"]
 
 [build.module_flags]
+pattern = ["/EHc-"]
 effects = ["/DTH123_MATCH_RETAIL_LAYOUT"]
 fighters = ["/DTH123_MATCH_RETAIL_LAYOUT"]
 text = ["/DTH123_MATCH_RETAIL_LAYOUT"]
@@ -55,7 +56,7 @@ include = ["connection_tokens.obj"]
 ]
 
 [tests.profile_controls_test]
-modules = ["io", "graphics", "core", "battle", "replay", "game", "script"]
+modules = ["pattern", "io", "graphics", "core", "battle", "replay", "game", "script"]
 include = [
     "battle/effect_manager.obj", "battle/effect_pool.obj", "battle/effect_object.obj",
     "battle/animation.obj", "battle/playback.obj", "battle/pose.obj", "battle/render.obj",
@@ -69,6 +70,7 @@ include = [
     "menu_config.obj", "menu_config_setup.obj",
     "menu_connect.obj", "menu_connect_setup.obj", "connect_profile.obj", "connect_editor.obj",
     "connect_recent.obj", "connect_history.obj", "connect_favorites.obj", "connect_dialogs.obj",
+    "pattern/throw_standard.obj",
     "connect_commands.obj", "connection_pattern.obj", "connection_capture.obj",
     "connection_matcher.obj", "connection_match_limit.obj", "connection_ranges.obj",
     "game/network_status.obj", "game_ltcg.obj",

@@ -1,0 +1,115 @@
+#pragma once
+
+#include "pattern/program.h"
+
+#include <map>
+#include <string>
+
+namespace pattern {
+
+struct CharacterTables {
+    unsigned unknown_00;
+    unsigned char syntax[256];
+    char lower[256];
+    unsigned char unknown_204[0x200];
+    std::map<int, std::string> messages;
+
+    std::string Message(int code) const;
+};
+
+struct Traits {
+    const CharacterTables* tables;
+
+    char Translate(char ch, bool ignore_case) const {
+        return ignore_case ? tables->lower[static_cast<unsigned char>(ch)] : ch;
+    }
+    std::string Message(int code) const;
+    int Value(char ch, int radix) const;
+    int Read(const char*& first, const char* last, int radix) const;
+};
+
+int ReadInteger(const char*& first, const char* last, int radix, const Traits& traits);
+
+enum StateType {
+    kStart = 0,
+    kLiteral = 2,
+    kBackReference = 13,
+    kJump = 16,
+    kAlternate = 17,
+    kCase = 28
+};
+
+struct State {
+    StateType type;
+    unsigned next;
+};
+
+struct Literal : State {
+    unsigned length;
+    char* Text() { return reinterpret_cast<char*>(this + 1); }
+};
+
+struct BackReference : State {
+    unsigned index;
+    bool ignore_case;
+};
+
+struct Jump : State {
+    unsigned target;
+};
+
+struct Alternate : Jump {
+    unsigned char unknown_0c[0x104];
+};
+
+struct Case : State {
+    bool ignore_case;
+};
+
+struct Compiler {
+    Program* program;
+    const Traits* traits;
+    State* previous;
+    bool ignore_case;
+    unsigned char unknown_0d[7];
+    bool has_back_reference;
+    unsigned char unknown_15[0x2f];
+    const char* first;
+    const char* last;
+    const char* current;
+    unsigned captures;
+    int capture_base;
+    unsigned max_captures;
+    unsigned unknown_5c;
+    unsigned branch;
+    bool restore_case;
+    std::vector<long> jumps;
+
+    const Traits& GetTraits() const { return *program->traits; }
+    void Fail(int code, unsigned position);
+    State* Append(StateType type, unsigned size);
+    State* Insert(unsigned offset, StateType type, unsigned size);
+    void AppendLiteral(char ch);
+    bool AddAlternate();
+
+    void Link() {
+        program->states.Align();
+        if (previous) {
+            previous->next = program->states.data + program->states.Size()
+                           - reinterpret_cast<char*>(previous);
+        }
+    }
+};
+
+TH123_OFFSET(CharacterTables, lower, 0x104);
+TH123_OFFSET(CharacterTables, messages, 0x404);
+TH123_SIZE(State, 8);
+TH123_SIZE(Literal, 12);
+TH123_SIZE(BackReference, 16);
+TH123_SIZE(Alternate, 0x110);
+TH123_SIZE(Case, 12);
+TH123_OFFSET(Compiler, has_back_reference, 0x14);
+TH123_OFFSET(Compiler, first, 0x44);
+TH123_OFFSET(Compiler, jumps, 0x68);
+
+}

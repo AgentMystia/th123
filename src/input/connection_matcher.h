@@ -1,6 +1,7 @@
 #pragma once
 
 #include "input/connection_pattern.h"
+#include "pattern/program.h"
 #include <stdexcept>
 
 namespace pattern {
@@ -15,21 +16,6 @@ enum SyntaxOptions {
 enum MatchMode {
     kPerl = 0x10000,
     kPosix = 0x20000
-};
-
-// Fields read through the compiled expression's shared pointer.
-struct Program {
-    unsigned char unknown_00[0x14];
-    void* traits;
-    unsigned unknown_18;
-    unsigned flags;
-    int status;
-    unsigned unknown_24;
-    unsigned length;
-    unsigned capture_count;
-    const void* first_state;
-    unsigned char unknown_34[0x114];
-    unsigned word_class;
 };
 
 struct MatchOwner {
@@ -108,8 +94,6 @@ struct Matcher {
 
 __declspec(noreturn) void ThrowInvalid(const std::invalid_argument& error);
 
-TH123_OFFSET(Program, flags, 0x1c);
-TH123_OFFSET(Program, word_class, 0x148);
 TH123_SIZE(SavedMatch, 0x44);
 TH123_OFFSET(Matcher, position, 0x1c);
 TH123_OFFSET(Matcher, root, 0x68);
