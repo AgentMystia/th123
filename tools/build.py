@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from build_plan import Module, plan
 from project import CONFIG, DEV, ROOT, digest, verify_compiler
 
-INCLUDE = re.compile(rb'^\s*#\s*include\s*"([^"]+)"', re.MULTILINE)
+INCLUDE = re.compile(rb'^\s*#\s*include\s*(?:"([^"]+)"|<([^>]+)>)', re.MULTILINE)
 
 
 def windows(path: Path) -> str:
@@ -27,10 +27,14 @@ def dependencies(source: Path) -> list[Path]:
         if path in paths:
             continue
         paths.add(path)
-        for include in INCLUDE.findall(path.read_bytes()):
-            relative = Path(include.decode("ascii"))
+        for quoted, bracketed in INCLUDE.findall(path.read_bytes()):
+            relative = Path((quoted or bracketed).decode("ascii"))
             local = path.parent / relative
-            queue.append(local if local.is_file() else ROOT / "src" / relative)
+            header = local if quoted and local.is_file() else ROOT / "src" / relative
+            # Optional headers in inactive branches may be absent (libpng).
+            # Track them as soon as they exist. CL rejects missing active includes.
+            if header.is_file():
+                queue.append(header.resolve())
     return sorted(paths)
 
 

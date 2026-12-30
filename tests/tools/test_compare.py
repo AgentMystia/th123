@@ -45,6 +45,19 @@ def entry(name="run", size=4, address=0x401000, kind="function"):
     return Entry(address, size, kind, name, "test")
 
 
+def test_standalone_library_does_not_count_as_game_code(image):
+    lib = entry(kind="library")
+    results = compare({"run": lib}, {"run": [function()]}, image)
+    counts = summary(results)
+    assert counts["passed"] and counts["matched_libraries"] == 1
+    assert counts["matched_functions"] == counts["matched_bytes"] == 0
+    assert not summary(compare({"run": lib}, {"run": [function(b"abcd")]}, image))["passed"]
+    with pytest.raises(ValueError, match="no registered functions"):
+        compare({"run": entry(kind="reference", size=0)}, {}, image)
+    with pytest.raises(ValueError, match="no registered functions"):
+        compare({"table": entry("table", address=0x402000, kind="literal")}, {}, image)
+
+
 def csv_file(folder, rows, name="test.csv"):
     path = folder / name
     path.write_text("address,size,kind,symbol\n" + rows, encoding="utf-8")

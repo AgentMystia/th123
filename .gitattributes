@@ -1,2 +1,5 @@
 # Upstream sources are checked byte for byte, including line endings.
 src/core/zlib/* text eol=lf
+src/png/libpng/* text eol=lf
+# Preserve the prebuilt configuration header, including spaces on line 20.
+src/png/libpng/pnglibconf.h whitespace=-blank-at-eol

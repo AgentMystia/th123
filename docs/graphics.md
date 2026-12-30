@@ -83,10 +83,20 @@ RTTI 给出了 `IColor`、`CSpriteBase`、`CSprite`、`CSpriteEx`、`CTile` 和 
 
 - `0041a100` 读取 BMP 标识，遇到其他标识时重新打开文件尝试 PNG。BMP 的源行距按字节对齐到四的倍数，目标行跨度按像素对齐到四的倍数，复制时上下翻转。
 - 8 位图带外部调色板时保留索引，默认没有外部调色板时转为 16 位。内置调色板转成 16 位或 32 位颜色时，首项保留颜色并清空透明度。真彩色图转 16 位时用黑色作为透明色，转 24 位时将纯绿色像素清零，32 位原图保留透明度。
-- `0041aa20` 比较前四字节，设置 `0041a9f0` 读回调，拒绝隔行扫描。32 位行直接写入目标，24 位行逐像素补入不透明的第四字节。[libpng 1.5.2 声明](../src/image/png_reader.h)只描述原版用到的接口和信息结构前缀，库实现仍为外部引用。
+- `0041aa20` 比较前四字节，设置 `0041a9f0` 读回调，拒绝隔行扫描。32 位行直接写入目标，24 位行逐像素补入不透明的第四字节。[libpng 1.5.2 声明](../src/image/png_reader.h)只描述原版用到的接口和信息结构前缀。读取函数由独立的 [png 模块](../config/png.csv)提供。
 - `0041adb0` 按顺序读取 CV2 的色深、宽、高、行跨度和游程长度。游程长度非零时保留编码，解码由上传路径完成。每种格式均在重新分配前释放已有像素。
 
 匹配构建保留原版对完整资源的前提，包括用 256 项转换索引色、24 位 PNG 的临时行未释放，以及不支持的 PNG 色深可能返回成功且无像素。普通构建检查文件尺寸、可用行长度、读取结果及支持的格式，释放 PNG 临时行，并让原始位图和析构函数统一使用字节数组。
+
+### PNG 读取库
+
+[libpng 1.5.2](https://downloads.sourceforge.net/project/libpng/libpng15/older-releases/1.5.2/libpng-1.5.2.tar.xz) 的发布归档 SHA-256 为 `f2bb6be8202af630fc7615fe3ff529aeb45be6ceeb3ad459f94edbf4e01d1cae`。[库目录](../src/png/libpng)保留了发布包中读取路径用到的 10 个 C 文件、6 个头文件及[许可](../src/png/libpng/LICENSE)。直接复制 `scripts/pnglibconf.h.prebuilt` 作为 `pnglibconf.h`。这些文件的内容也与上游 `v1.5.2` 标签一致。
+
+编译 PNG 时包含的 `zlib.h` 和 `zconf.h` 来自 [zlib 1.2.5](https://zlib.net/fossils/zlib-1.2.5.tar.gz)，归档 SHA-256 为 `6064e52e513facb0fbb7998c6413406cf253cfb986063d68f4771c2bf7a3f958`。原版传给 `inflateInit_` 的版本字符串为 `1.2.5`，实际压缩和解压函数来自[核心模块的 zlib 1.2.3](core.md#库源码与复现)。两组头文件分别位于对应源码旁。构建只使用仓库内固定的文件。
+
+`make MODULES=png match` 以 VC8 SP1 的 `/O2 /Ob1` 比较 142 个库函数，共 55,430 字节，覆盖从 `00801650` 到 `0080f326` 之间各段函数体，段间为对齐空隙。三张位反转表在同一只读区内连续存放，从 `00865858` 一并核对 768 字节。其余两张表的入口分别位于该区内偏移 256 和 512 处。库函数和常量独立记录，游戏函数覆盖率保持原有口径。
+
+`make MODULES=png test-cpp` 将[解码测试](../tests/png/png_decode_test.cpp)与真实的 `CBitmapData`、libpng 和 zlib 链接。测试构造带 CRC 的小图，把压缩流拆成两个 IDAT 块，逐字节核对五种行过滤方式还原出的颜色和透明度，并检查游戏拒绝隔行图的行为。这些历史库仅用于复现已知样本和受控测试。
 
 ## 调色板
 
@@ -149,7 +159,7 @@ python tools/test_cpp.py --module graphics --module texture --module image
 
 [文字纹理测试](../tests/image/image_text_test.cpp)通过真实 GDI 绘制空串和单个字形，使用内存中的 Direct3D 纹理替身。测试检查测量结果、行尾填充、横向与纵向的尺寸扩展、失败回收和槽位复用。
 
-[位图加载测试](../tests/image/bitmap_load_test.cpp)检查内置与外部调色板、透明色、行尾填充、CV2 格式切换和重新载入。PNG 测试用[库接口替身](../tests/image/png_fixture.h)验证签名、回调、通道转换、失败清理与隔行扫描分支，不涉及实际 PNG 压缩算法。调色板测试检查色序与透明位，覆盖 PAL 后缀替换和按文件色深重载。普通构建还测试了 BMP、PNG、CV2 和 PAL 的截断输入。
+[位图加载测试](../tests/image/bitmap_load_test.cpp)检查内置与外部调色板、透明色、行尾填充、CV2 格式切换和重新载入。该组的 PNG 分支用[库接口替身](../tests/image/png_fixture.h)验证签名、回调、通道转换、失败清理与隔行扫描分支。完整解码另见 [PNG 读取库](#png-读取库)。调色板测试检查色序与透明位，覆盖 PAL 后缀替换和按文件色深重载。普通构建还测试了 BMP、PNG、CV2 和 PAL 的截断输入。
 
 [位图测试](../tests/texture/bitmap_test.cpp) 使用合成数据，覆盖 8、16、24 和 32 位原始位图、编码长度、行尾填充与像素副本的独立性。
 

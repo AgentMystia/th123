@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+import build
 import build_plan
 from build import dependencies, ltcg_flags
 from project import CONFIG, ROOT
@@ -30,6 +31,33 @@ def test_regular_and_ltcg_inputs_keep_their_order(sources):
     assert [obj.name for obj in module.objects()] == ["replay.obj", "setup.obj", "game_ltcg.obj"]
     assert module.output.parts[-3:] == ("build", "sp1", "game")
     assert module.select(set(module.objects())) == module
+
+
+def test_conditional_local_header_becomes_a_dependency(sources):
+    directory, _ = sources
+    source = directory / "codec.c"
+    source.write_text('#ifdef CUSTOM_CODEC\n#  include "custom.h"\n#endif\n')
+    header = directory / "custom.h"
+    assert dependencies(source) == [source]
+    header.touch()
+    assert dependencies(source) == sorted([source, header])
+    header.unlink()
+    assert dependencies(source) == [source]
+
+
+def test_bracketed_project_header_uses_include_root(sources, monkeypatch):
+    directory, _ = sources
+    monkeypatch.setattr(build, "ROOT", directory.parents[1])
+    source = directory / "codec.c"
+    source.write_text('#include <vendor/api.h>\n#include <stdio.h>\n')
+    private = directory / "vendor"
+    private.mkdir()
+    (private / "api.h").touch()
+    public = directory.parent / "vendor"
+    public.mkdir()
+    header = public / "api.h"
+    header.write_text('#include "../vendor/api.h"\n')
+    assert dependencies(source) == sorted([source, header])
 
 
 def test_c_sources_keep_private_includes_and_flat_object_names(sources):

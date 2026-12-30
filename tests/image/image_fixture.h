@@ -9,7 +9,9 @@
 #include "io/system.h"
 #include "texture/bitmap.h"
 #include "texture/palette.h"
+#ifndef TH123_TEST_LIBPNG
 #include "png_fixture.h"
+#endif
 
 #include <assert.h>
 #include <string.h>

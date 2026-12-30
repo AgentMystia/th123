@@ -337,6 +337,8 @@ def compare(entries: dict[str, Entry], index: dict[str, list[Definition]],
     for result in results:
         for name in sorted(dependencies[result.entry.symbol] & failed_literals):
             result.errors.append(f"referenced constant failed verification: {name}")
-    if not any(result.entry.kind == "function" for result in results):
+    # A vendored library can be verified alone. A data-only or reference-only
+    # selection still supplies no executable code to check.
+    if not any(result.entry.kind in ("function", "library") for result in results):
         raise ValueError("no registered functions in selection")
     return results

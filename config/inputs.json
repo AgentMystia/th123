@@ -91,6 +91,10 @@
     "src/core/zlib": {
       "files": 19,
       "sha256": "736ba86827677e6c5995ac25327e5e1a44080fec2348519e30ba33f9fc90de56"
+    },
+    "src/png/libpng": {
+      "files": 20,
+      "sha256": "34f3516501662a3b2339564d38c62bd3a45c95e0e3b158024c919504a7dfac1b"
     }
   }
 }

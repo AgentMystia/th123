@@ -19,6 +19,7 @@ graphics = ["/fp:strict", "/fp:except-"]
 texture = ["/fp:strict", "/fp:except-"]
 image = ["/fp:strict", "/fp:except-", "/DTH123_MATCH_RETAIL_LAYOUT"]
 sound = ["/fp:strict", "/fp:except-"]
+png = ["/Ob1"]
 
 [compiler.sp1]
 version = "14.00.50727.762"
@@ -955,6 +956,16 @@ include = [
 
 [tests.bitmap_load_test]
 group = "image"
+
+[tests.png_decode_test]
+group = "image"
+include = [
+    "png.obj", "pngerror.obj", "pngget.obj", "pngmem.obj", "pngread.obj", "pngrio.obj",
+    "pngrtran.obj", "pngrutil.obj", "pngset.obj", "pngtrans.obj",
+    "core/compression.obj", "core/compress.obj", "core/adler32.obj", "core/crc32.obj",
+    "core/deflate.obj", "core/inflate.obj", "core/inffast.obj", "core/inftrees.obj",
+    "core/trees.obj", "core/zutil.obj",
+]
 
 [tests.scenario_results_test]
 modules = ["core", "graphics"]

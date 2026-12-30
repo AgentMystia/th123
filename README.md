@@ -60,6 +60,8 @@ Wine 的调试器可能在 x86 断言失败后返回零。测试运行器同时�
 
 `src/core/zlib` 收录 [zlib 1.2.3](docs/core.md#库源码与复现) 的部分未修改源码。版权归 Jean-loup Gailly 与 Mark Adler 所有，许可见 [zlib.h](src/core/zlib/zlib.h)。
 
+`src/png/libpng` 收录 [libpng 1.5.2 的读取代码与 zlib 1.2.5 头文件](docs/graphics.md#png-读取库)。许可与版权说明见 [libpng LICENSE](src/png/libpng/LICENSE) 和 [zlib.h](src/png/libpng/zlib.h)。
+
 ## 验收标准
 
 参考 [TH06 的匹配项目](https://github.com/Cirno-Labs/th06/tree/a91710acb572a1f556edf2278ed398cc81ff7f06) 的逐函数与整文件核验，以及 [OpenTouhou](https://github.com/Cirno-Labs/opentouhou/tree/68d612b2547ef4db03e1311d71e265bc1f847f68) 的状态和画面回归方法。以下证据分别报告。
