@@ -710,6 +710,16 @@ include = [
     "fighters/komachi_object_update.obj",
 ]
 
+[tests.udonge_object_update_test]
+group = "character"
+include = [
+    "battle/character_setup.obj", "battle/contact.obj", "battle/attack_actions.obj",
+    "fighters/character_object.obj", "fighters/common_object.obj", "fighters/common_object_update.obj",
+    "fighters/object_trail.obj", "fighters/object_trail_setup.obj", "fighters/spawn.obj",
+    "fighters/udonge.obj", "fighters/udonge_object_setup.obj",
+    "fighters/udonge_object_update.obj", "battle/story_cards.obj",
+]
+
 [tests.iku_object_update_test]
 group = "character"
 include = [

@@ -241,6 +241,7 @@ address,size,kind,symbol
 00466670,,reference,?SetMask@AttackObject@@QAEXF@Z
 00468de0,,reference,?ShowStoryCard@Character@@QAEXH@Z
 00468e80,,reference,?CanUseCard@Character@@QAE_ND@Z
+004691f0,,reference,?SpendCardGauge@Character@@QAEXF@Z
 00469c70,,reference,?UseCard@Character@@QAEXDDH@Z
 00469ef0,,reference,?IsHit@Character@@QAE_NXZ
 00469f10,,reference,?IsGuarding@Character@@QAE_NXZ
@@ -978,6 +979,7 @@ address,size,kind,symbol
 00633e70,30,compiler,??_G?$CharacterObjectManager@VUdonge@@VUdongeObject@@@@UAEPAXI@Z
 00633e90,126,function,??0Udonge@@QAE@PAUPlayerInfo@@@Z
 00633f10,9292,function,?HandleInput@Udonge@@UAEXXZ
+00636360,44969,function,?Update@UdongeObject@@UAEXXZ
 00641310,12552,function,?InitializeAction@UdongeObject@@UAEXXZ
 00644420,1157,function,?HandleCustomEvent@Udonge@@UAE_NH@Z
 006448b0,73104,function,?Update@Komachi@@UAEXXZ
