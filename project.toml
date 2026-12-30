@@ -1994,6 +1994,9 @@ include = [
     "?_Xlen@?$vector@IV?$allocator@I@std@@@std@@KAXXZ",  # 00413e90
 ]
 "framework_ltcg.obj" = [
+    "?_Xran@?$vector@EV?$allocator@E@std@@@std@@KAXXZ",  # 00404850
+    "?_Incsize@?$list@PAUIScene@@V?$allocator@PAUIScene@@@std@@@std@@IAEXI@Z",  # 00408710
+    "?_Incsize@?$list@PAXV?$allocator@PAX@std@@@std@@IAEXI@Z",  # 00408710
     "?Watch@Keyboard@@QAEXE@Z",  # 0040aac0
     "?ClearWatched@@YGXAAV?$vector@EV?$allocator@E@std@@@std@@@Z",  # 0040ab90
     "?insert@?$vector@EV?$allocator@E@std@@@std@@QAE?AV?$_Vector_iterator@EV?$allocator@E@std@@@2@V32@ABE@Z",  # 0040abf0
