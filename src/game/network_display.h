@@ -38,11 +38,11 @@ public:
     virtual void Reset();
     virtual void SubmitSetup(MatchSetup*) = 0;
     virtual bool ReadSetup(MatchSetup*) = 0;
-    virtual void Unknown10() = 0;
+    virtual void SendSetup() = 0;
     virtual void FinishSelection() = 0;
-    virtual void Unknown18(const void*) = 0;
+    virtual void ReceiveSetup(const CDPP_ACK_INFO*) = 0;
     virtual void PollInputs() = 0;
-    virtual void Unknown20(const void*) = 0;
+    virtual void ReceiveInputs(CDPP_INPUT*) = 0;
     virtual bool AdvanceFrame() = 0;
     virtual bool EnterScene(int scene) = 0;
     virtual void SetScene(int scene) = 0;
@@ -58,12 +58,12 @@ public:
 
     __forceinline void Queue(IPacket& packet, unsigned int interval, bool track) {
         session.QueueMessage(session.message, packet.Write(session.message), interval,
-                             track ? &packet.serial : 0);
+                             track ? &packet.serial.value : 0);
     }
 
-    __forceinline void QueuePeer(IPacket& packet, unsigned int interval, bool track) {
-        session.QueuePeerMessage(0, session.message, packet.Write(session.message), interval,
-                                 track ? &packet.serial : 0);
+    __forceinline void QueuePeer(IPacket& packet, unsigned int interval, bool track, unsigned int peer = 0) {
+        session.QueuePeerMessage(peer, session.message, packet.Write(session.message), interval,
+                                 track ? &packet.serial.value : 0);
     }
 
     unsigned int SampleButtons() const {
@@ -79,7 +79,12 @@ public:
         received_deck = false;
     }
 
+    void SendUntracked(IPacket& packet, unsigned int interval);
+    void SendTracked(IPacket& packet, unsigned int interval);
+    void SendTrackedPeer(unsigned int peer, IPacket& packet, unsigned int interval);
     void PollWatch();
+    void SendReplay(unsigned int peer, const CDPP_REQ_REPLAY* request);
+    void ReceiveReplay(CDPP_REPLAY* packet);
     void CopyReplayInputs();
     void SaveWatchReplay();
 

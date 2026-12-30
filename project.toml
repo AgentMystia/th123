@@ -1172,6 +1172,13 @@ modules = ["io", "input", "core", "graphics", "replay"]
 include = [
     "game/mode.obj", "game/network_factory.obj", "game/network_base.obj",
     "game/network_roles.obj", "game/network_client.obj", "game/network_server.obj",
+    "game/network_choices.obj", "game/network_receive.obj",
+    "game/network_dispatch.obj", "game/network_stream.obj",
+    "replay/frame.obj", "input/profile_setup.obj", "input/profile_lifetime.obj",
+    "replay/round.obj",
+    "core/compression.obj", "core/compress.obj", "core/adler32.obj", "core/crc32.obj",
+    "core/deflate.obj", "core/inflate.obj", "core/inffast.obj", "core/inftrees.obj",
+    "core/trees.obj", "core/zutil.obj",
     "game/network_packets.obj", "game/network_status.obj", "game/network_watch.obj",
     "io/config_lifetime.obj", "io/game_config.obj", "io/system.obj", "io/file.obj",
     "replay/replay_lifetime.obj", "io/version.obj", "input/input_manager.obj", "input/playback.obj", "input/direct_input.obj",
@@ -1194,6 +1201,31 @@ include = [
     "?AdvanceFrame@CNetworkServer@@UAE_NXZ", "?SetDelay@CNetworkServer@@UAEXH@Z",
 ]
 "network_watch.obj" = ["?PollWatch@CNetworkBase@@QAEXXZ"]
+
+"network_dispatch.obj" = [
+    "?Receive@CNetworkClient@@UAEXPBEI@Z",
+    "?PeerMessage@CNetworkServer@@UAEXIPBEI@Z",
+]
+"network_choices.obj" = [
+    "?Write@CDPP_ACK_INFO@@UAEIPAE@Z",
+    "?Read@CDPP_ACK_INFO@@UAEXPBE@Z",
+    "?SendSetup@CNetworkClient@@UAEXXZ",
+    "?ReceiveSetup@CNetworkClient@@UAEXPBVCDPP_ACK_INFO@@@Z",
+    "?SendSetup@CNetworkServer@@UAEXXZ",
+    "?ReceiveSetup@CNetworkServer@@UAEXPBVCDPP_ACK_INFO@@@Z",
+]
+"network_receive.obj" = [
+    "?PeerMessage@CNetworkClient@@UAEXIPBEI@Z",
+    "?ReceiveInputs@CNetworkClient@@UAEXPAVCDPP_INPUT@@@Z",
+    "?Admission@CNetworkServer@@UAEHIPAHPBUSessionRequest@@IPAPBUSessionIdentity@@PAG@Z",
+    "?ReceiveInputs@CNetworkServer@@UAEXPAVCDPP_INPUT@@@Z",
+]
+"network_stream.obj" = [
+    "?Write@CDPP_REPLAY@@UAEIPAE@Z",
+    "?Read@CDPP_REPLAY@@UAEXPBE@Z",
+    "?ReceiveReplay@CNetworkBase@@QAEXPAVCDPP_REPLAY@@@Z",
+    "?SendReplay@CNetworkBase@@QAEXIPBVCDPP_REQ_REPLAY@@@Z",
+]
 
 [tests.session_stop_test]
 modules = ["core"]

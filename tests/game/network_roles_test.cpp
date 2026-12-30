@@ -1,11 +1,19 @@
 #include "game/network_roles.h"
 #include "game/state.h"
+#include "input/profile.h"
+#include "input/controls.h"
 #include "io/game_config.h"
 #include "replay/replay.h"
 #include "../support/profile_graphics.h"
 
 #include <assert.h>
 #include <string.h>
+
+// These callbacks copy an existing deck and record inputs. They should
+// neither read a default deck from disk nor poll the replay controls.
+CardDeck* PlayerProfile::LoadDefaultDeck(CardDeck*, int) { assert(false); return 0; }
+bool KeyPressed(unsigned char, bool, bool, bool) { assert(false); return false; }
+void SetKeyHeld(unsigned char, unsigned char) { assert(false); }
 
 // Exercise the actual role vtables without creating sockets or worker threads.
 static INetworkUDPEventProc* installed;
@@ -33,21 +41,42 @@ void SessionResources::ClosePeer(unsigned int index) {
 static int peer_queued;
 static unsigned int last_size;
 
+// A callback may synchronously serialize a reply while its role lock is held.
+static bool dispatching;
+static unsigned int replies;
+static unsigned int reply_peer;
+static bool reply_tracked;
+static unsigned int reply_interval;
+
 static void CheckMessage(const unsigned char* data, unsigned int size, unsigned int interval,
                          unsigned int* serial, bool host) {
     CNetworkBase& role = *g_Network;
     assert(data == role.session.message);
     last_size = size;
+    if (dispatching) {
+        assert(size > 0 && size <= sizeof role.session.message);
+        assert(!serial || !*serial);
+        reply_tracked = serial != 0;
+        reply_interval = interval;
+        if (*data == 2)
+            assert(role.state_lock.section.RecursionCount == 1);
+        if (*data == 4)
+            assert(role.setup_lock.section.RecursionCount == 1);
+        if (*data == 9)
+            assert(!role.replay_lock.section.RecursionCount);
+        ++replies;
+        return;
+    }
     switch (data[0]) {
     case 1: {
         const CDPP_SCENE& scene = host ? role.server_scene : role.client_scene;
-        assert(size == 2 && interval == 80 && serial == &scene.serial);
+        assert(size == 2 && interval == 80 && serial == &scene.serial.value);
         assert(role.state_lock.section.RecursionCount == 1);
         assert(static_cast<signed char>(data[1]) == scene.scene);
         break;
     }
     case 3: {
-        assert(interval == 80 && serial == &role.input_packet.serial);
+        assert(interval == 80 && serial == &role.input_packet.serial.value);
         assert(role.state_lock.section.RecursionCount == 1);
         CDPP_INPUT input;
         input.Read(data);
@@ -89,24 +118,13 @@ void SessionResources::QueueMessage(const unsigned char* data, unsigned int size
 
 void SessionResources::QueuePeerMessage(unsigned int peer, const unsigned char* data,
                                         unsigned int size, unsigned int interval, unsigned int* serial) {
-    assert(this == &g_Network->session && !peer);
+    assert(this == &g_Network->session && (dispatching || !peer));
+    reply_peer = peer;
     CheckMessage(data, size, interval, serial, true);
     ++peer_queued;
 }
 
-// Unused setup and receive callbacks must not run while polling local controls.
-void CNetworkServer::Unknown10() { assert(false); }
-void CNetworkServer::Unknown18(const void*) { assert(false); }
-void CNetworkServer::Unknown20(const void*) { assert(false); }
-void CNetworkServer::PeerMessage(unsigned int, const unsigned char*, unsigned int) { assert(false); }
-int CNetworkServer::Admission(unsigned int, int*, const SessionRequest*, unsigned int,
-                              const SessionIdentity**, unsigned short*) { assert(false); return 0; }
-
-void CNetworkClient::Unknown10() { assert(false); }
-void CNetworkClient::Unknown18(const void*) { assert(false); }
-void CNetworkClient::Unknown20(const void*) { assert(false); }
-void CNetworkClient::Receive(const unsigned char*, unsigned int) { assert(false); }
-void CNetworkClient::PeerMessage(unsigned int, const unsigned char*, unsigned int) { assert(false); }
+#include "network_callback_checks.h"
 
 static void TestPackets() {
     unsigned char data[256];
@@ -384,6 +402,7 @@ static void TestHost() {
     TestSubmission(*role, 0);
     TestReadSetup(*role, true);
     TestHostFrames(*host);
+    CheckHostCallbacks(*host);
     assert(!role->Disconnected() && !closed);
     expired = true;
     assert(role->Disconnected() && closed == 1);
@@ -447,6 +466,7 @@ static void TestClient() {
     TestReadSetup(*role, false);
     TestClientFrames(*client);
     TestSpectator(*client);
+    CheckClientCallbacks(*client);
     INetworkUDPEventProc* during_play = installed;
     delete role;
     assert(installed == during_play && listener_changes == 4);
@@ -455,6 +475,7 @@ static void TestClient() {
 
 int main() {
     TestPackets();
+    CheckSetupAndReplayPackets();
     TestHost();
     TestClient();
     return 0;

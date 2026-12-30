@@ -10,11 +10,11 @@ struct SessionFixture : public CNetworkBase {
     virtual void Reset() { assert(false); }
     virtual void SubmitSetup(MatchSetup*) { assert(false); }
     virtual bool ReadSetup(MatchSetup*) { assert(false); return false; }
-    virtual void Unknown10() { assert(false); }
+    virtual void SendSetup() { assert(false); }
     virtual void FinishSelection() { assert(false); }
-    virtual void Unknown18(const void*) { assert(false); }
+    virtual void ReceiveSetup(const CDPP_ACK_INFO*) { assert(false); }
     virtual void PollInputs() { assert(false); }
-    virtual void Unknown20(const void*) { assert(false); }
+    virtual void ReceiveInputs(CDPP_INPUT*) { assert(false); }
     virtual bool AdvanceFrame() { assert(false); return false; }
     virtual bool EnterScene(int) { assert(false); return false; }
     virtual void SetScene(int) { assert(false); }

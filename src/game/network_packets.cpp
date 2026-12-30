@@ -17,11 +17,6 @@ unsigned int CDPP_REQ_REPLAY::Write(unsigned char* out) {
     return 6;
 }
 
-void CDPP_REQ_REPLAY::Read(const unsigned char* data) {
-    memcpy(&offset, data + 1, sizeof offset);
-    replay_id = data[5];
-}
-
 unsigned int CDPP_INPUT::Write(unsigned char* out) {
     out[0] = 3;
     unsigned char* cursor = out + 1;
@@ -64,11 +59,17 @@ unsigned int CDPP_DELAY::Write(unsigned char* out) {
     return 2;
 }
 
-void CDPP_DELAY::Read(const unsigned char* data) {
-    frames = data[1];
-}
-
 unsigned int CDPP_TERMINATE::Write(unsigned char* out) {
     out[0] = 8;
     return 1;
+}
+
+unsigned int CDPP_SCENE_ACK::Write(unsigned char* out) {
+    out[0] = 2;
+    out[1] = scene;
+    return 2;
+}
+
+void CDPP_SCENE_ACK::Read(const unsigned char* data) {
+    scene = data[1];
 }
