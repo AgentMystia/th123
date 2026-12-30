@@ -339,9 +339,10 @@ address,size,kind,symbol
 0082bc38,,reference,__sin_pentium4
 0082be33,,reference,__XcptFilter
 0082bf91,,reference,__wincmdln
-0082bfee,,reference,__setenvp
-0082c261,,reference,__setargv
-0082c31a,,reference,___crtGetEnvironmentStringsA
+0082bfee,219,library,__setenvp
+0082c0c9,408,library,local:libcmt:build/intel/mt_obj/stdargv.obj!_parse_cmdline
+0082c261,185,library,__setargv
+0082c31a,309,library,___crtGetEnvironmentStringsA
 0082c44f,,reference,__ioinit
 0082c6a3,,reference,__RTC_Initialize
 0082c6eb,91,library,___heap_select
@@ -446,7 +447,7 @@ address,size,kind,symbol
 00833bb0,38,library,____lc_codepage_func
 00833be0,70,library,_strcspn
 00833c30,64,library,_strpbrk
-00833c70,,reference,__getenv_helper_nolock
+00833c70,129,library,__getenv_helper_nolock
 00833cf1,,reference,__fputwc_nolock
 00833ecf,275,library,__mbtowc_l
 00833fe2,23,library,_mbtowc
@@ -463,10 +464,14 @@ address,size,kind,symbol
 008358f4,240,library,__strnicmp_l
 008359e4,236,library,__mbsnbicoll_l
 00835ad0,23,library,__mbsnbicoll
+00835ae7,149,library,___wtomb_environ
 00835d40,97,library,___ascii_strnicmp
 00835da1,905,library,?__crtCompareStringA_stat@@YAHPAUlocaleinfo_struct@@KKPBDH1HH@Z
 0083612a,64,library,___crtCompareStringA
 0083616a,248,library,__strnicoll_l
+00836262,77,library,local:libcmt:build/intel/mt_obj/setenv.obj!_findenv
+008362af,93,library,local:libcmt:build/intel/mt_obj/setenv.obj!_copy_environ
+0083630c,588,library,___crtsetenv
 00836558,80,library,__strdup
 0084bbba,,reference,_RtlUnwind@16
 0084c9f0,31,library,__allshl
@@ -675,6 +680,12 @@ address,size,kind,symbol
 0089ab50,,reference,__winver
 0089ab54,,reference,__winmajor
 0089ab58,,reference,__winminor
+0089ab5c,,reference,___argc
+0089ab60,,reference,___argv
+0089ab68,,reference,__environ
+0089ab6c,,reference,___initenv
+0089ab70,,reference,__wenviron
+0089ab78,,reference,__pgmptr
 0089ab80,,reference,__exitflag
 0089ab84,,reference,__C_Termination_Done
 0089ab88,,reference,__C_Exit_Done
@@ -696,6 +707,8 @@ address,size,kind,symbol
 0089b2ec,,reference,?first_time@?1??__tzset@@9@9
 0089b2f0,,reference,__maxwait
 0089b2f4,,reference,__pmatherr_set
+0089b2f8,,reference,?_pgmname@?1??_setargv@@9@9
+0089b400,,reference,?f_use@?1??__crtGetEnvironmentStringsA@@9@9
 0089b404,,reference,__crtheap
 0089b408,,reference,__stdbuf
 0089b560,,reference,___sbh_pHeaderDefer
@@ -724,6 +737,7 @@ address,size,kind,symbol
 008a1140,,reference,__pmatherr
 008a1144,,reference,___use_sse2_mathfcns
 008a1148,,reference,___sse2_available
+008a1150,,reference,___env_initialized
 008a1154,,reference,___onexitend
 008a1158,,reference,___onexitbegin
 008a115c,,reference,___mbctype_initialized

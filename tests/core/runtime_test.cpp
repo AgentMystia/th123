@@ -66,6 +66,24 @@ static void TestWideFormatting() {
     assert(output[4] == L'\0' && output[5] == L'#');
 }
 
+static void TestEnvironment() {
+    // Use a process-local test variable and exercise both CRT string encodings.
+    const char* name = "TH123_RUNTIME_TEST_FIELD";
+    const wchar_t* wide_name = L"TH123_RUNTIME_TEST_FIELD";
+    char value[16];
+    wchar_t wide_value[16];
+    size_t size;
+    assert(_putenv_s(name, "1 2") == 0);
+    assert(_wgetenv_s(&size, wide_value, 16, wide_name) == 0);
+    assert(size == 4 && !wcscmp(wide_value, L"1 2"));
+    assert(_wputenv_s(wide_name, L"a=b") == 0);
+    assert(getenv_s(&size, value, 16, "th123_runtime_test_field") == 0);
+    assert(size == 4 && !strcmp(value, "a=b"));
+    assert(_putenv_s(name, "") == 0);
+    assert(getenv_s(&size, value, 16, name) == 0 && size == 0);
+    assert(_wgetenv_s(&size, wide_value, 16, wide_name) == 0 && size == 0);
+}
+
 static void TestLeapDay() {
     // Pin the zone in this test process so UTC and local time agree.
     assert(_putenv("TZ=UTC0") == 0);
@@ -80,7 +98,10 @@ static void TestLeapDay() {
     assert(local.tm_yday == utc.tm_yday && local.tm_hour == utc.tm_hour);
 }
 
-int main() {
+int main(int argc, char** argv) {
+    assert(argc > 0 && argc == __argc && argv == __argv);
+    assert(argv[0][0] && argv[argc] == NULL);
+    TestEnvironment();
     TestSortingAndGrowth();
     TestFields();
     TestWideFormatting();

@@ -535,6 +535,7 @@ members = [
     "build/intel/mt_obj/_getbuf.obj",
     "build/intel/mt_obj/_sftbuf.obj",
     "build/intel/mt_obj/_strnicm.obj",
+    "build/intel/mt_obj/a_env.obj",
     "build/intel/mt_obj/abort.obj",
     "build/intel/mt_obj/atox.obj",
     "build/intel/mt_obj/calloc.obj",
@@ -577,6 +578,7 @@ members = [
     "build/intel/mt_obj/fp8.obj",
     "build/intel/mt_obj/fread.obj",
     "build/intel/mt_obj/free.obj",
+    "build/intel/mt_obj/getenv.obj",
     "build/intel/mt_obj/gmtime64.obj",
     "build/intel/mt_obj/handler.obj",
     "build/intel/mt_obj/heapinit.obj",
@@ -610,10 +612,13 @@ members = [
     "build/intel/mt_obj/qsort.obj",
     "build/intel/mt_obj/realloc.obj",
     "build/intel/mt_obj/sbheap.obj",
+    "build/intel/mt_obj/setenv.obj",
     "build/intel/mt_obj/setlocal.obj",
     "build/intel/mt_obj/snprintf.obj",
     "build/intel/mt_obj/splitpath_s.obj",
     "build/intel/mt_obj/sprintf.obj",
+    "build/intel/mt_obj/stdargv.obj",
+    "build/intel/mt_obj/stdenvp.obj",
     "build/intel/mt_obj/strcat_s.obj",
     "build/intel/mt_obj/strcmp.obj",
     "build/intel/mt_obj/strcpy_s.obj",
@@ -635,6 +640,7 @@ members = [
     "build/intel/mt_obj/vswprnc.obj",
     "build/intel/mt_obj/wincrt0.obj",
     "build/intel/mt_obj/winsig.obj",
+    "build/intel/mt_obj/wtombenv.obj",
 ]
 
 # These members have a single .text with multiple public entry points.
@@ -902,6 +908,10 @@ only = [
     "local:libcmt:build/intel/mt_obj/cpp_obj/woutput.obj!_write_string",  # 008294c0
     "__woutput_l",  # 0082950f
     "__fltin2",  # 0082a073
+    "__setenvp",  # 0082bfee
+    "local:libcmt:build/intel/mt_obj/stdargv.obj!_parse_cmdline",  # 0082c0c9
+    "__setargv",  # 0082c261
+    "___crtGetEnvironmentStringsA",  # 0082c31a
     "___heap_select",  # 0082c6eb
     "__heap_init",  # 0082c746
     "__handle_qnan2",  # 0082d34c
@@ -922,12 +932,17 @@ only = [
     "__CIacos_pentium4",  # 00831ad0
     "__acos_pentium4",  # 00831ae8
     "____lc_codepage_func",  # 00833bb0
+    "__getenv_helper_nolock",  # 00833c70
     "__strnicmp_l",  # 008358f4
     "__mbsnbicoll_l",  # 008359e4
     "__mbsnbicoll",  # 00835ad0
+    "___wtomb_environ",  # 00835ae7
     "?__crtCompareStringA_stat@@YAHPAUlocaleinfo_struct@@KKPBDH1HH@Z",  # 00835da1
     "___crtCompareStringA",  # 0083612a
     "__strnicoll_l",  # 0083616a
+    "local:libcmt:build/intel/mt_obj/setenv.obj!_findenv",  # 00836262
+    "local:libcmt:build/intel/mt_obj/setenv.obj!_copy_environ",  # 008362af
+    "___crtsetenv",  # 0083630c
     "__strdup",  # 00836558
     "__allshl",  # 0084c9f0
     "??_C@_02CLFPBFFP@TZ?$AA@",  # 008681c0
