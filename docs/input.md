@@ -248,8 +248,20 @@ only line breaks leaves its read buffer allocated. A host without a port uses
 The [dialogs](../src/input/connect_dialogs.cpp) track hosting, playing and
 watching. The [menu tests](../tests/input/menu_connect_checks.h) simulate
 session status and responses, and exercise the editors, list limit, profile
-selection, drawing and scene transitions. Command dispatch, endpoint
-confirmation, starting a session and recording a successful connection remain
+selection, drawing and scene transitions. The [address handlers](../src/game/connect_choices.cpp)
+update the settings after manual entry and prepare the wide string used by
+the dialog. They share a private formatter in the game LTCG group.
+[Successful connections](../src/input/connect_recent.cpp) move a matching
+entry to the front of the history, keeping up to five recent hosts.
+
+[Command selection](../src/input/connect_commands.cpp) processes cursor
+movement before confirmation. Clipboard input searches for four decimal
+groups of up to three digits followed by a colon and a port of up to five
+digits. This step checks the format only. The [capture adapter](../src/input/connection_capture.cpp)
+reads the whole match from slot two, after the suffix and prefix.
+[Command tests](../tests/input/connect_command_checks.h) supply text and
+fixed capture ranges in memory. The library routines that compile and
+execute the expression, and the host and client startup routines, remain
 external references.
 
 ## Music room

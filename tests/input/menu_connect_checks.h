@@ -3,10 +3,10 @@
 #include "input/menu_connect.h"
 #include "io/game_config.h"
 #include "../support/session_fixture.h"
+#include "connect_command_checks.h"
 
 static int connect_numbers;
 static int session_requests;
-static int remembered;
 
 // The texture module's number renderer has its own tests. Check the menu's
 // coordinates and digit counts at the call boundary.
@@ -32,13 +32,8 @@ void CNumber::DrawInteger(int value, float x, float y, int digits, char sign) {
 
 // Keep these tests local. The menu owns the dialogs and observes a simulated
 // session. No network resources are created.
-bool CMenuConnect::UpdateCommands() { assert(false); return false; }
-void CMenuConnect::UpdateAddress() { assert(false); }
-void CMenuConnect::UpdateList() { assert(false); }
-void CMenuConnect::UpdateClipboard() { assert(false); }
 void CMenuConnect::StartHost() { ++session_requests; }
 void CMenuConnect::StartClient() { ++session_requests; }
-void CMenuConnect::RememberAddress() { ++remembered; }
 
 static void CheckConnectDraw(CMenuConnect& menu, int numbers, int labels) {
     AttachDevice();
@@ -77,6 +72,12 @@ static void TestConnectEditor(CMenuConnect& menu) {
     SetKeyHeld(DIK_ESCAPE, 1);
     assert(menu.EditAddress() == kDialogCanceled && !g_DialogBox->visible);
     SetKeyHeld(DIK_ESCAPE, 0);
+    menu.BeginAddress();
+    held.buttons[0] = 1;
+    assert(menu.Update() && menu.step == CMenuConnect::kAskToPlay);
+    assert(menu.endpoint == "113.0.0.0" && !wcscmp(menu.address_text, L"113.0.0.0"));
+    assert(menu.config->address[0] == 113 && menu.config->client_port == 20800);
+    g_MenuController->Clear();
 }
 
 static void TestConnectLists(CMenuConnect& menu) {
@@ -93,7 +94,8 @@ static void TestConnectLists(CMenuConnect& menu) {
     assert(menu.SelectEntry() == kDialogWaiting && menu.list_cursor.index == 1);
     CheckConnectDraw(menu, 0, 1);
     held.vertical = 0;
-    assert(menu.SelectEntry() == kDialogAccepted);
+    assert(menu.Update() && menu.step == CMenuConnect::kAskToPlay);
+    assert(menu.guides[6].visible && !wcscmp(menu.address_text, L"second"));
     assert(menu.endpoint == "second" && menu.port == 12000);
     g_MenuController->Clear();
     menu.ReadEndpoint("first");
@@ -117,6 +119,19 @@ static void TestConnectLists(CMenuConnect& menu) {
     assert(menu.SelectEntry() == kDialogCanceled);
     g_MenuController->Clear();
     assert(DeleteFileA("address.txt"));
+
+    // This entry is supplied directly, without accessing the clipboard.
+    menu.state = CMenuConnect::kClipboard;
+    menu.step = CMenuConnect::kChooseEndpoint;
+    menu.ReadEndpoint("test-host:11111");
+    menu.ShowConfirmation("Connect?", false);
+    held.buttons[0] = 1;
+    assert(menu.Update() && menu.state == CMenuConnect::kCommands);
+    menu.state = CMenuConnect::kClipboard;
+    menu.ShowConfirmation("Connect?", true);
+    assert(menu.Update() && menu.step == CMenuConnect::kAskToPlay);
+    assert(!wcscmp(menu.address_text, L"test-host"));
+    g_MenuController->Clear();
 }
 
 static void TestConnectDialogs(CMenuConnect& menu, SessionFixture& peer) {
@@ -157,8 +172,23 @@ static void TestConnectDialogs(CMenuConnect& menu, SessionFixture& peer) {
     assert(menu.Update() && !menu.playing && session_requests == 3);
     g_MenuController->Clear();
     peer.session.status = 0;
-    assert(menu.Update() && remembered == 1 && menu.step == CMenuConnect::kLeaving);
+    menu.ReadEndpoint("second:12000");
+    assert(menu.Update() && menu.step == CMenuConnect::kLeaving);
+    assert(menu.config->history.size() == 2 && menu.config->history[0] == "second:12000");
+    assert(menu.config->history[1] == "first");
     assert(g_RequestedMenu == kSceneLoadingWatch && g_ActiveMenu == 6);
+    menu.OnResume();
+
+    menu.config->history.push_back("third");
+    menu.config->history.push_back("fourth");
+    menu.config->history.push_back("fifth");
+    menu.ReadEndpoint("new");
+    menu.state = CMenuConnect::kHistory;
+    menu.step = CMenuConnect::kWaitingToPlay;
+    assert(menu.Update() && menu.step == CMenuConnect::kLeaving);
+    assert(g_RequestedMenu == kSceneSelectCL && g_ActiveMenu == 5);
+    assert(menu.config->history.size() == 5 && menu.config->history.front() == "new:10800");
+    assert(menu.config->history.back() == "fourth");
     menu.OnResume();
 
     menu.state = CMenuConnect::kHistory;
@@ -185,6 +215,7 @@ static void TestConnectMenu() {
         assert(menu.number.value->Integer() == 0);
         GameConfig settings;
         menu.config = &settings;
+        TestConnectCommands(menu);
         TestConnectEditor(menu);
         TestConnectLists(menu);
         TestConnectDialogs(menu, peer);

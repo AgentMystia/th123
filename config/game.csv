@@ -244,6 +244,7 @@ address,size,kind,symbol
 00440bb0,185,library,?insert@?$_Tree@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@std@@QAE?AU?$pair@Viterator@?$_Tree@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@std@@_N@2@ABU?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@Z
 00440c70,243,library,?_Assign_n@?$vector@VCInputManagerEx@@V?$allocator@VCInputManagerEx@@@std@@@std@@IAEXIABVCInputManagerEx@@@Z
 004411d0,7536,function,?InitializeGame@@YAXXZ
+004437d0,,reference,?UpdateConfirmation@Menu@@QAE?AW4DialogResult@@XZ
 00443de0,,reference,?DrawMenuGears@@YAXE@Z
 00444050,,reference,?InitializeMenus@@YA_NPAVCInputManager@@@Z
 004445c0,,reference,?SuspendMenus@@YAX_N@Z
@@ -251,6 +252,12 @@ address,size,kind,symbol
 00444790,,reference,?DrawMenuOverlay@@YA_NXZ
 00444910,,reference,?ShutdownMenus@@YAXXZ
 00444f40,,reference,??0CMenuBattle@@QAE@PAVCBattleManagerBase@@@Z
+00445e00,27,function,?FormatAddress@@YAHPA_WIPB_WZZ
+00446360,,reference,?EditAddress@CMenuConnect@@QAE?AW4DialogResult@@XZ
+004469e0,84,public,?UpdateClipboard@CMenuConnect@@AAEXXZ
+004472b0,329,public,?UpdateAddress@CMenuConnect@@AAEXXZ
+00447600,,reference,?SelectEntry@CMenuConnect@@QAE?AW4DialogResult@@XZ
+004476a0,85,public,?UpdateList@CMenuConnect@@AAEXXZ
 00449450,,reference,??0CMenuContinue@@QAE@PAVCBattleManagerStory@@@Z
 00449740,,reference,??0CMenuEnd@@QAE@PAVCBattleManagerBase@@@Z
 0044a710,,reference,??$_Unchecked_move_backward@PAPAVCharacter@@PAPAV1@@stdext@@YAPAPAVCharacter@@PAPAV1@00@Z
@@ -646,6 +653,7 @@ address,size,kind,symbol
 00820c26,,reference,_strcpy_s
 00820daf,,reference,_atexit
 00820f20,,reference,__chkstk
+00821041,,reference,__vswprintf_s_l
 0082107a,,reference,_atoi
 0082107f,,reference,_strtok_s
 008212c7,,reference,_atof
@@ -830,6 +838,9 @@ address,size,kind,symbol
 00858eb8,8,literal,__real@4020000000000000
 00858ed0,4,literal,__real@43c40000
 00859000,4,literal,__real@42400000
+0085928c,6,literal,??_C@_15MAOEGKJF@?$AA?$CF?$AAS?$AA?$AA@
+008592cc,12,literal,??_C@_0M@PCENNPGA@?$CFd?4?$CFd?4?$CFd?4?$CFd?$AA@
+008592d8,24,literal,??_C@_1BI@FCMLLAGN@?$AA?$CF?$AAd?$AA?4?$AA?$CF?$AAd?$AA?4?$AA?$CF?$AAd?$AA?4?$AA?$CF?$AAd?$AA?$AA@
 00859910,8,literal,__real@4000000000000000
 00859d04,,reference,??_7CCommandBase@@6B@
 00859e38,39,literal,??_C@_0CH@KNIKECJK@data?1scenario?1effect?1windowCente@

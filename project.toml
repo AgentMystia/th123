@@ -58,7 +58,9 @@ include = [
     "menu_result.obj", "menu_battle.obj", "battle/screen_fade.obj",
     "menu_config.obj", "menu_config_setup.obj",
     "menu_connect.obj", "menu_connect_setup.obj", "connect_profile.obj", "connect_editor.obj",
-    "connect_history.obj", "connect_favorites.obj", "connect_dialogs.obj", "game/network_status.obj",
+    "connect_recent.obj", "connect_history.obj", "connect_favorites.obj", "connect_dialogs.obj",
+    "connect_commands.obj", "connection_pattern.obj", "connection_capture.obj",
+    "game/network_status.obj", "game_ltcg.obj",
     "menu_music.obj", "menu_music_setup.obj", "music_list.obj", "track_query.obj",
     "io_ltcg.obj", "csv_parse.obj", "csv_read.obj", "core/resource_key.obj", "core/crc32.obj",
     "menu_practice.obj", "menu_practice_setup.obj",
@@ -128,6 +130,10 @@ sources = ["trig_table.cpp", "random.cpp"]
 sources = ["csv_load.cpp"]
 partial = true
 
+[ltcg.game]
+sources = ["connect_choices.cpp"]
+partial = true
+
 [ltcg.input]
 sources = [
     "keyboard.cpp", "gamepad_setup.cpp", "font.cpp", "ime_lifetime.cpp",
@@ -148,7 +154,7 @@ sources = ["script.cpp"]
 partial = true
 
 [tests.file_test]
-include = ["file.obj", "system.obj"]
+include = ["file.obj", "system.obj", "clipboard.obj"]
 
 [tests.profile_test]
 modules = ["input", "graphics", "core"]
