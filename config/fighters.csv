@@ -420,6 +420,7 @@ address,size,kind,symbol
 004d2760,30,compiler,??_G?$CharacterObjectManager@VMarisa@@VMarisaObject@@@@UAEPAXI@Z
 004d2780,126,function,??0Marisa@@QAE@PAUPlayerInfo@@@Z
 004d2800,10744,function,?HandleInput@Marisa@@UAEXXZ
+004d5200,60756,function,?Update@MarisaObject@@UAEXXZ
 004e3f60,12776,function,?InitializeAction@MarisaObject@@UAEXXZ
 004e7150,1280,function,?HandleCustomEvent@Marisa@@UAE_NH@Z
 004e7650,90316,function,?Update@Sakuya@@UAEXXZ
@@ -1800,6 +1801,7 @@ address,size,kind,symbol
 008581f0,8,literal,__real@4054c00000000000
 008581f8,8,literal,__real@4034000000000000
 00858200,8,literal,__real@4094000000000000
+00858208,8,literal,__real@3f60624de0000000
 00858210,8,literal,__real@4014000000000000
 00858408,16,literal,??_C@_0BA@HGFGCCOD@configex123?4ini?$AA@
 008585ac,18,literal,??_C@_0BC@BNDBAAIP@data?1bgm?1st06?4ogg?$AA@
@@ -2143,8 +2145,15 @@ address,size,kind,symbol
 0085c458,4,literal,__real@44848000
 0085c45c,4,literal,__real@c4340000
 0085c460,8,literal,__real@409f400000000000
+0085c468,8,literal,__real@4053400000000000
+0085c470,4,literal,__real@411fd70a
+0085c478,8,literal,__real@404b000000000000
 0085c480,8,literal,__real@3f50624de0000000
+0085c488,4,literal,__real@be99999a
+0085c490,8,literal,__real@bfe99999a0000000
 0085c498,8,literal,__real@404d000000000000
+0085c4a0,8,literal,__real@c041800000000000
+0085c4a8,8,literal,__real@3ff0147ae0000000
 0085c4d0,4,literal,__real@3fe66666
 0085c4d8,8,literal,__real@4029000000000000
 0085c500,4,literal,__real@428c0000
