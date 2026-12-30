@@ -3,7 +3,7 @@
 
 CDesignBase::CDesignBase() {}
 
-void CDesignBase::Find(CDesignSprite*& sprite, int id) {
+void CDesignBase::Find(CDesignSprite*& sprite, int id) throw() {
     FindElement(*this, sprite, id);
 }
 

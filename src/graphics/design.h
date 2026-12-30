@@ -55,7 +55,7 @@ public:
     virtual void Draw(float x, float y, int stop_id);
 
     void Find(CDesignObjectBase*& object, int id);
-    void Find(CDesignSprite*& sprite, int id);
+    void Find(CDesignSprite*& sprite, int id) throw();
     void Find(CDesignGage*& gage, int id);
     void Find(CDesignNumber*& number, int id);
 

@@ -208,8 +208,10 @@ the field. A byte from `81–9F` or `E0–FE` gets replaced with NUL, and the ne
 byte is always cleared. The [IME tests](../tests/input/ime_checks.h) cover both
 ends of these ranges and their neighboring values.
 
-The create dialog at `00452890` remains a reference. Its 520-byte output exceeds
-the original 464 bytes because VC8 duplicates the return path.
+[Profile creation](../src/input/profile_actions.cpp) at `00452890` returns to the
+command list on empty input or cancellation. Both hide the name box, but only
+cancellation plays the cancel sound. Returning directly from that branch lets
+VC8 share the 464-byte function's epilogue across the dialog states.
 
 ## Replay browser
 
@@ -391,8 +393,17 @@ resumes the match. Game modes 0 through 2 expose only the first player's key set
 Mode 7 also omits the return-to-selection command. Other modes offer all five commands.
 When leaving, Update writes 1 to the battle manager's outcome for selection and 2 for
 the title screen. Canceling a replay prompt stays in the pause menu. Choosing No leaves
-without saving. The constructor at `00444f40` is still a reference. Six bytes of its
-800-byte body differ in the stack offsets used for `this` and vector iterators.
+without saving.
+
+The 800-byte constructor at `00444f40` binds the visible rows to sprite IDs 100, 110
+and so on in command order. The scenario layout uses `pausePractice.dat`. Practice
+mode itself uses the five-row layout in `pause.dat`. The
+[sprite lookup](../src/graphics/design.cpp) only searches the existing index and
+stores the pointer or null. Its C++03 `throw()` declaration lets VC8 reuse the saved
+`this` slot for the sprite ID after the last potentially throwing insertion. The
+corresponding cleanup handlers load `this` from `[ebp - 0x18]`. The
+[pause menu tests](../tests/input/result_checks.h) check command order, sprite IDs,
+visibility and cursor binding for all nine modes.
 
 [The continue and result menus](../src/input/menu_result.cpp) use vtables `008594d8`
 and `00859528`. Save settings 0 and 1 save automatically, while 2 and 3 skip saving.

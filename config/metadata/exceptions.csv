@@ -228,6 +228,7 @@ address,size,kind,symbol
 0084f02b,38,eh_code+11,__ehhandler$??1MenuGuide@@QAE@XZ
 0084f060,56,eh_code+16,__ehhandler$?BuildRewards@Menu@@QAEXXZ
 0084f0a6,49,eh_code+22,__ehhandler$?Update@CMenuBattle@@UAE_NXZ
+0084f0ee,57,eh_code+30,__ehhandler$??0CMenuBattle@@QAE@PAVCBattleManagerBase@@@Z
 0084f12e,57,eh_code+30,__ehhandler$??1CMenuBattle@@UAE@XZ
 0084f18c,87,eh_code+60,__ehhandler$??1CMenuConfig@@UAE@XZ
 0084f1ec,87,eh_code+60,__ehhandler$??0CMenuConfig@@QAE@XZ
@@ -261,6 +262,7 @@ address,size,kind,symbol
 008502f0,56,eh_code+16,__ehhandler$?DeleteProfile@CProfileMenu@@AAE_NXZ
 00850330,56,eh_code+16,__ehhandler$?RenameProfile@CProfileMenu@@AAE_NXZ
 00850330,56,eh_code+16,__ehhandler$?UpdateProfiles@CMenuSelect@@AAE_NXZ
+00850370,43,eh_code+16,__ehhandler$?UpdateCreate@CProfileMenu@@AAE_NXZ
 00850398,35,eh_code+8,__ehhandler$?EnterDirectory@CFileList@@QAEXI@Z
 00850398,35,eh_code+8,__ehhandler$?UpdateCopy@CProfileMenu@@AAE_NXZ
 00850398,35,eh_code+8,__ehhandler$?UpdateDelete@CProfileMenu@@AAE_NXZ
@@ -848,6 +850,7 @@ address,size,kind,symbol
 0087a760,44,eh_data+8,__ehfuncinfo$??1MenuGuide@@QAE@XZ
 0087a794,52,eh_data+16,__ehfuncinfo$?BuildRewards@Menu@@QAEXXZ
 0087a7c8,52,eh_data+16,__ehfuncinfo$?Update@CMenuBattle@@UAE_NXZ
+0087a804,60,eh_data+24,__ehfuncinfo$??0CMenuBattle@@QAE@PAVCBattleManagerBase@@@Z
 0087a840,60,eh_data+24,__ehfuncinfo$??1CMenuBattle@@UAE@XZ
 0087a884,68,eh_data+32,__ehfuncinfo$??1CMenuConfig@@UAE@XZ
 0087a8c8,68,eh_data+32,__ehfuncinfo$??0CMenuConfig@@QAE@XZ
@@ -881,6 +884,7 @@ address,size,kind,symbol
 0087b498,52,eh_data+16,__ehfuncinfo$?DeleteProfile@CProfileMenu@@AAE_NXZ
 0087b4cc,52,eh_data+16,__ehfuncinfo$?RenameProfile@CProfileMenu@@AAE_NXZ
 0087b4cc,52,eh_data+16,__ehfuncinfo$?UpdateProfiles@CMenuSelect@@AAE_NXZ
+0087b500,52,eh_data+16,__ehfuncinfo$?UpdateCreate@CProfileMenu@@AAE_NXZ
 0087b52c,44,eh_data+8,__ehfuncinfo$?EnterDirectory@CFileList@@QAEXI@Z
 0087b52c,44,eh_data+8,__ehfuncinfo$?UpdateCopy@CProfileMenu@@AAE_NXZ
 0087b52c,44,eh_data+8,__ehfuncinfo$?UpdateDelete@CProfileMenu@@AAE_NXZ

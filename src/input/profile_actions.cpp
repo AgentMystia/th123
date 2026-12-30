@@ -28,6 +28,7 @@ bool CProfileMenu::UpdateCreate() {
             PlaySystemSound(kMenuCancel);
             name_box->visible = false;
             state = kCommands;
+            return true;
         }
         break;
     }

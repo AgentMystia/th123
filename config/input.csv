@@ -494,7 +494,7 @@ address,size,kind,symbol
 00444b20,41,compiler,??_GMenu@@UAEPAXI@Z
 00444b50,81,function,?Draw@CMenuBattle@@UAEXXZ
 00444bb0,904,function,?Update@CMenuBattle@@UAE_NXZ
-00444f40,,reference,??0CMenuBattle@@QAE@PAVCBattleManagerBase@@@Z
+00444f40,800,function,??0CMenuBattle@@QAE@PAVCBattleManagerBase@@@Z
 00445260,142,function,??1CMenuBattle@@UAE@XZ
 004452f0,30,compiler,??_GCMenuBattle@@UAEPAXI@Z
 00445310,200,function,?Draw@CMenuConfig@@UAEXXZ
@@ -630,7 +630,7 @@ address,size,kind,symbol
 00452190,908,function,?CopyProfile@CProfileMenu@@AAE_NXZ
 00452520,324,function,?DeleteProfile@CProfileMenu@@AAE_NXZ
 00452670,529,function,?RenameProfile@CProfileMenu@@AAE_NXZ
-00452890,,reference,?UpdateCreate@CProfileMenu@@AAE_NXZ
+00452890,464,function,?UpdateCreate@CProfileMenu@@AAE_NXZ
 00452a60,388,function,?UpdateCopy@CProfileMenu@@AAE_NXZ
 00452bf0,388,function,?UpdateDelete@CProfileMenu@@AAE_NXZ
 00452d80,860,function,?UpdateRename@CProfileMenu@@AAE_NXZ
@@ -797,6 +797,7 @@ address,size,kind,symbol
 0084f02b,,reference,__ehhandler$??1MenuGuide@@QAE@XZ
 0084f060,,reference,__ehhandler$?BuildRewards@Menu@@QAEXXZ
 0084f0a6,,reference,__ehhandler$?Update@CMenuBattle@@UAE_NXZ
+0084f0ee,,reference,__ehhandler$??0CMenuBattle@@QAE@PAVCBattleManagerBase@@@Z
 0084f12e,,reference,__ehhandler$??1CMenuBattle@@UAE@XZ
 0084f18c,,reference,__ehhandler$??1CMenuConfig@@UAE@XZ
 0084f1ec,,reference,__ehhandler$??0CMenuConfig@@QAE@XZ
@@ -830,6 +831,7 @@ address,size,kind,symbol
 008502f0,,reference,__ehhandler$?DeleteProfile@CProfileMenu@@AAE_NXZ
 00850330,,reference,__ehhandler$?RenameProfile@CProfileMenu@@AAE_NXZ
 00850330,,reference,__ehhandler$?UpdateProfiles@CMenuSelect@@AAE_NXZ
+00850370,,reference,__ehhandler$?UpdateCreate@CProfileMenu@@AAE_NXZ
 00850398,,reference,__ehhandler$?EnterDirectory@CFileList@@QAEXI@Z
 00850398,,reference,__ehhandler$?UpdateCopy@CProfileMenu@@AAE_NXZ
 00850398,,reference,__ehhandler$?UpdateDelete@CProfileMenu@@AAE_NXZ
@@ -1086,6 +1088,9 @@ address,size,kind,symbol
 00859078,23,literal,??_C@_0BH@IBHJEIIN@?$ID?$IK?$IDv?$ID?$IM?$IDC?$IC?p?$JF?$NL?$JB?$LG?$IC?$LF?$IC?$NM?$IC?$LF?$IC?$LN?$AA@
 00859090,45,literal,??_C@_0CN@HAGPAJLF@?$ID?$FO?$IDC?$IDg?$ID?$IL?$IC?I?$JG?$NP?$IC?h?$IC?$NM?$IC?$LH?$IBB?$ID?$IK?$IDv?$ID?$IM?$IDC?$IC?p?$JF?$NL@
 008590c0,45,literal,??_C@_0CN@LFPEOKMK@?$IDZ?$ID?$IM?$IDN?$IDg?$IC?V?$JG?$NP?$IC?h?$IC?$NM?$IC?$LH?$IBB?$ID?$IK?$IDv?$ID?$IM?$IDC?$IC?p?$JF?$NL@
+008590f0,32,literal,??_C@_0CA@LGMOEBKN@data?1menu?1battle?1pauseStory?4dat?$AA@
+00859110,27,literal,??_C@_0BL@FMALCMHP@data?1menu?1battle?1pause?4dat?$AA@
+0085912c,35,literal,??_C@_0CD@MEHDKNGI@data?1menu?1battle?1pausePractice?4d@
 00859154,20,vtable,??_7CMenuBattle@@6B@
 00859184,4,literal,__real@43480000
 0085918c,20,vtable,??_7CMenuConfig@@6B@

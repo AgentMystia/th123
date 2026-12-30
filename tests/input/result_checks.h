@@ -4,6 +4,7 @@
 #include "input/menu_result.h"
 #include "../battle/manager_stub.h"
 #include "battle/screen_fade.h"
+#include "game/match.h"
 #include "game/network_display.h"
 #include "../support/session_fixture.h"
 #include "game/state.h"
@@ -169,32 +170,59 @@ static void TestResults() {
     }
 }
 
+static void CheckBattleRows(CMenuBattle& menu, TestStory& battle) {
+    assert(menu.manager == &battle && menu.state == CMenuBattle::kCommands);
+    assert(!menu.cursor.index && !menu.cursor.first && !menu.cursor.visible);
+    assert(menu.cursor.axis == &g_MenuController->held.vertical);
+    assert(menu.commands.size() == menu.cursor.count && menu.design.by_id.size() == menu.commands.size());
+    unsigned row = 0;
+    for (unsigned command = CMenuBattle::kResume; command < CMenuBattle::kCommandCount; ++command) {
+        if (command == CMenuBattle::kKeysTwo && (g_GameMode <= kVersusCpuMode || g_GameMode == kScenarioMode)) {
+            continue;
+        }
+        if (command == CMenuBattle::kSelect && g_GameMode == kScenarioMode) {
+            continue;
+        }
+        assert(row < menu.commands.size() && menu.commands[row] == command);
+        CDesignBase::Index::iterator sprite = menu.design.by_id.find(100 + 10 * row);
+        assert(sprite != menu.design.by_id.end() && sprite->second == menu.rows[row]);
+        assert(menu.rows[row]->visible);
+        ++row;
+    }
+    assert(row == menu.commands.size());
+}
+
 static void TestBattleMenu() {
     TestStory battle;
     SetReplayMode(1);
     g_Config.replay_save_mode = 4;
     InputCounters& held = g_MenuController->held;
-    for (int mode = 0; mode <= 2; ++mode) {
+    for (int mode = kStoryMode; mode <= kVersusCpuMode; ++mode) {
         g_GameMode = mode;
         CMenuBattle story(&battle);
-        assert(story.cursor.count == 4 && story.commands[2] == CMenuBattle::kSelect);
-        assert(story.commands[3] == CMenuBattle::kTitle);
+        CheckBattleRows(story, battle);
         held.buttons[0] = 1;
         assert(!story.Update() && last_cue == kMenuConfirm);
         held.buttons[0] = 0;
     }
-    g_GameMode = 7;
+    g_GameMode = kScenarioMode;
     {
-        CMenuBattle practice(&battle);
-        assert(practice.cursor.count == 3 && practice.commands[2] == CMenuBattle::kTitle);
+        CMenuBattle scenario(&battle);
+        CheckBattleRows(scenario, battle);
         SetKeyHeld(DIK_ESCAPE, 1);
-        assert(!practice.Update() && last_cue == kMenuCancel);
+        assert(!scenario.Update() && last_cue == kMenuCancel);
         SetKeyHeld(DIK_ESCAPE, 0);
     }
-    g_GameMode = 3;
+    for (int mode = kHostMode; mode <= kPracticeMode; ++mode) {
+        if (mode != kScenarioMode) {
+            g_GameMode = mode;
+            CMenuBattle other(&battle);
+            CheckBattleRows(other, battle);
+        }
+    }
+    g_GameMode = kVersusPlayerMode;
     CMenuBattle menu(&battle);
-    assert(menu.commands.size() == 5 && menu.cursor.count == 5);
-    assert(menu.cursor.index == 0 && menu.cursor.axis == &held.vertical);
+    CheckBattleRows(menu, battle);
     for (int player = 0; player < 2; ++player) {
         held.vertical = 1;
         assert(menu.Update() && last_cue == kMenuMove);

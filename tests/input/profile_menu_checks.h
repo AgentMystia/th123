@@ -79,9 +79,11 @@ static void TestProfileCreation(CProfileMenu& menu) {
     EnterProfileName(menu, "");
     assert(menu.state == CProfileMenu::kCommands && !creation_attempts);
     ChooseProfileAction(menu, CProfileMenu::kCreate, CProfileMenu::kCreating);
+    assert(menu.Update() && menu.state == CProfileMenu::kCreating);
+    assert(menu.guides[1].visible && menu.name_box->visible && g_Ime.active);
     g_Ime.SetActive(false);
     assert(menu.Update() && menu.state == CProfileMenu::kCommands);
-    assert(last_cue == kMenuCancel && !menu.name_box->visible);
+    assert(last_cue == kMenuCancel && !menu.name_box->visible && !creation_attempts);
 
     const char* invalid[] = { "a/b", "a\\b" };
     for (int i = 0; i < 2; ++i) {
