@@ -310,6 +310,23 @@ def test_group_selection_follows_the_native_provider(combined, monkeypatch):
     }
 
 
+def test_link_order_tracks_selected_groups_and_preserves_unranked_order(combined, monkeypatch):
+    import project
+
+    config = build_plan.CONFIG
+    config["link"] = {"select_any": {
+        "input/input_ltcg.obj": ["watch"], "input/poll.obj": ["read"],
+        "game/game_ltcg.obj": ["update"],
+    }}
+    monkeypatch.setattr(project, "CONFIG", config)
+    parent = Path("game/game_ltcg.obj")
+    child = Path("input/input_ltcg.obj")
+    regular = Path("input/poll.obj")
+    others = [Path("input/keys.obj"), Path("game/main.obj")]
+    assert project.link_order([*others, regular, child]) == [child, regular, *others]
+    assert project.link_order([*others, regular, parent]) == [parent, regular, *others]
+
+
 def test_complete_build_assigns_each_source_once():
     from project import catalogs
 

@@ -1849,6 +1849,7 @@ include = [
 ]
 
 [ltcg.startup]
+groups_before = { "network_state.cpp" = ["network"] }
 sources = [
     "application.cpp", "frame_timer.cpp", "graphics.cpp", "palette.cpp", "textures.cpp",
     "audio_state.cpp", "network_state.cpp",
@@ -1870,15 +1871,23 @@ sources = [
 partial = true
 
 [tests.application_test]
-modules = ["core", "input", "sound", "graphics", "startup"]
+modules = ["core", "input", "sound", "graphics", "startup", "network"]
 include = [
-    "framework/framework_ltcg.obj", "startup/startup_ltcg.obj",
+    "framework/framework_ltcg.obj", "startup/startup_ltcg.obj", "network/version.obj",
     "core/core_ltcg.obj", "sound/guids.obj", "graphics/renderer.obj",
     "input/direct_input.obj", "input/ime.obj", "input/ime_edit.obj", "input/ime_composition.obj",
 ]
 
 [tests.application_test.providers]
 "startup_ltcg.obj" = [
+    "?Open@CNetworkUDP@@QAE_NABUSessionVersion@@G@Z",  # 00413090
+    "?_Insert_n@?$vector@USessionPeer@@V?$allocator@USessionPeer@@@std@@@std@@IAEXV?$_Vector_iterator@USessionPeer@@V?$allocator@USessionPeer@@@std@@@2@IABUSessionPeer@@@Z",  # 00414060
+    "?HandleJoin@CNetworkUDP@@QAEXABUsockaddr_in@@ABUSessionJoin@@@Z",  # 00415830
+    "?HandleRedirect@CNetworkUDP@@QAEXABUSessionRedirect@@@Z",  # 00415ee0
+    "?insert@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@QAE?AU?$pair@Viterator@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@_N@2@ABU?$pair@$$CBKPAUSessionPeer@@@2@@Z",  # 004164f0
+    "?_Insert_n@?$vector@Usockaddr_in@@V?$allocator@Usockaddr_in@@@std@@@std@@IAEXV?$_Vector_iterator@Usockaddr_in@@V?$allocator@Usockaddr_in@@@std@@@2@IABUsockaddr_in@@@Z",  # 004168c0
+    "?ReceivePackets@@YGKPAX@Z",  # 0041da50
+    "?ReceiveDatagrams@CNetworkUDP@@QAEXXZ",  # 0041da60
     "??0CNetworkUDP@@QAE@XZ", "??1CNetworkUDP@@UAE@XZ", "??_GCNetworkUDP@@UAEPAXI@Z",
     "??0?$CHandleManager@UNET_PACKET_UDP_BUFFER@@@@QAE@XZ",
     "??1?$CHandleManager@UNET_PACKET_UDP_BUFFER@@@@UAE@XZ",

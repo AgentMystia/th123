@@ -9,6 +9,10 @@ template __declspec(noinline) void CNetworkUDP::PeerIndex::const_iterator::_Inc(
 template __declspec(noinline) CNetworkUDP::PeerIndex::value_type*
     CNetworkUDP::PeerIndex::iterator::operator->() const;
 
+// Inserting a new address calls the tree helper with its original stack arguments.
+template __declspec(noinline) void CNetworkUDP::PeerIndex::_Mybase::_Rrotate(
+    CNetworkUDP::PeerIndex::_Nodeptr);
+
 unsigned int g_SocketUsers;
 
 const char kClose = 11;

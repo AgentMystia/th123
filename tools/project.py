@@ -50,9 +50,23 @@ def verify_compiler(version: str) -> None:
             raise ValueError(f"{directory / name} does not match the pinned compiler")
 
 
+def native_provider(path: str, combined: dict[str, str]) -> str:
+    """Only the grouped object follows its parent. Regular objects keep their names."""
+    module, _, obj = path.partition("/")
+    if module in combined and obj == f"{module}_ltcg.obj":
+        parent = combined[module]
+        return f"{parent}/{parent}_ltcg.obj"
+    return path
+
+
 def link_order(paths: list[Path]) -> list[Path]:
-    preferred = list(CONFIG.get("link", {}).get("select_any", {}))
-    rank = {name: i for i, name in enumerate(preferred)}
+    # The first requested provider wins even when several groups become one.
+    active = [p.parent.name for p in paths if p.name == f"{p.parent.name}_ltcg.obj"]
+    combined = group_owners(CONFIG.get("ltcg", {}), active)
+    preferred = CONFIG.get("link", {}).get("select_any", {})
+    rank = {}
+    for i, name in enumerate(preferred):
+        rank.setdefault(native_provider(name, combined), i)
     return sorted(paths, key=lambda p: rank.get(f"{p.parent.name}/{p.name}", len(preferred)))
 
 
@@ -80,12 +94,9 @@ def library_owners(modules: list[str] | None = None) -> dict[str, str]:
     for path, symbols in CONFIG.get("link", {}).get("select_any", {}).items():
         # A standalone module still checks all of its own definitions if the
         # full link would select a provider outside this build.
-        module, _, obj = path.partition("/")
-        if modules is not None and module not in modules:
+        if modules is not None and path.partition("/")[0] not in modules:
             continue
-        if module in combined and obj == f"{module}_ltcg.obj":
-            parent = combined[module]
-            path = f"{parent}/{parent}_ltcg.obj"
+        path = native_provider(path, combined)
         for symbol in symbols:
             if symbol in owners:
                 raise ValueError(f"two library owners for {symbol}")

@@ -1,4 +1,6 @@
 #define CINTERFACE
+#define WINSOCK_API_LINKAGE
+#include <winsock2.h>
 
 #include "framework/application.h"
 #include "graphics/device.h"
@@ -14,6 +16,7 @@
 #include "message_checks.h"
 #include "timer_checks.h"
 #include "session_checks.h"
+#include "../network/session_fixture.h"
 
 #include <assert.h>
 #include <stdexcept>
@@ -210,17 +213,23 @@ static void CheckButtonCounts() {
     }
 
     // Overflow is rejected before allocation and leaves the sequence intact.
+    // The catch funclet cannot call the private LTCG subscript operator.
+    storage = &counts.front();
     try {
         counts.insert(counts.end(), counts.max_size(), counts.back());
         assert(false);
     } catch (const std::length_error&) {
-        assert(counts.size() == 24 && counts[19] == 12 && counts.back() == 6);
+        assert(counts.size() == 24 && storage == &counts.front());
+        assert(storage[19] == 12 && counts.back() == 6);
     }
 }
 
 int main() {
     CheckAudioState();
     CheckSessionLifetime();
+    // Drive the same container operations through the combined startup group.
+    CheckPeerIndex();
+    CheckReceipt();
     CheckButtonCounts();
     CheckInputTables();
     assert(!g_GraphicsDevice.direct3d && !g_GraphicsDevice.device);

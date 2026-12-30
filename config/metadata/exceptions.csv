@@ -931,8 +931,10 @@ address,size,kind,symbol
 00854a3b,70,eh_code+43,__ehhandler$??0SoundManager@@QAE@XZ
 00854a3b,70,eh_code+43,__ehhandler$??1SoundManager@@QAE@XZ
 00854b18,35,eh_code+8,__ehhandler$?LoadFile@CDSBuffer@@QAE_NPBD@Z
+00854b40,37,eh_code+0,__ehhandler$?_Insert_n@?$vector@Usockaddr_in@@V?$allocator@Usockaddr_in@@@std@@@std@@IAEXV?$_Vector_iterator@Usockaddr_in@@V?$allocator@Usockaddr_in@@@std@@@2@IABUsockaddr_in@@@Z
 00854b78,35,eh_code+8,__ehhandler$?HandleRedirect@CNetworkUDP@@QAEXABUSessionRedirect@@@Z
 00854ba8,35,eh_code+8,__ehhandler$?Request@CNetworkUDP@@QAE_NPBDGPBUSessionRequest@@G@Z
+00854bd0,37,eh_code+0,__ehhandler$?_Insert_n@?$vector@USessionPeer@@V?$allocator@USessionPeer@@@std@@@std@@IAEXV?$_Vector_iterator@USessionPeer@@V?$allocator@USessionPeer@@@std@@@2@IABUSessionPeer@@@Z
 00854c21,60,eh_code+33,__ehhandler$??0?$CHandleManager@PAVCDSBuffer@@@@QAE@XZ
 00854c21,60,eh_code+33,__ehhandler$??0?$CHandleManager@UNET_PACKET_UDP_BUFFER@@@@QAE@XZ
 00854ce5,192,eh_code+165,__ehhandler$??0CNetworkUDP@@QAE@XZ
@@ -1794,8 +1796,10 @@ address,size,kind,symbol
 008806d4,60,eh_data+24,__ehfuncinfo$??0SoundManager@@QAE@XZ
 008806d4,60,eh_data+24,__ehfuncinfo$??1SoundManager@@QAE@XZ
 008807fc,44,eh_data+8,__ehfuncinfo$?LoadFile@CDSBuffer@@QAE_NPBD@Z
+00880888,140,eh_data+104,__ehfuncinfo$?_Insert_n@?$vector@Usockaddr_in@@V?$allocator@Usockaddr_in@@@std@@@std@@IAEXV?$_Vector_iterator@Usockaddr_in@@V?$allocator@Usockaddr_in@@@std@@@2@IABUsockaddr_in@@@Z
 008808b4,44,eh_data+8,__ehfuncinfo$?HandleRedirect@CNetworkUDP@@QAEXABUSessionRedirect@@@Z
 008808e0,44,eh_data+8,__ehfuncinfo$?Request@CNetworkUDP@@QAE_NPBDGPBUSessionRequest@@G@Z
+0088096c,140,eh_data+104,__ehfuncinfo$?_Insert_n@?$vector@USessionPeer@@V?$allocator@USessionPeer@@@std@@@std@@IAEXV?$_Vector_iterator@USessionPeer@@V?$allocator@USessionPeer@@@std@@@2@IABUSessionPeer@@@Z
 008809a8,60,eh_data+24,__ehfuncinfo$??0?$CHandleManager@PAVCDSBuffer@@@@QAE@XZ
 008809a8,60,eh_data+24,__ehfuncinfo$??0?$CHandleManager@UNET_PACKET_UDP_BUFFER@@@@QAE@XZ
 00880a38,140,eh_data+104,__ehfuncinfo$??0CNetworkUDP@@QAE@XZ

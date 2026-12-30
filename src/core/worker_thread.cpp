@@ -8,7 +8,8 @@ WorkerThread::~WorkerThread() {
     Join();
 }
 
-bool WorkerThread::Start(LPTHREAD_START_ROUTINE entry, void* argument) {
+// The session request launches through this entry even under whole-program optimization.
+__declspec(noinline) bool WorkerThread::Start(LPTHREAD_START_ROUTINE entry, void* argument) {
     return Launch(entry, argument) != 0;
 }
 
