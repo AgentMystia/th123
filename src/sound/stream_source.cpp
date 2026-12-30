@@ -1,3 +1,4 @@
+#include <new>
 #include "sound/stream_source.h"
 #include "sound/decoder.h"
 
@@ -15,7 +16,7 @@ void StreamSource::Close() {
 // Game loop files store sample positions 16 bytes from the cue and
 // associated-data markers. The caller supplies the engine's valid paths
 // and matching resource format.
-void ReadLoopInfo(const char* path, StreamSource* source) {
+void __stdcall ReadLoopInfo(const char* path, StreamSource* source) {
     char file[MAX_PATH];
     strcpy_s(file, MAX_PATH, path);
     int length = std::strlen(path);
@@ -35,9 +36,11 @@ void ReadLoopInfo(const char* path, StreamSource* source) {
                      data[i + 3] == 'l')
                 std::memcpy(&duration, data + i + 16, sizeof(duration));
         }
-        if (start && duration) {
-            source->loop_start = static_cast<double>(start) / source->format.nSamplesPerSec;
-            source->loop_end = static_cast<double>(start + duration) / source->format.nSamplesPerSec;
+        if (start > 0 && duration > 0) {
+            const double begin = static_cast<double>(start) / source->format.nSamplesPerSec;
+            const double end = static_cast<double>(start + duration) / source->format.nSamplesPerSec;
+            source->loop_start = begin;
+            source->loop_end = end;
         }
         delete[] data;
     }

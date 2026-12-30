@@ -574,6 +574,30 @@ void TestPendingSync() {
     Expect("R");
 }
 
+void TestStreamFormat() {
+    using namespace decoder_fixture;
+    Begin(64);
+    StreamInfo original = format;
+    format.channels = 1;
+    format.rate = 22050;
+    const int before = opened;
+    ResourceHandle id = g_Streams.Allocate();
+    assert(g_Streams.Open(id, "voice.wav", false, 1.0f));
+    StreamSource& source = g_Streams.buffers.entries[id.parts.index]->source;
+    assert(source.reader && source.size == 50 && !source.offset);
+    assert(opened == before + 1 && source.info == &format);
+    assert(!source.loop_start && !source.loop_end);
+    const WAVEFORMATEX& pcm = source.format;
+    assert(descriptor.lpwfxFormat == &pcm && pcm.wFormatTag == WAVE_FORMAT_PCM);
+    assert(pcm.nChannels == 1 && pcm.nSamplesPerSec == 22050);
+    assert(pcm.wBitsPerSample == 16 && pcm.nBlockAlign == 2);
+    assert(pcm.nAvgBytesPerSec == 44100 && !pcm.cbSize);
+    g_Streams.Shutdown();
+    CheckStopped();
+    Expect("CQTCUV0GKUR");
+    format = original;
+}
+
 void TestLoopMetadata() {
     using namespace decoder_fixture;
     {
@@ -609,6 +633,14 @@ void TestFailedOpen() {
     assert(g_Streams.Open(failed, "voice.wav", false, 1.0f));
     assert(g_Streams.retired.size() == 1 && g_Streams.retired.front() == failed);
     assert(WaitForSingleObject(g_Streams.wake, 0) == WAIT_OBJECT_0);
+    StreamSource& rejected = g_Streams.buffers.entries[failed.parts.index]->source;
+    assert(!rejected.reader && !rejected.size && !reads && !seeks);
+    // Missing files fail before the decoder sees any stream.
+    opener = 0;
+    ResourceHandle missing = g_Streams.Allocate();
+    assert(g_Streams.Open(missing, "missing.wav", false, 1.0f));
+    assert(g_Streams.retired.size() == 2 && g_Streams.retired.back() == missing);
+    assert(!opener && WaitForSingleObject(g_Streams.wake, 0) == WAIT_OBJECT_0);
     ResourceHandle waiting = g_Streams.Allocate();
     assert(g_Streams.Open(waiting, "voice.wav", true, 1.0f));
     assert(g_Streams.pending.size() == 1 && g_Streams.pending.front() == waiting);
@@ -666,6 +698,7 @@ int main() {
     TestStreamControls();
     TestSync();
     TestPendingSync();
+    TestStreamFormat();
     TestLoopMetadata();
     TestFailedOpen();
 

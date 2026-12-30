@@ -69,6 +69,7 @@ address,size,kind,symbol
 0040c550,42,public_library,??1?$vector@IV?$allocator@I@std@@@std@@QAE@XZ
 0040d1c0,15,public,??1ResourceReader@@QAE@XZ
 0040d1c0,,public_reference,??1ScopedResource@@QAE@XZ
+0040d1e0,,reference,?Open@ScopedResource@@QAE_NPBD@Z
 0040df90,43,public_library,??A?$vector@IV?$allocator@I@std@@@std@@QAEAAII@Z
 0040dfc0,,public_reference,?push_back@?$vector@IV?$allocator@I@std@@@std@@QAEXABI@Z
 00410350,118,library,?_Xlen@?$deque@PAVCDSBuffer@@V?$allocator@PAVCDSBuffer@@@std@@@std@@KAXXZ
@@ -93,11 +94,13 @@ address,size,kind,symbol
 00418ac0,110,function,?CreateSoundBuffer@@YGJPAU_DSBUFFERDESC@@PAPAUIDirectSoundBuffer8@@@Z
 00418b30,103,function,?VolumeLevel@@YGJM@Z
 00418ba0,15,compiler,??1StreamSource@@QAE@XZ
+00418bb0,291,function,?Open@StreamSource@@QAE_NPBD@Z
 00418ce0,39,function,?StreamRead@SoundStream@@YAIPAXII0@Z
 00418d10,252,function,?Read@StreamSource@@QAEKPAD@Z
 00418e10,81,function,?StreamSeek@SoundStream@@YAHPAX_JH@Z
 00418e70,25,function,?StreamClose@SoundStream@@YAHPAX@Z
 00418e90,23,function,?StreamTell@SoundStream@@YAJPAX@Z
+00418eb0,,reference,?ReadLoopInfo@@YGXPBDPAVStreamSource@@@Z
 0042f780,105,library,?find@?$_Tree@V?$_Tset_traits@IU?$less@I@std@@V?$allocator@I@2@$0A@@std@@@std@@QAE?AViterator@12@ABI@Z
 00430ca0,,reference,?MarkTrackHeard@GameProgress@@QAEXPBD@Z
 0043e160,17,function,?StopStageTrack@@YAXXZ
@@ -111,8 +114,10 @@ address,size,kind,symbol
 0043ff10,292,function,?PlayStageTrack@@YAXPBD@Z
 00440040,208,function,?CrossfadeStageTrack@@YAXPBDH_N@Z
 008106a0,,reference,_ov_clear
+008107a0,,reference,_ov_open_callbacks
 008123d0,,reference,_ov_time_seek
 008124d0,,reference,_ov_time_tell
+008125c0,,reference,_ov_info
 00812600,,reference,_ov_read
 0081f6fa,,reference,??3@YAXPAX@Z
 0081fb35,,reference,@__security_check_cookie@4
