@@ -8,7 +8,8 @@
 // The startup path uses ordinary application callbacks with a recording D3D
 // device. Refuse both hardware modes to exercise the reference fallback.
 static int creation_attempts;
-static bool cleared;
+static int clears;
+static bool stencil_set;
 static bool renderer_ready;
 static IDirect3D9 direct3d;
 static IDirect3DDevice9 device;
@@ -57,17 +58,80 @@ static HRESULT WINAPI ClearDevice(IDirect3DDevice9* self, DWORD count, const D3D
                                   DWORD flags, D3DCOLOR color, float depth, DWORD stencil) {
     assert(self == &device && !count && !rects);
     assert(!color && depth == 1.0f && !stencil);
-    assert(flags == (D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER));
-    cleared = true;
+    assert(g_GraphicsDevice.swap_chain == &swap_chain);
+    assert(g_GraphicsDevice.caps.MaxTextureWidth == 4096);
+    if (clears++ < 2) {
+        assert(flags == (D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER));
+    } else {
+        assert(clears == 3 && stencil_set && flags == D3DCLEAR_STENCIL);
+        renderer_ready = true;
+    }
     return D3D_OK;
+}
+
+static HRESULT WINAPI SetRenderState(IDirect3DDevice9* self, D3DRENDERSTATETYPE state,
+                                     DWORD value) {
+    assert(self == &device && clears == 2 && !stencil_set);
+    assert(state == D3DRS_STENCILMASK && value == 0xff);
+    assert(g_Renderer.device == self && g_GraphicsDevice.listeners.size() == 1);
+    assert(g_GraphicsDevice.listeners.front() == &g_Renderer);
+    stencil_set = true;
+    return D3D_OK;
+}
+
+static HRESULT WINAPI TestLevel(IDirect3DDevice9* self) {
+    assert(self == &device && !resets);
+    return D3DERR_DEVICENOTRESET;
+}
+
+static HRESULT WINAPI ResetDevice(IDirect3DDevice9* self, D3DPRESENT_PARAMETERS* mode) {
+    assert(self == &device && mode == &g_GraphicsDevice.presentation);
+    assert(!mode->hDeviceWindow && !g_GraphicsDevice.swap_chain);
+    if (!resets) {
+        ++resets;
+        g_Application.running = false;
+        return D3DERR_DEVICELOST;
+    }
+    assert(mode->Windowed == mode_switches);
+    ++mode_switches;
+    return D3D_OK;
+}
+
+static ULONG WINAPI ReleaseChain(IDirect3DSwapChain9* self) {
+    assert(self == &swap_chain && g_GraphicsDevice.listeners.empty());
+    if (creation_attempts) {
+        assert(++shutdown_step == 6);
+    }
+    return 0;
+}
+
+static ULONG WINAPI ReleaseDevice(IDirect3DDevice9* self) {
+    assert(self == &device && !g_GraphicsDevice.swap_chain);
+    if (creation_attempts) {
+        assert(++shutdown_step == 7);
+    }
+    return 0;
+}
+
+static ULONG WINAPI ReleaseDirect3D(IDirect3D9* self) {
+    assert(self == &direct3d && !g_GraphicsDevice.device && !g_GraphicsDevice.swap_chain);
+    if (creation_attempts) {
+        assert(shutdown_step == 7);
+    }
+    return 0;
 }
 
 extern "C" IDirect3D9* WINAPI Direct3DCreate9(UINT version) {
     assert(version == D3D_SDK_VERSION);
     static IDirect3D9Vtbl api;
     static IDirect3DDevice9Vtbl methods;
+    api.Release = ReleaseDirect3D;
     api.GetAdapterDisplayMode = ReadDisplayMode;
     api.CreateDevice = CreateDevice;
+    methods.Release = ReleaseDevice;
+    methods.TestCooperativeLevel = TestLevel;
+    methods.Reset = ResetDevice;
+    methods.SetRenderState = SetRenderState;
     methods.GetDeviceCaps = ReadDeviceCaps;
     methods.GetSwapChain = ReadSwapChain;
     methods.Clear = ClearDevice;
@@ -76,18 +140,8 @@ extern "C" IDirect3D9* WINAPI Direct3DCreate9(UINT version) {
     return &direct3d;
 }
 
-bool CRenderer::Initialize() {
-    assert(cleared && g_GraphicsDevice.swap_chain == &swap_chain);
-    assert(g_GraphicsDevice.caps.MaxTextureWidth == 4096);
-    renderer_ready = true;
-    return true;
-}
-
 #include "input_startup_checks.h"
 
 IDirectSound8* g_SoundDevice;
 IDirectSoundBuffer* g_Primary;
 IDirectSound3DListener* g_Listener;
-
-// These tests present a completed frame without submitting textured geometry.
-void CTextureManager::Bind(TextureHandle, unsigned int) { assert(false); }

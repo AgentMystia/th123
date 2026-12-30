@@ -47,6 +47,7 @@ static void CheckRendering() {
     Application& app = g_Application;
     static IDirect3DSwapChain9Vtbl methods;
     methods.Present = PresentFrame;
+    methods.Release = ReleaseChain;
     swap_chain.lpVtbl = &methods;
     g_GraphicsDevice.swap_chain = &swap_chain;
 

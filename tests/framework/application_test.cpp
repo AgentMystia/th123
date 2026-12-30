@@ -24,24 +24,18 @@
 CSystem g_System;
 CRenderer g_Renderer;
 
+static int resets;
+static int shutdown_step;
+
+#include "resource_checks.h"
 #include "audio_checks.h"
 #include "startup_checks.h"
 #include "render_checks.h"
 #include "update_checks.h"
 
-static int resets;
 static int update_calls;
 static int destroyed;
-static int shutdown_step;
 
-void CRenderer::OnDeviceLost() {}
-void CRenderer::OnDeviceReset() {}
-
-bool GraphicsDevice::Reset() {
-    ++resets;
-    g_Application.running = false;
-    return true;
-}
 
 struct Scene : IScene {
     virtual ~Scene() {
@@ -86,28 +80,17 @@ extern "C" BOOL WINAPI ImmReleaseContext(HWND window, HIMC context) {
     return TRUE;
 }
 
-void ReleaseSoundDevice() { assert(++shutdown_step == 4); }
-
 static ULONG STDMETHODCALLTYPE ReleaseInput(IDirectInput8A* input) {
     assert(g_DirectInput.input == input && ++shutdown_step == 5);
     assert(released_pads == 2 && g_DirectInput.pads.empty());
     return 0;
 }
 
-void __stdcall GraphicsDevice::Unregister(IRestore* listener) {
-    assert(listener == &g_Renderer && ++shutdown_step == 6);
-}
-void GraphicsDevice::Shutdown() {
-    // Application shutdown is followed by the global device destructor.
-    assert(shutdown_step == 6 || shutdown_step == 7);
-    ++shutdown_step;
-}
-
 // Only the external reader is replaced. Exercise the CSV and keyboard
 // code in the same native object as gamepad enumeration.
 bool __fastcall TextResource::Open(const char* path) {
     assert(!strcmp(path, "keys.csv"));
-    const char keys[] = "key,action\n1,confirm\n";
+    const char keys[] = "key,action\n1,confirm_with_long_button_label\n";
     size = sizeof(keys) - 1;
     text = new char[size + 1];
     memcpy(text, keys, size + 1);
@@ -117,8 +100,11 @@ bool __fastcall TextResource::Open(const char* path) {
 static void CheckInputTables() {
     Csv csv;
     assert(csv.Load("keys.csv") && csv.rows.size() == 2);
-    assert(csv.row->size() == 2 && *csv.field == "key");
-    assert(csv.NextRow() && *csv.field == "1" && !csv.NextRow());
+    // Walk the fields using the public string iterator. Row dereference has
+    // a private calling convention inside VC8's table parser.
+    assert(*csv.field == "key" && *++csv.field == "action");
+    assert(csv.NextRow() && *csv.field == "1");
+    assert(*++csv.field == "confirm_with_long_button_label" && !csv.NextRow());
 
     Keyboard keys;
     keys.Reset();
@@ -246,6 +232,7 @@ int main() {
     for (int i = 0; i < CTextureManager::kStageCount; ++i) {
         assert(!g_TextureManager.bound[i]);
     }
+    CheckResources();
     const ApplicationSettings& settings = app.settings;
     assert(!settings.window && !settings.instance && !settings.width && !settings.height);
     assert(settings.graphics && settings.input && settings.sound && settings.show_cursor);
@@ -257,7 +244,9 @@ int main() {
     PostQuitMessage(0);
     app.PumpMessages();
     assert(!resets && app.running);
-    g_GraphicsDevice.status = D3DERR_DEVICENOTRESET;
+    // The recording device reports a lost frame and wakes the message pump.
+    g_GraphicsDevice.direct3d = Direct3DCreate9(D3D_SDK_VERSION);
+    g_GraphicsDevice.device = &device;
     app.PumpMessages();
     assert(resets == 1 && !app.running);
 
@@ -267,6 +256,8 @@ int main() {
     CheckFrameTimer();
     update_checks::CheckUpdateLoop();
     CheckDisposal();
+    GraphicsDevice::Shutdown();
+    assert(!g_GraphicsDevice.device && !g_GraphicsDevice.direct3d && !g_GraphicsDevice.swap_chain);
 
     ApplicationSettings options;
     options.window = GetDesktopWindow();
@@ -299,9 +290,17 @@ int main() {
     assert(!Application::LoadSceneThread(0));
     assert(app.pending && app.pending != app.current);
     assert(g_DirectInput.input == &adapter);
+    assert(!g_Listener && !g_Primary && !g_SoundDevice);
+    IDirectSound8Vtbl sound_methods = {};
+    sound_methods.Release = ReleaseSound;
+    IDirectSound8 sound = { &sound_methods };
+    g_SoundDevice = &sound;
     app.Shutdown();
+    assert(!g_SoundDevice && g_GraphicsDevice.listeners.empty());
+    assert(!g_GraphicsDevice.device && !g_GraphicsDevice.direct3d && !g_GraphicsDevice.swap_chain);
     assert(!g_DirectInput.input);
     timeEndPeriod(1);
     assert(!app.manager && !app.fade && shutdown_step == 7);
+    assert(!decoder_fixture::opened && !decoder_fixture::reads);
     return 0;
 }

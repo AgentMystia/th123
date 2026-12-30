@@ -1,4 +1,5 @@
 #include "framework/application.h"
+#include "graphics/design.h"
 #include "graphics/device.h"
 #include "graphics/fade.h"
 #include "input/direct_input.h"
@@ -6,31 +7,24 @@
 #include "io/system.h"
 #include "sound/direct_sound.h"
 
-// Instantiate the unsigned allocation helper before the button-count allocator.
-template unsigned* std::_Allocate(size_t, unsigned*);
+// Instantiate the first copies used by the joint VC8 optimizer. Device-state
+// insertion expands the checked copy, but leaves the backward move out of line.
+template __forceinline DIJOYSTATE* std::_Allocate(size_t, DIJOYSTATE*);
+template __forceinline IDirectInputDevice8A** std::_Allocate(size_t, IDirectInputDevice8A**);
+template __forceinline DIJOYSTATE* std::_Copy_backward_opt(
+    DIJOYSTATE*, DIJOYSTATE*, DIJOYSTATE*, std::random_access_iterator_tag,
+    std::_Nonscalar_ptr_iterator_tag, std::_Range_checked_iterator_tag);
 
-void Application::PumpMessages() {
-    HANDLE timer = CreateEventA(0, FALSE, FALSE, 0);
-    MSG message;
-    while (running) {
-        if (PeekMessageA(&message, 0, 0, 0, PM_NOREMOVE)) {
-            if (!GetMessageA(&message, 0, 0, 0)) {
-                break;
-            }
-            TranslateMessage(&message);
-            DispatchMessageA(&message);
-        } else {
-            if (g_GraphicsDevice.device) {
-                g_GraphicsDevice.status = g_GraphicsDevice.device->TestCooperativeLevel();
-            }
-            if (g_GraphicsDevice.status == D3DERR_DEVICENOTRESET) {
-                GraphicsDevice::Reset();
-            }
-            WaitForSingleObject(timer, 4);
-        }
-    }
-    CloseHandle(timer);
-}
+// The image-only group controls left rotation at its point of use. In the
+// combined group VC8 leaves both rotations separate without that annotation.
+typedef CDesignBase::Index::_Mybase DesignTree;
+struct DesignNodeTraits : DesignTree { typedef _Nodeptr Pointer; };
+template void DesignTree::_Lrotate(DesignTree::_Nodeptr);
+template __forceinline DesignNodeTraits::Pointer std::_Allocate(size_t, DesignNodeTraits::Pointer);
+
+// The global weather table allocates its sentinel directly in _Buynode.
+struct WeatherNodeTraits : std::map<int, int>::_Mybase { typedef _Nodeptr Pointer; };
+template __forceinline WeatherNodeTraits::Pointer std::_Allocate(size_t, WeatherNodeTraits::Pointer);
 
 DWORD WINAPI Application::UpdateThread(void*) {
     if (SUCCEEDED(CoInitialize(0))) {

@@ -9,11 +9,6 @@
 
 static int mode_switches;
 
-void GraphicsDevice::ToggleFullscreen() {
-    g_GraphicsDevice.presentation.Windowed = !g_GraphicsDevice.presentation.Windowed;
-    ++mode_switches;
-}
-
 extern "C" LONG WINAPI ImmGetCompositionStringA(HIMC context, DWORD index, LPVOID data,
                                                DWORD capacity) {
     assert(context == g_Ime.context);

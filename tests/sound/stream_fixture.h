@@ -9,8 +9,6 @@
 #include <assert.h>
 #include <string.h>
 
-StreamManager g_Streams;
-
 // No real decoder is linked. Each fake stream produces a finite run of bytes
 // so a test can verify the number of reads and the exact boundary of padding.
 namespace decoder_fixture {

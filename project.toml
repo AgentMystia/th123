@@ -15,7 +15,7 @@ pattern = ["/EHc-"]
 effects = ["/DTH123_MATCH_RETAIL_LAYOUT"]
 fighters = ["/DTH123_MATCH_RETAIL_LAYOUT"]
 text = ["/DTH123_MATCH_RETAIL_LAYOUT"]
-framework = ["/fp:strict", "/fp:except-"]
+framework = ["/fp:strict", "/fp:except-", "/DTH123_MATCH_RETAIL_LAYOUT"]
 startup = ["/fp:strict", "/fp:except-"]
 core = ["/fp:strict", "/fp:except-"]
 graphics = ["/fp:strict", "/fp:except-"]
@@ -1116,11 +1116,9 @@ only = [
     "?erase@?$_Tree@V?$_Tmap_traits@HHU?$less@H@std@@V?$allocator@U?$pair@$$CBHH@std@@@2@$0A@@std@@@std@@QAE?AViterator@12@V312@0@Z",  # 0043a180
     "??1?$set@IU?$less@I@std@@V?$allocator@I@2@@std@@QAE@XZ",  # 00440d70
 ]
-"framework/framework_ltcg.obj" = [
+"handles/handles_ltcg.obj" = [
     "??$_Allocate@I@std@@YAPAIIPAI@Z",  # 004106e0
-    "?allocate@?$allocator@PAUIDirectInputDevice8A@@@std@@QAEPAPAUIDirectInputDevice8A@@I@Z",  # 00406080
     "?allocate@?$allocator@I@std@@QAEPAII@Z",  # 00406080
-    "?allocate@?$allocator@UDIJOYSTATE@@@std@@QAEPAUDIJOYSTATE@@I@Z",  # 0040e2d0
     "?push_back@?$vector@IV?$allocator@I@std@@@std@@QAEXABI@Z",  # 0040dfc0
     "?insert@?$vector@IV?$allocator@I@std@@@std@@QAE?AV?$_Vector_iterator@IV?$allocator@I@std@@@2@V32@ABI@Z",  # 0040e1b0
     "?_Insert_n@?$vector@IV?$allocator@I@std@@@std@@IAEXV?$_Vector_iterator@IV?$allocator@I@std@@@2@IABI@Z",  # 0040e330
@@ -1129,6 +1127,10 @@ only = [
     "??$_Umove@PAI@?$vector@IV?$allocator@I@std@@@std@@IAEPAIPAI00@Z",  # 00402a80
     "?_Ufill@?$vector@IV?$allocator@I@std@@@std@@IAEPAIPAIIABI@Z",  # 0040e2a0
     "?_Xlen@?$vector@IV?$allocator@I@std@@@std@@KAXXZ",  # 00413e90
+]
+"framework/framework_ltcg.obj" = [
+    "?allocate@?$allocator@PAUIDirectInputDevice8A@@@std@@QAEPAPAUIDirectInputDevice8A@@I@Z",  # 00406080
+    "?allocate@?$allocator@UDIJOYSTATE@@@std@@QAEPAUDIJOYSTATE@@I@Z",  # 0040e2d0
 ]
 "sound/sound_ltcg.obj" = [
     "?_Incsize@?$list@IV?$allocator@I@std@@@std@@IAEXI@Z",  # 004029d0
@@ -1257,6 +1259,9 @@ include = ["file.obj", "csv_read.obj", "io_ltcg.obj"]
 [tests.csv_test.providers]
 "io_ltcg.obj" = [
     "?Load@Csv@@QAE_NPBD@Z",  # 0040f370
+    "??0?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAE@ABV01@@Z",  # 00410740
+    "??$insert@V?$_Deque_const_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@std@@@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXV?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@1@V?$_Deque_const_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@1@1@Z",  # 00410840
+    "??$_Insert@V?$_Deque_const_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@std@@@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXV?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@1@V?$_Deque_const_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@1@1Ubidirectional_iterator_tag@1@@Z",  # 004108a0
     "?pop_back@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXXZ",  # 004103d0
     "?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE?AV?$_String_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@2@V32@0@Z",  # 0040fd00
     "?end@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE?AV?$_String_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ",  # 0040fe10
@@ -1910,21 +1915,47 @@ shared_sources = [
 ]
 partial = true
 
+# The generation vectors in the texture, sound and input managers share
+# the same unsigned growth helpers. Specialize them once before the consumers.
+[ltcg.handles]
+sources = ["allocate.cpp", "allocator.cpp", "generations.cpp"]
+
+[tests.generations_test]
+modules = ["core"]
+include = ["handles/handles_ltcg.obj", "core/critical_section.obj"]
+
+[tests.generations_test.providers]
+"handles_ltcg.obj" = [
+    "??$_Allocate@I@std@@YAPAIIPAI@Z",  # 004106e0
+    "?push_back@?$vector@IV?$allocator@I@std@@@std@@QAEXABI@Z",
+    "?insert@?$vector@IV?$allocator@I@std@@@std@@QAE?AV?$_Vector_iterator@IV?$allocator@I@std@@@2@V32@ABI@Z",
+    "?_Insert_n@?$vector@IV?$allocator@I@std@@@std@@IAEXV?$_Vector_iterator@IV?$allocator@I@std@@@2@IABI@Z",  # 0040e330
+    "??$fill@PAII@std@@YAXPAI0ABI@Z",  # 00402ab0
+    "??$_Unchecked_move_backward@PAIPAI@stdext@@YAPAIPAI00@Z",  # 00402ad0
+    "??$_Umove@PAI@?$vector@IV?$allocator@I@std@@@std@@IAEPAIPAI00@Z",  # 00402a80
+    "?_Ufill@?$vector@IV?$allocator@I@std@@@std@@IAEPAIPAIIABI@Z",  # 0040e2a0
+    "?_Xlen@?$vector@IV?$allocator@I@std@@@std@@KAXXZ",  # 00413e90
+]
+
 [ltcg.framework]
-groups_before = { "gamepad_enumeration.cpp" = ["input", "io"] }
+groups_before = { "gamepad_enumeration.cpp" = ["input", "io"], "update_loop.cpp" = ["image", "texture", "graphics", "sound"] }
 shared_sources = ["game/initial_tables.cpp"]
 sources = [
-    "application.cpp", "button_allocator.cpp", "message_dispatch.cpp", "frame_timer.cpp",
+    "application.cpp", "message_dispatch.cpp", "frame_timer.cpp",
     "startup.cpp", "graphics_init.cpp", "sound_init.cpp", "render_loop.cpp",
     "ime_setup.cpp", "gamepad_enumeration.cpp", "update_loop.cpp",
 ]
 partial = true
 
 [tests.application_test]
-modules = ["core", "input", "sound", "graphics", "startup", "network"]
+modules = ["handles", "core", "input", "sound", "graphics", "startup", "network", "io", "text", "texture"]
 include = [
-    "framework/framework_ltcg.obj", "startup/startup_ltcg.obj", "network/version.obj",
-    "core/core_ltcg.obj", "sound/guids.obj", "graphics/renderer.obj",
+    "handles/handles_ltcg.obj", "framework/framework_ltcg.obj", "framework/pump.obj", "startup/startup_ltcg.obj",
+    "network/version.obj", "core/core_ltcg.obj", "core/math.obj", "io/file.obj",
+    "sound/guids.obj", "sound/volume.obj", "sound/stream_callbacks.obj",
+    "graphics/renderer.obj", "graphics/render_state.obj", "graphics/design.obj",
+    "graphics/basic_sprite.obj", "graphics/number.obj", "graphics/sprite.obj",
+    "graphics/texture_bind.obj", "text/text_ltcg.obj", "texture/bitmap.obj",
     "input/direct_input.obj", "input/ime.obj", "input/ime_edit.obj", "input/ime_composition.obj",
 ]
 
@@ -1944,16 +1975,7 @@ include = [
     "??0?$CHandleManager@UNET_PACKET_UDP_BUFFER@@@@QAE@XZ",
     "??1?$CHandleManager@UNET_PACKET_UDP_BUFFER@@@@UAE@XZ",
 ]
-"framework_ltcg.obj" = [
-    "?Watch@Keyboard@@QAEXE@Z",  # 0040aac0
-    "?ClearWatched@@YGXAAV?$vector@EV?$allocator@E@std@@@std@@@Z",  # 0040ab90
-    "?insert@?$vector@EV?$allocator@E@std@@@std@@QAE?AV?$_Vector_iterator@EV?$allocator@E@std@@@2@V32@ABE@Z",  # 0040abf0
-    "?_Insert_n@?$vector@EV?$allocator@E@std@@@std@@IAEXV?$_Vector_iterator@EV?$allocator@E@std@@@2@IABE@Z",  # 0040aca0
-    "?Load@Csv@@QAE_NPBD@Z",  # 0040f370
-    "?_Insert_n@?$vector@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@std@@IAEXV?$_Vector_iterator@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@2@IABUDIJOYSTATE@@@Z",  # 0040e510
-    "??$_Umove@PAUDIJOYSTATE@@@?$vector@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@std@@IAEPAUDIJOYSTATE@@PAU2@00@Z",  # 0040e830
-    "??$_Move_backward_opt@PAUDIJOYSTATE@@PAU1@Urandom_access_iterator_tag@std@@U_Undefined_move_tag@3@@std@@YAPAUDIJOYSTATE@@PAU1@00Urandom_access_iterator_tag@0@U_Undefined_move_tag@0@U_Range_checked_iterator_tag@0@@Z",  # 0040e8c0
-    "?allocate@?$allocator@PAUIDirectInputDevice8A@@@std@@QAEPAPAUIDirectInputDevice8A@@I@Z",  # 00406080
+"handles_ltcg.obj" = [
     "??$_Allocate@I@std@@YAPAIIPAI@Z",  # 004106e0
     "?push_back@?$vector@IV?$allocator@I@std@@@std@@QAEXABI@Z",
     "?insert@?$vector@IV?$allocator@I@std@@@std@@QAE?AV?$_Vector_iterator@IV?$allocator@I@std@@@2@V32@ABI@Z",
@@ -1963,6 +1985,23 @@ include = [
     "??$_Umove@PAI@?$vector@IV?$allocator@I@std@@@std@@IAEPAIPAI00@Z",  # 00402a80
     "?_Ufill@?$vector@IV?$allocator@I@std@@@std@@IAEPAIPAIIABI@Z",  # 0040e2a0
     "?_Xlen@?$vector@IV?$allocator@I@std@@@std@@KAXXZ",  # 00413e90
+]
+"framework_ltcg.obj" = [
+    "?Watch@Keyboard@@QAEXE@Z",  # 0040aac0
+    "?ClearWatched@@YGXAAV?$vector@EV?$allocator@E@std@@@std@@@Z",  # 0040ab90
+    "?insert@?$vector@EV?$allocator@E@std@@@std@@QAE?AV?$_Vector_iterator@EV?$allocator@E@std@@@2@V32@ABE@Z",  # 0040abf0
+    "?_Insert_n@?$vector@EV?$allocator@E@std@@@std@@IAEXV?$_Vector_iterator@EV?$allocator@E@std@@@2@IABE@Z",  # 0040aca0
+    "?Load@Csv@@QAE_NPBD@Z",  # 0040f370
+    "??0?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAE@ABV01@@Z",  # 00410740
+    "??$insert@V?$_Deque_const_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@std@@@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXV?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@1@V?$_Deque_const_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@1@1@Z",  # 00410840
+    "??$_Insert@V?$_Deque_const_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@std@@@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXV?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@1@V?$_Deque_const_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@1@1Ubidirectional_iterator_tag@1@@Z",  # 004108a0
+    "?_Insert_n@?$vector@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@std@@IAEXV?$_Vector_iterator@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@2@IABQAPAUIDirect3DTexture9@@@Z",  # 004048d0
+    "?_Insert_n@?$vector@PAUIDirectInputDevice8A@@V?$allocator@PAUIDirectInputDevice8A@@@std@@@std@@IAEXV?$_Vector_iterator@PAUIDirectInputDevice8A@@V?$allocator@PAUIDirectInputDevice8A@@@std@@@2@IABQAUIDirectInputDevice8A@@@Z",  # 004048d0
+    "?_Insert@?$_Tree@V?$_Tmap_traits@IPAVCDesignObjectBase@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIPAVCDesignObjectBase@@@std@@@3@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@IPAVCDesignObjectBase@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIPAVCDesignObjectBase@@@std@@@3@$0A@@std@@@2@ABU?$pair@$$CBIPAVCDesignObjectBase@@@2@@Z",  # 0040c6e0
+    "?_Insert_n@?$vector@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@std@@IAEXV?$_Vector_iterator@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@2@IABUDIJOYSTATE@@@Z",  # 0040e510
+    "??$_Umove@PAUDIJOYSTATE@@@?$vector@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@std@@IAEPAUDIJOYSTATE@@PAU2@00@Z",  # 0040e830
+    "??$_Move_backward_opt@PAUDIJOYSTATE@@PAU1@Urandom_access_iterator_tag@std@@U_Undefined_move_tag@3@@std@@YAPAUDIJOYSTATE@@PAU1@00Urandom_access_iterator_tag@0@U_Undefined_move_tag@0@U_Range_checked_iterator_tag@0@@Z",  # 0040e8c0
+    "?allocate@?$allocator@PAUIDirectInputDevice8A@@@std@@QAEPAPAUIDirectInputDevice8A@@I@Z",  # 00406080
     "?_Assign_n@?$vector@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@std@@IAEXIABUDIJOYSTATE@@@Z",
     "?allocate@?$allocator@UDIJOYSTATE@@@std@@QAEPAUDIJOYSTATE@@I@Z",
     "??$unchecked_copy@PAUDIJOYSTATE@@PAU1@@stdext@@YAPAUDIJOYSTATE@@PAU1@00@Z",

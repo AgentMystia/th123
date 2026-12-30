@@ -15,6 +15,7 @@ IDirectSound8* g_SoundDevice;
 IDirectSoundBuffer* g_Primary;
 IDirectSound3DListener8* g_Listener;
 SoundManager g_SoundManager;
+StreamManager g_Streams;
 ResourceHandle g_SystemSounds[128];
 
 namespace {

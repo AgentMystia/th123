@@ -2,9 +2,9 @@
 
 #if _MSC_VER == 1400
 // The table parser and the font field reader share VC8's checked string
-// operations. Keep the separate calls used for map growth and field copies.
+// operations. Allow the row copy to inline string construction inside
+// deque::_Insert while leaving the checked iterator operations out of line.
 template __declspec(noinline) std::string** std::_Allocate(size_t, std::string**);
-template __declspec(noinline) void std::_Construct(std::string*, const std::string&);
 template __declspec(noinline) void std::string::_Chassign(size_t, size_t, char);
 template __declspec(noinline) std::string::const_iterator&
     std::string::const_iterator::operator+=(std::string::difference_type);

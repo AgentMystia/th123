@@ -4,6 +4,53 @@
 
 #include <assert.h>
 #include <string.h>
+#include <cstdlib>
+#include <new>
+
+// VC8 copies each 127-byte field into its own 128-byte allocation.
+// Watch only these buffers while the row-copy test is running. Keeping
+// replacement operators out of line also keeps the driver's ordinary STL
+// allocator calls independent of the optimizer's private calling conventions.
+namespace FieldCopies {
+    static bool watching;
+    static bool fail;
+    static unsigned count;
+    static unsigned rejected;
+    static unsigned live;
+    static void* buffers[6];
+}
+
+__declspec(noinline) void* __cdecl operator new(size_t bytes) {
+    using namespace FieldCopies;
+    const bool field = watching && bytes == 128;
+    if (field && fail && count == 4) {
+        ++rejected;
+        throw std::bad_alloc();
+    }
+    void* p = std::malloc(bytes ? bytes : 1);
+    if (!p)
+        throw std::bad_alloc();
+    if (field) {
+        assert(count < 6);
+        buffers[count++] = p;
+        ++live;
+    }
+    return p;
+}
+
+__declspec(noinline) void __cdecl operator delete(void* p) {
+    using namespace FieldCopies;
+    if (watching && p) {
+        for (unsigned i = 0; i < count; ++i) {
+            if (buffers[i] == p) {
+                buffers[i] = 0;
+                --live;
+                break;
+            }
+        }
+    }
+    std::free(p);
+}
 
 enum ReadResult { ReadNormally, FailAfterRead, ThrowAfterRead };
 static ReadResult result;
@@ -152,10 +199,50 @@ static void TestGrowth() {
     assert(csv.ReadInt() == 5 && !csv.NextRow());
 }
 
+// The parser copies the temporary row into the outer deque. Its copy
+// constructor uses range insertion, which must unwind a partially built row.
+static void TestRowCopy() {
+    using namespace FieldCopies;
+    char row[385];
+    for (unsigned i = 0; i < 3; ++i) {
+        memset(row + 128 * i, 'a' + i, 127);
+        row[128 * i + 127] = i == 2 ? '\n' : ',';
+    }
+    row[384] = 0;
+    WriteTable(row);
+
+    Csv csv;
+    watching = true;
+    fail = true;
+    bool caught = false;
+    try {
+        csv.Load("table.csv");
+    } catch (const std::bad_alloc&) {
+        caught = true;
+    }
+    // Three working fields and one inserted copy succeeded. The second
+    // copy fails twice because VC8 retries without rounding the capacity.
+    assert(caught && count == 4 && rejected == 2 && live == 0);
+    assert(csv.rows.empty());
+
+    fail = false;
+    count = 0;
+    assert(csv.Load("table.csv") && csv.rows.size() == 1);
+    assert(count == 6 && live == 3 && csv.row->size() == 3);
+    for (unsigned i = 0; i < 3; ++i) {
+        const std::string& text = (*csv.row)[i];
+        assert(text.size() == 127 && text[0] == 'a' + i && text[126] == 'a' + i);
+    }
+    WriteTable("7\n");
+    assert(csv.Load("table.csv") && csv.ReadInt() == 7 && live == 0);
+    watching = false;
+}
+
 int main() {
     TestFields();
     TestFailedReload();
     TestSeparators();
     TestGrowth();
+    TestRowCopy();
     return 0;
 }
