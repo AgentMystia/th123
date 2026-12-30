@@ -827,6 +827,9 @@ tokenization, replacement, iteration, typed argument conversion and object
 lifetime. [The script manifest](../config/script.csv) tracks the loader, registry
 cleanup and command templates. `CScript::ParseLine` at `00405930` matches all
 399 bytes, including the calls to the factory lookup and the command deque.
+`Next` advances the cursor after fetching its current command. Its private
+static helper `CurrentCommand` contains the 73-byte checked deque dereference
+at `00405c20`. The script test verifies the provider in the link map.
 The 8-byte alignment of the resource in `Load` lets VC8 pass the map in EDI
 to `find` and the deque in ESI to `push_back`. The single-node erase template
 at `004060e0` also matches all 756 bytes. Its rightmost-node update calls

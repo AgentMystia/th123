@@ -76,6 +76,9 @@ public:
 
     virtual int Resolve(const char* first, const char* last) const;
     virtual int Resolve(int key) const;
+
+private:
+    static void InsertLast(Table::iterator first, Table::iterator last);
 };
 
 // Fields read through the compiled expression's shared pointer.

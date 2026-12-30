@@ -3,12 +3,10 @@
 #include <algorithm>
 #include <climits>
 
-namespace pattern {
-
-typedef NamedGroups::Table::iterator GroupIterator;
+using namespace pattern;
 
 // New definitions precede older entries with the same key.
-static void InsertLast(GroupIterator first, GroupIterator last) {
+void NamedGroups::InsertLast(Table::iterator first, Table::iterator last) {
     if (first != last) {
         last = last - 1;
         while (last != first && !(*(last - 1) < *last)) {
@@ -20,10 +18,6 @@ static void InsertLast(GroupIterator first, GroupIterator last) {
         }
     }
 }
-
-}
-
-using namespace pattern;
 
 void NamedGroups::Register(const char* first, const char* last, int index) {
     NamedGroup group;

@@ -138,7 +138,7 @@ address,size,kind,symbol
 0083a2d0,73,function,??8ClassName@pattern@@QBE_NABU01@@Z
 0083a320,38,library,??1?$pair@$$CBJV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@QAE@XZ
 0083a350,749,function,?DetectSortFormat@pattern@@YA?AW4SortFormat@?$w32_regex_traits_implementation@D@re_detail@boost@@ABV345@AAD@Z
-0083a640,250,function,?InsertLast@pattern@@YAXV?$_Vector_iterator@UNamedGroup@pattern@@V?$allocator@UNamedGroup@pattern@@@std@@@std@@0@Z
+0083a640,250,function,?InsertLast@?$named_subexpressions@D@re_detail@boost@@CAXV?$_Vector_iterator@UNamedGroup@pattern@@V?$allocator@UNamedGroup@pattern@@@std@@@std@@0@Z
 0083a780,119,library,??1?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@QAE@XZ
 0083a800,140,library,?_Lbound@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@@2@$0A@@std@@@std@@IBEPAU_Node@?$_Tree_nod@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@@2@$0A@@std@@@2@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@@Z
 0083a890,96,library,??$_Lower_bound@PBUClassName@pattern@@U12@H@std@@YAPBUClassName@pattern@@PBU12@0ABU12@PAH@Z

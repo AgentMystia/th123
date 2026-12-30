@@ -77,6 +77,9 @@ include = [
 ]
 
 [tests.compiler_test.providers]
+"group_sort.obj" = [
+    "?InsertLast@?$named_subexpressions@D@re_detail@boost@@CAXV?$_Vector_iterator@UNamedGroup@pattern@@V?$allocator@UNamedGroup@pattern@@@std@@@std@@0@Z",  # 0083a640
+]
 "error.obj" = [
     "?what@runtime_error@std@@UBEPBDXZ",
     "??_Gruntime_error@std@@UAEPAXI@Z",
@@ -278,6 +281,11 @@ include = ["text_ltcg.obj"]
 sources = ["script.cpp"]
 partial = true
 
+[tests.script_test.providers]
+"script_ltcg.obj" = [
+    "?CurrentCommand@CScript@@CAAAPAVCCommandBase@@AAV?$_Deque_iterator@PAVCCommandBase@@V?$allocator@PAVCCommandBase@@@std@@$00@std@@@Z",  # 00405c20
+]
+
 [tests.runtime_test]
 include = ["character_name.obj"]
 
@@ -470,8 +478,7 @@ text_ranges = [
     [0x004029d0, 0x00402a75],
     [0x00402b00, 0x00404843],
     [0x004048d0, 0x00405183],
-    [0x00405200, 0x00405c1e],
-    [0x00405c70, 0x00405cde],
+    [0x00405200, 0x00405cde],
     [0x00405d40, 0x0040607a],
     [0x004060e0, 0x004063d4],
     [0x00406420, 0x00406481],
@@ -483,6 +490,7 @@ text_ranges = [
     [0x0040b080, 0x0040b16c],
     [0x0040b1b0, 0x0040c550],
     [0x0040c5f0, 0x0040c9d5],
+    [0x0040ca90, 0x0040cac8],
     [0x0040cb20, 0x0040ce57],
     [0x0040cec0, 0x0040cf39],
     [0x0040cfb0, 0x0040d0b7],
@@ -494,7 +502,7 @@ text_ranges = [
     [0x0040e120, 0x0040e23f],
     [0x0040e2d0, 0x0040edd7],
     [0x0040ee80, 0x0040eff6],
-    [0x0040f2d0, 0x0040fb6b],
+    [0x0040f2d0, 0x0040fbae],
     [0x0040fc00, 0x0041034d],
     # Graphics, input, networking and text.
     [0x004103d0, 0x00410508],
@@ -525,6 +533,7 @@ text_ranges = [
     [0x0041d890, 0x0041d9ef],
     [0x0041da50, 0x0041f815],
     [0x0041f830, 0x0041f8ae],
+    [0x0041f8c0, 0x0041f8d0],
     [0x0041f8f0, 0x00420379],
     # Application, scenes, effects and battle support.
     [0x004203b0, 0x00421363],
@@ -535,6 +544,7 @@ text_ranges = [
     [0x004233e0, 0x00426668],
     [0x004266e0, 0x0042a5bc],
     [0x0042a5e0, 0x0042a876],
+    [0x0042a8a0, 0x0042a8dc],
     [0x0042a940, 0x0042a948],
     [0x0042a9a0, 0x0042be18],
     [0x0042bea0, 0x00433a46],
@@ -544,8 +554,7 @@ text_ranges = [
     [0x0043a0c0, 0x0043a179],
     [0x0043a250, 0x0043cbda],
     [0x0043cbf0, 0x0043dbde],
-    [0x0043dc00, 0x0043ddb4],
-    [0x0043ddd0, 0x0043e758],
+    [0x0043dbf0, 0x0043e758],
     [0x0043e810, 0x0043fab7],
     [0x0043fad0, 0x00440110],
     [0x004401b0, 0x0044061e],
@@ -569,8 +578,7 @@ text_ranges = [
     [0x004572f0, 0x00457f9b],
     [0x00458040, 0x0045817e],
     [0x00458380, 0x004591bb],
-    [0x004592f0, 0x0045c625],
-    [0x0045c640, 0x00464ee0],
+    [0x004592f0, 0x00464ee0],
     [0x00464f40, 0x00468b9e],
     [0x00468bf0, 0x00475784],
     [0x004757a0, 0x0047908d],
@@ -637,8 +645,7 @@ text_ranges = [
     [0x00838b70, 0x00839604],
     [0x00839670, 0x00839aae],
     [0x00839ad0, 0x00839af4],
-    [0x00839b40, 0x0083a63d],
-    [0x0083a740, 0x0083a8f0],
+    [0x00839b40, 0x0083a8f0],
     [0x0083a990, 0x0083b64a],
     [0x0083b7c0, 0x0083bbfd],
     [0x0083be00, 0x0083c330],
@@ -1657,6 +1664,7 @@ include = ["file.obj", "csv_read.obj", "io_ltcg.obj"]
 
 [tests.csv_test.providers]
 "io_ltcg.obj" = [
+    "?CurrentRow@Csv@@CAAAV?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@AAV?$_Deque_iterator@V?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@V?$allocator@V?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@@2@$00@3@@Z",  # 0040fb70
     "?Load@Csv@@QAE_NPBD@Z",  # 0040f370
     "??0?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAE@ABV01@@Z",  # 00410740
     "??$insert@V?$_Deque_const_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@std@@@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXV?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@1@V?$_Deque_const_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@1@1@Z",  # 00410840

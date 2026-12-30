@@ -26,7 +26,7 @@ void Csv::Reset() {
 
 // VC8 emits the checked iterator dereference separately only when
 // advancing rows. Keep this boundary local to the table cursor.
-static __declspec(noinline) Csv::Row& CurrentRow(Csv::Table::iterator& row) {
+__declspec(noinline) Csv::Row& Csv::CurrentRow(Table::iterator& row) {
     return *row;
 }
 

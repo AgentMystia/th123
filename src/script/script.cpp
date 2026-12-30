@@ -88,7 +88,7 @@ bool CScript::Load(const char* path, int) {
 }
 
 // VC8 keeps the checked deque dereference out of line here.
-static __declspec(noinline) CCommandBase*& CurrentCommand(CScript::Commands::iterator& cursor) {
+__declspec(noinline) CCommandBase*& CScript::CurrentCommand(Commands::iterator& cursor) {
     return *cursor;
 }
 

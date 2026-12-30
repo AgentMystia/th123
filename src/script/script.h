@@ -66,6 +66,7 @@ public:
     Commands::iterator cursor;
 
 private:
+    static CCommandBase*& CurrentCommand(Commands::iterator& cursor);
     void __stdcall ParseLine(char* line);
     void ClearCommands();
     CScript(const CScript&);

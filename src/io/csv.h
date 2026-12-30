@@ -22,6 +22,7 @@ struct Csv {
     bool quoted;
 
 private:
+    static Row& CurrentRow(Table::iterator& row);
     void Parse(const char* text);
     void Reset();
 };
