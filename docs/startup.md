@@ -82,7 +82,10 @@ VC8 为每个有动态初始化的全局对象生成入口，放进 CRT 的初�
 | [纹理管理器](../src/startup/textures.cpp) | `004052a0`（句柄池） | `00855180` | `008559a0` |
 | [应用](../src/startup/application.cpp) | `00407870` | `008551c0` | `008559b0` |
 | [调色板](../src/startup/palette.cpp) | 静态清零 | `008551e0` | `00855a00` |
+| [系统目录](../src/io/system.cpp) | 清空目录字符串 | `00855220` | `00855a30` |
+| [配置文件](../src/io/ini.cpp) | 清空路径字符串 | `00855290` | `00855a60` |
 | [图形设备](../src/startup/graphics.cpp) | `00414dd0` | `008552c0` | `00855a70` |
+| [声音设备](../src/sound/device_lifetime.cpp) | 登记退出函数 | `008552e0` | `00855a80` |
 | [帧计时器](../src/startup/frame_timer.cpp) | `004190a0` | `008552f0` | `00855a90` |
 | [网络引用计数锁](../src/startup/network_state.cpp) | 内联初始化临界区 | `00855310` | `00855aa0` |
 | [系统卡片纹理](../src/startup/battle_state.cpp) | 空向量 | `00855330` | `00855ad0` |
@@ -99,6 +102,8 @@ VC8 为每个有动态初始化的全局对象生成入口，放进 CRT 的初�
 ## 资源归属
 
 `g_Application` 的当前场景与待切换场景初始均为空，运行标志为真。成员对象各自构造，包含应用设置、场景列表、临界区和线程。全局静态存储在动态初始化前已清零，不能据此推断栈上临时对象的所有成员也会清零。
+
+`g_System` 和 `g_Ini` 的构造函数只调用 `strcpy_s` 写入空字符串。两条退出路径各自保留一个空析构函数。声音设备的退出函数直接调用 [ReleaseSoundDevice](../src/sound/direct_sound.cpp)，依次释放监听器、主缓冲区和设备，每释放一个接口就清空对应指针。[离线测试](../tests/sound/sound_test.cpp)用模拟接口检查顺序和重复清理。
 
 `g_TextureManager` 内的 [CHandleManager](../src/core/handle_manager.h) 在构造时把代次置零。其析构函数 `00405370` 清理槽位容器、代次表、空闲列表和同步对象。纹理自身的引用计数由图形模块处理。
 

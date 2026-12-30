@@ -87,6 +87,10 @@ static void TestFile() {
 }
 
 static void TestPathBuffers() {
+    CSystem local;
+    assert(local.app_directory[0] == '\0');
+    assert(g_System.app_directory[0] == '\0' && !g_System.window && !g_System.instance);
+
     char path[32];
     assert(strcpy_s(path, sizeof(path), "save/") == 0);
     assert(strcat_s(path, sizeof(path), "player.pf") == 0);

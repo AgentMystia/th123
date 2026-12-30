@@ -21,6 +21,7 @@ ResourceHandle g_SystemSounds[128];
 namespace {
 
 IDirectSound8 device;
+IDirectSound3DListener8 listener;
 IDirectSoundBuffer temporary;
 IDirectSoundBuffer8 secondary;
 IDirectSound3DBuffer spatial;
@@ -77,6 +78,18 @@ HRESULT WINAPI SetMinimum(IDirectSound3DBuffer* self, float distance, DWORD appl
     assert(self == &spatial && distance == 3.0f && apply == DS3D_DEFERRED);
     Record('M');
     return S_OK;
+}
+
+ULONG WINAPI ReleaseListener(IDirectSound3DListener8* self) {
+    assert(self == &listener && g_Primary && g_SoundDevice);
+    Record('L');
+    return 0;
+}
+
+ULONG WINAPI ReleaseDevice(IDirectSound8* self) {
+    assert(self == &device && !g_Listener && !g_Primary);
+    Record('V');
+    return 0;
 }
 
 ULONG WINAPI ReleaseTemporary(IDirectSoundBuffer* self) {
@@ -182,10 +195,13 @@ HRESULT WINAPI UnlockBuffer(IDirectSoundBuffer8*, void* first, DWORD first_size,
 
 void InstallDevice() {
     static IDirectSound8Vtbl device_methods;
+    static IDirectSound3DListenerVtbl listener_methods;
     static IDirectSoundBufferVtbl temporary_methods;
     static IDirectSoundBuffer8Vtbl buffer_methods;
     static IDirectSound3DBufferVtbl spatial_methods;
     device_methods.CreateSoundBuffer = CreateBuffer;
+    device_methods.Release = ReleaseDevice;
+    listener_methods.Release = ReleaseListener;
     temporary_methods.QueryInterface = QueryBuffer;
     temporary_methods.Release = ReleaseTemporary;
     buffer_methods.QueryInterface = QuerySpatial;
@@ -201,10 +217,21 @@ void InstallDevice() {
     spatial_methods.SetMinDistance = SetMinimum;
     spatial_methods.Release = ReleaseSpatial;
     device.lpVtbl = &device_methods;
+    listener.lpVtbl = &listener_methods;
     temporary.lpVtbl = &temporary_methods;
     secondary.lpVtbl = &buffer_methods;
     spatial.lpVtbl = &spatial_methods;
     g_SoundDevice = &device;
+}
+
+void TestDeviceShutdown() {
+    g_Listener = &listener;
+    g_Primary = &temporary;
+    ReleaseSoundDevice();
+    Expect("LTV");
+    assert(!g_Listener && !g_Primary && !g_SoundDevice);
+    ReleaseSoundDevice();
+    Expect("");
 }
 
 void TestBuffers() {
@@ -799,6 +826,8 @@ void TestStreamSlotReuse() {
 
 int main() {
     InstallDevice();
+    TestDeviceShutdown();
+    InstallDevice();
     TestBuffers();
     WriteSamples();
     TestWaveSource();
@@ -817,5 +846,6 @@ int main() {
     TestFailedOpen();
 
     TestStreamSlotReuse();
+    // The exit callback releases the remaining mock device.
     return 0;
 }

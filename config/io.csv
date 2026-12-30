@@ -136,6 +136,7 @@ address,size,kind,symbol
 008201b0,,reference,_memset
 00820846,,reference,??_V@YAXPAX@Z
 00820bb5,,reference,_strcat_s
+00820c26,,reference,_strcpy_s
 00820daf,,reference,_atexit
 0082107a,,reference,_atoi
 0082116b,,reference,_strncpy_s
@@ -156,7 +157,11 @@ address,size,kind,symbol
 00854db0,,reference,__ehhandler$??0?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAE@ABV01@@Z
 00854de0,,reference,__ehhandler$?Parse@Csv@@AAEXPBD@Z
 00854e18,,reference,__ehhandler$?Load@Csv@@QAE_NPBD@Z
+00855220,34,compiler,??__Eg_System@@YAXXZ
+00855290,34,compiler,??__Eg_Ini@@YAXXZ
 008556a0,22,compiler,??__Eg_Config@@YAXXZ
+00855a30,1,compiler,??__Fg_System@@YAXXZ
+00855a60,1,compiler,??__Fg_Ini@@YAXXZ
 00855d10,10,compiler,??__Fg_Config@@YAXXZ
 008575d0,,reference,??_7bad_alloc@std@@6B@
 00857604,,reference,??_7logic_error@std@@6B@
@@ -196,3 +201,4 @@ address,size,kind,symbol
 00898868,,reference,?g_PlayerProfiles@@3PAUPlayerProfile@@A
 00899840,,reference,?g_Config@@3UGameConfig@@A
 008a0088,,reference,?g_System@@3VCSystem@@A
+008a0d08,,reference,?g_Ini@@3VIniFile@@A

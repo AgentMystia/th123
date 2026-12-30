@@ -153,7 +153,9 @@ address,size,kind,symbol
 00854b18,,reference,__ehhandler$?LoadFile@CDSBuffer@@QAE_NPBD@Z
 008550b8,,reference,__ehhandler$?Allocate@?$CHandleManagerEx@VBgmBuffer@@@@QAEPAVBgmBuffer@@PAUResourceHandle@@@Z
 008550b8,,reference,__ehhandler$?Allocate@?$CHandleManager@PAVCDSBuffer@@@@QAEPAPAVCDSBuffer@@PAUResourceHandle@@@Z
+008552e0,12,compiler,??__Eg_SoundDeviceLifetime@@YAXXZ
 008555c0,12,compiler,??__Eg_TrackPath@@YAXXZ
+00855a80,5,compiler,??__Fg_SoundDeviceLifetime@@YAXXZ
 00855bb0,46,compiler,??__Fg_TrackPath@@YAXXZ
 008575d0,,reference,??_7bad_alloc@std@@6B@
 00857610,,reference,??_7out_of_range@std@@6B@

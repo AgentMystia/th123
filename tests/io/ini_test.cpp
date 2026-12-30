@@ -6,6 +6,7 @@
 
 int main() {
     IniFile ini;
+    assert(ini.path[0] == '\0' && g_Ini.path[0] == '\0');
     assert(!ini.Open("missing.ini"));
     assert(CreateDirectoryA("folder.ini", 0));
     assert(!ini.Open("folder.ini"));

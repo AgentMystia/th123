@@ -3,9 +3,13 @@
 #include "layout.h"
 
 #include <windows.h>
+#include <string.h>
 
 class CSystem {
 public:
+    CSystem() { strcpy_s(app_directory, MAX_PATH, ""); }
+    ~CSystem() {}
+
     void Initialize(HWND window, HINSTANCE instance);
 
     // Use the game's wider lead-byte range when truncating Japanese filenames.
