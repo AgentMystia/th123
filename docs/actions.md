@@ -4,7 +4,7 @@
 
 ## 调用顺序
 
-[`AttackObject::SetAction`](../src/battle/playback.cpp) 的两个重载都先选择动作、序列和帧，再调用虚函数 `InitializeAction`。角色此时可以根据技能等级改选序列，也可以立即推进动画。各角色未覆盖的动作转入 [`CharacterEx::InitializeCommonAction`](../src/battle/common_init.cpp)。
+[`AttackObject::SetAction`](../src/battle/playback_frames.cpp) 的两个重载都先选择动作、序列和帧，再调用虚函数 `InitializeAction`。角色此时可以根据技能等级改选序列，也可以立即推进动画。各角色未覆盖的动作转入 [`CharacterEx::InitializeCommonAction`](../src/battle/common_init.cpp)。
 
 [通用操作](../src/fighters/action_start.h)区分几组容易混淆的状态。地面攻击只在 `preserve_speed` 未置位时停下。`ResetShotCounters` 清零槽位 0、1、3，`ResetCounters` 还清零槽位 4。两者都保留槽位 2。不同招式会单独写入其他槽位。`charging` 是按住攻击键的蓄力标志。妖梦的 302、304 在启动时置一，松开 A 后清零。爱丽丝的 `unknown_8bc` 暂保留偏移。
 

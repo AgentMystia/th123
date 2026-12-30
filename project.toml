@@ -118,7 +118,7 @@ include = [
     "framework/network_select.obj",
     "battle/camera.obj",
     "battle/effect_manager.obj", "battle/effect_pool.obj", "battle/effect_object.obj",
-    "battle/animation.obj", "battle/playback.obj", "battle/pose.obj", "battle/render.obj",
+    "battle/animation.obj", "battle/playback_frames.obj", "battle/pose.obj", "battle/render.obj",
     "battle/effect_sprite.obj",
     "script_ltcg.obj", "opening_commands.obj",
     "input_ltcg.obj", "input/font.obj", "input_lifetime.obj", "profile_lifetime.obj",
@@ -334,7 +334,7 @@ modules = ["core", "graphics", "battle", "effects"]
 include = [
     "background/background.obj", "background/manager.obj", "background/tiles.obj",
     "background/stages.obj", "background/sky.obj", "background/strips.obj",
-    "background/tower.obj", "background/summit.obj", "background/overlay.obj",
+    "background/tower.obj", "background/summit.obj", "background/overlay_draw.obj",
     "background/update.obj", "background/stage_loader.obj", "background/workers.obj",
     "effects/background_blend.obj",
     "graphics/renderer.obj", "graphics/render_state.obj", "graphics/sprite.obj",
@@ -401,9 +401,9 @@ character = [
     "battle/effect_object.obj", "battle/effect_pool.obj", "battle/effect_setup.obj",
     "battle/effect_sprite.obj", "battle/effect_update.obj",
     "battle/environment.obj", "battle/guard.obj", "battle/hand.obj", "battle/info_effect.obj",
-    "battle/movement.obj", "battle/playback.obj", "battle/pose.obj", "battle/render.obj",
+    "battle/movement.obj", "battle/playback_frames.obj", "battle/pose.obj", "battle/render.obj",
     "battle/round_reset.obj", "battle/screen_fade.obj", "battle/spirit.obj", "battle/sprite_trail.obj",
-    "battle/stage.obj", "battle/story.obj", "battle/system_cards.obj", "battle/timers.obj",
+    "battle/stage.obj", "battle/story_camera.obj", "battle/system_cards.obj", "battle/timers.obj",
     "battle/weather.obj", "battle/weather_lifetime.obj",
 ]
 
@@ -446,7 +446,7 @@ include = [
     "battle/hud_render.obj", "battle/hud_story.obj", "battle/info_manager.obj",
     "battle/player_gauge.obj", "battle/story_gauge.obj",
     "battle/action_cost.obj", "battle/movement_cancel.obj",
-    "battle/character_setup.obj", "battle/contact.obj", "battle/story_cards.obj",
+    "battle/character_setup.obj", "battle/contact.obj", "battle/story_card_actions.obj",
     "battle/skill_cards.obj", "battle/system_card_use.obj",
     "battle/system_effect.obj", "battle/system_effect_manager.obj",
     "graphics/design.obj", "graphics/design_elements.obj", "graphics/number.obj",
@@ -483,8 +483,7 @@ text_ranges = [
     [0x00407cf0, 0x0040870d],
     [0x004087b0, 0x00408a15],
     [0x00408b40, 0x00408c83],
-    [0x00409520, 0x0040a361],
-    [0x0040a4f0, 0x0040af4b],
+    [0x00409520, 0x0040af4b],
     [0x0040af60, 0x0040b05e],
     [0x0040b080, 0x0040b16c],
     [0x0040b1b0, 0x0040c550],
@@ -541,25 +540,21 @@ text_ranges = [
     [0x00421aa0, 0x00421c1e],
     [0x00421fe0, 0x00422e09],
     [0x00422e40, 0x004233c6],
-    [0x004233e0, 0x004262c4],
+    [0x004233e0, 0x00426668],
     [0x004266e0, 0x0042a5bc],
     [0x0042a5e0, 0x0042a876],
+    [0x0042a940, 0x0042a948],
     [0x0042a9a0, 0x0042aabe],
-    [0x0042ab10, 0x0042ad3b],
-    [0x0042adb0, 0x0042b0ab],
-    [0x0042b2d0, 0x0042be18],
-    [0x0042bea0, 0x0042d7ed],
-    [0x0042d960, 0x0042f5d7],
-    [0x0042f740, 0x00433a46],
+    [0x0042ab10, 0x0042be18],
+    [0x0042bea0, 0x00433a46],
     [0x00433ac0, 0x0043949e],
     [0x004394c0, 0x00439947],
     [0x00439990, 0x00439df5],
     [0x0043a0c0, 0x0043a179],
     [0x0043a250, 0x0043cbda],
     [0x0043cbf0, 0x0043dbde],
-    [0x0043dc40, 0x0043dcf8],
-    [0x0043de30, 0x0043deb6],
-    [0x0043df40, 0x0043e758],
+    [0x0043dc00, 0x0043ddb4],
+    [0x0043ddd0, 0x0043e758],
     [0x0043e810, 0x0043f2e9],
     [0x0043f360, 0x0043fab7],
     [0x0043fad0, 0x00440110],
@@ -574,9 +569,7 @@ text_ranges = [
     [0x00448000, 0x0044806c],
     [0x00448200, 0x00448668],
     [0x00448760, 0x0044a710],
-    [0x0044a740, 0x0044af10],
-    [0x0044af20, 0x0044bb9e],
-    [0x0044be10, 0x0044be74],
+    [0x0044a740, 0x0044be74],
     [0x0044c060, 0x0044dbfb],
     [0x0044dc60, 0x0044ef1e],
     [0x0044f3e0, 0x0044f559],
@@ -592,26 +585,16 @@ text_ranges = [
     [0x00458040, 0x0045817e],
     [0x00458380, 0x004591bb],
     [0x004592f0, 0x0045c625],
-    [0x0045c640, 0x0046013f],
-    [0x00460560, 0x0046492a],
-    [0x00464980, 0x004649ff],
-    [0x00464a20, 0x00464ad5],
-    [0x00464cf0, 0x00464ee0],
-    [0x00464f40, 0x00465299],
-    [0x00465410, 0x00468b9e],
-    [0x00468bf0, 0x00468d07],
-    [0x00469070, 0x004691ea],
-    [0x004692b0, 0x00470235],
-    [0x004704e0, 0x00475784],
+    [0x0045c640, 0x004649ff],
+    [0x00464a20, 0x00464ee0],
+    [0x00464f40, 0x00468b9e],
+    [0x00468bf0, 0x00475784],
     [0x004757a0, 0x0047908d],
-    [0x00479110, 0x00480b28],
+    [0x00479110, 0x00482a96],
     # Fighters, objects and WinMain.
-    [0x00480e00, 0x00482a96],
     [0x00482b70, 0x00482c44],
     [0x00482d10, 0x00482f9b],
-    [0x00483020, 0x0048384c],
-    [0x00483bf0, 0x00486fb2],
-    [0x00487020, 0x00526fe0],
+    [0x00483020, 0x00526fe0],
     [0x0053ce80, 0x0057a4fa],
     [0x0057a560, 0x005b8f1d],
     [0x005b8f50, 0x0060940f],
@@ -1729,7 +1712,7 @@ include = [
 [tests.session_request_test]
 modules = ["core"]
 include = [
-    "network/network_ltcg.obj", "network/session_lifetime.obj", "network/version.obj",
+    "network/network_ltcg.obj", "network/session_lifetime.obj", "network/session_version.obj",
     "core/critical_section.obj", "core/worker_thread.obj",
 ]
 
@@ -1740,7 +1723,7 @@ include = [
 [tests.session_stop_test]
 modules = ["core"]
 include = [
-    "network/network_ltcg.obj", "network/session_lifetime.obj", "network/version.obj", "core/critical_section.obj",
+    "network/network_ltcg.obj", "network/session_lifetime.obj", "network/session_version.obj", "core/critical_section.obj",
 ]
 
 [tests.session_stop_test.providers]
@@ -1772,7 +1755,7 @@ include = [
     "?PeerExpired@CNetworkUDP@@QAE_NI@Z",
     "?ClosePeer@CNetworkUDP@@QAEXI@Z", "?SetListener@CNetworkUDP@@QAEXPAVINetworkUDPEventProc@@@Z",
 ]
-"version.obj" = ["?LinkedVersion@@YA?AUSessionVersion@@XZ", "?StandaloneVersion@@YA?AUSessionVersion@@XZ"]
+"session_version.obj" = ["?LinkedVersion@@YA?AUSessionVersion@@XZ", "?StandaloneVersion@@YA?AUSessionVersion@@XZ"]
 
 [tests.match_test]
 modules = ["io", "input", "core", "graphics", "replay", "network"]
@@ -1914,7 +1897,7 @@ group = "character"
 modules = ["game", "graphics", "io"]
 include = [
     "battle/common_init.obj", "battle/common_update.obj",
-    "battle/story_cards.obj", "battle/character_setup.obj",
+    "battle/story_card_actions.obj", "battle/character_setup.obj",
     "battle/action_cost.obj", "battle/skill_cards.obj", "battle/attack_actions.obj",
     "battle/combo.obj", "battle/hud_lifetime.obj", "battle/info_manager.obj",
     "battle/player_gauge.obj", "battle/hud_render.obj", "battle/hud_story.obj",
@@ -2022,7 +2005,7 @@ include = [
     "fighters/character_object.obj", "fighters/common_object.obj", "fighters/common_object_update.obj",
     "fighters/object_trail.obj", "fighters/object_trail_setup.obj", "fighters/spawn.obj",
     "fighters/udonge.obj", "fighters/udonge_object_setup.obj",
-    "fighters/udonge_object_update.obj", "battle/story_cards.obj",
+    "fighters/udonge_object_update.obj", "battle/story_card_actions.obj",
 ]
 
 [tests.sanae_object_update_test]
@@ -2159,7 +2142,7 @@ include = [
     "fighters/namazu.obj", "fighters/input_namazu.obj",
     "fighters/spawn.obj", "fighters/character_object.obj",
     "battle/action_cost.obj", "battle/movement_cancel.obj", "battle/skill_cards.obj",
-    "battle/story_cards.obj", "battle/system_card_use.obj", "battle/character_setup.obj",
+    "battle/story_card_actions.obj", "battle/system_card_use.obj", "battle/character_setup.obj",
     "battle/combo.obj", "battle/hud_lifetime.obj", "battle/info_manager.obj",
     "battle/player_gauge.obj", "battle/hud_render.obj", "battle/hud_story.obj",
     "battle/hud_effects.obj", "battle/story_gauge.obj",
@@ -2248,7 +2231,7 @@ partial = true
 modules = ["handles", "core", "input", "sound", "graphics", "startup", "network", "io", "text", "texture"]
 include = [
     "handles/handles_ltcg.obj", "framework/framework_ltcg.obj", "framework/pump.obj", "startup/startup_ltcg.obj",
-    "network/version.obj", "core/core_ltcg.obj", "core/math.obj", "io/file.obj",
+    "network/session_version.obj", "core/core_ltcg.obj", "core/math.obj", "io/file.obj",
     "sound/guids.obj", "sound/volume.obj", "sound/stream_callbacks.obj",
     "graphics/renderer.obj", "graphics/render_state.obj", "graphics/design.obj",
     "graphics/basic_sprite.obj", "graphics/number.obj", "graphics/sprite.obj",
@@ -2355,7 +2338,7 @@ include = [
     "game/dialogue.obj", "game/dialogue_text.obj", "game/dialogue_draw.obj",
     "game/scenario_images.obj", "core/character_name.obj",
     "game/scenario.obj", "game/scenario_init.obj",
-    "game/scenario_draw.obj", "game/scenario_commands.obj", "game/scenario_results.obj",
+    "game/scenario_data_draw.obj", "game/scenario_commands.obj", "game/scenario_results.obj",
     "graphics/renderer.obj", "graphics/render_state.obj", "graphics/basic_sprite.obj",
     "graphics/sprite.obj", "graphics/design.obj", "graphics/design_elements.obj",
     "graphics/number.obj", "core/worker_thread.obj", "core/critical_section.obj",
@@ -2371,7 +2354,7 @@ include = [
     "game/scenario.obj", "game/scenario_init.obj", "game/scenario_update.obj",
     "game/mode.obj", "input/input_manager.obj", "input/playback.obj", "input/direct_input.obj",
     "replay/replay_lifetime.obj", "replay/round.obj", "replay/frame.obj",
-    "game/scenario_draw.obj", "game/scenario_commands.obj", "game/scenario_results.obj",
+    "game/scenario_data_draw.obj", "game/scenario_commands.obj", "game/scenario_results.obj",
     "graphics/renderer.obj", "graphics/render_state.obj", "graphics/basic_sprite.obj",
     "graphics/sprite.obj", "graphics/design.obj", "graphics/design_elements.obj",
     "graphics/number.obj", "core/worker_thread.obj", "core/critical_section.obj",
@@ -2416,7 +2399,7 @@ include = [
     "game/network_base.obj", "game/network_packets.obj",
     "game/battle_factory.obj",
     "game/story_battle.obj", "game/story_input.obj", "game/story_setup.obj",
-    "game/story_score.obj", "game/story_phase.obj", "game/story_results.obj",
+    "game/story_score.obj", "game/story_phase.obj", "game/story_postmatch.obj",
     "framework/story_manager.obj", "io/csv_read.obj", "io/io_ltcg.obj",
     "io/config_lifetime.obj", "io/game_config.obj",
     "game/arcade_load.obj", "game/arcade_round.obj", "game/arcade_stage.obj",
@@ -2424,7 +2407,7 @@ include = [
     "game/battle_attacks.obj", "game/battle_defense.obj", "game/battle_guard.obj",
     "game/battle_hit.obj", "game/guard_action.obj", "game/object_checks.obj",
     "game/object_clash.obj", "game/object_groups.obj", "game/object_passes.obj",
-    "battle/story_cards.obj", "battle/contact.obj", "battle/action_cost.obj",
+    "battle/story_card_actions.obj", "battle/contact.obj", "battle/action_cost.obj",
     "fighters/character_object.obj",
     "game/battle_lifetime.obj", "game/versus_input.obj", "game/battle_push.obj",
     "game/battle_diagonal.obj", "game/battle_edges.obj",

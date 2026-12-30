@@ -27,7 +27,7 @@ keep these views consistent.
   `a8`. Each pattern contains the frame vector and two links. The character
   vector starts at offset zero, while the effect vector follows a vtable pointer.
 - Both playback paths use the same operations on their respective frame types.
-  The short helpers in [playback.cpp](../src/battle/playback.cpp) use
+  The short helpers in [playback_frames.cpp](../src/battle/playback_frames.cpp) use
   `__forceinline` where VC8 would otherwise emit an extra call on one path.
   Action lookup uses a checked VC8 map iterator. Callers supply an existing action,
   valid sequence links and a nonempty frame vector.
@@ -361,7 +361,7 @@ Only phase IDs below 200 use the duration at definition offset `3c`.
 The opponent then requests action 700. Other modes reset a competitive
 deck and leave the hand empty.
 
-[Story card handling](../src/battle/story_cards.cpp) starts the banner, records
+[Story card handling](../src/battle/story_card_actions.cpp) starts the banner, records
 an attempt and starts a cut-in for nonzero display durations. The active story
 clock lives at `6ec`, with -1 for an untimed or inactive phase. On a transition,
 the capture flag at `6f5` and an ID below 200 are both required to report a
