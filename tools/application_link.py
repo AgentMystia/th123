@@ -8,6 +8,7 @@ from build import run, windows
 from coff import IMAGE_BASE_SYMBOL
 from matcher_archive import MatcherArchive
 from project import DEV, TARGET
+from retail import Retail
 from runtime import Library
 from runtime_blocks import check_block_map
 from text_layout import TextLayout
@@ -65,7 +66,8 @@ def check_entry(path: Path) -> None:
 def verify_application(version: str, folder: Path, objects: list[Path], libraries: list[Library],
                        runtime: dict[str, str], actual: dict[str, str], options: dict,
                        read_map: Callable[[Path, set[str]], dict[str, str]],
-                       layout: TextLayout, matcher: MatcherArchive | None = None) -> dict[str, str]:
+                       layout: TextLayout, matcher: MatcherArchive | None = None,
+                       original: Retail | None = None) -> dict[str, str]:
     """Verify every application provider and return the original subset for its own check."""
     subset, application = providers(options, libraries, runtime)
     stale = (runtime.keys() - subset.keys()) & actual.keys()
@@ -99,6 +101,7 @@ def verify_application(version: str, folder: Path, objects: list[Path], librarie
         check_entry(path)
         layout.original.check_map(path)
         layout.ordered.check_map(path)
+        layout.ordered.check_padding(work / "diagnostic.exe", original)
         if matcher:
             matcher.check_map(path)
         linked = read_map(path, set(application))
@@ -110,5 +113,7 @@ def verify_application(version: str, folder: Path, objects: list[Path], librarie
     count = len(layout.original.symbols)
     print(f"{count} ordered .text symbols verified at their original addresses")
     print(f"{len(layout.ordered.symbols) - count} more .text symbols verified at relative offsets")
+    print(f"{sum(gap.size for gap in layout.ordered.padding)} alignment bytes verified "
+          f"in {len(layout.ordered.padding)} .text gaps")
     print(f"{len(application)} runtime symbols verified from WinMain by VC8 LINK")
     return subset

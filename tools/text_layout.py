@@ -5,9 +5,12 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import pefile
+
 from coff import CODE, SELECT_ANY, SELECT_NODUPLICATES, Object
 from compare import Definition, Entry, providers
 from project import TARGET
+from retail import Retail
 
 # The first PE section has the default x86 LINK section alignment of 4 KiB.
 START = TARGET["image_base"] + 0x1000
@@ -22,17 +25,53 @@ class Placement:
 
 
 @dataclass(frozen=True)
+class Padding:
+    original: int
+    linked: int
+    size: int
+
+
+@dataclass(frozen=True)
 class TextPrefix:
     end: int
     symbols: dict[str, Placement]
     aliases: dict[str, Placement]
     catches: dict[str, Placement] = field(default_factory=dict)
+    padding: tuple[Padding, ...] = ()
 
     def write_order(self, path: Path) -> None:
         # VC8 x86 LINK adds the C linkage underscore itself, including for
         # stdcall names. Keep the full COFF spelling for verification.
         path.write_text("".join(name.removeprefix("_") + "\n" for name in self.symbols),
                         encoding="ascii")
+
+    def check_padding(self, path: Path, original: Retail | None) -> None:
+        """Verify file-backed alignment in VC8's temporary image before it is removed."""
+        if not self.padding:
+            return
+        raw = path.read_bytes()
+        try:
+            pe = pefile.PE(data=raw, fast_load=True)
+        except pefile.PEFormatError as error:
+            raise ValueError(f"{path}: invalid diagnostic PE") from error
+        if (pe.FILE_HEADER.Machine != 0x14C or pe.OPTIONAL_HEADER.Magic != 0x10B
+                or pe.OPTIONAL_HEADER.ImageBase != TARGET["image_base"] or not pe.sections):
+            raise ValueError(f"{path}: expected a VC8 x86 image at the target base")
+        section = pe.sections[0]
+        start = section.PointerToRawData
+        if (section.Name != b".text\0\0\0" or not section.IMAGE_SCN_CNT_CODE
+                or not section.IMAGE_SCN_MEM_EXECUTE
+                or pe.OPTIONAL_HEADER.ImageBase + section.VirtualAddress != START
+                or self.end - START > min(section.Misc_VirtualSize, section.SizeOfRawData)
+                or start < pe.OPTIONAL_HEADER.SizeOfHeaders or start + section.SizeOfRawData > len(raw)):
+            raise ValueError(f"{path}: missing or truncated initial .text section")
+        for gap in self.padding:
+            expected = b"\xcc" * gap.size
+            if original is not None and original.read(gap.original, gap.size, code=True) != expected:
+                raise ValueError(f"unexpected original .text padding at {gap.original:#x}")
+            pos = start + gap.linked - START
+            if raw[pos:pos + gap.size] != expected:
+                raise ValueError(f"{path}: unexpected linked .text padding at {gap.linked:#x}")
 
     def check_map(self, path: Path) -> None:
         sections = []
@@ -116,6 +155,7 @@ def _append(previous: TextPrefix, start: int, end: int, objects: list[Path],
                   key=lambda e: (e.start, e.symbol))
     symbols, aliases = previous.symbols.copy(), previous.aliases.copy()
     catches = previous.catches.copy()
+    padding = list(previous.padding)
     chosen_bodies = {}
     destructors = {}
     base = (previous.end + 15) & ~15
@@ -130,7 +170,13 @@ def _append(previous: TextPrefix, start: int, end: int, objects: list[Path],
             if entry.address != following:
                 raise ValueError(f"{name}: gap or overlap in the reviewed .text interval")
             last = (entry.address, entry.size)
-            following = (entry.address + entry.size + 15) & ~15
+            body_end = entry.address + entry.size
+            following = (body_end + 15) & ~15
+            # The last body of a packed range ends before its next alignment.
+            # Its distance to an unrelated range has no counterpart in the original.
+            gap = min(end, following) - body_end
+            if gap > 0:
+                padding.append(Padding(body_end, base + body_end - start, gap))
 
         definitions = providers(entry, entries, index, owners)
         if not definitions:
@@ -186,4 +232,4 @@ def _append(previous: TextPrefix, start: int, end: int, objects: list[Path],
                     or label in entries or label in catches):
                 raise ValueError(f"{label}: invalid local .text catch block")
             catches[label] = Placement(symbols[parent].address + symbol.offset, body.path.name)
-    return TextPrefix(base + end - start, symbols, aliases, catches)
+    return TextPrefix(base + end - start, symbols, aliases, catches, tuple(padding))

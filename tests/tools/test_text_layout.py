@@ -2,13 +2,14 @@
 
 from dataclasses import replace
 from pathlib import Path
-from struct import pack
+from struct import pack, pack_into
+from types import SimpleNamespace
 
 import pytest
 
 from coff import CODE, COMDAT, FILE, SECTION, SELECT_ANY, SYMBOL, Section, Symbol
 from compare import Definition, Entry, index_objects
-from text_layout import ALIGN_16_BYTES, START, text_layout, text_prefix
+from text_layout import ALIGN_16_BYTES, START, Padding, text_layout, text_prefix
 
 LEFT = Path("graphics/renderer.obj")
 RIGHT = Path("game/other.obj")
@@ -310,3 +311,71 @@ def test_map_must_report_the_catch_once_from_the_selected_comdat(tmp_path, chang
     layout = text_layout(START + 48, RANGES, [LEFT, RIGHT], entries, index, {})
     with pytest.raises(ValueError):
         layout.ordered.check_map(path)
+
+
+def alignment_image():
+    # Tiny file-backed PE fixture. Bodies, including all cross-range gaps,
+    # are deliberately left at zero to distinguish them from the padding.
+    data = bytearray(1024)
+    data[:2] = b"MZ"
+    pack_into("<I", data, 0x3C, 0x80)
+    data[0x80:0x84] = b"PE\0\0"
+    pack_into("<HHIIIHH", data, 0x84, 0x14C, 1, 0, 0, 0, 224, 0x102)
+    pack_into("<H", data, 0x98, 0x10B)
+    pack_into("<III", data, 0x98 + 28, 0x400000, 4096, 512)
+    pack_into("<II", data, 0x98 + 56, 8192, 512)
+    pack_into("<8sIIIIIIHHI", data, 0x178, b".text", 0x100, 0x1000, 512, 512, 0, 0, 0, 0, 0x60000020)
+    data[0x213:0x220] = b"\xcc" * 13
+    data[0x22f] = 0xcc
+    data[0x237:0x240] = b"\xcc" * 9
+    return data
+
+
+def alignment_layout():
+    return text_layout(START + 48, RANGES, [LEFT, RIGHT], *range_inputs(), {})
+
+
+def test_padding_proof_counts_only_original_intervals_and_checks_both_images(tmp_path):
+    layout = alignment_layout()
+    assert layout.original.padding == (Padding(0x401013, 0x401013, 13), Padding(0x40102f, 0x40102f, 1))
+    assert layout.ordered.padding == layout.original.padding + (Padding(0x401107, 0x401037, 9),)
+    path = tmp_path / "temporary.exe"
+    path.write_bytes(alignment_image())
+    reads = []
+
+    def read(address, size, *, code):
+        assert code
+        reads.append((address, size))
+        return b"\xcc" * size
+
+    layout.ordered.check_padding(path, SimpleNamespace(read=read))
+    assert reads == [(0x401013, 13), (0x40102f, 1), (0x401107, 9)]
+    layout.ordered.check_padding(path, None)
+    with pytest.raises(ValueError, match="original .text padding"):
+        layout.ordered.check_padding(path, SimpleNamespace(read=lambda va, n, code: b"\x90" * n))
+
+
+@pytest.mark.parametrize("position", [0x213, 0x21f, 0x22f, 0x237, 0x23b, 0x23f])
+def test_alignment_rejects_other_bytes_without_needing_the_original(tmp_path, position):
+    raw = alignment_image()
+    raw[position] = 0x90
+    path = tmp_path / "temporary.exe"
+    path.write_bytes(raw)
+    with pytest.raises(ValueError, match="linked .text padding"):
+        alignment_layout().ordered.check_padding(path, None)
+
+
+@pytest.mark.parametrize("offset, value", [
+    (0, b"bad"), (0x84, b"\x64\x86"), (0x98 + 28, pack("<I", 0x500000)),
+    (0x178, b".data"), (0x178 + 8, pack("<I", 0x69)), (0x178 + 12, pack("<I", 0x2000)),
+    (0x178 + 16, pack("<I", 0x69)), (0x178 + 20, pack("<I", 0x100)),
+    (0x178 + 20, pack("<I", 0x210)), (0x178 + 36, pack("<I", 0x40000020)),
+    (0x178 + 36, pack("<I", 0x60000040)),
+])
+def test_alignment_requires_file_backed_code_at_the_expected_base(tmp_path, offset, value):
+    raw = alignment_image()
+    raw[offset:offset + len(value)] = value
+    path = tmp_path / "temporary.exe"
+    path.write_bytes(raw)
+    with pytest.raises(ValueError):
+        alignment_layout().ordered.check_padding(path, None)

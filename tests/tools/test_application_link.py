@@ -8,7 +8,7 @@ import pytest
 import application_link
 from check_link import read_map
 from matcher_archive import MatcherArchive
-from text_layout import Placement, TextLayout, TextPrefix
+from text_layout import Padding, Placement, TextLayout, TextPrefix
 
 LIBRARY = SimpleNamespace(path=Path("/vc/libcmt.lib"), blocks={}, tables={},
                           shared={"_move": ["cpp/a.obj", "cpp/b.obj"]})
@@ -29,11 +29,12 @@ MAP = """ diagnostic
 """
 
 
-def verify(monkeypatch, folder, contents, actual=ACTUAL, matcher=None):
+def verify(monkeypatch, folder, contents, actual=ACTUAL, matcher=None, padding=()):
     objects = [folder / "a/one.obj", folder / "with space/two.obj"]
     temporary = []
     prefix = TextPrefix(0x401010, {"_first": Placement(0x401000, "one.obj")}, {})
-    ordered = TextPrefix(0x401020, {**prefix.symbols, "_later": Placement(0x401010, "one.obj")}, {})
+    ordered = TextPrefix(0x401020, {**prefix.symbols, "_later": Placement(0x401010, "one.obj")}, {},
+                         padding=padding)
 
     def link(*args, log):
         assert args[1].endswith("/msvc8-sp1/bin/link.exe")
@@ -138,3 +139,10 @@ def test_matcher_members_are_only_searched_after_the_runtime(monkeypatch, tmp_pa
     assert verify(monkeypatch, tmp_path, contents, matcher=matcher) == ACTUAL
     with pytest.raises(ValueError, match="missing matcher"):
         verify(monkeypatch, tmp_path, MAP, matcher=matcher)
+
+
+def test_application_rejects_missing_padding_input_before_publishing_the_map(monkeypatch, tmp_path):
+    # The mock linker writes the expected MAP but leaves the temporary PE empty.
+    with pytest.raises(ValueError, match="diagnostic PE"):
+        verify(monkeypatch, tmp_path, MAP, padding=(Padding(0x401018, 0x401018, 8),))
+    assert not (tmp_path / "application.map").exists()

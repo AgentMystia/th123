@@ -60,8 +60,10 @@ def read_map(path: Path, symbols: set[str]) -> dict[str, str]:
 
 def verify(version: str, snapshot: Path | None = None) -> None:
     modules, configs = catalogs()
+    original = None
     if snapshot is None:
-        entries = read_entries(configs, Retail(read_original()))
+        original = Retail(read_original())
+        entries = read_entries(configs, original)
     else:
         entries = read_catalogs(configs)
     owners = library_owners()
@@ -122,7 +124,8 @@ def verify(version: str, snapshot: Path | None = None) -> None:
             matcher = matcher_archive(CONFIG["link"].get("matcher"), objects, entries, index,
                                       owners, libraries)
             runtime = verify_application(version, folder, objects, libraries, runtime,
-                                         actual, CONFIG["link"]["application"], read_map, layout, matcher)
+                                         actual, CONFIG["link"]["application"], read_map, layout,
+                                         matcher, original)
         check_block_map(map_path, libraries, runtime)
         for symbol, owner in runtime.items():
             if actual.get(symbol) != owner:
