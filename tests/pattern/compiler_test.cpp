@@ -27,6 +27,7 @@ struct ParserInput {
         }
         tables.classes[' '] = 8;
         tables.classes['x'] = 0x100;
+        tables.classes['7'] = 4;
         tables.syntax['('] = kOpenGroup;
         tables.syntax[')'] = kCloseGroup;
         tables.syntax['$'] = kDollar;
@@ -99,24 +100,6 @@ struct Fixture : ParserInput, Compiler {
         last = first + strlen(text);
     }
 };
-
-namespace pattern {
-
-static CharacterSet parsed_set;
-
-State* Compiler::AppendSmallSet(const CharacterSet& set, SmallSet*) {
-    assert(!set.has_pairs);
-    parsed_set = set;
-    return Append(kSet, sizeof(SmallSet));
-}
-
-State* Compiler::AppendLongSet(const CharacterSet& set, LongSet*) {
-    assert(set.has_pairs);
-    parsed_set = set;
-    return Append(kLongSet, sizeof(LongSet));
-}
-
-}
 
 static void CheckCharacterClasses() {
     CharacterTables tables;
@@ -299,34 +282,115 @@ static void CheckSortKeys() {
     }
 }
 
+static bool Contains(const Compiler& compiler, unsigned char ch) {
+    assert(compiler.previous && compiler.previous->type == kSet);
+    return static_cast<SmallSet*>(compiler.previous)->members[ch] != 0;
+}
+
 static void CheckSetSyntax() {
     Fixture range("[a-c-]z");
     assert(range.ParseSet() && *range.current == 'z');
-    assert(range.previous->type == kSet && !parsed_set.negated);
-    assert(parsed_set.ranges.size() == 2 && parsed_set.ranges[0].first == 'a');
-    assert(parsed_set.ranges[1].first == 'c');
-    assert(parsed_set.singles.size() == 1 && parsed_set.singles[0].first == '-');
-
+    for (unsigned i = 0; i < 256; ++i) {
+        assert(Contains(range, static_cast<unsigned char>(i)) ==
+               ((i >= 'a' && i <= 'c') || i == '-'));
+    }
     Fixture leading("[^]r^]");
-    assert(leading.ParseSet() && leading.current == leading.last && parsed_set.negated);
-    assert(parsed_set.singles.size() == 3 && parsed_set.singles[0].first == ']');
-    assert(parsed_set.singles[2].first == '^');
+    assert(leading.ParseSet() && leading.current == leading.last);
+    assert(!Contains(leading, ']') && !Contains(leading, 'r') && !Contains(leading, '^'));
+    assert(Contains(leading, '[') && Contains(leading, 0xff));
 
     Fixture classes("[[:digit:][:^word:]]");
     assert(classes.ParseSet() && classes.current == classes.last);
-    assert(parsed_set.classes == 4 && parsed_set.excluded == 0x504);
+    assert(Contains(classes, '7') && Contains(classes, '!'));
+    assert(!Contains(classes, '_') && !Contains(classes, 'x'));
     Fixture masks("[\\d\\D\\x41]");
     assert(masks.ParseSet());
-    assert(parsed_set.classes == 4 && parsed_set.excluded == 4);
-    assert(parsed_set.singles.size() == 1 && parsed_set.singles[0].first == 'A');
+    for (unsigned i = 0; i < 256; ++i) {
+        assert(Contains(masks, static_cast<unsigned char>(i)));
+    }
+    Fixture folded("[A[:upper:]]");
+    folded.ignore_case = true;
+    folded.output.flags = 0x100000;
+    assert(folded.ParseSet());
+    assert(Contains(folded, 'a') && Contains(folded, 'A') && Contains(folded, 'x'));
+    assert(!Contains(folded, '7'));
 
     Fixture elements("[[.ll.][=ch=]]");
     assert(elements.ParseSet() && elements.previous->type == kLongSet);
-    assert(parsed_set.singles.size() == 2 && parsed_set.singles[0].second == 'l');
-    assert(parsed_set.equivalents.size() == 1 && parsed_set.equivalents[0].second == 'h');
+    LongSet* set = static_cast<LongSet*>(elements.previous);
+    assert(!set->single_character && !set->negated);
+    assert(set->singles == 2 && set->ranges == 0 && set->equivalents == 1);
+    const char* members = reinterpret_cast<const char*>(set + 1);
+    assert(!memcmp(members, "ll\0ch\0", 6));
+    const char name[] = "ch";
+    std::string key = elements.alphabet.TransformPrimary(name, name + 2);
+    assert(!memcmp(members + 6, key.c_str(), key.size() + 1));
+
+    // Check the actual packed payload with both matcher instantiations.
+    const std::string selected("llama");
+    assert(TestLongSet(selected.begin(), selected.end(), set, &elements.output, false) ==
+           selected.begin() + 2);
+    const char* text = selected.c_str();
+    assert(TestLongSet(text, text + 1, set, &elements.output, false) == text);
+    assert(TestLongSet(text, text + 2, set, &elements.output, false) == text + 2);
+
     Fixture one("[[=space=]]");
-    assert(one.ParseSet() && one.previous->type == kSet);
-    assert(parsed_set.equivalents[0].first == ' ' && !parsed_set.equivalents[0].second);
+    assert(one.ParseSet() && Contains(one, ' ') && !Contains(one, 'x'));
+    Fixture collate("[a-b]");
+    collate.output.flags = 0x200000;
+    assert(collate.ParseSet() && Contains(collate, 'a') && Contains(collate, 'b'));
+
+    Fixture pairs;
+    CharacterSet source;
+    source.AddRange(CharacterPair('a'), CharacterPair('b', 'c'));
+    source.AddRange(CharacterPair('d', 'e'), CharacterPair('f'));
+    source.classes = pairs.lower_mask;
+    source.excluded = pairs.upper_mask;
+    source.negated = true;
+    pairs.output.flags = 0x100000;
+    set = static_cast<LongSet*>(pairs.AppendSet(source));
+    assert(set && set == pairs.previous && set->negated && !set->single_character);
+    assert(set->classes == (pairs.lower_mask | pairs.alpha_mask));
+    assert(set->exclusions == (pairs.upper_mask | pairs.alpha_mask));
+    assert(set->ranges == 2 && set->singles == 2);
+    assert(!memcmp(set + 1, "bc\0de\0a\0bc\0de\0f", 16));
+
+    Fixture sorted;
+    CharacterSet sorted_range;
+    sorted_range.AddRange(CharacterPair('a'), CharacterPair('b', 'c'));
+    sorted_range.AddEquivalent(CharacterPair('x'));
+    sorted.output.flags = 0x200000;
+    set = static_cast<LongSet*>(sorted.AppendSet(sorted_range));
+    assert(set && set->singles == 1 && set->ranges == 1 && set->equivalents == 1);
+    members = reinterpret_cast<const char*>(set + 1);
+    const char sample[] = "abcx";
+    std::string lower = sorted.alphabet.Transform(sample, sample + 1);
+    std::string upper = sorted.alphabet.Transform(sample + 1, sample + 3);
+    key = sorted.alphabet.TransformPrimary(sample + 3, sample + 4);
+    assert(!memcmp(members, "bc", 3));
+    members += 3;
+    assert(!memcmp(members, lower.c_str(), lower.size() + 1));
+    members += lower.size() + 1;
+    assert(!memcmp(members, upper.c_str(), upper.size() + 1));
+    members += upper.size() + 1;
+    assert(!memcmp(members, key.c_str(), key.size() + 1));
+
+    Fixture growing;
+    CharacterSet many;
+    for (int i = 0; i < 500; ++i) {
+        many.Add(CharacterPair('A', 'B'));
+    }
+    growing.ignore_case = true;
+    set = static_cast<LongSet*>(growing.AppendSet(many));
+    assert(set && set == growing.previous && set->singles == 500);
+    assert(reinterpret_cast<char*>(set) == growing.output.states.data);
+    members = reinterpret_cast<const char*>(set + 1);
+    assert(!memcmp(members, "aB", 3) && !memcmp(members + 499 * 3, "aB", 3));
+
+    Fixture reverse;
+    CharacterSet invalid_range;
+    invalid_range.AddRange(CharacterPair('z', 'z'), CharacterPair('a'));
+    assert(!reverse.AppendSet(invalid_range));
 
     Fixture word_begin("[[:<:]]");
     assert(word_begin.ParseSet() && word_begin.previous->type == kWordStart);
@@ -337,7 +401,7 @@ static void CheckSetSyntax() {
         const char* pattern;
         unsigned error;
     } invalid[] = {
-        { "[", 7 }, { "[a", 7 }, { "[a-", 7 }, { "[a-b-c]", 11 },
+        { "[", 7 }, { "[a", 7 }, { "[a-", 7 }, { "[a-b-c]", 11 }, { "[z-a]", 11 },
         { "[[:absent:]]", 4 }, { "[[.missing.]]", 3 }, { "[[=missing=]]", 3 }
     };
     for (unsigned i = 0; i != sizeof(invalid) / sizeof(invalid[0]); ++i) {
@@ -370,7 +434,7 @@ static void CheckEscapeSyntax() {
     assert(boundary.ParseBasic() && boundary.previous->type == kBoundary);
     Fixture word("\\W");
     word.output.flags = 0x1001;
-    assert(word.ParseBasic() && parsed_set.negated && parsed_set.classes == word.word_mask);
+    assert(word.ParseBasic() && !Contains(word, 'x') && !Contains(word, '_') && Contains(word, '!'));
     Fixture group("\\(x\\)\\+");
     group.Parse(group.first, group.last, 0x401);
     assert(group.current == group.last && group.output.capture_count == 2);
@@ -378,23 +442,23 @@ static void CheckEscapeSyntax() {
     Fixture parens("\\s(");
     parens.output.flags = 0x1001;
     assert(parens.ParseBasic() && parens.current == parens.last);
-    assert(!parsed_set.negated && parsed_set.singles.size() == 3);
-    assert(parsed_set.singles[2].first == '{');
+    assert(Contains(parens, '(') && Contains(parens, '[') && Contains(parens, '{'));
     Fixture symbol("\\S_");
     symbol.output.flags = 0x1001;
-    assert(symbol.ParseBasic() && parsed_set.negated && parsed_set.singles.size() == 8);
+    assert(symbol.ParseBasic() && !Contains(symbol, '_') && !Contains(symbol, '$'));
+    assert(Contains(symbol, 'x'));
     Fixture unknown("\\s?");
     unknown.output.flags = 0x41001;
     assert(!unknown.ParseBasic() && unknown.output.status == 4);
 
     Fixture digits("\\D");
-    assert(digits.ParsePerl() && parsed_set.negated && parsed_set.classes == 4);
+    assert(digits.ParsePerl() && Contains(digits, 'x') && !Contains(digits, '7'));
     Fixture prop("\\p{alpha}!");
     assert(prop.ParsePerl() && *prop.current == '!');
-    assert(!parsed_set.negated && parsed_set.classes == 0x100);
+    assert(Contains(prop, 'x') && !Contains(prop, '7'));
     Fixture short_prop("\\Pd!");
     assert(short_prop.ParsePerl() && *short_prop.current == '!');
-    assert(parsed_set.negated && parsed_set.classes == 4);
+    assert(Contains(short_prop, 'x') && !Contains(short_prop, '7'));
     Fixture reset("\\K");
     reset.output.flags = 0x100000;
     assert(reset.ParsePerl() && reset.previous->type == kStart);

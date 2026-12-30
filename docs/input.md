@@ -470,6 +470,18 @@ name containing one or two bytes. [Nested groups](../src/pattern/set_group.cpp)
 add named classes and equivalence entries. The two complete forms
 `[[:<:]]` and `[[:>:]]` instead emit word start and word end states.
 
+The [small-set compiler](../src/pattern/small_set.cpp) builds a 256-byte
+membership table. It combines literal bytes, inclusive ranges, classes,
+negated classes and equivalence entries before applying a leading caret.
+The case-insensitive flag `0x100000` expands a lower or upper class to
+the alphabetic class. A descending range fails compilation.
+
+Sets with two-byte elements use a [variable-length record](../src/pattern/long_set.cpp).
+Its header counts singletons, ranges and equivalence entries. The payload
+stores these in order, with a separate terminator for each endpoint of a
+range. The compiler keeps the header's offset while it appends these keys.
+If the state buffer grows, it recovers the header at the new address.
+
 The [long-set matcher](../src/pattern/test_long.cpp) reads the zero-terminated
 members following the state header. A match on a two-byte member consumes
 both bytes. Ranges use the full sort key when flag `0x200000` is set.

@@ -331,6 +331,8 @@ struct Compiler : CompilerState {
     void MarkLeading(State* state);
     void Finalize(const char* start, const char* end);
 
+    unsigned Flags() const { return program->flags; }
+
     void SetFlags(unsigned flags) {
         program->flags = flags;
         const bool original_case = (flags & 0x100000) != 0;

@@ -65,14 +65,14 @@ include = [
     "pattern/collate_transform.obj", "pattern/collating_lookup.obj", "pattern/collating_names.obj",
     "pattern/compiler.obj", "pattern/diagnostics.obj", "pattern/dot.obj", "pattern/error.obj",
     "pattern/escape_char.obj", "pattern/extensions.obj", "pattern/finalize.obj",
-    "pattern/group_sort.obj", "pattern/names.obj", "pattern/optimize.obj", "pattern/options.obj",
-    "pattern/parse_group.obj", "pattern/parser.obj", "pattern/parser_entry.obj",
+    "pattern/group_sort.obj", "pattern/long_set.obj", "pattern/names.obj", "pattern/optimize.obj",
+    "pattern/options.obj", "pattern/parse_group.obj", "pattern/parser.obj", "pattern/parser_entry.obj",
     "pattern/parser_state.obj", "pattern/primary.obj", "pattern/quantifier.obj",
     "pattern/quoted.obj", "pattern/recursion.obj", "pattern/relocate.obj", "pattern/restart.obj",
     "pattern/set_character.obj", "pattern/set_group.obj", "pattern/set_range.obj",
-    "pattern/set_reader.obj", "pattern/sort_key.obj", "pattern/stack_lock.obj",
-    "pattern/stack_pool.obj", "pattern/storage.obj", "pattern/syntax.obj", "pattern/test_long.obj",
-    "pattern/throw_standard.obj", "pattern/validation.obj", "pattern/visit.obj",
+    "pattern/set_reader.obj", "pattern/small_set.obj", "pattern/sort_key.obj",
+    "pattern/stack_lock.obj", "pattern/stack_pool.obj", "pattern/storage.obj", "pattern/syntax.obj",
+    "pattern/test_long.obj", "pattern/throw_standard.obj", "pattern/validation.obj", "pattern/visit.obj",
     "pattern/width.obj",
 ]
 
@@ -997,6 +997,7 @@ shared = { "__freea" = "libcmt:a_map.obj" }
 ]
 
 "io/io_ltcg.obj" = [
+    "?insert@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE?AV?$_String_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@2@V32@D@Z",  # 0040fc00
     "?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE?AV?$_String_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@2@V32@0@Z",  # 0040fd00
     "?end@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE?AV?$_String_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ",  # 0040fe10
 ]

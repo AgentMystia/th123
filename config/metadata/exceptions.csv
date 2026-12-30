@@ -825,6 +825,8 @@ address,size,kind,symbol
 008536ab,38,eh_code+11,__ehhandler$?ThrowRuntime@pattern@@YAXABVruntime_error@std@@@Z
 008536e8,64,eh_code+24,__ehhandler$??$TestLongSet@PBD@pattern@@YIPBDPBD0PBULongSet@0@PBUProgram@0@_N@Z
 008536e8,64,eh_code+24,__ehhandler$??$TestLongSet@V?$_String_const_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@pattern@@YI?AV?$_String_const_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@0PBULongSet@0@PBUProgram@0@_N@Z
+00853740,94,eh_code+48,__ehhandler$?AppendSmallSet@Compiler@pattern@@QAEPAUState@2@ABUCharacterSet@2@PAUSmallSet@2@@Z
+008537c0,126,eh_code+80,__ehhandler$?AppendLongSet@Compiler@pattern@@QAEPAUState@2@ABUCharacterSet@2@PAULongSet@2@@Z
 008537fb,38,eh_code+11,__ehhandler$?ThrowInvalid@pattern@@YAXABVinvalid_argument@std@@@Z
 00853833,46,eh_code+19,__ehhandler$??0CharacterSet@pattern@@QAE@XZ
 00853858,48,eh_code+8,__ehhandler$?ParseSetGroup@Compiler@pattern@@QAE_NAAUCharacterSet@2@@Z
@@ -1680,6 +1682,8 @@ address,size,kind,symbol
 0087f080,44,eh_data+8,__ehfuncinfo$?ThrowRuntime@pattern@@YAXABVruntime_error@std@@@Z
 0087f0bc,60,eh_data+24,__ehfuncinfo$??$TestLongSet@PBD@pattern@@YIPBDPBD0PBULongSet@0@PBUProgram@0@_N@Z
 0087f0bc,60,eh_data+24,__ehfuncinfo$??$TestLongSet@V?$_String_const_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@pattern@@YI?AV?$_String_const_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@0PBULongSet@0@PBUProgram@0@_N@Z
+0087f0e0,84,eh_data+0,__ehfuncinfo$?AppendSmallSet@Compiler@pattern@@QAEPAUState@2@ABUCharacterSet@2@PAUSmallSet@2@@Z
+0087f134,116,eh_data+0,__ehfuncinfo$?AppendLongSet@Compiler@pattern@@QAEPAUState@2@ABUCharacterSet@2@PAULongSet@2@@Z
 0087f1b0,44,eh_data+8,__ehfuncinfo$?ThrowInvalid@pattern@@YAXABVinvalid_argument@std@@@Z
 0087f1e4,52,eh_data+16,__ehfuncinfo$??0CharacterSet@pattern@@QAE@XZ
 0087f210,44,eh_data+8,__ehfuncinfo$?ParseSetGroup@Compiler@pattern@@QAE_NAAUCharacterSet@2@@Z
