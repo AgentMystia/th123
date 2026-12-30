@@ -54,6 +54,25 @@ include = [
     "input_manager.obj", "input/playback.obj", "direct_input.obj",
 ]
 
+[tests.compiler_test]
+modules = ["input"]
+include = [
+    "input/connection_tokens.obj", "pattern/build_map.obj", "pattern/class_lookup.obj",
+    "pattern/class_names.obj", "pattern/classify.obj", "pattern/collate.obj",
+    "pattern/collate_transform.obj", "pattern/collating_lookup.obj", "pattern/collating_names.obj",
+    "pattern/compiler.obj", "pattern/diagnostics.obj", "pattern/dot.obj", "pattern/error.obj",
+    "pattern/escape_char.obj", "pattern/extensions.obj", "pattern/finalize.obj",
+    "pattern/group_sort.obj", "pattern/names.obj", "pattern/optimize.obj", "pattern/options.obj",
+    "pattern/parse_group.obj", "pattern/parser.obj", "pattern/parser_entry.obj",
+    "pattern/parser_state.obj", "pattern/primary.obj", "pattern/quantifier.obj",
+    "pattern/quoted.obj", "pattern/recursion.obj", "pattern/relocate.obj", "pattern/restart.obj",
+    "pattern/set_character.obj", "pattern/set_group.obj", "pattern/set_range.obj",
+    "pattern/set_reader.obj", "pattern/sort_key.obj", "pattern/stack_lock.obj",
+    "pattern/stack_pool.obj", "pattern/storage.obj", "pattern/syntax.obj",
+    "pattern/throw_standard.obj", "pattern/validation.obj", "pattern/visit.obj",
+    "pattern/width.obj",
+]
+
 [tests.connection_tokens_test]
 include = ["connection_tokens.obj"]
 

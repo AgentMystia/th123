@@ -425,7 +425,7 @@ a loop before that atom and appends a jump back to the loop. A possessive
 suffix surrounds both states with an independent group, index `-3`.
 Interval bounds accept spaces, a missing upper limit and an escaped
 closing brace. The tests inspect the actual state offsets, repetition
-limits and syntax errors. They supply fixtures for escapes and sets.
+limits and syntax errors. They use fixtures for escape dispatch and set emission.
 
 The [group reader](../src/pattern/parse_group.cpp) saves its enclosing
 branch, capture base and case settings while recursively parsing nested
@@ -451,6 +451,15 @@ leading zero. Numbered backreferences can use only groups that have
 already closed. The [quoted reader](../src/pattern/quoted.cpp) appends
 every character up to `\E` literally. A final unpaired backslash reports
 error 5.
+
+The [set reader](../src/pattern/set_reader.cpp) treats a leading caret as
+negation. A closing bracket immediately after the opening bracket or that
+caret counts as a literal member. [Ranges](../src/pattern/set_range.cpp)
+allow a final hyphen and reject a second interval after the upper endpoint.
+The [element reader](../src/pattern/set_character.cpp) accepts a collating
+name containing one or two bytes. [Nested groups](../src/pattern/set_group.cpp)
+add named classes and equivalence entries. The two complete forms
+`[[:<:]]` and `[[:>:]]` instead emit word start and word end states.
 
 [Finalization](../src/pattern/finalize.cpp) appends an accept state and
 a terminated copy of the expression. The [offset pass](../src/pattern/relocate.cpp)

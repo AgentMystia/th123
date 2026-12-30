@@ -146,6 +146,7 @@ address,size,kind,symbol
 0083d980,583,function,?Repeat@Compiler@pattern@@QAE_NII@Z
 0083dbd0,497,function,?ParseInterval@Compiler@pattern@@QAE_N_N@Z
 0083ddd0,557,function,?ResolveRecursion@Compiler@pattern@@QAEXPAUState@2@@Z
+0083e000,,reference,??1CharacterSet@pattern@@QAE@XZ
 0083e060,46,library,??0?$clone_impl@U?$error_info_injector@Vruntime_error@std@@@exception_detail@boost@@@exception_detail@boost@@QAE@ABV012@@Z
 0083e150,120,library,?Clone@?$clone_impl@U?$error_info_injector@Vruntime_error@std@@@exception_detail@boost@@@exception_detail@boost@@UBEPAVclone_base@23@XZ
 0083e1d0,56,library,?Rethrow@?$clone_impl@U?$error_info_injector@Vruntime_error@std@@@exception_detail@boost@@@exception_detail@boost@@UBEXXZ
@@ -157,6 +158,7 @@ address,size,kind,symbol
 0083e4a0,67,library,??$WithInfo@Vruntime_error@std@@@exception_detail@boost@@YA?AU?$error_info_injector@Vruntime_error@std@@@01@ABVruntime_error@std@@@Z
 0083e4f0,31,library,??$WithClone@U?$error_info_injector@Vruntime_error@std@@@exception_detail@boost@@@exception_detail@boost@@YA?AV?$clone_impl@U?$error_info_injector@Vruntime_error@std@@@exception_detail@boost@@@01@ABU?$error_info_injector@Vruntime_error@std@@@01@@Z
 0083e510,39,function,?LookupCollatingName@Traits@pattern@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBD0@Z
+0083e540,,reference,?insert@?$vector@UCharacterPair@pattern@@V?$allocator@UCharacterPair@pattern@@@std@@@std@@QAE?AV?$_Vector_iterator@UCharacterPair@pattern@@V?$allocator@UCharacterPair@pattern@@@std@@@2@V32@ABUCharacterPair@pattern@@@Z
 0083edb0,268,function,?ParseOptions@Compiler@pattern@@QAEIXZ
 0083f2c0,46,library,??0?$clone_impl@U?$error_info_injector@Vinvalid_argument@std@@@exception_detail@boost@@@exception_detail@boost@@QAE@ABV012@@Z
 0083f2f0,39,function,?TransformPrimary@Traits@pattern@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBD0@Z
@@ -170,6 +172,11 @@ address,size,kind,symbol
 0083f500,105,library,?push_back@?$vector@JV?$allocator@J@std@@@std@@QAEXABJ@Z
 0083f5e0,860,function,?EscapeChar@Compiler@pattern@@QAEDXZ
 0083f940,,reference,?TestLongSet@pattern@@YIPBDPBD0PBULongSet@1@PBUProgram@1@_N@Z
+0083fea0,,reference,?AddRange@CharacterSet@pattern@@QAEXABUCharacterPair@2@0@Z
+0083ff70,,reference,?AddEquivalent@CharacterSet@pattern@@QAEXABUCharacterPair@2@@Z
+008406f0,615,function,?ReadSetCharacter@Compiler@pattern@@QAE?AUCharacterPair@2@ABUCharacterSet@2@@Z
+00840960,,reference,?AppendSmallSet@Compiler@pattern@@QAEPAUState@2@ABUCharacterSet@2@PAUSmallSet@2@@Z
+008410e0,,reference,?AppendLongSet@Compiler@pattern@@QAEPAUState@2@ABUCharacterSet@2@PAULongSet@2@@Z
 008427e0,69,library,??$_Lower_bound@PBUNamedGroup@pattern@@U12@H@std@@YAPBUNamedGroup@pattern@@PBU12@0ABU12@PAH@Z
 00842830,216,function,?Resolve@NamedGroups@pattern@@UBEHPBD0@Z
 00842910,163,function,?Resolve@NamedGroups@pattern@@UBEHH@Z
@@ -177,10 +184,14 @@ address,size,kind,symbol
 008431c0,181,function,??0CompilerState@pattern@@QAE@AAUProgram@1@@Z
 00843280,253,function,?AddAlternate@Compiler@pattern@@QAE_NXZ
 00843380,1014,function,?BuildStartMap@Compiler@pattern@@QAEXPAUState@2@PAEPAIE@Z
+00843780,,reference,??0CharacterSet@pattern@@QAE@XZ
 008437e0,171,function,?ParseBackReference@Compiler@pattern@@QAE_NXZ
+00843890,300,function,?ParseRange@Compiler@pattern@@QAEXAAUCharacterSet@2@@Z
+008439c0,775,function,?ParseSetGroup@Compiler@pattern@@QAE_NAAUCharacterSet@2@@Z
+00843cd0,29,function,?AppendSet@Compiler@pattern@@QAEPAUState@2@ABUCharacterSet@2@@Z
 00843cf0,134,function,?Register@NamedGroups@pattern@@QAEXPBD0H@Z
 00845570,,reference,?ParseEscape@Compiler@pattern@@QAE_NXZ
-00845b70,,reference,?ParseSet@Compiler@pattern@@QAE_NXZ
+00845b70,516,function,?ParseSet@Compiler@pattern@@QAE_NXZ
 00845d80,632,function,?Optimize@Compiler@pattern@@QAEXPAUState@2@@Z
 008461d0,2585,function,?ParseExtension@Compiler@pattern@@QAE_NXZ
 00847880,293,function,?Finalize@Compiler@pattern@@QAEXPBD0@Z
@@ -259,9 +270,12 @@ address,size,kind,symbol
 008534c9,,reference,__ehhandler$?Primary@CharacterTables@pattern@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBD0@Z
 00853503,,reference,__ehhandler$??0?$clone_impl@U?$error_info_injector@Vinvalid_argument@std@@@exception_detail@boost@@@exception_detail@boost@@QAE@ABU?$error_info_injector@Vinvalid_argument@std@@@12@@Z
 00853528,,reference,__ehhandler$?LookupClass@CharacterTables@pattern@@QBEIPBD0@Z
+00853528,,reference,__ehhandler$?ReadSetCharacter@Compiler@pattern@@QAE?AUCharacterPair@2@ABUCharacterSet@2@@Z
 00853576,,reference,__ehhandler$?ResolveRecursion@Compiler@pattern@@QAEXPAUState@2@@Z
 008536ab,,reference,__ehhandler$?ThrowRuntime@pattern@@YAXABVruntime_error@std@@@Z
 008537fb,,reference,__ehhandler$?ThrowInvalid@pattern@@YAXABVinvalid_argument@std@@@Z
+00853858,,reference,__ehhandler$?ParseSetGroup@Compiler@pattern@@QAE_NAAUCharacterSet@2@@Z
+00853978,,reference,__ehhandler$?ParseSet@Compiler@pattern@@QAE_NXZ
 008539b8,,reference,__ehhandler$?Optimize@Compiler@pattern@@QAEXPAUState@2@@Z
 00853b9b,,reference,__ehhandler$?Parse@CompiledProgram@pattern@@QAEXPBD0I@Z
 00853e18,,reference,__ehhandler$?Take@StackPool@pattern@@QAEPAUStackBlock@2@XZ

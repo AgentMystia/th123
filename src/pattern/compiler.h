@@ -120,6 +120,7 @@ enum Syntax {
     kPlus = 7,
     kQuestion = 8,
     kOpenSet = 9,
+    kCloseSet = 10,
     kPipe = 11,
     kEscape = 12,
     kComment = 13,
@@ -130,6 +131,8 @@ enum Syntax {
     kBackspace = 18,
     kOpenAngle = 20,
     kCloseAngle = 21,
+    kClass = 22,
+    kNotClass = 23,
     kQuote = 25,
     kNewline = 26,
     kComma = 27,
@@ -278,6 +281,12 @@ struct Compiler : CompilerState {
     bool ParseEscape();
     bool ParseBasicEscape();
     bool ParseSet();
+    bool ParseSetGroup(CharacterSet& set);
+    void ParseRange(CharacterSet& set);
+    CharacterPair ReadSetCharacter(const CharacterSet& set);
+    State* AppendSet(const CharacterSet& set);
+    State* AppendSmallSet(const CharacterSet& set, SmallSet*);
+    State* AppendLongSet(const CharacterSet& set, LongSet*);
     bool ParseInterval(bool escaped);
     bool Repeat(unsigned minimum, unsigned maximum);
     bool ParsePerl();

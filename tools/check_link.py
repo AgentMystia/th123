@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from application_link import verify_application
 from build import compile_objects, run, windows
 from compare import index_objects, read_catalogs, read_entries, select_definitions
 from project import CONFIG, DEV, ROOT, catalogs, library_owners, link_order, read_original
@@ -84,6 +85,9 @@ def verify(version: str, snapshot: Path | None = None) -> None:
             "/OPT:REF", "/OPT:NOICF", "/FORCE:UNRESOLVED", "/MAP:" + windows(map_path),
             *(f"/INCLUDE:{name}" for name in expected), log=folder / "providers.log")
         actual = read_map(map_path, set(expected) | set(runtime))
+        if runtime and "application" in CONFIG["link"]:
+            runtime = verify_application(version, folder, objects, libraries, runtime,
+                                         actual, CONFIG["link"]["application"], read_map)
         for symbol, owner in runtime.items():
             if actual.get(symbol) != owner:
                 raise ValueError(f"expected {symbol} from {owner} in {map_path}")

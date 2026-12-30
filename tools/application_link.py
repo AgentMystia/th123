@@ -1,0 +1,87 @@
+"""Verify CRT providers reached from WinMain in a separate VC8 diagnostic link."""
+
+from collections.abc import Callable
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from build import run, windows
+from project import DEV
+from runtime import Library
+
+
+def providers(options: dict, libraries: list[Library],
+              runtime: dict[str, str]) -> tuple[dict[str, str], dict[str, str]]:
+    """The original subset still needs its reviewed owners, even for shared code."""
+    if not isinstance(options, dict) or set(options) != {"only", "shared"}:
+        raise ValueError("expected application-only symbols and shared providers")
+    only, shared = options["only"], options["shared"]
+    if (not isinstance(only, list) or not all(isinstance(k, str) and k in runtime for k in only)
+            or len(set(only)) != len(only) or not isinstance(shared, dict)):
+        raise ValueError("invalid application runtime selection")
+    subset = {key: owner for key, owner in runtime.items() if key not in only}
+    if not subset:
+        raise ValueError("no runtime providers in the original subset")
+    application = runtime.copy()
+    # A different provider is allowed only among the copies checked byte for byte.
+    for key, owner in shared.items():
+        allowed = {f"{lib.path.stem}:{Path(name).name}" for lib in libraries
+                   for name in lib.shared.get(key, ())}
+        if (key not in subset or not isinstance(owner, str) or owner not in allowed
+                or owner == subset[key]):
+            raise ValueError(f"invalid shared provider for {key} in the application")
+        application[key] = owner
+    return subset, application
+
+
+def check_entry(path: Path) -> None:
+    """Check the actual start address and providers for both entry symbols."""
+    entries, startup, main = [], [], []
+    for line in path.read_text(encoding="cp932", errors="replace").splitlines():
+        fields = line.split()
+        if fields[:3] == ["entry", "point", "at"] and len(fields) == 4:
+            entries.append(fields[3])
+        if len(fields) >= 4 and ":" in fields[0]:
+            if fields[1] == "_WinMainCRTStartup":
+                startup.append((fields[0], fields[-1]))
+            if fields[1] == "_WinMain@16":
+                main.append(fields[-1])
+    if (len(entries) != 1 or startup != [(entries[0], "libcmt:wincrt0.obj")]
+            or main != ["win_main.obj"]):
+        raise ValueError(f"{path} is missing the expected WinMain startup path")
+
+
+def verify_application(version: str, folder: Path, objects: list[Path], libraries: list[Library],
+                       runtime: dict[str, str], actual: dict[str, str], options: dict,
+                       read_map: Callable[[Path, set[str]], dict[str, str]]) -> dict[str, str]:
+    """Verify every application provider and return the original subset for its own check."""
+    subset, application = providers(options, libraries, runtime)
+    stale = (runtime.keys() - subset.keys()) & actual.keys()
+    if stale:
+        raise ValueError(f"{min(stale)} is also present in the subset link")
+    linker = DEV / "tools" / f"msvc8-{version}" / "bin" / "link.exe"
+    with TemporaryDirectory(dir=folder) as temporary:
+        work = Path(temporary)
+        path = work / "application.map"
+        # The regular command line cannot hold the full application object list.
+        # Do not force entry points or archive members. Unfinished references may
+        # remain unresolved in this MAP-only diagnostic. Never execute its image.
+        args = [
+            "/NOLOGO", "/SUBSYSTEM:WINDOWS", "/MACHINE:X86", "/INCREMENTAL:NO",
+            "/OPT:REF", "/OPT:ICF", "/NODEFAULTLIB", "/FORCE:UNRESOLVED",
+            '/OUT:"' + windows(work / "diagnostic.exe") + '"',
+            '/MAP:"' + windows(path) + '"',
+            *(f'"{windows(obj)}"' for obj in objects),
+            *(f'"{windows(lib.path)}"' for lib in libraries),
+        ]
+        response = work / "application.rsp"
+        response.write_text("\n".join(args) + "\n", encoding="ascii")
+        run(str(DEV / "wine-qemu-loader.sh"), str(linker), "@" + windows(response),
+            log=folder / "application.log")
+        check_entry(path)
+        linked = read_map(path, set(application))
+        for symbol, owner in application.items():
+            if linked.get(symbol) != owner:
+                raise ValueError(f"expected {symbol} from {owner} in the application")
+        path.replace(folder / path.name)
+    print(f"{len(application)} runtime symbols verified from WinMain by VC8 LINK")
+    return subset

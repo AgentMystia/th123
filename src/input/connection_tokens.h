@@ -14,6 +14,8 @@ struct CharacterPair {
     char first;
     char second;
 
+    // The set parser fills both bytes after validating the collating name.
+    CharacterPair() {}
     CharacterPair(char first, char second = 0) : first(first), second(second) {}
     CharacterPair(const CharacterPair& other) : first(other.first), second(other.second) {}
 };
@@ -31,8 +33,14 @@ struct CharacterSet {
     Entries equivalents;
 
     CharacterSet();
-    ~CharacterSet();
-    void Add(const CharacterPair& entry);
+    ~CharacterSet() throw();
+    void Add(const CharacterPair& entry) {
+        singles.insert(singles.end(), entry);
+        if (entry.second) {
+            has_pairs = true;
+        }
+        empty = false;
+    }
     void AddRange(const CharacterPair& first, const CharacterPair& last);
     void AddEquivalent(const CharacterPair& entry);
 };

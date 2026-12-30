@@ -12,15 +12,7 @@ CharacterSet::CharacterSet() {
     empty = true;
 }
 
-CharacterSet::~CharacterSet() {}
-
-void CharacterSet::Add(const CharacterPair& entry) {
-    singles.insert(singles.end(), entry);
-    if (entry.second) {
-        has_pairs = true;
-    }
-    empty = false;
-}
+CharacterSet::~CharacterSet() throw() {}
 
 void CharacterSet::AddRange(const CharacterPair& first, const CharacterPair& last) {
     ranges.insert(ranges.end(), first);

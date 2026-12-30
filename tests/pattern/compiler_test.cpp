@@ -36,6 +36,9 @@ struct ParserInput {
         tables.syntax['+'] = kPlus;
         tables.syntax['?'] = kQuestion;
         tables.syntax['['] = kOpenSet;
+        tables.syntax[']'] = kCloseSet;
+        tables.syntax['d'] = kClass;
+        tables.syntax['D'] = kNotClass;
         tables.syntax['|'] = kPipe;
         tables.syntax['\\'] = kEscape;
         tables.syntax['#'] = kComment;
@@ -66,6 +69,7 @@ struct ParserInput {
             tables.syntax[digit] = kDigit;
         }
         tables.lower['A'] = 'a';
+        tables.lower['D'] = 'd';
         tables.lower[0xff] = 'z';
     }
 };
@@ -89,7 +93,20 @@ bool Compiler::ParseBasicEscape() {
 }
 
 bool Compiler::ParseEscape() { assert(false); return false; }
-bool Compiler::ParseSet() { assert(false); return false; }
+
+static CharacterSet parsed_set;
+
+State* Compiler::AppendSmallSet(const CharacterSet& set, SmallSet*) {
+    assert(!set.has_pairs);
+    parsed_set = set;
+    return Append(kSet, sizeof(SmallSet));
+}
+
+State* Compiler::AppendLongSet(const CharacterSet& set, LongSet*) {
+    assert(set.has_pairs);
+    parsed_set = set;
+    return Append(kLongSet, sizeof(LongSet));
+}
 
 // Single-byte input fixture for the locale-sensitive long-set test.
 const char* __fastcall TestLongSet(const char* first, const char* last, const LongSet* set,
@@ -278,6 +295,55 @@ static void CheckSortKeys() {
     if (key.size() > 1 && key[0] != key[1]) {
         f.tables.sort_marker = key[1];
         assert(f.alphabet.TransformPrimary(text, text + 3) == key.substr(0, 1));
+    }
+}
+
+static void CheckSetSyntax() {
+    Fixture range("[a-c-]z");
+    assert(range.ParseSet() && *range.current == 'z');
+    assert(range.previous->type == kSet && !parsed_set.negated);
+    assert(parsed_set.ranges.size() == 2 && parsed_set.ranges[0].first == 'a');
+    assert(parsed_set.ranges[1].first == 'c');
+    assert(parsed_set.singles.size() == 1 && parsed_set.singles[0].first == '-');
+
+    Fixture leading("[^]r^]");
+    assert(leading.ParseSet() && leading.current == leading.last && parsed_set.negated);
+    assert(parsed_set.singles.size() == 3 && parsed_set.singles[0].first == ']');
+    assert(parsed_set.singles[2].first == '^');
+
+    Fixture classes("[[:digit:][:^word:]]");
+    assert(classes.ParseSet() && classes.current == classes.last);
+    assert(parsed_set.classes == 4 && parsed_set.excluded == 0x504);
+    Fixture masks("[\\d\\D\\x41]");
+    assert(masks.ParseSet());
+    assert(parsed_set.classes == 4 && parsed_set.excluded == 4);
+    assert(parsed_set.singles.size() == 1 && parsed_set.singles[0].first == 'A');
+
+    Fixture elements("[[.ll.][=ch=]]");
+    assert(elements.ParseSet() && elements.previous->type == kLongSet);
+    assert(parsed_set.singles.size() == 2 && parsed_set.singles[0].second == 'l');
+    assert(parsed_set.equivalents.size() == 1 && parsed_set.equivalents[0].second == 'h');
+    Fixture one("[[=space=]]");
+    assert(one.ParseSet() && one.previous->type == kSet);
+    assert(parsed_set.equivalents[0].first == ' ' && !parsed_set.equivalents[0].second);
+
+    Fixture word_begin("[[:<:]]");
+    assert(word_begin.ParseSet() && word_begin.previous->type == kWordStart);
+    Fixture word_end("[[:>:]]");
+    assert(word_end.ParseSet() && word_end.previous->type == kWordEnd);
+
+    const struct {
+        const char* pattern;
+        unsigned error;
+    } invalid[] = {
+        { "[", 7 }, { "[a", 7 }, { "[a-", 7 }, { "[a-b-c]", 11 },
+        { "[[:absent:]]", 4 }, { "[[.missing.]]", 3 }, { "[[=missing=]]", 3 }
+    };
+    for (unsigned i = 0; i != sizeof(invalid) / sizeof(invalid[0]); ++i) {
+        Fixture f(invalid[i].pattern);
+        f.output.flags = 0x40000;
+        f.ParseSet();
+        assert(f.output.status == invalid[i].error && f.current == f.last);
     }
 }
 
@@ -989,6 +1055,7 @@ int main() {
     CheckOptions();
     CheckCollatingNames();
     CheckSortKeys();
+    CheckSetSyntax();
     CheckEscapedCharacters();
     CheckExtensions();
     CheckSyntax();

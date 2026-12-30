@@ -137,6 +137,7 @@ def test_link_searches_archive_without_forcing_members(library, monkeypatch, tmp
         symbol, provider, roots = SYMBOL_NAME, "libcpmt:tiny.obj", ""
     entries["_scene"] = Entry(0x400100, 3, "library", "_scene", "game")
     monkeypatch.setattr(check_link, "ROOT", tmp_path)
+    monkeypatch.setattr(check_link, "CONFIG", runtime.CONFIG)
     monkeypatch.setattr(check_link, "catalogs", lambda: (["game"], [CATALOG]))
     monkeypatch.setattr(check_link, "read_original", lambda: b"")
     monkeypatch.setattr(check_link, "Retail", lambda raw: None)
