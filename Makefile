@@ -2,9 +2,10 @@ PYTHON ?= $(if $(wildcard ../th123-env/bin/python),../th123-env/bin/python,pytho
 COMPILER ?= sp1
 MODULE_FLAGS = $(foreach module,$(MODULES),--module $(module))
 MATCH_FLAGS = --compiler $(COMPILER) $(MODULE_FLAGS)
+IMPORT_CANDIDATE := $(CANDIDATE)
 CANDIDATE ?= build/$(COMPILER)/th123.exe
 
-.PHONY: check-inputs progress all compile match rebuild report list diff test test-tools test-cpp test-retail check check-exe check-link check-records resources check-resources test-resources
+.PHONY: check-inputs progress all compile match rebuild report list diff test test-tools test-cpp test-retail check check-exe check-imports check-link check-records resources check-resources test-resources
 all: match
 
 compile:
@@ -52,6 +53,9 @@ check-resources:
 
 test-resources:
 	PYTHONPATH=tools $(PYTHON) tools/ci/smoke_resources.py
+
+check-imports:
+	$(PYTHON) tools/check_imports.py $(if $(IMPORT_CANDIDATE),"$(IMPORT_CANDIDATE)")
 
 check-exe:
 	$(PYTHON) tools/check_exe.py "$(CANDIDATE)"

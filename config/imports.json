@@ -1,0 +1,73 @@
+{
+  "KERNEL32.dll": {
+    "sdk": "platform",
+    "file": "Kernel32.Lib",
+    "sha256": {
+      "42a96eb7aac53303254d4a5e061e94429d436dab353ff37774314c31dee4e6f2": "VC8 Platform SDK"
+    }
+  },
+  "USER32.dll": {
+    "sdk": "platform",
+    "file": "User32.Lib",
+    "sha256": {
+      "ad95124a0182d955a0065f5817ee92746f602d0535a1c359a2789c422b830c2a": "VC8 Platform SDK"
+    }
+  },
+  "GDI32.dll": {
+    "sdk": "platform",
+    "file": "Gdi32.Lib",
+    "sha256": {
+      "f4406a901fd94faa227058c6366d62a3f8ef26de0f44abe51e456056552643de": "VC8 Platform SDK"
+    }
+  },
+  "ole32.dll": {
+    "sdk": "platform",
+    "file": "Ole32.Lib",
+    "sha256": {
+      "6dc92546f6641c922a9d81a3c7d62cf9bc6ca97a9855c141199e53459ff159ef": "VC8 Platform SDK"
+    }
+  },
+  "WINMM.dll": {
+    "sdk": "platform",
+    "file": "WinMM.Lib",
+    "sha256": {
+      "7964d85ac35ba37829058093927ba0f22c08b5d506c512b552c54bc1a2db6202": "VC8 Platform SDK"
+    }
+  },
+  "IMM32.dll": {
+    "sdk": "platform",
+    "file": "Imm32.Lib",
+    "sha256": {
+      "d646f9241008a280af52a4bec029139133f2c150b0f1b65ea604cc26c4fee7d8": "VC8 Platform SDK"
+    }
+  },
+  "d3dx9_33.dll": {
+    "sdk": "directx",
+    "file": "d3dx9.lib",
+    "sha256": {
+      "0ac4960ec073273087d06f5520d2047d86995a70aa9959650c89554ac6191737": "April 2007 SDK",
+      "a07eaf8d7e81910db10080f4d82e56bea4d9b30e8f06551c1db3518a536dcc30": "generated import library"
+    }
+  },
+  "d3d9.dll": {
+    "sdk": "directx",
+    "file": "d3d9.lib",
+    "sha256": {
+      "d56bc70d6e8ae71594262434a3c1dee2c6dfacbfea11bc43568b8ac4e1631fc1": "April and August 2007 SDKs"
+    }
+  },
+  "WS2_32.dll": {
+    "sdk": "platform",
+    "file": "WS2_32.Lib",
+    "sha256": {
+      "fc1fbe94773a2bafd735b7123d31e5f9377d8381d704494a7757c8a2eccfec90": "VC8 Platform SDK"
+    }
+  },
+  "imagehlp.dll": {
+    "sdk": "platform",
+    "file": "ImageHlp.Lib",
+    "sha256": {
+      "bcd79d498a43855beda5d37a24025b9b257a9b8b727b55cebb17ef01e7a9c1fe": "VC8 Platform SDK"
+    }
+  }
+}
