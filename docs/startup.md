@@ -59,7 +59,7 @@
 
 原版的 `std::logic_error::what` 和 `std::runtime_error::what` 各有 14 个相同字节，分别位于 `004016e0` 和 `0083a930`。后者与正则表达式库中的异常处理函数相邻。原版 `boost::regex_error` 和 `std::runtime_error` 的析构函数共用 `0083a8f0`，标量删除析构函数共用 `0083a940`。
 
-重建时将[正则表达式异常](../src/pattern/error.cpp)这一整个翻译单元放入 `.text$p` 子节，按 `link.select_any` 选择其中的 `std::runtime_error::what`。VC8 的相同代码折叠保留在子节内部，两份 `what` 分开，两组析构函数各自共用入口。子节名和编译单元的组织是重建时的选择，无法从成品确认原编译方式。[异常测试](../tests/pattern/compiler_test.cpp)核实这些函数来自正式对象，并检查异常类型和消息。
+[正则表达式异常](../src/pattern/error.cpp)先在主代码段引入异常复制模板，再将 `pattern/error.h` 和 `regex_error` 的构造、析构定义置于 `.text$p` 子节。其余成员及抛出函数回到主代码段，参与地址顺序检查。`link.select_any` 选用这个对象的 `std::runtime_error::what`。VC8 的相同代码折叠保留在子节内部，两份 `what` 分开，两组析构函数各自共用入口。子节名和编译单元的组织是重建时的选择，无法从成品确认原编译方式。[异常测试](../tests/pattern/compiler_test.cpp)核实这些函数来自正式对象，并检查异常类型和消息。
 
 [静态库输入顺序](matching.md#静态运行库)保证 `std::invalid_argument` 的析构入口由 VC8 库提供，避免与 `004016f0` 和 `00401740` 的代码合并。映射表能验证位置与来源，重定位后的实际内容、对齐字节和其余节仍由 `make check-exe` 作整文件比较。
 

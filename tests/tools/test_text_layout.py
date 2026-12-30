@@ -264,6 +264,33 @@ def test_static_catch_follows_its_parent_but_is_not_an_order_input(tmp_path):
     assert CATCH not in order.read_text()
 
 
+def test_archive_member_owns_both_public_and_static_map_entries(tmp_path):
+    layout = text_layout(START + 48, RANGES, [LEFT, RIGHT], *catch_inputs(), {},
+                         matcher_members=(LEFT,))
+    path = tmp_path / "application.map"
+    rows = CATCH_MAP.replace(" renderer.obj", " matcher:renderer.obj")
+    path.write_text(rows)
+    layout.original.check_map(path)
+    layout.ordered.check_map(path)
+    assert layout.ordered.symbols["_step@4"].source == "matcher:renderer.obj"
+    assert layout.ordered.catches[CATCH].source == "matcher:renderer.obj"
+    assert layout.ordered.symbols["__library"].source == "other.obj"
+    for bad in (CATCH_MAP,
+                rows.replace("matcher:renderer.obj", "other:renderer.obj", 1),
+                rows.replace("00401032 f i matcher:", "00401032 f i "),
+                rows.replace(" other.obj", " matcher:other.obj")):
+        path.write_text(bad)
+        with pytest.raises(ValueError, match="provider"):
+            layout.ordered.check_map(path)
+
+
+@pytest.mark.parametrize("members", [(LEFT, LEFT), (Path("elsewhere/renderer.obj"),)])
+def test_archive_member_must_be_a_unique_input_path(members):
+    with pytest.raises(ValueError, match="matcher object"):
+        text_layout(START + 48, RANGES, [LEFT, RIGHT], *range_inputs(), {},
+                    matcher_members=members)
+
+
 @pytest.mark.parametrize("change", [
     {"offset": 0}, {"offset": 7}, {"offset": -1}, {"name": "__catch$_step@4$0"},
     {"static": False}, {"external": True}, {"is_function": False}, {"fallback": "_step@4"},

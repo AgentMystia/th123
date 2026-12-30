@@ -158,13 +158,14 @@ def verify(version: str, snapshot: Path | None = None, *, sdk: bool = False) -> 
         folded = private_providers(libraries)
         actual = read_map(map_path, set(expected) | set(runtime), folded=folded)
         if runtime and "application" in CONFIG["link"]:
+            matcher = matcher_archive(CONFIG["link"].get("matcher"), objects, entries, index,
+                                      owners, libraries)
             layout = text_layout(CONFIG["link"].get("text_prefix_end"),
-                                 CONFIG["link"].get("text_ranges"), objects, entries, index, owners)
+                                 CONFIG["link"].get("text_ranges"), objects, entries, index, owners,
+                                 matcher_members=matcher.inputs)
             layout = check_unused_aliases(layout, CONFIG["link"].get("text_unreferenced", {}),
                                           entries, index, owners, objects, copies, map_path,
                                           work / "providers.dll")
-            matcher = matcher_archive(CONFIG["link"].get("matcher"), objects, entries, index,
-                                      owners, libraries)
             read_application = partial(read_map, folded=folded, icf=True)
             extra = link_sdk(work, entries, snapshot, original) if sdk else None
             runtime = verify_application(version, folder, objects, libraries, runtime,

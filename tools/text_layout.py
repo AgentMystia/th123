@@ -226,12 +226,17 @@ class _LayoutInputs:
     """Consume nonoverlapping ranges in VA order, including aliases at each VA."""
 
     def __init__(self, objects: list[Path], entries: dict[str, Entry],
-                 index: dict[str, list[Definition]], owners: dict[str, str]):
+                 index: dict[str, list[Definition]], owners: dict[str, str],
+                 matcher_members: tuple[Path, ...] = ()):
         self.entries = entries
         self.index = index
         self.owners = owners
         self.names = Counter(p.name for p in objects)
         self.objects = set(objects)
+        self.matcher_members = set(matcher_members)
+        if (len(self.matcher_members) != len(matcher_members)
+                or not self.matcher_members <= self.objects):
+            raise ValueError("missing or repeated matcher object for .text ordering")
         self.pending = deque(sorted((e for e in entries.values() if e.is_code),
                                     key=lambda e: (e.start, e.symbol)))
         self.labels = [name for name in index if name.startswith("__catch$")]
@@ -251,9 +256,10 @@ class _LayoutInputs:
 
 
 def text_layout(end: int, ranges: list[list[int]], objects: list[Path], entries: dict[str, Entry],
-                index: dict[str, list[Definition]], owners: dict[str, str]) -> TextLayout:
+                index: dict[str, list[Definition]], owners: dict[str, str], *,
+                matcher_members: tuple[Path, ...] = ()) -> TextLayout:
     """Place each complete interval after the preceding ones, preserving its internal distances."""
-    inputs = _LayoutInputs(objects, entries, index, owners)
+    inputs = _LayoutInputs(objects, entries, index, owners, matcher_members)
     original = inputs.prefix(end)
     if not isinstance(ranges, list) or not ranges:
         raise ValueError("missing reviewed .text ranges")
@@ -315,7 +321,11 @@ def _append(previous: TextPrefix, start: int, end: int, inputs: _LayoutInputs) -
                 or len(section.data) != entry.size or chosen.path not in inputs.objects
                 or inputs.names[chosen.path.name] != 1):
             raise ValueError(f"{name}: expected a complete 16-byte aligned COMDAT and unique MAP owner")
-        symbols[name] = Placement(base + entry.address - start, chosen.path.name)
+        # The diagnostic application links these exact inputs through matcher.lib.
+        source = chosen.path.name
+        if chosen.path in inputs.matcher_members:
+            source = "matcher:" + source
+        symbols[name] = Placement(base + entry.address - start, source)
         chosen_bodies[name] = chosen
         if name.startswith("??_G"):
             # VC8 also lists the vector deleting destructor when the object
@@ -354,5 +364,5 @@ def _append(previous: TextPrefix, start: int, end: int, inputs: _LayoutInputs) -
                     or not 0 < symbol.offset < len(body.section.data)
                     or label in entries or label in catches):
                 raise ValueError(f"{label}: invalid local .text catch block")
-            catches[label] = Placement(symbols[parent].address + symbol.offset, body.path.name)
+            catches[label] = Placement(symbols[parent].address + symbol.offset, symbols[parent].source)
     return TextPrefix(base + end - start, symbols, aliases, catches, tuple(padding))
