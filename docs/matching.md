@@ -476,6 +476,10 @@ VC8 先按默认深度实例化[双参数分配函数](../src/handles/allocate.c
 
 单独比对 `framework`、`network`、`input` 或 `sound` 时仍核对各自生成的模板。联合选择框架或网络和其他模块时，`[link.module_providers]` 自动补入 `handles`，例如 `make match MODULES="framework input"` 和 `make match MODULES="startup network"`。后者对 `004106e0` 的无符号整数分配器采用全局链接顺序，防止优化组中的局部版本相互冲突。显式列出提供者时保持原顺序。测试驱动仍按各自的对象清单链接。
 
+[天气图层](../src/battle/weather.cpp)的双端队列分别实例化正向复制（`00433ac0`、`00433d00`）和逆向复制（`004776e0`、`00477a80`）。[开场纹理](../src/input/opening_load.cpp)从常量迭代器复制，另有 `00456840` 和 `00456e00` 两处。在这三对函数中，外层根据迭代器的距离算出目标区间的另一端，再调用逐项复制的内层模板。比较时一并核对调用目标地址。
+
+[系统特效对象](../src/battle/system_effect_manager.cpp)指针向量的批量插入（`0044a740`）和移动、填充、分配模板，使用与其他对象指针相同的实现。背景、战斗和输入模块中的容器长度与越界检查还会发出异常清理代码及展开表。各类型用自己的符号验证这些关联节，共用地址的字节只统计一次。
+
 [槽位测试](../tests/handles/generations_test.cpp)检查扩容时原有槽位的地址、释放后的逆序复用以及代号从 65535 回到 1。[应用测试](../tests/framework/application_test.cpp)还覆盖零个元素、两种原地插入、从原数组取值扩容及长度溢出后的内容。两个驱动都核对九个实际使用的入口来自句柄组。链接器可移除测试中未调用的 `00406080`，全局 `make check-link` 仍会核验其提供者。
 
 [选人场景](../src/input/select_setup.cpp)的场地和候选项列表保存带符号整数，包括代表空项的 `-1`。[输入优化组](../src/input/select_indices.cpp)单独实例化 `std::vector<int>::push_back`，将追加、单项插入和批量插入保留为公开调用。前两项与无符号版本分别折叠到 `0040dfc0` 和 `0040e1b0`。批量插入 `0040e330` 共 475 字节，扩容时调用 `004106e0` 的双参数分配函数。长度异常 `00413e90` 需要以公开约定调用字符串赋值、析构和 `logic_error` 构造函数。[列表测试](../tests/input/select_indices_test.cpp)核对四个入口的链接来源，并覆盖源元素与插入位置来自同一数组、原地移动和长度溢出。

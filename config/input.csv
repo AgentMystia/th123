@@ -760,6 +760,7 @@ address,size,kind,symbol
 00456610,87,library,?_Buynode@?$_Tree@V?$_Tset_traits@UOpeningCue@@U?$less@UOpeningCue@@@std@@V?$allocator@UOpeningCue@@@3@$00@std@@@std@@IAEPAU_Node@?$_Tree_nod@V?$_Tset_traits@UOpeningCue@@U?$less@UOpeningCue@@@std@@V?$allocator@UOpeningCue@@@3@$00@std@@@2@PAU342@00ABUOpeningCue@@D@Z
 00456670,,reference,??0CSpriteEx@@QAE@ABV0@@Z
 004567e0,96,library,??A?$_Deque_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@$00@std@@QBEAAUTextureHandle@@H@Z
+00456840,190,library,??$_Copy_opt@V?$_Deque_const_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@$0A@@std@@V?$_Deque_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@$0A@@2@Uforward_iterator_tag@2@@std@@YA?AV?$_Deque_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@$0A@@0@V?$_Deque_const_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@$0A@@0@0V10@Uforward_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 00456900,,reference,??4CSpriteEx@@QAEAAV0@ABV0@@Z
 00456ac0,90,library,??A?$_Deque_iterator@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@$00@std@@QBEAAVCSpriteEx@@H@Z
 00456b20,163,library,??$_Copy_opt@V?$_Deque_const_iterator@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@$0A@@std@@V?$_Deque_iterator@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@$0A@@2@Uforward_iterator_tag@2@@std@@YA?AV?$_Deque_iterator@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@$0A@@0@V?$_Deque_const_iterator@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@$0A@@0@0V10@Uforward_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
@@ -768,7 +769,7 @@ address,size,kind,symbol
 00456c80,94,library,??A?$deque@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@@std@@QAEAAVCSpriteEx@@I@Z
 00456c80,94,library,??A?$deque@VCTile@@V?$allocator@VCTile@@@std@@@std@@QAEAAVCTile@@I@Z
 00456ce0,87,library,?back@?$deque@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@@std@@QAEAAVCSpriteEx@@XZ
-00456e00,,reference,??$_Copy_opt@V?$_Deque_const_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@$0A@@std@@V?$_Deque_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@$00@2@@std@@YA?AV?$_Deque_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@$00@0@V?$_Deque_const_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@$0A@@0@0V10@Urandom_access_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
+00456e00,183,library,??$_Copy_opt@V?$_Deque_const_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@$0A@@std@@V?$_Deque_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@$00@2@@std@@YA?AV?$_Deque_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@$00@0@V?$_Deque_const_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@$0A@@0@0V10@Urandom_access_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 00456ec0,183,library,??$_Copy_opt@V?$_Deque_const_iterator@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@$0A@@std@@V?$_Deque_iterator@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@$00@2@@std@@YA?AV?$_Deque_iterator@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@$00@0@V?$_Deque_const_iterator@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@$0A@@0@0V10@Urandom_access_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 00456ec0,183,library,??$_Copy_opt@V?$_Deque_iterator@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@$0A@@std@@V?$_Deque_iterator@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@$00@2@@std@@YA?AV?$_Deque_iterator@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@$00@0@V?$_Deque_iterator@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@$0A@@0@0V10@Urandom_access_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 00456f80,187,library,??$_Copy_backward_opt@V?$_Deque_iterator@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@$0A@@std@@V?$_Deque_iterator@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@$00@2@@std@@YA?AV?$_Deque_iterator@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@$00@0@V?$_Deque_iterator@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@$0A@@0@0V10@Urandom_access_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
@@ -811,7 +812,7 @@ address,size,kind,symbol
 00475790,,reference,?Unknown0c@IScene@@UAEXXZ
 00475790,1,function,?OnResume@Menu@@UAEXXZ
 00477fb0,343,library,?_Growmap@?$deque@Viterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@V?$allocator@Viterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@@3@@std@@IAEXI@Z
-00479090,,reference,?_Xlen@?$deque@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@@std@@KAXXZ
+00479090,118,library,?_Xlen@?$deque@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@@std@@KAXXZ
 00479090,118,library,?_Xlen@?$deque@FV?$allocator@F@std@@@std@@KAXXZ
 00479090,118,library,?_Xlen@?$deque@IV?$allocator@I@std@@@std@@KAXXZ
 00479090,118,library,?_Xlen@?$deque@VCTile@@V?$allocator@VCTile@@@std@@@std@@KAXXZ
@@ -1163,6 +1164,7 @@ address,size,kind,symbol
 008508c8,,reference,__ehhandler$??0OpeningLayer@@QAE@ABU0@@Z
 008508f0,,reference,__ehhandler$?_Buynode@?$list@UOpeningLayer@@V?$allocator@UOpeningLayer@@@std@@@std@@IAEPAU_Node@?$_List_nod@UOpeningLayer@@V?$allocator@UOpeningLayer@@@std@@@2@PAU342@0ABUOpeningLayer@@@Z
 0085093c,,reference,__ehhandler$?Load@OpeningScript@@QAE_NPBD@Z
+00851cc8,,reference,__ehhandler$?_Xlen@?$deque@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@@std@@KAXXZ
 00851cc8,,reference,__ehhandler$?_Xlen@?$deque@FV?$allocator@F@std@@@std@@KAXXZ
 00851cc8,,reference,__ehhandler$?_Xlen@?$deque@IV?$allocator@I@std@@@std@@KAXXZ
 00851cc8,,reference,__ehhandler$?_Xlen@?$deque@VCTile@@V?$allocator@VCTile@@@std@@@std@@KAXXZ
