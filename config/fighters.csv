@@ -817,6 +817,7 @@ address,size,kind,symbol
 00609d20,30,compiler,??_G?$CharacterObjectManager@VSuika@@VSuikaObject@@@@UAEPAXI@Z
 00609d40,126,function,??0Suika@@QAE@PAUPlayerInfo@@@Z
 00609dc0,9268,function,?HandleInput@Suika@@UAEXXZ
+0060c200,57980,function,?Update@SuikaObject@@UAEXXZ
 0061a480,11120,function,?InitializeAction@SuikaObject@@UAEXXZ
 0061cff0,1405,function,?HandleCustomEvent@Suika@@UAE_NH@Z
 0061d570,82188,function,?Update@Udonge@@UAEXXZ
@@ -2234,6 +2235,7 @@ address,size,kind,symbol
 0085ca78,4,literal,__real@430c0000
 0085caa0,8,literal,__real@3f70000000000000
 0085cab0,8,literal,__real@4031800000000000
+0085cac0,8,literal,__real@40b5f90000000000
 0085cac8,4,literal,__real@42040000
 0085cadc,4,literal,__real@451c4000
 0085cae0,8,literal,__real@40a3880000000000
@@ -2390,7 +2392,14 @@ address,size,kind,symbol
 0085da4c,,reference,??_7?$CharacterObjectManager@VSuika@@VSuikaObject@@@@6B?$TObjectManagerBase@VSuikaObject@@VCharacterObject@@@@@
 0085da54,,reference,??_7?$CharacterObjectManager@VSuika@@VSuikaObject@@@@6BICharacterObjectManager@@@
 0085da84,,reference,??_7Suika@@6B@
+0085db28,8,literal,__real@c060400000000000
 0085db30,8,literal,__real@40c3880000000000
+0085db38,8,literal,__real@4056400000000000
+0085db40,8,literal,__real@4058c00000000000
+0085db48,4,literal,__real@bccccccd
+0085db4c,4,literal,__real@c3250000
+0085db50,4,literal,__real@c3020000
+0085db54,4,literal,__real@c2dc0000
 0085db58,4,literal,__real@42160000
 0085db60,8,literal,__real@3faeb851e0000000
 0085db88,4,literal,__real@be19999a
