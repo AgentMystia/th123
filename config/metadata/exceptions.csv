@@ -493,6 +493,9 @@ address,size,kind,symbol
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$deque@PAVCCommandBase@@V?$allocator@PAVCCommandBase@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xran@?$vector@U?$pair@II@std@@V?$allocator@U?$pair@II@std@@@2@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xran@?$deque@FV?$allocator@F@std@@@std@@KAXXZ
+00851cc8,35,eh_code+8,__ehhandler$?_Incsize@?$list@UResourceHandle@@V?$allocator@UResourceHandle@@@std@@@std@@IAEXI@Z
+00851cc8,35,eh_code+8,__ehhandler$?_Xran@?$vector@PAPAVCDSBuffer@@V?$allocator@PAPAVCDSBuffer@@@std@@@std@@KAXXZ
+00851cc8,35,eh_code+8,__ehhandler$?_Xran@?$vector@PAVBgmBuffer@@V?$allocator@PAVBgmBuffer@@@std@@@std@@KAXXZ
 00851d1c,71,eh_code+44,__ehhandler$??0CBattleManagerBase@@QAE@XZ
 00851d1c,71,eh_code+44,__ehhandler$??1CBattleManagerBase@@UAE@XZ
 00851d4b,38,eh_code+11,__ehhandler$??0?$TObjectManagerBase@VInfoEffectObject@@VEffectObjectBase@@@@QAE@XZ
@@ -892,6 +895,7 @@ address,size,kind,symbol
 00854f55,96,eh_code+69,__ehhandler$??0StreamManager@@QAE@XZ
 008550b8,35,eh_code+8,__ehhandler$?Allocate@?$CHandleManager@PAUIDirect3DTexture9@@@@QAEPAPAUIDirect3DTexture9@@PAUResourceHandle@@@Z
 008550b8,35,eh_code+8,__ehhandler$?Allocate@?$CHandleManagerEx@VBgmBuffer@@@@QAEPAVBgmBuffer@@PAUResourceHandle@@@Z
+008550b8,35,eh_code+8,__ehhandler$?Allocate@?$CHandleManager@PAVCDSBuffer@@@@QAEPAPAVCDSBuffer@@PAUResourceHandle@@@Z
 008550f6,68,eh_code+22,__ehhandler$?Load@CDesignBase@@UAEXPBD@Z
 008786f0,44,eh_data+8,__ehfuncinfo$??1CBattle@@UAE@XZ
 00878714,164,eh_data+0,__ehfuncinfo$?Create@CSceneManager@@UAEPAUIScene@@H@Z
@@ -1297,6 +1301,9 @@ address,size,kind,symbol
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$deque@PAVCCommandBase@@V?$allocator@PAVCCommandBase@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xran@?$vector@U?$pair@II@std@@V?$allocator@U?$pair@II@std@@@2@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xran@?$deque@FV?$allocator@F@std@@@std@@KAXXZ
+0087cee0,44,eh_data+8,__ehfuncinfo$?_Incsize@?$list@UResourceHandle@@V?$allocator@UResourceHandle@@@std@@@std@@IAEXI@Z
+0087cee0,44,eh_data+8,__ehfuncinfo$?_Xran@?$vector@PAPAVCDSBuffer@@V?$allocator@PAPAVCDSBuffer@@@std@@@std@@KAXXZ
+0087cee0,44,eh_data+8,__ehfuncinfo$?_Xran@?$vector@PAVBgmBuffer@@V?$allocator@PAVBgmBuffer@@@std@@@std@@KAXXZ
 0087cf14,52,eh_data+16,__ehfuncinfo$??0CBattleManagerBase@@QAE@XZ
 0087cf14,52,eh_data+16,__ehfuncinfo$??1CBattleManagerBase@@UAE@XZ
 0087cf40,44,eh_data+8,__ehfuncinfo$??0?$TObjectManagerBase@VInfoEffectObject@@VEffectObjectBase@@@@QAE@XZ
@@ -1696,4 +1703,5 @@ address,size,kind,symbol
 00880d70,84,eh_data+48,__ehfuncinfo$??0StreamManager@@QAE@XZ
 00880e8c,44,eh_data+8,__ehfuncinfo$?Allocate@?$CHandleManager@PAUIDirect3DTexture9@@@@QAEPAPAUIDirect3DTexture9@@PAUResourceHandle@@@Z
 00880e8c,44,eh_data+8,__ehfuncinfo$?Allocate@?$CHandleManagerEx@VBgmBuffer@@@@QAEPAVBgmBuffer@@PAUResourceHandle@@@Z
+00880e8c,44,eh_data+8,__ehfuncinfo$?Allocate@?$CHandleManager@PAVCDSBuffer@@@@QAEPAPAVCDSBuffer@@PAUResourceHandle@@@Z
 00880ec0,52,eh_data+16,__ehfuncinfo$?Load@CDesignBase@@UAEXPBD@Z

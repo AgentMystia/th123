@@ -375,7 +375,23 @@ void TestWaveReuse() {
     assert(id.parts.index == 0 && id.parts.generation == 3);
     assert(descriptor.dwBufferBytes == 6 && !memcmp(output_data, "abcdef", 6));
     Expect("CQTKUV");
-    assert(g_SoundManager.Release(id));
+    CHandleManager<CDSBuffer*>& voices = g_SoundManager.effects;
+    CDSBuffer** first = voices.Lookup(id);
+    ResourceHandle second = g_SoundManager.Load("voice.wav");
+    CDSBuffer** slot = voices.Lookup(second);
+    assert(slot && slot != first && voices.Lookup(id) == first);
+    Expect("CQTKUV");
+    assert(g_SoundManager.Release(id) && g_SoundManager.Release(second));
+    Expect("RR");
+
+    // The most recently released slot is reused first with a new generation.
+    voices.generation = 0xffff;
+    ResourceHandle reused = g_SoundManager.Load("voice.wav");
+    assert(reused.parts.index == second.parts.index && reused.parts.generation == 1);
+    assert(voices.Lookup(reused) == slot && !voices.Lookup(second));
+    assert(!g_SoundManager.Release(second));
+    Expect("CQTKUV");
+    assert(g_SoundManager.Release(reused));
     Expect("R");
 }
 

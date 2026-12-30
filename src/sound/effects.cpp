@@ -3,9 +3,17 @@
 #include "core/handle_manager_impl.h"
 #include "sound/gain.h"
 
+// Like the stream queues, Load and Allocate each align their own stack.
+#pragma optimize("g", off)
+static __forceinline CDSBuffer** ReserveVoice(CHandleManager<CDSBuffer*>& voices,
+                                             ResourceHandle& id) {
+    return voices.Allocate(&id);
+}
+#pragma optimize("", on)
+
 ResourceHandle SoundManager::Load(const char* path) {
     ResourceHandle id;
-    CDSBuffer** slot = effects.Allocate(&id);
+    CDSBuffer** slot = ReserveVoice(effects, id);
     *slot = new CDSBuffer;
     if (!(*slot)->LoadFile(path)) {
         delete *slot;
