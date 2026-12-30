@@ -5,7 +5,7 @@ namespace pattern {
 __forceinline Matches::Matches(const Allocator& allocator)
     : captures(allocator), last_closed(0) {}
 
-static inline void* GetTraits(const Expression& expression) {
+static inline const Traits* GetTraits(const Expression& expression) {
     return expression.Data()->traits;
 }
 

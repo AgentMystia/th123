@@ -273,6 +273,39 @@ at the end of the input, except the prefix which starts at the beginning.
 checks its match flag. Copying a capture leaves the three padding bytes
 after the flag untouched.
 
+[FindNext](../src/input/connection_pattern.cpp) at `00849110` shares the
+compiled name table with the result and starts a fresh stack for each
+search. When a match is empty, the next search steps past it while
+keeping the old end as the prefix start. The [start method](../src/input/connection_search.cpp)
+uses the program's byte map, word boundaries, line breaks or the buffer
+start to select candidates. Continuous mode tries just the current position.
+
+[Capture updates](../src/input/connection_result.cpp) distinguish a
+partial match from a completed one. The partial match reaches the end of
+the input but keeps the matched flag clear. On failure the
+[unwind methods](../src/input/connection_unwind.cpp) restore saved positions,
+capture ranges, assertion state and repeat counters. Older stack blocks
+return to the pool as the search unwinds.
+
+[MatchStates](../src/input/connection_pattern.cpp) at `008482b0` pushes a
+stop marker, dispatches each state and checks the step budget when a
+transition fails. The sixteen-entry unwind table at `008706c8` handles
+failed transitions and releases records after a successful match.
+[Greedy repeats](../src/input/connection_repeat.cpp) step backward to the
+next possible branch. Lazy repeats consume more input until the following
+branch can start. At the end of the input they check the branch's
+nullable mask instead of reading another character. A saved return
+[restores captures](../src/input/connection_stack.cpp) on failure.
+
+The [text states](../src/input/connection_text.cpp) consume literal runs,
+single-byte sets and dot matches. The line anchors keep a CR/LF pair
+together. [Word boundaries](../src/input/connection_search.cpp) compare
+the character classes on each side of the cursor. A
+[backreference](../src/input/connection_reference.cpp) compares the
+current text to a captured range, translating both sides if case folding
+is active. [Grapheme matching](../src/input/connection_grapheme.cpp) in
+this narrow string specialization consumes a single byte.
+
 The [character set builder](../src/input/connection_tokens.cpp) stores
 individual entries, range endpoints and equivalents in separate vectors.
 An entry with a nonzero second byte also goes into the individual list
@@ -314,11 +347,11 @@ length `m`. It takes the greater of `100000 + n*m*m` and
 `min(100000 + n*n, 100000000)`. Overflow sets the limit to `2^64 - 3`.
 
 [Command tests](../tests/input/connect_command_checks.h) supply text and
-fixed captures in memory. They exercise matcher construction, invalid
-expressions, both modes, empty input, capture storage, shared ownership
-and the step limit. Compiling the
-expression, searching for the next match and starting a host or client
-still call external routines.
+the state dispatcher in memory. They cover individual text states, both
+matching modes, candidate selection, empty and partial matches, capture
+restoration, step limits and cleanup after an exception. Compiling
+expressions, dispatching states and starting a host or client still call
+external routines.
 
 ## Music room
 

@@ -11,7 +11,7 @@ struct CharacterTables {
     unsigned unknown_00;
     unsigned char syntax[256];
     char lower[256];
-    unsigned char unknown_204[0x200];
+    unsigned short classes[256];
     std::map<int, std::string> messages;
 
     std::string Message(int code) const;
@@ -24,6 +24,7 @@ struct Traits {
         return ignore_case ? tables->lower[static_cast<unsigned char>(ch)] : ch;
     }
     std::string Message(int code) const;
+    bool IsClass(char ch, unsigned mask) const;
     int Value(char ch, int radix) const;
     int Read(const char*& first, const char* last, int radix) const;
 };

@@ -135,6 +135,13 @@ Rich Header 中的 50727 和链接器 8.0 支持使用 VC2005。SP1 的 14.00.50
 
 少数编译器选项需限定在使用点。比如[解锁名单](../src/game/unlocks.cpp) 对 `vector<CharacterId>::erase` 的区间重载作显式实例化，标记 `__forceinline`，使 VC8 在两次清空名单时展开循环。[帧计时器](../src/startup/frame_timer.cpp) 单独要求 `list<HANDLE>::_Tidy` 保持为独立调用。后者依赖 VC8 的标准库实现，不能移植到其他库版本。这些声明只作用于当前翻译单元，调整时须同时复核其它使用者及其链接来源。
 
+[连接菜单的搜索入口](../src/input/connection_pattern.cpp) 把
+`Expression::Storage` 和 `Matcher::FindNext` 放在同一个翻译单元。VC8
+可以看到前者仅复制指针和递增引用计数，调用时保留 EDI 中的零。单独编译
+`FindNext` 时，隐藏返回值指针占用了 EDI，生成 686 字节，原版为 695 字节。
+直接给 `Storage` 声明 `throw()` 也能让调用方匹配，但会使它自身从 42
+字节缩为 33 字节。保留普通声明可以同时匹配两个函数及其异常表。
+
 合并相同的 `case` 也可能改变 VC8 为浮点中间量分配的栈位置。[美铃对象](../src/fighters/meirin_object_update.cpp)动作 805 的序列 2、5 和 8、11 分成两组，各调用一次 [`SlowSwirl`](../src/fighters/meirin_object_motion.h)。VC8 最终会共用减速代码。若在源码中先合并四个序列，整段函数的长度不变，但有两处栈位移与原版不同。遇到这类差异时，应比较完整函数，检查受影响的槽位与所有使用它们的分支。
 
 ## 登记与比较

@@ -5,6 +5,7 @@
 namespace pattern {
 
 struct Traits;
+struct Step;
 
 struct StateBuffer {
     char* end;
@@ -42,9 +43,10 @@ struct Program {
     unsigned unknown_24;
     unsigned length;
     unsigned capture_count;
-    const void* first_state;
+    const Step* first_state;
     unsigned restart;
-    unsigned char unknown_38[0x104];
+    unsigned char start_map[256];
+    unsigned nullable;
     StateBuffer states;
     unsigned word_class;
     Offsets capture_offsets;

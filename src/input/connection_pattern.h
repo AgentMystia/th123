@@ -35,6 +35,7 @@ class Expression {
 public:
     Expression(const char* text, unsigned flags = 0);
     ~Expression();
+    // Copies the two pointers and increments the existing control block.
     Shared Storage() const;
     const Program* Data() const { return static_cast<const Program*>(storage.object); }
 
@@ -73,9 +74,23 @@ public:
     void __fastcall Reset(unsigned count, std::string::const_iterator first,
                           std::string::const_iterator last);
     void SetNames(Shared names);
+    void Start(std::string::const_iterator position);
+    void Finish(std::string::const_iterator position);
+    void __fastcall Start(unsigned index, std::string::const_iterator position, bool restore);
+    void __fastcall End(unsigned index, std::string::const_iterator position,
+                        bool matched, bool restore);
 
 private:
     friend struct Matcher;
+    void SetBase(std::string::const_iterator start) { begin = start; }
+    void Restore(const Matches& other) {
+        captures = other.captures;
+        begin = other.begin;
+    }
+    const Capture& At(int index) const {
+        index += 2;
+        return index < int(captures.size()) && index >= 0 ? captures[index] : unmatched;
+    }
 
     // The suffix and prefix precede the full match and its numbered groups.
     std::vector<Capture> captures;

@@ -694,7 +694,9 @@ address,size,kind,symbol
 00852fcb,38,eh_code+11,__ehhandler$??0?$TObjectManagerBase@VNamazuObject@@VCharacterObject@@@@QAE@XZ
 00853006,49,eh_code+22,__ehhandler$??1?$TObjectManagerBase@VNamazuObject@@VCharacterObject@@@@UAE@XZ
 00853043,46,eh_code+19,__ehhandler$??0?$CharacterObjectManager@VNamazu@@VNamazuObject@@@@QAE@PAVNamazu@@@Z
+008530b9,52,eh_code+25,__ehhandler$?SelectNames@pattern@@YA?AUShared@1@U21@ABUNamesTag@1@@Z
 008530e8,35,eh_code+8,__ehhandler$?SetNames@Matches@pattern@@QAEXUShared@2@@Z
+00853131,60,eh_code+33,__ehhandler$?CaptureNames@pattern@@YA?AUShared@1@U21@@Z
 00853259,52,eh_code+25,__ehhandler$?Message@CharacterTables@pattern@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z
 008532b8,35,eh_code+8,__ehhandler$?_Insert@?$_Tree@V?$_Tmap_traits@DV?$vector@DV?$allocator@D@std@@@std@@U?$less@D@2@V?$allocator@U?$pair@$$CBDV?$vector@DV?$allocator@D@std@@@std@@@std@@@2@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@DV?$vector@DV?$allocator@D@std@@@std@@U?$less@D@2@V?$allocator@U?$pair@$$CBDV?$vector@DV?$allocator@D@std@@@std@@@std@@@2@$0A@@std@@@2@ABU?$pair@$$CBDV?$vector@DV?$allocator@D@std@@@std@@@2@@Z
 008532b8,35,eh_code+8,__ehhandler$?_Insert@?$_Tree@V?$_Tmap_traits@FCU?$less@F@std@@V?$allocator@U?$pair@$$CBFC@std@@@2@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@FCU?$less@F@std@@V?$allocator@U?$pair@$$CBFC@std@@@2@$0A@@std@@@2@ABU?$pair@$$CBFC@2@@Z
@@ -755,10 +757,12 @@ address,size,kind,symbol
 00853428,35,eh_code+8,__ehhandler$??0?$error_info_injector@Vinvalid_argument@std@@@exception_detail@boost@@QAE@ABU012@@Z
 00853460,56,eh_code+16,__ehhandler$?Fail@Compiler@pattern@@QAEXHI@Z
 00853503,46,eh_code+19,__ehhandler$??0?$clone_impl@U?$error_info_injector@Vinvalid_argument@std@@@exception_detail@boost@@@exception_detail@boost@@QAE@ABU?$error_info_injector@Vinvalid_argument@std@@@12@@Z
+00853670,56,eh_code+16,__ehhandler$?MatchError@pattern@@YAXABUTraits@1@H@Z
 008536ab,38,eh_code+11,__ehhandler$?ThrowRuntime@pattern@@YAXABVruntime_error@std@@@Z
 008537fb,38,eh_code+11,__ehhandler$?ThrowInvalid@pattern@@YAXABVinvalid_argument@std@@@Z
 00853833,46,eh_code+19,__ehhandler$??0CharacterSet@pattern@@QAE@XZ
 0085389b,67,eh_code+27,__ehhandler$?Initialize@Matcher@pattern@@QAEXABVExpression@2@I@Z
+00853b68,35,eh_code+8,__ehhandler$?FindNext@Matcher@pattern@@QAE_NXZ
 00853e18,35,eh_code+8,__ehhandler$?Take@StackPool@pattern@@QAEPAUStackBlock@2@XZ
 00853e48,35,eh_code+8,__ehhandler$??0?$error_info_injector@Vlogic_error@std@@@exception_detail@boost@@QAE@ABU012@@Z
 00853e83,46,eh_code+19,__ehhandler$??0?$clone_impl@U?$error_info_injector@Vlogic_error@std@@@exception_detail@boost@@@exception_detail@boost@@QAE@ABU?$error_info_injector@Vlogic_error@std@@@12@@Z
@@ -1418,7 +1422,9 @@ address,size,kind,symbol
 0087dff4,44,eh_data+8,__ehfuncinfo$??0?$TObjectManagerBase@VNamazuObject@@VCharacterObject@@@@QAE@XZ
 0087e028,52,eh_data+16,__ehfuncinfo$??1?$TObjectManagerBase@VNamazuObject@@VCharacterObject@@@@UAE@XZ
 0087e05c,52,eh_data+16,__ehfuncinfo$??0?$CharacterObjectManager@VNamazu@@VNamazuObject@@@@QAE@PAVNamazu@@@Z
+0087e784,44,eh_data+8,__ehfuncinfo$?SelectNames@pattern@@YA?AUShared@1@U21@ABUNamesTag@1@@Z
 0087e7b0,44,eh_data+8,__ehfuncinfo$?SetNames@Matches@pattern@@QAEXUShared@2@@Z
+0087e7e4,52,eh_data+16,__ehfuncinfo$?CaptureNames@pattern@@YA?AUShared@1@U21@@Z
 0087e95c,44,eh_data+8,__ehfuncinfo$?Message@CharacterTables@pattern@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z
 0087e9b4,44,eh_data+8,__ehfuncinfo$?_Insert@?$_Tree@V?$_Tmap_traits@DV?$vector@DV?$allocator@D@std@@@std@@U?$less@D@2@V?$allocator@U?$pair@$$CBDV?$vector@DV?$allocator@D@std@@@std@@@std@@@2@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@DV?$vector@DV?$allocator@D@std@@@std@@U?$less@D@2@V?$allocator@U?$pair@$$CBDV?$vector@DV?$allocator@D@std@@@std@@@std@@@2@$0A@@std@@@2@ABU?$pair@$$CBDV?$vector@DV?$allocator@D@std@@@std@@@2@@Z
 0087e9b4,44,eh_data+8,__ehfuncinfo$?_Insert@?$_Tree@V?$_Tmap_traits@FCU?$less@F@std@@V?$allocator@U?$pair@$$CBFC@std@@@2@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@FCU?$less@F@std@@V?$allocator@U?$pair@$$CBFC@std@@@2@$0A@@std@@@2@ABU?$pair@$$CBFC@2@@Z
@@ -1479,10 +1485,12 @@ address,size,kind,symbol
 0087ec90,44,eh_data+8,__ehfuncinfo$??0?$error_info_injector@Vinvalid_argument@std@@@exception_detail@boost@@QAE@ABU012@@Z
 0087ecc4,52,eh_data+16,__ehfuncinfo$?Fail@Compiler@pattern@@QAEXHI@Z
 0087ed44,52,eh_data+16,__ehfuncinfo$??0?$clone_impl@U?$error_info_injector@Vinvalid_argument@std@@@exception_detail@boost@@@exception_detail@boost@@QAE@ABU?$error_info_injector@Vinvalid_argument@std@@@12@@Z
+0087efec,60,eh_data+24,__ehfuncinfo$?MatchError@pattern@@YAXABUTraits@1@H@Z
 0087f080,44,eh_data+8,__ehfuncinfo$?ThrowRuntime@pattern@@YAXABVruntime_error@std@@@Z
 0087f1b0,44,eh_data+8,__ehfuncinfo$?ThrowInvalid@pattern@@YAXABVinvalid_argument@std@@@Z
 0087f1e4,52,eh_data+16,__ehfuncinfo$??0CharacterSet@pattern@@QAE@XZ
 0087f254,68,eh_data+32,__ehfuncinfo$?Initialize@Matcher@pattern@@QAEXABVExpression@2@I@Z
+0087f554,96,eh_data+60,__ehfuncinfo$?FindNext@Matcher@pattern@@QAE_NXZ
 0087f7c8,44,eh_data+8,__ehfuncinfo$?Take@StackPool@pattern@@QAEPAUStackBlock@2@XZ
 0087f7f4,44,eh_data+8,__ehfuncinfo$??0?$error_info_injector@Vlogic_error@std@@@exception_detail@boost@@QAE@ABU012@@Z
 0087f828,52,eh_data+16,__ehfuncinfo$??0?$clone_impl@U?$error_info_injector@Vlogic_error@std@@@exception_detail@boost@@@exception_detail@boost@@QAE@ABU?$error_info_injector@Vlogic_error@std@@@12@@Z

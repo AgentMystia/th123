@@ -2,6 +2,7 @@
 
 #include "input/connection_pattern.h"
 #include "pattern/program.h"
+#include "pattern/stack_pool.h"
 #include <stdexcept>
 
 namespace pattern {
@@ -14,8 +15,22 @@ enum SyntaxOptions {
 };
 
 enum MatchMode {
+    kNotLineStart = 1,
+    kNotLineEnd = 2,
+    kNotBufferStart = 4,
+    kNotBufferEnd = 8,
+    kNotWordStart = 0x10,
+    kNotWordEnd = 0x20,
+    kNoNullDot = 0x80,
+    kPreviousAvailable = 0x100,
+    kInitialized = 0x200,
+    kNotEmpty = 0x800,
+    kContinuous = 0x1000,
+    kAllowPartial = 0x2000,
     kPerl = 0x10000,
-    kPosix = 0x20000
+    kPosix = 0x20000,
+    kNoGroups = 0x40000,
+    kSingleLine = 0x100000
 };
 
 struct MatchOwner {
@@ -45,7 +60,8 @@ struct Repeat {
 };
 
 struct SavedMatch {
-    unsigned unknown_00[2];
+    int id;
+    const Step* continuation;
     Matches matches;
     unsigned unknown_40;
 };
@@ -58,7 +74,56 @@ struct Matcher {
 
     void Initialize(const Expression& expression, unsigned flags);
     void SetStepLimit(int);
+    typedef bool (Matcher::*StartMethod)();
+    typedef bool (Matcher::*UnwindMethod)(bool);
     bool FindNext();
+    bool Unwind(bool matched);
+    bool UnwindEnd(bool);
+    bool UnwindCapture(bool matched);
+    bool UnwindStop(bool);
+    bool UnwindAssertion(bool matched);
+    bool UnwindAlternative(bool matched);
+    bool UnwindRepeat(bool);
+    bool UnwindBlock(bool);
+    bool UnwindLazy(bool matched);
+    bool UnwindSave(bool matched);
+
+    void ExtendStack();
+    bool UnwindGreedy(bool matched);
+    bool UnwindDot(bool matched);
+    bool UnwindAny(bool matched);
+    bool UnwindLiteral(bool matched);
+    bool UnwindSet(bool matched);
+    bool UnwindLongSet(bool matched);
+    bool UnwindRestore(bool matched);
+    bool MatchStates();
+    bool StepOpen();
+    bool StepLiteral();
+    bool StepLongSet();
+    bool StepLineStart();
+    bool StepLineEnd();
+    bool StepDot();
+    bool StepBoundary();
+    bool StepInside();
+    bool StepWordStart();
+    bool StepWordEnd();
+    bool StepBegin();
+    bool StepEnd();
+    bool StepBackRef();
+    bool StepSet();
+    bool StepJump();
+    bool StepGrapheme();
+    bool StepSoftEnd();
+    bool StepRestart();
+    bool StepBackstep();
+    bool StepCase();
+
+    bool SearchFromStart();
+    bool SearchWord();
+    bool SearchLine();
+    bool SearchBuffer();
+    bool TryMatch();
+    bool Unsupported();
 
     Matches& output;
     MatchOwner temporary;
@@ -70,15 +135,15 @@ struct Matcher {
     Cursor prefix;
     Cursor base;
     const Expression& expression;
-    void* traits;
-    const void* state;
+    const Traits* traits;
+    const Step* state;
     unsigned flags;
     unsigned unknown_4c;
     unsigned __int64 steps;
     unsigned __int64 max_steps;
     bool ignore_case;
-    bool unknown_61;
-    bool unknown_62;
+    bool partial_match;
+    bool matched;
     bool partial;
     Repeat* repeat;
     Repeat root;
@@ -86,11 +151,17 @@ struct Matcher {
     unsigned char dot_mask;
     SavedMatch saved[50];
     int saved_count;
-    void* stack;
-    void* stack_top;
-    void* stack_end;
+    StackBlock* stack;
+    unsigned* stack_top;
+    bool unwinding;
     int blocks_left;
 };
+
+extern const Matcher::StartMethod starts[7];
+extern const Matcher::StartMethod state_methods[30];
+void MatchError(const Traits& traits, int code);
+void __fastcall RaiseRuntime(const std::runtime_error& error);
+extern const Matcher::UnwindMethod unwind_methods[16];
 
 __declspec(noreturn) void ThrowInvalid(const std::invalid_argument& error);
 
@@ -98,6 +169,8 @@ TH123_SIZE(SavedMatch, 0x44);
 TH123_OFFSET(Matcher, position, 0x1c);
 TH123_OFFSET(Matcher, root, 0x68);
 TH123_OFFSET(Matcher, saved, 0x88);
+TH123_OFFSET(Matcher, stack, 0xdd4);
+TH123_OFFSET(Matcher, unwinding, 0xddc);
 TH123_OFFSET(Matcher, blocks_left, 0xde0);
 TH123_SIZE(Matcher, 0xde8);
 
