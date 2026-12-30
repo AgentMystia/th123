@@ -128,7 +128,7 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
                 if records[key].kind == "function":
                     raise ValueError(f"runtime entry cannot count as game code: {key}")
                 found[key] = [Definition(Path(library.path.name) / member, symbol, section)]
-                if symbol.external or records[key].kind == "eh_code":
+                if symbol.external or records[key].is_code:
                     owners[key] = owner
                 if symbol.external and records[key].kind in ("library", "compiler"):
                     has_code = True

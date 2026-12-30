@@ -1,6 +1,7 @@
 """Static runtime checks use synthetic archives and function COMDATs."""
 
 import hashlib
+from dataclasses import replace
 from pathlib import Path
 from struct import pack
 
@@ -146,3 +147,20 @@ def test_diagnostic_link_searches_archive_without_forcing_members(library, monke
     provider = "other:tiny.obj"
     with pytest.raises(ValueError, match="expected _tiny from libcpmt"):
         check_link.verify("sp1")
+
+
+def test_local_helpers_are_verified_with_their_archive_member(library, monkeypatch):
+    libs = runtime.load_libraries([CATALOG], "sp1")
+    obj = runtime.Object.parse(object_bytes())
+    public, section = next(obj.definitions())
+    obj.symbols[3] = replace(public, name="_helper", section=2, external=False)
+    obj.sections[2] = replace(section, data=b"abc")
+    monkeypatch.setattr(runtime.Object, "parse", lambda raw: obj)
+    private = Entry(0x403000, 3, "library", "_helper", "runtime")
+    records = {"_helper": private}
+    with pytest.raises(ValueError, match="no registered runtime function"):
+        runtime.add_runtime(libs, records, {})
+    records[SYMBOL_NAME] = replace(private, symbol=SYMBOL_NAME, address=0x402000)
+    assert runtime.add_runtime(libs, records, {}) == {
+        SYMBOL_NAME: "libcpmt:tiny.obj", "_helper": "libcpmt:tiny.obj"
+    }

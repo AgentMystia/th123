@@ -2,7 +2,21 @@
 #include "core/random.h"
 
 #include <assert.h>
+#include <float.h>
 #include <math.h>
+
+static void CheckMagnitude() {
+    unsigned original;
+    unsigned current;
+    assert(_controlfp_s(&original, 0, 0) == 0);
+    assert(_controlfp_s(&current, _RC_UP, _MCW_RC) == 0);
+    assert((current & _MCW_RC) == _RC_UP);
+    assert(_fpclass(fabs(-0.0)) == _FPCLASS_PZ);
+    assert(fabs(-DBL_MIN) == DBL_MIN);
+    assert(fabs(-DBL_MAX) == DBL_MAX);
+    assert(_controlfp_s(&current, original & _MCW_RC, _MCW_RC) == 0);
+    assert((current & _MCW_RC) == (original & _MCW_RC));
+}
 
 static void CheckAngles() {
     assert(Cos(0) == 1.0f && Cos(180) == -1.0f);
@@ -76,5 +90,6 @@ static void CheckRandom() {
 int main() {
     CheckRandom();
     CheckAngles();
+    CheckMagnitude();
     return 0;
 }

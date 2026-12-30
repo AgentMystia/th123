@@ -406,12 +406,19 @@ members = ["build/intel/mt_obj/string.obj"]
 sp1 = "3bc6c5b90f8507964839fd0264d8565c3b766d01f9efcad336532a11e8f06ac3"
 rtm = "b20711704d94d164b53000be4be4819b42c6025609adc1429c6949d2fd62714a"
 members = [
+    "../build/intel/mt_obj/contrlfp.obj",
     "../build/intel/mt_obj/ehprolg3.obj",
     "../build/intel/mt_obj/ehvecctr.obj",
     "../build/intel/mt_obj/ehvecdtr.obj",
+    "../build/intel/mt_obj/fabs.obj",
+    "../build/intel/mt_obj/fpctrl.obj",
+    "../build/intel/mt_obj/fpexcept.obj",
+    "../build/intel/mt_obj/ieee87.obj",
+    "../build/intel/mt_obj/matherr.obj",
     "../build/intel/mt_obj/stdexcpt.obj",
     "../build/intel/mt_obj/throw.obj",
     "../build/intel/mt_obj/trnsctrl.obj",
+    "../build/intel/mt_obj/util.obj",
     "build/intel/mt_obj/calloc.obj",
     "build/intel/mt_obj/cpp_obj/ismbbyte.obj",
     "build/intel/mt_obj/crtheap.obj",
