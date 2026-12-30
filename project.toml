@@ -1149,6 +1149,12 @@ include = [
 [tests.character_name_test]
 include = ["core/character_name.obj"]
 
+[tests.character_name_test.providers]
+"character_name.obj" = [
+    "?erase@?$_Tree@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@std@@QAE?AViterator@12@V312@@Z",  # 00440820
+    "?erase@?$_Tree@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@std@@QAE?AViterator@12@V312@0@Z",  # 00440fa0
+]
+
 [tests.unlocks_test]
 modules = ["io", "core"]
 include = [

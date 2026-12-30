@@ -109,6 +109,7 @@ address,size,kind,symbol
 0084cb48,35,eh_code+8,__ehhandler$?erase@?$_Tree@V?$_Tset_traits@FU?$less@F@std@@V?$allocator@F@2@$0A@@std@@@std@@QAE?AViterator@12@V312@@Z
 0084cb48,35,eh_code+8,__ehhandler$?erase@?$_Tree@V?$_Tset_traits@IU?$less@I@std@@V?$allocator@I@2@$0A@@std@@@std@@QAE?AViterator@12@V312@@Z
 0084cb48,35,eh_code+8,__ehhandler$?erase@?$_Tree@V?$_Tset_traits@UOpeningCue@@U?$less@UOpeningCue@@@std@@V?$allocator@UOpeningCue@@@3@$00@std@@@std@@QAE?AViterator@12@V312@@Z
+0084cb48,35,eh_code+8,__ehhandler$?erase@?$_Tree@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@std@@QAE?AViterator@12@V312@@Z
 0084cb91,60,eh_code+33,__ehhandler$??0OpeningScript@@QAE@XZ
 0084cbd1,60,eh_code+33,__ehhandler$??1OpeningScript@@QAE@XZ
 0084cc03,46,eh_code+19,__ehhandler$??1Ending@@UAE@XZ
@@ -970,6 +971,7 @@ address,size,kind,symbol
 008787f4,44,eh_data+8,__ehfuncinfo$?erase@?$_Tree@V?$_Tset_traits@FU?$less@F@std@@V?$allocator@F@2@$0A@@std@@@std@@QAE?AViterator@12@V312@@Z
 008787f4,44,eh_data+8,__ehfuncinfo$?erase@?$_Tree@V?$_Tset_traits@IU?$less@I@std@@V?$allocator@I@2@$0A@@std@@@std@@QAE?AViterator@12@V312@@Z
 008787f4,44,eh_data+8,__ehfuncinfo$?erase@?$_Tree@V?$_Tset_traits@UOpeningCue@@U?$less@UOpeningCue@@@std@@V?$allocator@UOpeningCue@@@3@$00@std@@@std@@QAE?AViterator@12@V312@@Z
+008787f4,44,eh_data+8,__ehfuncinfo$?erase@?$_Tree@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@std@@QAE?AViterator@12@V312@@Z
 00878830,60,eh_data+24,__ehfuncinfo$??0OpeningScript@@QAE@XZ
 0087886c,60,eh_data+24,__ehfuncinfo$??1OpeningScript@@QAE@XZ
 008788a0,52,eh_data+16,__ehfuncinfo$??1Ending@@UAE@XZ

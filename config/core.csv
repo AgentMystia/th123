@@ -1,4 +1,6 @@
 address,size,kind,symbol
+00401670,,reference,??0logic_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z
+00402200,,reference,?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z
 00409520,46,library,?fabs@@YAMM@Z
 00409580,100,function,?Sin@@YAMM@Z
 004095f0,94,function,?Cos@@YAMM@Z
@@ -32,6 +34,8 @@ address,size,kind,symbol
 0043f280,105,library,?find@?$_Tree@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@std@@QAE?AViterator@12@ABH@Z
 0043f3f0,78,function,?CharacterName@@YAPBDH@Z
 0043f440,209,function,?FindCharacterId@@YAHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
+00440820,740,library,?erase@?$_Tree@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@std@@QAE?AViterator@12@V312@@Z
+00440fa0,201,library,?erase@?$_Tree@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@std@@QAE?AViterator@12@V312@0@Z
 007fb9a0,39,library,_putShortMSB
 007fb9d0,79,library,_flush_pending
 007fba20,2014,library,_deflate
@@ -82,9 +86,11 @@ address,size,kind,symbol
 0081fb35,,reference,@__security_check_cookie@4
 0081fbdc,,reference,??2@YAPAXI@Z
 0081ff70,,reference,__invalid_parameter_noinfo
+0081ff80,,reference,__CxxThrowException@8
 008201b0,,reference,_memset
 00820230,,reference,__ftol2_sse
 00820850,,reference,_memcpy
+00820daf,,reference,_atexit
 00820ec9,,reference,__stricmp
 00821abd,,reference,_fabs
 00821b80,,reference,_atan2
@@ -92,11 +98,18 @@ address,size,kind,symbol
 008223f3,,reference,_malloc
 008224b6,,reference,_free
 00836cf0,41,library,??8const_iterator@?$_Tree@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@std@@QBE_NABV012@@Z
+00836f70,28,library,?_Max@?$_Tree@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@std@@KAPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@2@PAU342@@Z
 00837080,99,library,?_Inc@const_iterator@?$_Tree@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@std@@QAEXXZ
+00838ac0,,reference,?_Rrotate@?$_Tree@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@std@@IAEXPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@2@@Z
+00838b20,,reference,?_Lrotate@?$_Tree@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@std@@IAEXPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@2@@Z
 00839b00,55,library,?_Buynode@?$_Tree@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@std@@IAEPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@2@XZ
 0083a320,38,library,??1?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@QAE@XZ
 0083ecf0,86,library,?_Erase@?$_Tree@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@std@@IAEXPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@2@@Z
+0084cb48,,reference,__ehhandler$?erase@?$_Tree@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@std@@QAE?AViterator@12@V312@@Z
 008551f0,5,compiler,??__Em_TrigTable@@YAXXZ
+00855460,64,compiler,??__Eg_CharacterNames@@YAXXZ
+00855dc0,64,compiler,??__Fg_CharacterNames@@YAXXZ
+00857610,,reference,??_7out_of_range@std@@6B@
 00861be8,182,literal,_deflate_copyright
 00861c20,,reference,_configuration_table
 00861c98,,reference,?my_version@?1??deflateInit2_@@9@9
@@ -148,6 +161,7 @@ address,size,kind,symbol
 008677a8,4,literal,__real@3f000000
 0086782c,4,literal,__real@41200000
 00867864,4,literal,_kPi
+00871014,28,literal,??_C@_0BM@PAPJHAGI@invalid?5map?1set?$DMT?$DO?5iterator?$AA@
 00871030,1,literal,??_C@_00CNPNBAHC@?$AA@
 0087106c,6,literal,??_C@_05GDHACFMB@1?42?43?$AA@
 00871078,,reference,??_7CCriticalSection@@6B@
@@ -157,6 +171,7 @@ address,size,kind,symbol
 00871520,8,literal,__real@4024000000000000
 0087153c,4,literal,__real@43340000
 0087154c,4,literal,__real@44610000
+0087fbc4,,reference,__TI3?AVout_of_range@std@@
 00885ab4,60,literal,_static_l_desc
 00885ac8,,reference,_static_d_desc
 00885adc,,reference,_static_bl_desc
