@@ -3,7 +3,8 @@
 #include "io/text_resource.h"
 
 bool Csv::Load(const char* path) {
-    TextResource file;
+    // This local also affects how VC8 passes the table to push_back.
+    __declspec(align(8)) TextResource file;
     if (!file.Open(path))
         return false;
     Parse(file.text);

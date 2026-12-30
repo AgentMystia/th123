@@ -88,8 +88,44 @@ static void TestSeparators() {
     assert(csv.Load("table.csv") && csv.ReadInt() == 42 && !csv.quoted && !csv.comment);
 }
 
+// Cross both deque map boundaries and the short string limit. Every
+// committed row owns its fields after the parser clears the working row.
+static void TestGrowth() {
+    std::string table;
+    for (int i = 0; i < 20; ++i) {
+        for (int j = 0; j < 18; ++j) {
+            table += std::string(14 + j, char('A' + i));
+            table += ',';
+        }
+        table += "\"a\r\nb\",\x82\xa0,\n";
+    }
+    WriteTable(table.c_str());
+    Csv csv;
+    assert(csv.Load("table.csv") && csv.rows.size() == 20);
+    for (int i = 0; i < 20; ++i) {
+        assert(csv.row->size() == 21);
+        std::string field;
+        for (int j = 0; j < 18; ++j) {
+            csv.ReadString(field);
+            assert(field == std::string(14 + j, char('A' + i)));
+        }
+        csv.ReadString(field);
+        assert(field == "a\r\nb");
+        csv.ReadString(field);
+        assert(field == "\x82\xa0");
+        csv.ReadString(field);
+        assert(field.empty() && csv.field == csv.row->end());
+        assert(csv.NextRow() == (i != 19));
+    }
+
+    WriteTable("5\n");
+    assert(csv.Load("table.csv") && csv.rows.size() == 1);
+    assert(csv.ReadInt() == 5 && !csv.NextRow());
+}
+
 int main() {
     TestFields();
     TestSeparators();
+    TestGrowth();
     return 0;
 }

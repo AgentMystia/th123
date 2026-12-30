@@ -82,7 +82,7 @@ include = [
     "connection_dispatch.obj", "connection_runs.obj", "connection_dot.obj",
     "game/network_status.obj", "game_ltcg.obj",
     "menu_music.obj", "menu_music_setup.obj", "music_list.obj", "track_query.obj",
-    "io_ltcg.obj", "csv_parse.obj", "csv_read.obj", "core/resource_key.obj", "core/crc32.obj",
+    "io_ltcg.obj", "csv_read.obj", "core/resource_key.obj", "core/crc32.obj",
     "menu_practice.obj", "menu_practice_setup.obj",
     "input/story_results.obj", "story_results_setup.obj", "story_results_update.obj",
     "story_results_list.obj",
@@ -132,7 +132,7 @@ include = [
     "input/progress_defaults.obj", "input/story_cards.obj",
     "input/reward_draw.obj", "input/reward_roll.obj",
     "game/mode.obj", "game/controls_state.obj", "game/match_versus.obj", "game/unlocks.obj",
-    "io/file.obj", "io/profile.obj", "io/deck.obj", "io/csv_read.obj", "io/csv_parse.obj",
+    "io/file.obj", "io/profile.obj", "io/deck.obj", "io/csv_read.obj",
     "io/io_ltcg.obj", "io/config_lifetime.obj", "io/game_config.obj", "io/system.obj", "io/version.obj",
     "battle/cards.obj", "battle/card_reader.obj",
     "core/core_ltcg.obj", "core/critical_section.obj", "core/character_name.obj", "core/math.obj",
@@ -176,7 +176,7 @@ include = [
 sources = ["trig_table.cpp", "random.cpp"]
 
 [ltcg.io]
-sources = ["csv_load.cpp"]
+sources = ["csv_load.cpp", "csv_parse.cpp"]
 partial = true
 
 [ltcg.game]
@@ -215,7 +215,7 @@ include = ["file.obj", "system.obj", "clipboard.obj"]
 modules = ["input", "graphics", "core"]
 include = [
     "file.obj", "system.obj", "profile.obj", "profile_lifetime.obj", "io/deck.obj",
-    "character_name.obj", "profiles.obj", "csv_read.obj", "csv_parse.obj", "io_ltcg.obj",
+    "character_name.obj", "profiles.obj", "csv_read.obj", "io_ltcg.obj",
     "game_config.obj",
     "config_lifetime.obj", "version.obj",
     "input_manager.obj", "playback.obj", "input_ltcg.obj", "profile_setup.obj", "direct_input.obj",
@@ -227,7 +227,7 @@ fixture_sha256 = "1d8c72316caa31a928f4e33a9c7a650855bbbd45e8bc5683222c3a00a40da6
 
 [tests.profile_test.providers]
 "profile.obj" = ["??$_Allocate@D@std@@YAPADIPAD@Z"]
-"config_lifetime.obj" = ["?pop_back@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXXZ"]
+"io_ltcg.obj" = ["?pop_back@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXXZ"]
 
 [tests.background_test]
 modules = ["core", "graphics", "battle"]
@@ -274,7 +274,7 @@ exclude = ["texture/bitmap.obj"]
 group = "character"
 modules = ["io"]
 include = [
-    "battle/weather_resources.obj", "io/io_ltcg.obj", "io/csv_read.obj", "io/csv_parse.obj",
+    "battle/weather_resources.obj", "io/io_ltcg.obj", "io/csv_read.obj",
 ]
 
 [tests.playback_test]
@@ -318,7 +318,7 @@ image = [
 [tests.card_reader_test]
 modules = ["io", "core"]
 include = [
-    "battle/card_reader.obj", "io/csv_read.obj", "io/csv_parse.obj", "io/io_ltcg.obj",
+    "battle/card_reader.obj", "io/csv_read.obj", "io/io_ltcg.obj",
     "core/critical_section.obj",
 ]
 
@@ -418,6 +418,11 @@ partial = true
     "??R?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@QBE_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@0@Z",  # 00405d80
 ]
 
+"io/io_ltcg.obj" = [
+    "?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE?AV?$_String_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@2@V32@0@Z",  # 0040fd00
+    "?end@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE?AV?$_String_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ",  # 0040fe10
+]
+
 [ltcg.sound]
 shared_sources = ["io/resource_lifetime.cpp"]
 sources = [
@@ -447,7 +452,15 @@ fixture = "config123.dat"
 fixture_sha256 = "9bf1a9acb036e34914484f9c9959f3e556e1e8ab1feb24607bb983372229c42f"
 
 [tests.csv_test]
-include = ["file.obj", "csv_read.obj", "csv_parse.obj", "io_ltcg.obj"]
+include = ["file.obj", "csv_read.obj", "io_ltcg.obj"]
+
+[tests.csv_test.providers]
+"io_ltcg.obj" = [
+    "?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE?AV?$_String_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@2@V32@0@Z",  # 0040fd00
+    "?end@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE?AV?$_String_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ",  # 0040fe10
+    "?push_back@?$deque@V?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@V?$allocator@V?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@@2@@std@@QAEXABV?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@2@@Z",  # 0040fa60
+    "?_Growmap@?$deque@V?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@V?$allocator@V?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@@2@@std@@IAEXI@Z",  # 0040fe70
+]
 
 [tests.replay_test]
 modules = ["io", "core", "input", "game", "graphics"]
@@ -1040,7 +1053,7 @@ include = [
     "game/battle_factory.obj",
     "game/story_battle.obj", "game/story_input.obj", "game/story_setup.obj",
     "game/story_score.obj", "game/story_phase.obj", "game/story_results.obj",
-    "framework/story_manager.obj", "io/csv_read.obj", "io/csv_parse.obj", "io/io_ltcg.obj",
+    "framework/story_manager.obj", "io/csv_read.obj", "io/io_ltcg.obj",
     "io/config_lifetime.obj", "io/game_config.obj",
     "game/arcade_load.obj", "game/arcade_round.obj", "game/arcade_stage.obj",
     "game/character_queue.obj", "game/battle_tasks.obj",
@@ -1128,7 +1141,7 @@ include = [
     "framework/story_manager.obj", "framework/ending.obj", "game/mode.obj", "script/script_ltcg.obj",
     "graphics/renderer.obj", "graphics/render_state.obj",
     "core/critical_section.obj", "core/character_name.obj",
-    "io/csv_read.obj", "io/csv_parse.obj", "io_ltcg.obj",
+    "io/csv_read.obj", "io_ltcg.obj",
 ]
 
 [tests.fatal_error_test]
