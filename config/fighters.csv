@@ -452,6 +452,7 @@ address,size,kind,symbol
 004ff4f0,126,function,??0Sakuya@@QAE@PAUPlayerInfo@@@Z
 004ff570,9524,function,?HandleInput@Sakuya@@UAEXXZ
 00501ab0,289,function,?SetTrail@CharacterObjectExBase@@QAEXFFMHHW4BlendMode@@@Z
+00501be0,45800,function,?Update@SakuyaObject@@UAEXXZ
 0050ced0,,reference,?AttachCollision@AttackObject@@QAEXPAV1@@Z
 0050cf20,11640,function,?InitializeAction@SakuyaObject@@UAEXXZ
 0050fca0,1037,function,?HandleCustomEvent@Sakuya@@UAE_NH@Z
@@ -2205,10 +2206,16 @@ address,size,kind,symbol
 0085c6cc,,reference,??_7?$CharacterObjectManager@VSakuya@@VSakuyaObject@@@@6B?$TObjectManagerBase@VSakuyaObject@@VCharacterObject@@@@@
 0085c6d4,,reference,??_7?$CharacterObjectManager@VSakuya@@VSakuyaObject@@@@6BICharacterObjectManager@@@
 0085c704,,reference,??_7Sakuya@@6B@
+0085c7a8,4,literal,__real@c40c0000
 0085c7ac,4,literal,__real@44af0000
+0085c7b0,8,literal,__real@409bd00000000000
 0085c7b8,4,literal,__real@44340000
 0085c7bc,4,literal,__real@3ba3d70a
+0085c7c0,4,literal,__real@c3820000
+0085c7c8,8,literal,__real@4040800000000000
 0085c7d0,4,literal,__real@c3b40000
+0085c7d8,8,literal,__real@bfd0000000000000
+0085c7e0,4,literal,__real@3a83126f
 0085c808,8,literal,__real@3ffb333340000000
 0085c850,4,literal,__real@44110000
 0085c858,8,literal,__real@4092700000000000
