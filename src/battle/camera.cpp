@@ -3,6 +3,10 @@
 
 #include <cmath>
 
+// The process-wide camera starts in zero-initialized storage. Initialize
+// installs the viewport and tracking targets at the start of a battle.
+Camera::Camera() {}
+
 void Camera::Track() {
     // Leave room between each fighter and the screen edge. Weight the
     // vertical separation by 1.5 when calculating the zoom.

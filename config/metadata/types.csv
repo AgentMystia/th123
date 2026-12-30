@@ -227,6 +227,7 @@ address,size,kind,symbol
 0085f824,104,vtable,??_7Namazu@@6B@
 00861ae0,24,vtable,??_7CSceneManager@@6B@
 00861af8,24,vtable,??_7CFade@@6B@
+00870f90,12,vtable,??_7CRenderer@@6B@
 0087100c,8,vtable,??_7?$CHandleManager@PAUIDirect3DTexture9@@@@6B@
 00871078,8,vtable,??_7CCriticalSection@@6B@
 0087109c,40,vtable,??_7CGage@@6B@
@@ -1105,6 +1106,10 @@ address,size,kind,symbol
 00877438,16,rtti,??_R3CFade@@8
 00877448,9,rtti,??_R2CFade@@8
 00877454,28,rtti,??_R1A@?0A@EA@CFade@@8
+00877d4c,20,rtti,??_R4CRenderer@@6B@
+00877d60,16,rtti,??_R3CRenderer@@8
+00877d70,9,rtti,??_R2CRenderer@@8
+00877d7c,28,rtti,??_R1A@?0A@EA@CRenderer@@8
 00877d98,16,rtti,??_R3IRestore@@8
 00877da8,5,rtti,??_R2IRestore@@8
 00877db0,28,rtti,??_R1A@?0A@EA@IRestore@@8
@@ -1376,6 +1381,7 @@ address,size,kind,symbol
 00885a44,20,rtti,??_R0?AUIFade@@@8
 00885a58,28,rtti,??_R0?AVCSceneManager@@@8
 00885a74,20,rtti,??_R0?AVCFade@@@8
+00896bac,24,rtti,??_R0?AVCRenderer@@@8
 00896bc4,23,rtti,??_R0?AUIRestore@@@8
 00896d04,54,rtti,??_R0?AV?$CHandleManager@PAUIDirect3DTexture9@@@@@8
 00896d58,11,rtti,??_R0H@8

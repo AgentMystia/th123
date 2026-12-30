@@ -13,9 +13,6 @@
 #include <cstdio>
 #include <cstring>
 
-extern int g_MipLevels;
-extern int g_BaseMip;
-
 static __forceinline HRESULT CreateManagedTexture(unsigned int height, unsigned int width,
                                                  unsigned int levels, D3DFORMAT format,
                                                  IDirect3DTexture9** image) {

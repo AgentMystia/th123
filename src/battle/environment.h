@@ -28,6 +28,8 @@ public:
 
 class Camera {
 public:
+    Camera();
+
     void Apply(CSpriteEx& sprite);
     void Apply(CSpriteEx& sprite, float x_factor, float y_factor);
 

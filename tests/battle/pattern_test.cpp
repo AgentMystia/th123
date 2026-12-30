@@ -1,3 +1,4 @@
+#define TH123_TEST_PATTERN_STATE
 #include "test_support.h"
 
 #include "battle/pattern.h"
@@ -12,7 +13,6 @@
 
 AssetMode g_AssetMode;
 Palette g_Palette;
-std::deque<CharacterPatternData> g_CommonCharacterPatternData;
 
 static const char* expected_path;
 static const char* expected_palette;

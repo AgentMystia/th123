@@ -95,7 +95,7 @@ void TestCommonEvents() {
     assert(!actor.HandleEvent(210) && !actor.knocked_out && !actor.flag_868 && actor.round_ready);
     assert(actor.last_custom_event == 155);
     g_GroundHeight[480] = g_GroundHeight[800] = 0;
-    g_Camera = Camera();
+    g_Camera = kEmptyCamera;
     g_ScreenFade = ScreenFade();
 }
 

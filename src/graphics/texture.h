@@ -31,3 +31,7 @@ public:
 TH123_OFFSET(CTextureManager, bound, 0x64);
 
 extern CTextureManager g_TextureManager;
+
+// Bitmap fallback starts at g_BaseMip and requests up to g_MipLevels levels.
+extern int g_MipLevels;
+extern int g_BaseMip;

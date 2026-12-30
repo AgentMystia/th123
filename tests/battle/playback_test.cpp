@@ -239,7 +239,7 @@ void TestPose() {
 }
 
 void TestCamera() {
-    Camera camera = {};
+    Camera camera = kEmptyCamera;
     float x1 = 200, x2 = 440, y1 = 0, y2 = 0;
     camera.Initialize(&x1, &y1, &x2, &y2);
     assert(camera.scale == 1 && camera.position.x == 320 && camera.position.y == 0);
@@ -367,7 +367,7 @@ void TestEffectManager() {
 
 void TestParallax() {
     CSpriteEx sprite;
-    Camera camera = {};
+    Camera camera = kEmptyCamera;
     camera.scale = 2;
     camera.position.x = 490;
     camera.position.y = 80;

@@ -32,6 +32,8 @@ public:
 
 TH123_SIZE(CEffectSprite, 0xe8);
 
+extern unsigned char g_StencilValue;
+
 class SpriteMask {
 public:
     void Begin();

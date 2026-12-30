@@ -6,11 +6,20 @@ VC8 为每个有动态初始化的全局对象生成入口，放进 CRT 的初�
 
 | 对象 | 构造函数 | 动态初始化 | 退出函数 |
 | --- | --- | --- | --- |
+| [渲染器](../src/startup/renderer_state.cpp) | 内联设置深度比较函数 | `00855130` | `00855970` |
 | [纹理管理器](../src/startup/textures.cpp) | `004052a0`（句柄池） | `00855180` | `008559a0` |
 | [应用](../src/startup/application.cpp) | `00407870` | `008551c0` | `008559b0` |
 | [调色板](../src/startup/palette.cpp) | 静态清零 | `008551e0` | `00855a00` |
 | [图形设备](../src/startup/graphics.cpp) | `00414dd0` | `008552c0` | `00855a70` |
 | [帧计时器](../src/startup/frame_timer.cpp) | `004190a0` | `008552f0` | `00855a90` |
+| [系统卡片纹理](../src/startup/battle_state.cpp) | 空向量 | `00855330` | `00855ad0` |
+| [系统卡片表](../src/startup/battle_state.cpp) | 空映射 | `00855340` | `00855ae0` |
+| [卡片字体](../src/startup/battle_state.cpp) | 调用 `CFont` 构造函数 | `00855380` | `00855ac0` |
+| [相机](../src/battle/camera.cpp) | `00428df0` | `008553a0` | 无 |
+| [曲目路径](../src/sound/track_state.cpp) | 空字符串 | `008555c0` | `00855bb0` |
+| [通用角色动作数据](../src/battle/pattern_state.cpp) | 空双端队列 | `008558c0` | `00855f70` |
+| [通用角色动作索引](../src/battle/pattern_state.cpp) | 空映射 | `008558d0` | `00855f30` |
+| [通用角色纹理](../src/battle/pattern_state.cpp) | 空向量 | `00855910` | `00855ef0` |
 
 这些条目覆盖各对象的初始化和清理。整份程序的 CRT 表顺序、节布局和退出顺序仍需在最终链接时核验。[应用框架](framework.md) 另行说明窗口创建、图形初始化和消息循环。
 
@@ -25,6 +34,12 @@ VC8 为每个有动态初始化的全局对象生成入口，放进 CRT 的初�
 `g_GraphicsDevice` 先构造临界区及恢复监听器列表，再清空 Direct3D 接口、设备和交换链指针。析构函数 `00414e60` 调用 `GraphicsDevice::Shutdown`，然后释放监听器列表与临界区。正常退出时，应用在窗口关闭阶段也会调用同一个清理函数。
 
 [应用测试](../tests/framework/application_test.cpp) 检查全局图形设备的初始状态与清理调用顺序。单独测试绘制和资源时使用[隔离的设备对象](../tests/graphics/test_device.h)，便于在各个测试中控制模拟接口的生命周期。
+
+## 默认状态与容器
+
+`g_Renderer` 的深度比较函数初始为 `D3DCMP_LESSEQUAL`，深度测试和写入开关仍为零。纹理默认保留一个层级，起始层级为零。`Camera` 的构造函数只返回当前对象，场景初始化时再绑定角色坐标。
+
+[启动状态测试](../tests/startup/state_test.cpp) 检查图形、卡片、天气、相机和音频指针的初始值，写入卡片表、纹理向量和曲目路径后交由 CRT 清理。[动作数据测试](../tests/battle/pattern_test.cpp) 和[曲目测试](../tests/sound/track_test.cpp) 分别使用正式的全局容器，覆盖加载、访问和清空。
 
 ## 帧计时线程
 
@@ -41,4 +56,5 @@ VC8 为每个有动态初始化的全局对象生成入口，放进 CRT 的初�
 ```sh
 make match MODULES="core framework startup"
 python tools/test_cpp.py --module framework --test application_test
+python tools/test_cpp.py --module startup --test state_test
 ```

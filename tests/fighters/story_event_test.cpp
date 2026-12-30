@@ -167,7 +167,7 @@ void TestOpening() {
     actor.action = Character::kStoryIdle;
     assert(!actor.HandleCustomEvent(102) && !actor.HandleCustomEvent(121));
     assert(actor.HandleCustomEvent(104) && actor.HandleCustomEvent(-1));
-    g_Camera = Camera();
+    g_Camera = kEmptyCamera;
 }
 
 void TestWeather() {
@@ -233,7 +233,7 @@ void TestPan(int id, bool moves_to_start) {
     }
     assert(!actor.HandleCustomEvent(11));
     assert(g_Camera.position.x == 640 && !g_Camera.position.y);
-    g_Camera = Camera();
+    g_Camera = kEmptyCamera;
 }
 
 void TestSequenceCues() {
@@ -310,7 +310,7 @@ void TestSpecialArrivals() {
     opponent.ResetRound();
     assert(!opponent.unknown_86c[1]);
     assert(!opponent.HandleCustomEvent(139) && opponent.unknown_86c[1] == 1);
-    g_Camera = Camera();
+    g_Camera = kEmptyCamera;
 }
 
 void TestBossEntrance() {
@@ -356,7 +356,7 @@ void TestMirroredCues() {
     assert(partner.HandleCustomEvent(409));
     partner.sequence = 7;
     assert(!partner.HandleCustomEvent(409));
-    g_Camera = Camera();
+    g_Camera = kEmptyCamera;
 }
 
 void TestMovingCamera() {
@@ -383,7 +383,7 @@ void TestMovingCamera() {
     assert(!partner.HandleCustomEvent(312) && !g_Camera.fixed_position.y);
     assert(!partner.HandleCustomEvent(411) && !partner.clamp_horizontal);
     assert(partner.action == 791 && !partner.speed.y);
-    g_Camera = Camera();
+    g_Camera = kEmptyCamera;
     g_ScreenFade = ScreenFade();
 }
 
@@ -423,7 +423,7 @@ void TestSanaeCues() {
     assert(actor.HandleCustomEvent(337));
     opponent.position.x = 701;
     assert(!actor.HandleCustomEvent(337));
-    g_Camera = Camera();
+    g_Camera = kEmptyCamera;
     g_BattleFrame = 0;
 }
 

@@ -12,8 +12,6 @@
 
 GameProgress g_GameProgress;
 StreamManager g_Streams;
-ResourceHandle g_CurrentTrack;
-std::string g_TrackPath;
 std::set<unsigned int> g_QuietTracks;
 
 // Observe the requests at the streaming boundary. No audio file is opened.

@@ -58,6 +58,7 @@ include = ["connection_tokens.obj"]
 [tests.profile_controls_test]
 modules = ["pattern", "io", "graphics", "core", "battle", "replay", "game", "script"]
 include = [
+    "battle/camera.obj",
     "battle/effect_manager.obj", "battle/effect_pool.obj", "battle/effect_object.obj",
     "battle/animation.obj", "battle/playback.obj", "battle/pose.obj", "battle/render.obj",
     "battle/effect_sprite.obj",
@@ -326,6 +327,7 @@ include = [
 group = "character"
 modules = ["io"]
 include = [
+    "battle/pattern_state.obj",
     "battle/pattern.obj", "battle/common_patterns.obj", "io/resource_lifetime.obj",
     "io/file.obj", "io/ini.obj",
 ]
@@ -937,8 +939,17 @@ include = ["core/crc32.obj", "core/resource_key.obj"]
 [tests.track_test]
 modules = ["core", "game"]
 include = [
+    "sound/track_state.obj",
     "core/crc32.obj", "core/resource_key.obj", "core/critical_section.obj", "core/worker_thread.obj",
     "game/mode.obj", "game/track_unlock.obj", "sound/track.obj", "sound/track_controls.obj",
+]
+
+[tests.state_test]
+modules = ["battle", "core", "input", "io", "sound"]
+include = [
+    "startup/battle_state.obj", "startup/renderer_state.obj",
+    "sound/track_state.obj", "io/package_state.obj", "battle/camera.obj",
+    "core/math.obj", "core/core_ltcg.obj", "input/font.obj",
 ]
 
 [ltcg.startup]
@@ -989,8 +1000,9 @@ include = [
 ]
 
 [tests.scenario_test]
-modules = ["core", "graphics", "script"]
+modules = ["battle", "core", "graphics", "script"]
 include = [
+    "battle/camera.obj",
     "game/dialogue.obj", "game/dialogue_text.obj", "game/dialogue_draw.obj",
     "game/scenario_images.obj", "core/character_name.obj",
     "game/scenario.obj", "game/scenario_init.obj",
@@ -1002,8 +1014,9 @@ include = [
 ]
 
 [tests.scenario_update_test]
-modules = ["core", "graphics", "script", "input", "replay"]
+modules = ["battle", "core", "graphics", "script", "input", "replay"]
 include = [
+    "battle/camera.obj",
     "game/dialogue.obj", "game/dialogue_text.obj", "game/dialogue_draw.obj",
     "game/scenario_images.obj", "core/character_name.obj",
     "game/scenario.obj", "game/scenario_init.obj", "game/scenario_update.obj",

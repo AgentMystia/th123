@@ -2,8 +2,6 @@
 #include "battle/effect_object.h"
 #include "battle/frame_style.h"
 
-extern unsigned char g_StencilValue;
-
 void SpriteMask::Begin() {
     // Reuse the stencil surface until there is no room for a fresh pair of values.
     if (g_StencilValue > 250) {

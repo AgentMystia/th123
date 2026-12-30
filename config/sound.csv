@@ -117,6 +117,7 @@ address,size,kind,symbol
 00820230,,reference,__ftol2_sse
 00820846,,reference,??_V@YAXPAX@Z
 00820850,,reference,_memcpy
+00820daf,,reference,_atexit
 00820f20,,reference,__chkstk
 00822160,,reference,_log10
 00851cc8,,reference,__ehhandler$?_Xlen@?$deque@PAVCDSBuffer@@V?$allocator@PAVCDSBuffer@@@std@@@std@@KAXXZ
@@ -127,6 +128,8 @@ address,size,kind,symbol
 008549a8,,reference,__ehhandler$?Lookup@?$CHandleManager@PAVCDSBuffer@@@@QAEPAPAVCDSBuffer@@UResourceHandle@@@Z
 008549a8,,reference,__ehhandler$?Lookup@?$CHandleManagerEx@VBgmBuffer@@@@QAEPAVBgmBuffer@@UResourceHandle@@@Z
 00854b18,,reference,__ehhandler$?LoadFile@CDSBuffer@@QAE_NPBD@Z
+008555c0,12,compiler,??__Eg_TrackPath@@YAXXZ
+00855bb0,46,compiler,??__Fg_TrackPath@@YAXXZ
 008575d0,,reference,??_7bad_alloc@std@@6B@
 00857a00,,reference,??_7length_error@std@@6B@
 00857b20,8,literal,__real@4059000000000000

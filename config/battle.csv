@@ -142,6 +142,7 @@ address,size,kind,symbol
 00425820,,reference,??_E?$CEffectManager@VCSelectObject@@@@UAEPAXI@Z
 00425820,30,compiler,??_G?$CEffectManager@VCSelectObject@@@@UAEPAXI@Z
 00425ce0,30,function,?Load@?$CEffectManager@VCSelectObject@@@@UAEXPBDI@Z
+00428df0,3,function,??0Camera@@QAE@XZ
 00428e00,31,function,?BindFighters@Camera@@QAEXPBM000@Z
 00428e20,542,function,?Track@Camera@@QAEXXZ
 00429040,931,function,?Update@Camera@@QAEXXZ
@@ -832,6 +833,7 @@ address,size,kind,symbol
 00820230,,reference,__ftol2_sse
 00820846,,reference,??_V@YAXPAX@Z
 00820c26,,reference,_strcpy_s
+00820daf,,reference,_atexit
 008213b0,,reference,_ceil
 00839ab0,30,library,??$fill@PAPAUBoxEdges@@PAU1@@std@@YAXPAPAUBoxEdges@@0ABQAU1@@Z
 00839ab0,30,library,??$fill@PAPAVCSelectObject@@PAV1@@std@@YAXPAPAVCSelectObject@@0ABQAV1@@Z
@@ -914,6 +916,12 @@ address,size,kind,symbol
 00853328,,reference,__ehhandler$?_Incsize@?$list@PAVEffectObjectBase@@V?$allocator@PAVEffectObjectBase@@@std@@@std@@IAEXI@Z
 00853328,,reference,__ehhandler$?_Incsize@?$list@PAVSystemEffectObjectBase@@V?$allocator@PAVSystemEffectObjectBase@@@std@@@std@@IAEXI@Z
 00853328,,reference,__ehhandler$?_Incsize@?$list@UAfterimage@@V?$allocator@UAfterimage@@@std@@@std@@IAEXI@Z
+008558c0,12,compiler,??__Eg_CommonCharacterPatternData@@YAXXZ
+008558d0,64,compiler,??__Eg_CommonCharacterPatterns@@YAXXZ
+00855910,12,compiler,??__Eg_CommonCharacterTextures@@YAXXZ
+00855ef0,49,compiler,??__Fg_CommonCharacterTextures@@YAXXZ
+00855f30,64,compiler,??__Fg_CommonCharacterPatterns@@YAXXZ
+00855f70,10,compiler,??__Fg_CommonCharacterPatternData@@YAXXZ
 008575a4,4,literal,__real@44200000
 008575a8,4,literal,__real@43f00000
 008575d0,,reference,??_7bad_alloc@std@@6B@

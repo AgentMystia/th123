@@ -53,6 +53,9 @@ struct IRestore {
 
 class CRenderer : public IRestore {
 public:
+    CRenderer() { state.depth_func = D3DCMP_LESSEQUAL; }
+    ~CRenderer() {}
+
     static bool Initialize();
     virtual void OnDeviceLost();
     virtual void OnDeviceReset();

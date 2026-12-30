@@ -90,6 +90,8 @@ Capture capture;
 
 CRenderer g_Renderer;
 Camera g_Camera;
+// Match the static storage used before Camera::Initialize.
+static const Camera kEmptyCamera;
 ScreenFade g_ScreenFade;
 BackgroundManager* g_BackgroundManager;
 WeatherManager* g_WeatherManager;
@@ -99,8 +101,10 @@ int g_VisibleWeather;
 float g_GroundHeight[kStageWidth];
 unsigned char g_StencilValue;
 
+#ifndef TH123_TEST_PATTERN_STATE
 std::vector<TextureHandle> g_CommonCharacterTextures;
 std::map<int, CharacterPatternData*> g_CommonCharacterPatterns;
+#endif
 CTextureManager g_TextureManager;
 SoundManager g_SoundManager;
 CInfoManagerBase* g_InfoManager;
