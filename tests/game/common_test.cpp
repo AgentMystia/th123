@@ -82,6 +82,9 @@ void ReleaseCommonPatterns() {
 }
 
 int main() {
+    assert(!g_FrameRateNumber.value && g_TrackLabels.empty());
+    for (int i = 0; i < 128; ++i)
+        assert(g_SystemSounds[i] == 0);
     released = capture.releases;
     LoadCommonResources();
     assert(g_TrackLabels.size() == 29);

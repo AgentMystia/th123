@@ -256,6 +256,8 @@ template<> IDirect3DTexture9** CHandleManager<IDirect3DTexture9*>::Lookup(Resour
 }
 
 int main() {
+    assert(g_CharacterStages.empty() && g_CharacterTracks.empty());
+    assert(g_WeatherEffects.empty() && g_QuietTracks.empty());
     WNDCLASSA cls = {};
     cls.lpfnWndProc = Message;
     cls.hInstance = GetModuleHandleA(0);
