@@ -6,6 +6,7 @@
 #include "stream_fixture.h"
 
 #include <assert.h>
+#include <stdio.h>
 #include <string.h>
 
 IDirectSound8* g_SoundDevice;
@@ -238,6 +239,38 @@ void WriteSamples() {
     assert(wave.Write(&pcm, format_size));
     assert(wave.Write("data", 4) && wave.Write(&length, 4));
     assert(wave.Write("abcdef", length));
+}
+
+void TestStreamCallbacks() {
+    StreamSource stream;
+    stream.reader = new CFileReader("voice.cv3");
+    assert(stream.reader->IsOpen());
+    stream.offset = sizeof(WAVEFORMATEX) + sizeof(DWORD);
+    stream.size = 6;
+
+    const StreamCallbacks& callbacks = g_StreamCallbacks;
+    assert(callbacks.seek(&stream, 0, SEEK_SET) == 0);
+    assert(callbacks.tell(&stream) == 0);
+    char data[8] = {};
+    assert(callbacks.read(data, 2, 2, &stream) == 4);
+    assert(!memcmp(data, "abcd", 4));
+    assert(callbacks.tell(&stream) == 4);
+    assert(callbacks.seek(&stream, -3, SEEK_CUR) == 0);
+    assert(callbacks.tell(&stream) == 1);
+    assert(callbacks.seek(&stream, -2, SEEK_END) == 0);
+    assert(callbacks.read(data, 1, sizeof(data), &stream) == 2);
+    assert(!memcmp(data, "ef", 2));
+    assert(callbacks.read(data, 1, 1, &stream) == 0);
+    assert(callbacks.tell(&stream) == 6);
+
+    // Only the low 32 bits of a seek request reach the Win32 reader.
+    assert(callbacks.seek(&stream, 0x100000002i64, SEEK_SET) == 0);
+    assert(callbacks.tell(&stream) == 2);
+    assert(callbacks.seek(&stream, 0, -1) == -1);
+    assert(callbacks.tell(&stream) == 2);
+    assert(callbacks.seek(&stream, -100, SEEK_CUR) == -1);
+    assert(callbacks.close(&stream) == 0 && !stream.reader);
+    assert(callbacks.close(&stream) == 0);
 }
 
 void TestPlayback() {
@@ -562,6 +595,7 @@ int main() {
     InstallDevice();
     TestBuffers();
     WriteSamples();
+    TestStreamCallbacks();
     TestPlayback();
     Expect("R");
     TestWaveReuse();

@@ -93,7 +93,11 @@ address,size,kind,symbol
 00418ac0,110,function,?CreateSoundBuffer@@YGJPAU_DSBUFFERDESC@@PAPAUIDirectSoundBuffer8@@@Z
 00418b30,103,function,?VolumeLevel@@YGJM@Z
 00418ba0,15,compiler,??1StreamSource@@QAE@XZ
+00418ce0,39,function,?StreamRead@SoundStream@@YAIPAXII0@Z
 00418d10,252,function,?Read@StreamSource@@QAEKPAD@Z
+00418e10,81,function,?StreamSeek@SoundStream@@YAHPAX_JH@Z
+00418e70,25,function,?StreamClose@SoundStream@@YAHPAX@Z
+00418e90,23,function,?StreamTell@SoundStream@@YAJPAX@Z
 0042f780,105,library,?find@?$_Tree@V?$_Tset_traits@IU?$less@I@std@@V?$allocator@I@2@$0A@@std@@@std@@QAE?AViterator@12@ABI@Z
 00430ca0,,reference,?MarkTrackHeard@GameProgress@@QAEXPBD@Z
 0043e160,17,function,?StopStageTrack@@YAXXZ
@@ -164,6 +168,7 @@ address,size,kind,symbol
 0087fc38,,reference,__TI2?AVbad_alloc@std@@
 00882920,,reference,?g_TrackPath@@3V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@A
 008943b8,,reference,___security_cookie
+00896ac4,16,literal,?g_StreamCallbacks@@3UStreamCallbacks@@A
 008998c0,,reference,?g_QuietTracks@@3V?$set@IU?$less@I@std@@V?$allocator@I@2@@std@@A
 00899d5c,,reference,?g_CurrentTrack@@3UResourceHandle@@A
 00899d60,,reference,?g_SystemSounds@@3PAUResourceHandle@@A

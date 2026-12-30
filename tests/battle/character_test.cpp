@@ -1311,6 +1311,7 @@ void TestSystemCards() {
 } // namespace
 
 #include "hud_checks.h"
+#include "practice_checks.h"
 #include "move_checks.h"
 #include "phase_checks.h"
 #include "load_character.h"
@@ -1342,6 +1343,7 @@ int main() {
     TestEscape();
     TestLedgeAndDirection();
     TestPracticeReset();
+    TestPracticeUpdate();
     TestWeatherReset();
     TestStageAndWeather();
     TestScreenFade();

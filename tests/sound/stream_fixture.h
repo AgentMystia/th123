@@ -22,7 +22,6 @@ bool ScopedResource::Open(const char* path) {
 
 AssetMode g_AssetMode;
 StreamManager g_Streams;
-StreamCallbacks g_StreamCallbacks;
 
 // No real decoder is linked. Each fake stream produces a finite run of bytes
 // so a test can verify the number of reads and the exact boundary of padding.

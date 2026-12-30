@@ -42,7 +42,6 @@ CBattleManagerBase* g_BattleManager;
 std::map<unsigned int, short> g_TrackLabels;
 
 unsigned int CurrentTrackKey() { return 12; }
-PlayerProfile* Profile(int) { assert(false); return 0; }
 
 namespace {
 

@@ -366,9 +366,10 @@ include = [
 
 [tests.character_test]
 group = "character"
-modules = ["graphics", "game", "fighters"]
+modules = ["graphics", "game", "fighters", "io"]
 include = [
     "battle/hud_update.obj", "game/mode.obj", "game/character_load.obj",
+    "game/practice_update.obj", "input/profile_setup.obj", "input/profile_lifetime.obj", "io/system.obj",
     "battle/practice_reset.obj", "battle/weather_reset.obj",
     "battle/common_init.obj", "battle/common_update.obj", "fighters/spawn.obj",
     "battle/character_state.obj", "battle/common_events.obj",
@@ -480,7 +481,8 @@ partial = true
 [tests.sound_test]
 modules = ["core", "io"]
 include = [
-    "sound/guids.obj", "sound/volume.obj", "sound/sound_ltcg.obj", "core/critical_section.obj",
+    "sound/guids.obj", "sound/volume.obj", "sound/stream_callbacks.obj",
+    "sound/sound_ltcg.obj", "core/critical_section.obj",
     "core/worker_thread.obj", "io/file.obj",
 ]
 
