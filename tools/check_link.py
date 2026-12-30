@@ -11,6 +11,7 @@ from build import compile_objects, run, windows
 from compare import index_objects, read_catalogs, read_entries, select_definitions
 from project import CONFIG, DEV, ROOT, catalogs, library_owners, link_order, read_original
 from retail import Retail
+from runtime import add_runtime, load_libraries
 from verified import check_records
 
 
@@ -35,11 +36,15 @@ def verify(version: str, snapshot: Path | None = None) -> None:
     owners = library_owners()
     objects = link_order(compile_objects(modules, version, False))
     index = index_objects(objects)
+    libraries = load_libraries(configs, version)
+    runtime = add_runtime(libraries, entries, index)
     if snapshot is not None:
         check_records(snapshot, entries, index, owners)
     participants = set()
     expected = {}
     for symbol in owners:
+        if symbol in runtime:
+            raise ValueError(f"cannot force runtime symbol {symbol} into the link")
         if symbol not in entries or not entries[symbol].selectable:
             raise ValueError(f"invalid COMDAT selection for {symbol} in project.toml")
         entry = entries[symbol]
@@ -50,6 +55,8 @@ def verify(version: str, snapshot: Path | None = None) -> None:
         expected[entry.symbol] = selected.path
         participants.update(d.path for d in definitions)
     if not expected:
+        if runtime:
+            raise ValueError("no application roots for runtime verification")
         print("No explicit COMDAT selections to verify")
         return
 
@@ -68,17 +75,25 @@ def verify(version: str, snapshot: Path | None = None) -> None:
         map_path = folder / "providers.map"
         # This diagnostic link is deliberately incomplete. Only the map is read.
         # No output DLL survives the temporary directory or is ever executed.
+        # Search the pinned archives after the regular objects. No runtime
+        # symbol is forced into the link with /INCLUDE.
         run(str(DEV / "msvc-in-container.sh"), version, "/nologo", "/LD",
             "/Fe" + windows(work / "providers.dll"), *map(windows, copies.values()),
+            *(windows(lib.path) for lib in libraries),
             "/link", "/NOENTRY", "/NODEFAULTLIB", "/INCREMENTAL:NO",
             "/OPT:REF", "/OPT:NOICF", "/FORCE:UNRESOLVED", "/MAP:" + windows(map_path),
             *(f"/INCLUDE:{name}" for name in expected), log=folder / "providers.log")
-        actual = read_map(map_path, set(expected))
+        actual = read_map(map_path, set(expected) | set(runtime))
+        for symbol, owner in runtime.items():
+            if actual.get(symbol) != owner:
+                raise ValueError(f"expected {symbol} from {owner} in {map_path}")
         for symbol, path in expected.items():
             if actual.get(symbol) != copies[path].name:
                 raise ValueError(f"wrong or missing provider of {symbol} in {map_path}")
             print(f"OK {entries[symbol].address:08x} {path.relative_to(folder.parent)} "
                   f"({len(index[symbol])} definitions)")
+    if runtime:
+        print(f"{len(runtime)} runtime symbols verified by VC8 LINK")
     print(f"{len(expected)} selected COMDAT providers verified by VC8 LINK")
 
 

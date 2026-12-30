@@ -1,0 +1,10 @@
+address,size,kind,symbol
+007fb8fb,63,library,?_Xlen@_String_base@std@@SAXXZ
+007fb93a,63,library,?_Xran@_String_base@std@@SAXXZ
+0082233b,,reference,__EH_prolog3
+00853066,35,eh_code+8,__ehhandler$?_Xlen@_String_base@std@@SAXXZ
+00853066,35,eh_code+8,__ehhandler$?_Xran@_String_base@std@@SAXXZ
+00861bc0,16,literal,??_C@_0BA@JFNIOLAK@string?5too?5long?$AA@
+00861bd0,24,literal,??_C@_0BI@CFPLBAOH@invalid?5string?5position?$AA@
+0087e088,44,eh_data+8,__ehfuncinfo$?_Xlen@_String_base@std@@SAXXZ
+0087e088,44,eh_data+8,__ehfuncinfo$?_Xran@_String_base@std@@SAXXZ

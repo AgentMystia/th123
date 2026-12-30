@@ -10,6 +10,7 @@ from build_plan import Module, plan
 from compare import Result, compare, index_objects, read_entries
 from project import CONFIG, ROOT, TARGET, catalogs, digest, library_owners, link_order
 from retail import Retail
+from runtime import Library, add_runtime, load_libraries
 
 
 def write_atomic(path: Path, text: str) -> None:
@@ -32,9 +33,10 @@ def verify_configuration(modules: list[str]) -> None:
     for module in modules:
         if current.get("ltcg", {}).get(module) != CONFIG.get("ltcg", {}).get(module):
             raise ValueError(f"{module} ltcg settings changed during verification")
-    providers = list(CONFIG.get("link", {}).get("select_any", {}))
-    if providers != list(current.get("link", {}).get("select_any", {})):
-        raise ValueError("object order changed during verification")
+    for group in ("select_any", "runtime"):
+        providers = list(CONFIG.get("link", {}).get(group, {}))
+        if providers != list(current.get("link", {}).get(group, {})):
+            raise ValueError("object order changed during verification")
 
 
 def object_record(path: Path, sources: list[Path], compiler: str, flags: list[str]) -> dict:
@@ -48,7 +50,8 @@ def object_record(path: Path, sources: list[Path], compiler: str, flags: list[st
     }
 
 
-def manifest(groups: list[Module], paths: list[Path], compiler: str) -> dict:
+def manifest(groups: list[Module], paths: list[Path], compiler: str,
+             libraries: list[Library]) -> dict:
     """Collect the same inputs used by compile_regular and compile_ltcg."""
     objects = {}
     ltcg = {}
@@ -80,6 +83,7 @@ def manifest(groups: list[Module], paths: list[Path], compiler: str) -> dict:
         "ltcg": ltcg,
         "catalogs": {p.relative_to(ROOT).as_posix(): digest(p) for p in paths},
         "objects": objects,
+        "runtime": [lib.record() for lib in libraries],
         "link_order": [f"{p.parent.name}/{p.name}" for p in ordered],
     }
 
@@ -138,16 +142,19 @@ def measure(image: Retail, selection: list[str] | None, compiler: str,
     objects = [obj for group in groups for obj in group.objects()]
     if built is not None and objects != built:
         raise ValueError("source list changed during compilation. Rerun make match")
-    report = manifest(groups, paths, compiler)
+    libraries = load_libraries(paths, compiler)
+    report = manifest(groups, paths, compiler, libraries)
     entries = read_entries(paths, image)
     index = index_objects(link_order(objects))
+    add_runtime(libraries, entries, index)
     results = compare(entries, index, image, library_owners(modules))
 
     # A source, catalog or compiled object could have changed since the build.
     # Recompute the manifest before allowing the result to be published.
     verify_configuration(modules)
     if (catalogs(selection) != (modules, paths)
-            or manifest(plan(modules, compiler), paths, compiler) != report):
+            or manifest(plan(modules, compiler), paths, compiler,
+                        load_libraries(paths, compiler)) != report):
         raise ValueError("input files changed during comparison. Rerun make match")
     report.update({
         "summary": summary(results),

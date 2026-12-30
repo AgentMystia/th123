@@ -397,6 +397,11 @@ include = [
 sources = ["design_draw.cpp", "device_lifecycle.cpp", "texture.cpp"]
 partial = true
 
+[link.runtime.libcpmt]
+sp1 = "e1b17cb213bfcf77e3c0988f8cb33ec8be143872d1c52de62c5da07ea1eb8031"
+rtm = "879af746bfb52ac705176de540a7543662d6ed3207fab8448ac45d17238ad565"
+members = ["build/intel/mt_obj/string.obj"]
+
 [link.select_any]
 # VC8 selects a COMDAT by symbol name before folding identical bytes at one address.
 "core/fabs_float.obj" = [

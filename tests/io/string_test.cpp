@@ -36,6 +36,23 @@ static void TestExceptionText() {
     }
 }
 
+static void TestStringBounds() {
+    const std::string word = "snow";
+    try {
+        word.at(word.size());
+        assert(false);
+    } catch (const std::out_of_range& error) {
+        assert(!strcmp(error.what(), "invalid string position"));
+    }
+    try {
+        std::string field(word);
+        field.append(std::string::npos, 'x');
+        assert(false);
+    } catch (const std::length_error& error) {
+        assert(!strcmp(error.what(), "string too long"));
+    }
+}
+
 static void TestExceptionTypes() {
     try {
         throw std::length_error("string length");
@@ -62,5 +79,6 @@ int main() {
     TestGrowth(96);
     TestExceptionText();
     TestExceptionTypes();
+    TestStringBounds();
     return 0;
 }
