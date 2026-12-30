@@ -515,8 +515,7 @@ text_ranges = [
     [0x00410740, 0x00412090],
     [0x00412240, 0x00412c1d],
     [0x00412ca0, 0x004139e1],
-    [0x00413a00, 0x00413b02],
-    [0x00413b30, 0x00413c68],
+    [0x00413a00, 0x00413c68],
     [0x00413ce0, 0x00414037],
     [0x00414060, 0x00414621],
     [0x00414670, 0x0041486d],
@@ -566,9 +565,8 @@ text_ranges = [
     [0x0044c060, 0x0044dbfb],
     [0x0044dc60, 0x0044ef1e],
     [0x0044f3e0, 0x0044f559],
-    [0x0044f630, 0x004565dc],
+    [0x0044f630, 0x00456840],
     # Scenarios, scene transitions and game modes.
-    [0x00456610, 0x00456840],
     [0x00456900, 0x00456a8b],
     [0x00456ac0, 0x00456c74],
     [0x00456ce0, 0x00456e00],
@@ -675,6 +673,10 @@ text_ranges = [
 "??$_Fill@PAU?$pair@_NPAUAlternate@pattern@@@std@@U12@@std@@YAXPAU?$pair@_NPAUAlternate@pattern@@@0@0ABU10@@Z" = "??$fill@PAU?$pair@_NPAUAlternate@pattern@@@std@@U12@@std@@YAXPAU?$pair@_NPAUAlternate@pattern@@@0@0ABU10@@Z"
 "??$_Fill@PAUNamedGroup@pattern@@U12@@std@@YAXPAUNamedGroup@pattern@@0ABU12@@Z" = "??$fill@PAUNamedGroup@pattern@@U12@@std@@YAXPAUNamedGroup@pattern@@0ABU12@@Z"
 "??$_Fill@PAUCharacterPair@pattern@@U12@@std@@YAXPAUCharacterPair@pattern@@0ABU12@@Z" = "??$fill@PAUCharacterPair@pattern@@U12@@std@@YAXPAUCharacterPair@pattern@@0ABU12@@Z"
+# Checked tree iterators make identical direct calls to the VC8 runtime.
+"??Dconst_iterator@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@QBEABU?$pair@$$CBKPAUSessionPeer@@@2@XZ" = "??Citerator@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@QBEPAU?$pair@$$CBKPAUSessionPeer@@@2@XZ"
+"??Diterator@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@QBEAAU?$pair@$$CBKPAUSessionPeer@@@2@XZ" = "??Citerator@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@QBEPAU?$pair@$$CBKPAUSessionPeer@@@2@XZ"
+"??Citerator@?$_Tree@V?$_Tset_traits@UOpeningCue@@U?$less@UOpeningCue@@@std@@V?$allocator@UOpeningCue@@@3@$00@std@@@std@@QBEPAUOpeningCue@@XZ" = "??Diterator@?$_Tree@V?$_Tset_traits@UOpeningCue@@U?$less@UOpeningCue@@@std@@V?$allocator@UOpeningCue@@@3@$00@std@@@std@@QBEAAUOpeningCue@@XZ"
 
 # Search these ordinary source objects after VC8's standard library.
 [link.matcher]
@@ -1561,6 +1563,9 @@ network = ["handles"]
 ]
 # Keep erase and its private allocator/tree helpers on the network side.
 "network/network_ltcg.obj" = [
+    "??Dconst_iterator@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@QBEABU?$pair@$$CBKPAUSessionPeer@@@2@XZ",  # 00413b10
+    "??Diterator@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@QBEAAU?$pair@$$CBKPAUSessionPeer@@@2@XZ",  # 00413b10
+    "??Citerator@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@QBEPAU?$pair@$$CBKPAUSessionPeer@@@2@XZ",  # 00413b10
     # Verify the two live algorithms and their three unused variants separately.
     "??$_Fill@PAUSessionPeer@@U1@@std@@YAXPAUSessionPeer@@0ABU1@@Z",  # 00414740
     "??$fill@PAUSessionPeer@@U1@@std@@YAXPAUSessionPeer@@0ABU1@@Z",  # 00414740
@@ -1602,6 +1607,11 @@ network = ["handles"]
 "pattern/group_sort.obj" = [
     "??$_Fill@PAUNamedGroup@pattern@@U12@@std@@YAXPAUNamedGroup@pattern@@0ABU12@@Z",  # 00839ad0
     "??$fill@PAUNamedGroup@pattern@@U12@@std@@YAXPAUNamedGroup@pattern@@0ABU12@@Z",  # 00839ad0
+]
+
+"input/opening_update.obj" = [
+    "??Citerator@?$_Tree@V?$_Tset_traits@UOpeningCue@@U?$less@UOpeningCue@@@std@@V?$allocator@UOpeningCue@@@3@$00@std@@@std@@QBEPAUOpeningCue@@XZ",  # 004565e0
+    "??Diterator@?$_Tree@V?$_Tset_traits@UOpeningCue@@U?$less@UOpeningCue@@@std@@V?$allocator@UOpeningCue@@@3@$00@std@@@std@@QBEAAUOpeningCue@@XZ",  # 004565e0
 ]
 
 [ltcg.sound]

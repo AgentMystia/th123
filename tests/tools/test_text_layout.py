@@ -7,7 +7,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from coff import CODE, COMDAT, FILE, SECTION, SELECT_ANY, SYMBOL, Object, Relocation, Section, Symbol
+from coff import (
+    CODE, COMDAT, FILE, REL32, SECTION, SELECT_ANY, SELECT_NODUPLICATES, SYMBOL,
+    Object, Relocation, Section, Symbol,
+)
 from compare import Definition, Entry, index_objects
 from text_duplicates import check_references, check_unused_aliases
 from text_layout import ALIGN_16_BYTES, START, Padding, check_text_folds, text_layout, text_prefix
@@ -684,6 +687,147 @@ def test_relative_aliases_use_the_original_and_packed_addresses(tmp_path):
 def test_relative_aliases_require_all_separate_copies(tmp_path, change):
     with pytest.raises(ValueError):
         relative_aliases(tmp_path, change)
+
+
+RUNTIME_ROW = "0001:000000c0 _runtime 004010c0 f libcmt:member.obj\n"
+
+
+def called_bytes(pos, target):
+    # Two adjacent calls in a synthetic 31-byte body.
+    return (b"\xe8" + pack("<i", target - pos - 5)
+            + b"\xe8" + pack("<i", target - pos - 10) + bytes(21))
+
+
+def called_alias(tmp_path, change="", row=RUNTIME_ROW):
+    entries, index = range_inputs()
+    unused, kept = "?alias2@@YAXXZ", "__library"
+    owners = {name: RIGHT.as_posix() for name in (unused, kept)}
+    entry = Entry(START + 0x500, 8, "library", "_runtime", "runtime")
+    library = definition(entry, Path("libcmt.lib/member.obj"))
+    library = replace(library, section=replace(library.section, selection=SELECT_NODUPLICATES))
+    entries[entry.symbol] = entry
+    index[entry.symbol] = [library]
+    if change == "missing":
+        del entries[entry.symbol]
+    if change == "ambiguous":
+        index[entry.symbol].append(library)
+    if change == "private-target":
+        symbol = replace(library.symbol, external=False, static=True)
+        index[entry.symbol] = [replace(library, symbol=symbol)]
+    if change == "data":
+        entries[entry.symbol] = replace(entry, kind="literal")
+    if change == "module":
+        entries[entry.symbol] = replace(entry, module="game")
+    if change == "length":
+        entries[entry.symbol] = replace(entry, size=entry.size + 1)
+    if change == "comdat":
+        index[entry.symbol] = [replace(library, section=replace(library.section, selection=SELECT_ANY))]
+    if change == "object":
+        index[entry.symbol] = [replace(library, path=LEFT)]
+    target = Symbol(entry.symbol, 0, 0, True)
+    if change == "weak":
+        target = replace(target, fallback="_fallback")
+    if change == "local":
+        target = replace(target, section=2)
+    if change == "private":
+        target = replace(target, external=False, static=True)
+    for name in (unused, kept):
+        entries[name] = replace(entries[name], kind="library")
+        body, = index[name]
+        calls = [Relocation(pos, target, REL32) for pos in (1, 6)]
+        raw = bytearray(31)
+        raw[0] = raw[5] = 0xe8
+        if change == "jmp":
+            raw[0] = 0xe9
+        if change == "addend":
+            raw[3] = 1
+        if change == "kind":
+            calls[0] = replace(calls[0], kind=6)
+        if change == "overlap":
+            calls.append(calls[0])
+        if change == "different" and name == unused:
+            calls.pop()
+        section = replace(body.section, data=bytes(raw), relocations=tuple(calls))
+        index[name] = [replace(body, section=section)]
+    path = tmp_path / "providers.map"
+    image = tmp_path / "providers.dll"
+    data = alignment_image()
+    rows = []
+    for offset, name in ((32, unused), (96, kept)):
+        rows.append(f"0001:{offset:08x} {name} {START + offset:08x} f i input001.obj\n")
+        data[0x200 + offset:0x200 + offset + 31] = called_bytes(offset, 0xc0)
+    if change == "copied":
+        data[0x260:0x27f] = data[0x220:0x23f]
+    if change == "nonoperand":
+        data[0x23d] ^= 1
+    if change == "inside":
+        row = row.replace("c0", "22")
+        for offset in (32, 96):
+            data[0x200 + offset:0x200 + offset + 31] = called_bytes(offset, 0x22)
+    path.write_text("".join(rows) + row)
+    image.write_bytes(data)
+    layout = text_layout(START + 48, RANGES, [LEFT, RIGHT], entries, index, owners)
+    return check_unused_aliases(layout, {unused: kept}, entries, index, owners, [],
+                                {RIGHT: tmp_path / "input001.obj"}, path, image).ordered
+
+
+def test_direct_calls_relocate_in_the_original_and_both_links(tmp_path):
+    prefix = called_alias(tmp_path)
+    path = tmp_path / "application.map"
+    image = tmp_path / "diagnostic.exe"
+    data = alignment_image()
+    data[0x240:0x25f] = called_bytes(0x40, 0xd0)
+    image.write_bytes(data)
+    rows = "".join(row for row in ORDERED.splitlines(True) if "?alias2@@" not in row)
+    path.write_text(rows + RUNTIME_ROW.replace("c0", "d0"))
+    prefix.check_map(path)
+
+    def read(va, size, code):
+        assert code
+        if size == 31:
+            assert va == START + 0x110
+            return called_bytes(0x110, 0x500)
+        return b"\xcc" * size
+
+    original = SimpleNamespace(read=read)
+    prefix.check_image(image, original, path)
+    with pytest.raises(ValueError, match="missing MAP"):
+        prefix.check_image(image, original)
+    bad = SimpleNamespace(read=lambda va, n, code: called_bytes(0x40, 0xd0) if n == 31 else b"\xcc" * n)
+    with pytest.raises(ValueError, match="inconsistent retained"):
+        prefix.check_image(image, bad, path)
+    data[0x246] ^= 1
+    image.write_bytes(data)
+    with pytest.raises(ValueError, match="inconsistent retained"):
+        prefix.check_image(image, original, path)
+
+
+@pytest.mark.parametrize("change", [
+    "missing", "ambiguous", "module", "data", "length", "comdat", "object", "weak", "local",
+    "private", "private-target", "jmp", "addend", "kind", "overlap", "different", "copied",
+    "nonoperand", "inside",
+])
+def test_direct_calls_require_matching_code_and_external_crt_targets(tmp_path, change):
+    with pytest.raises(ValueError):
+        called_alias(tmp_path, change)
+
+
+@pytest.mark.parametrize("row", [
+    "", RUNTIME_ROW * 2, "Static symbols\n" + RUNTIME_ROW,
+    RUNTIME_ROW.replace("libcmt", "other"), RUNTIME_ROW.replace(" f ", " f i "),
+    RUNTIME_ROW.replace("0001:", "0002:"), RUNTIME_ROW.replace("004010c0", "004010c1"),
+    RUNTIME_ROW.replace("c0", "ff"),
+])
+def test_direct_call_targets_are_unique_public_functions_in_each_map(tmp_path, row):
+    with pytest.raises(ValueError, match="direct call target"):
+        called_alias(tmp_path, row=row)
+    prefix = called_alias(tmp_path)
+    path = tmp_path / "application.map"
+    path.write_text(row)
+    image = tmp_path / "diagnostic.exe"
+    image.write_bytes(alignment_image())
+    with pytest.raises(ValueError, match="direct call target"):
+        prefix.check_image(image, None, path)
 
 
 @pytest.mark.parametrize("change", [

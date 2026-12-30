@@ -2,7 +2,7 @@
 
 import re
 from collections import Counter, defaultdict, deque
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -33,12 +33,67 @@ class Padding:
 
 
 @dataclass(frozen=True)
+class DirectCall:
+    offset: int
+    target: Entry
+    owner: str
+
+
+@dataclass(frozen=True)
 class RetainedBody:
-    """Self-contained code kept once when LINK removes a duplicate name."""
+    """Complete library code kept once when LINK removes a duplicate name."""
 
     original: int
     linked: int
     data: bytes
+    calls: tuple[DirectCall, ...] = ()
+
+    def at(self, address: int, targets: dict[str, int] | None = None) -> bytes:
+        """Resolve each checked zero-addend call from the actual caller's VA."""
+        data = bytearray(self.data)
+        for call in self.calls:
+            target = call.target.address if targets is None else targets[call.target.symbol]
+            end = call.offset + 4
+            delta = target - (address + end)
+            if not -(1 << 31) <= delta < 1 << 31:
+                raise ValueError(f"out-of-range direct call to {call.target.symbol}")
+            data[call.offset:end] = delta.to_bytes(4, "little", signed=True)
+        return bytes(data)
+
+
+def call_targets(path: Path | None, bodies: Iterable[RetainedBody], base: int,
+                 size: int) -> tuple[dict[str, int], list[tuple[int, int]]]:
+    """Read the public CRT entry points and their occupied .text ranges in each link."""
+    expected = {call.target.symbol: call for body in bodies for call in body.calls}
+    if not expected:
+        return {}, []
+    if path is None:
+        raise ValueError("missing MAP for retained direct calls")
+    targets = {}
+    spans = []
+    static = False
+    for line in path.read_text(encoding="cp932", errors="replace").splitlines():
+        fields = line.split()
+        if fields == ["Static", "symbols"]:
+            static = True
+        if len(fields) < 2 or fields[1] not in expected:
+            continue
+        name = fields[1]
+        call = expected[name]
+        if (static or name in targets or len(fields) != 5 or fields[3:] != ["f", call.owner]
+                or not re.fullmatch(r"0001:[0-9A-Fa-f]{8}", fields[0])
+                or not re.fullmatch(r"[0-9A-Fa-f]{8}", fields[2])):
+            raise ValueError(f"{path}: invalid direct call target {name}")
+        pos = int(fields[0][5:], 16)
+        stop = pos + call.target.size
+        if (stop > size or base + pos != int(fields[2], 16)
+                or any(pos < right and left < stop for left, right in spans)):
+            raise ValueError(f"{path}: inconsistent direct call target {name}")
+        spans.append((pos, stop))
+        targets[name] = base + pos
+    if targets.keys() != expected.keys():
+        raise ValueError(f"{path}: missing direct call target")
+    return targets, spans
 
 
 @dataclass(frozen=True)
@@ -56,7 +111,7 @@ class TextPrefix:
         path.write_text("".join(name.removeprefix("_") + "\n" for name in self.symbols),
                         encoding="ascii")
 
-    def check_image(self, path: Path, original: Retail | None) -> None:
+    def check_image(self, path: Path, original: Retail | None, map_path: Path | None = None) -> None:
         """Verify alignment and retained copies of identical library code in the linked image."""
         if not self.padding and not self.unreferenced:
             return
@@ -76,11 +131,16 @@ class TextPrefix:
                 or self.end - START > min(section.Misc_VirtualSize, section.SizeOfRawData)
                 or start < pe.OPTIONAL_HEADER.SizeOfHeaders or start + section.SizeOfRawData > len(raw)):
             raise ValueError(f"{path}: missing or truncated initial .text section")
+        size = min(section.Misc_VirtualSize, section.SizeOfRawData)
+        targets, _ = call_targets(map_path, self.unreferenced.values(), START, size)
+        if any(va < self.end for va in targets.values()):
+            raise ValueError(f"{path}: direct call target overlaps ordered code")
         for name, body in self.unreferenced.items():
             pos = start + body.linked - START
             size = len(body.data)
-            if (raw[pos:pos + size] != body.data or
-                    original is not None and original.read(body.original, size, code=True) != body.data):
+            if (raw[pos:pos + size] != body.at(body.linked, targets)
+                    or original is not None
+                    and original.read(body.original, size, code=True) != body.at(body.original)):
                 raise ValueError(f"{path}: inconsistent retained .text bytes for {name}")
         for gap in self.padding:
             expected = b"\xcc" * gap.size

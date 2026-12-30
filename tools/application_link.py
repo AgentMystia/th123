@@ -111,7 +111,7 @@ def verify_application(version: str, folder: Path, objects: list[Path], librarie
         check_entry(path)
         layout.original.check_map(path)
         layout.ordered.check_map(path)
-        layout.ordered.check_image(work / "diagnostic.exe", original)
+        layout.ordered.check_image(work / "diagnostic.exe", original, path)
         if matcher:
             matcher.check_map(path)
         linked = read_map(path, set(application))

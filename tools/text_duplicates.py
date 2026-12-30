@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pefile
 
-from coff import Object
+from coff import CODE, REL32, SELECT_NODUPLICATES, Object, Symbol
 from compare import Definition, Entry, providers
-from text_layout import RetainedBody, TextLayout, TextPrefix
+from text_layout import DirectCall, RetainedBody, TextLayout, TextPrefix, call_targets
 
 
 def check_references(objects: list[Path], names: set[str]) -> None:
@@ -31,7 +31,36 @@ def check_references(objects: list[Path], names: set[str]) -> None:
                     raise ValueError(f"{path}: live reference to {ref.target.name}")
 
 
-def check_subset(path: Path, image: Path, expected: dict[str, tuple[str, bytes]]) -> None:
+def direct_calls(body: Definition, entries: dict[str, Entry],
+                 index: dict[str, list[Definition]]) -> tuple[DirectCall, ...]:
+    """Only accept direct calls to unique, complete public CRT functions."""
+    calls = []
+    end = 0
+    for ref in sorted(body.section.relocations, key=lambda item: item.offset):
+        name = ref.target.name
+        pos = ref.offset
+        if (ref.kind != REL32 or pos - 1 < end or ref.target != Symbol(name, 0, 0, True)
+                or body.section.data[pos - 1:pos + 4] != b"\xe8\0\0\0\0"):
+            raise ValueError(f"{body.source}: expected a zero-addend direct call to {name}")
+        end = pos + 4
+        entry = entries.get(name)
+        if (entry is None or entry.symbol != name or entry.module != "runtime" or entry.kind != "library"
+                or entry.prefix or entry.size <= 0 or len(index.get(name, ())) != 1):
+            raise ValueError(f"{body.source}: expected a unique runtime function for {name}")
+        target, = index[name]
+        target.check_code(entry)
+        section = target.section
+        if (target.symbol.section <= 0 or target.symbol != Symbol(name, 0, target.symbol.section, True)
+                or target.path.parent.suffix != ".lib" or target.path.suffix != ".obj"
+                or section.name != ".text" or not section.flags & CODE
+                or section.selection != SELECT_NODUPLICATES or len(section.data) != entry.size):
+            raise ValueError(f"{body.source}: invalid runtime definition of {name}")
+        owner = f"{target.path.parent.stem}:{target.path.name}"
+        calls.append(DirectCall(pos, entry, owner))
+    return tuple(calls)
+
+
+def check_subset(path: Path, image: Path, expected: dict[str, tuple[str, RetainedBody]]) -> None:
     """The provider link disables ICF, so the two copies must exist separately."""
     raw = image.read_bytes()
     try:
@@ -48,8 +77,8 @@ def check_subset(path: Path, image: Path, expected: dict[str, tuple[str, bytes]]
         raise ValueError(f"{image}: invalid provider .text")
     base = pe.OPTIONAL_HEADER.ImageBase + section.VirtualAddress
     size = min(section.SizeOfRawData, section.Misc_VirtualSize)
+    targets, spans = call_targets(path, (body for _, body in expected.values()), base, size)
     seen = set()
-    spans = []
     static = False
     for line in path.read_text(encoding="cp932", errors="replace").splitlines():
         fields = line.split()
@@ -58,15 +87,15 @@ def check_subset(path: Path, image: Path, expected: dict[str, tuple[str, bytes]]
         if len(fields) < 2 or fields[1] not in expected:
             continue
         name = fields[1]
-        owner, data = expected[name]
+        owner, body = expected[name]
         if (static or name in seen or len(fields) != 6 or fields[3:] != ["f", "i", owner]
                 or not re.fullmatch(r"0001:[0-9A-Fa-f]{8}", fields[0])
                 or not re.fullmatch(r"[0-9A-Fa-f]{8}", fields[2])):
             raise ValueError(f"{path}: invalid provider record for {name}")
         pos = int(fields[0][5:], 16)
-        stop = pos + len(data)
+        stop = pos + len(body.data)
         if (pos % 16 or stop > size or base + pos != int(fields[2], 16)
-                or raw[begin + pos:begin + stop] != data
+                or raw[begin + pos:begin + stop] != body.at(base + pos, targets)
                 or any(pos < right and left < stop for left, right in spans)):
             raise ValueError(f"{path}: inconsistent or overlapping provider code for {name}")
         spans.append((pos, stop))
@@ -99,12 +128,13 @@ def check_unused_aliases(layout: TextLayout, aliases: dict[str, str],
             body, = providers(entry, entries, index, owners)
             # text_layout has checked that each selected body is a full aligned
             # COMDAT at the reviewed location, with an unambiguous provider.
-            if body.section.relocations or body.path not in copies:
-                raise ValueError(f"expected self-contained library code for {key}")
-            expected[key] = copies[body.path].name, body.section.data
+            if body.path not in copies:
+                raise ValueError(f"missing provider object for {key}")
+            expected[key] = copies[body.path].name, RetainedBody(
+                entry.address, symbols[key].address, body.section.data, direct_calls(body, entries, index))
         if expected[name] != expected[kept]:
             raise ValueError(f"unused .text alias differs from {kept}")
-        unused[name] = RetainedBody(entries[name].address, symbols[name].address, expected[name][1])
+        unused[name] = expected[name][1]
     check_references(objects, set(unused))
     check_subset(path, image, expected)
 
