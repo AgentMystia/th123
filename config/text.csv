@@ -13,9 +13,13 @@ address,size,kind,symbol
 0040fb00,5,public_library,??1?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAE@XZ
 0040fb10,91,public_library,?push_back@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@@Z
 0040fbb0,67,public_library,??D?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@std@@QBEAAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@XZ
-00410050,,public_reference,?_Growmap@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@IAEXI@Z
+00410050,341,public_library,?_Growmap@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@IAEXI@Z
 004101b0,152,public_library,?_Tidy@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@IAEXXZ
+004103d0,85,public_library,?pop_back@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXXZ
+00410430,124,library,?_Xlen@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@KAXXZ
+00410510,42,public_library,?destroy@?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@QAEXPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@@Z
 00410670,97,public_library,??$_Construct@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@YAXPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@@Z
+004106e0,91,public_library,??$_Allocate@PAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@YAPAPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@IPAPAV10@@Z
 00411680,67,public,??0FontStyle@@QAE@XZ
 004116d0,138,public,??0CFont@@QAE@XZ
 00411760,210,public,??1CFont@@QAE@XZ
@@ -42,6 +46,8 @@ address,size,kind,symbol
 0081f6fa,,reference,??3@YAXPAX@Z
 0081fb35,,reference,@__security_check_cookie@4
 0081fbdc,,reference,??2@YAPAXI@Z
+0081fcc1,,reference,_memmove_s
+0081fd2d,,reference,??0exception@std@@QAE@ABQBD@Z
 0081ff70,,reference,__invalid_parameter_noinfo
 0081ff80,,reference,__CxxThrowException@8
 008201b0,,reference,_memset
@@ -52,9 +58,12 @@ address,size,kind,symbol
 008218d0,,reference,_strchr
 00851cc8,,reference,__ehhandler$?_Incsize@?$list@PAIV?$allocator@PAI@std@@@std@@IAEXI@Z
 00854391,,reference,__ehhandler$??$_Construct@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@YAXPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@@Z
+008548e8,,reference,__ehhandler$?_Xlen@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@KAXXZ
 00854d38,,reference,__ehhandler$?ParseTag@@YGHAAVCFont@@PBDPAH2@Z
+008575d0,,reference,??_7bad_alloc@std@@6B@
 00857a00,,reference,??_7length_error@std@@6B@
 00870fc8,17,literal,??_C@_0BB@MOGOBHAF@list?$DMT?$DO?5too?5long?$AA@
+00870fdc,18,literal,??_C@_0BC@KBDMBKEH@deque?$DMT?$DO?5too?5long?$AA@
 0087124c,5,literal,??_C@_04PGDNEJP@?5?$DN?7?6?$AA@
 00871254,3,literal,??_C@_02FGOECCNH@br?$AA@
 00871258,5,literal,??_C@_04FDIADGBC@ruby?$AA@
@@ -64,6 +73,7 @@ address,size,kind,symbol
 00871278,6,literal,??_C@_05PEENBMOG@color?$AA@
 00871280,7,literal,??_C@_06OBBGCLEO@?1color?$AA@
 0087fc00,,reference,__TI3?AVlength_error@std@@
+0087fc38,,reference,__TI2?AVbad_alloc@std@@
 008943b8,,reference,___security_cookie
 00896ec4,32,literal,?g_FontTransforms@@3UFontTransforms@@B
 008a0088,,reference,?g_System@@3VCSystem@@A

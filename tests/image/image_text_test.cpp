@@ -73,7 +73,8 @@ static void CheckGlyph(CFont& font, unsigned int w, unsigned int h) {
     int measured_width = 0, measured_height = 0;
     g_GraphicsDevice.caps.TextureCaps = D3DPTEXTURECAPS_SQUAREONLY;
     memset(pixels, 0, sizeof(pixels));
-    TextureHandle id = g_TextureManager.CreateText("W", &font, w, h,
+    const char* text = w < h ? "<color=1199ee>W</color>" : "W";
+    TextureHandle id = g_TextureManager.CreateText(text, &font, w, h,
                                                    &measured_width, &measured_height);
     assert(id && width == kSide && height == kSide);
     assert(font.width == kSide && font.height == kSide && font.stride == kStride);
@@ -84,6 +85,7 @@ static void CheckGlyph(CFont& font, unsigned int w, unsigned int h) {
         for (unsigned x = 0; x < kStride; ++x) {
             if (pixels[y * kStride + x]) {
                 assert(x < kSide);
+                assert((pixels[y * kStride + x] & 0xffffff) == (w < h ? 0x1199ee : 0xff641e));
                 ++covered;
             }
         }

@@ -2,6 +2,8 @@
 #include "io/text.h"
 #include <deque>
 
+// Growing the field map calls the two-argument allocation helper directly.
+template __declspec(noinline) std::string** std::_Allocate(size_t, std::string**);
 // VC8 expands token insertion but calls the checked string comparison.
 template __forceinline void std::deque<std::string>::push_back(const std::string&);
 template __declspec(noinline) int std::string::compare(size_t, size_t, const char*, size_t) const;

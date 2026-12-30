@@ -170,8 +170,13 @@ shared_sources = ["input/font.cpp"]
 partial = true
 
 [tests.font_test]
-modules = ["input"]
-include = ["text_ltcg.obj", "input_ltcg.obj"]
+include = ["text_ltcg.obj"]
+
+[tests.font_test.providers]
+"text_ltcg.obj" = [
+    "?_Growmap@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@IAEXI@Z",  # 00410050
+    "?_Xlen@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@KAXXZ",  # 00410430
+]
 
 [ltcg.script]
 sources = ["script.cpp"]
@@ -196,7 +201,7 @@ fixture_sha256 = "1d8c72316caa31a928f4e33a9c7a650855bbbd45e8bc5683222c3a00a40da6
 
 [tests.profile_test.providers]
 "profile.obj" = ["??$_Allocate@D@std@@YAPADIPAD@Z"]
-"csv_parse.obj" = ["?pop_back@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXXZ"]
+"config_lifetime.obj" = ["?pop_back@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXXZ"]
 
 [tests.background_test]
 modules = ["core", "graphics", "battle"]
@@ -277,7 +282,7 @@ character = [
 # The texture manager shares a pool and a device across both upload paths.
 image = [
     "image/image_ltcg.obj", "core/critical_section.obj", "graphics/graphics_ltcg.obj",
-    "graphics/render_state.obj", "input/input_ltcg.obj", "text/text_ltcg.obj",
+    "graphics/render_state.obj", "text/text_ltcg.obj",
     "texture/bitmap.obj", "io/file.obj", "texture/texture_ltcg.obj",
     "graphics/design.obj", "graphics/design_index.obj",
     "graphics/basic_sprite.obj", "graphics/number.obj", "graphics/sprite.obj",
@@ -340,9 +345,6 @@ partial = true
     "??$_Allocate@D@std@@YAPADIPAD@Z",  # 004028f0
     "??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ",  # 00404190
 ]
-"background/sky.obj" = [
-    "?erase@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@QAE?AV?$_Vector_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@2@V32@0@Z",  # 0040c580
-]
 "framework/framework_ltcg.obj" = [
     "?allocate@?$allocator@I@std@@QAEPAII@Z",  # 00406080
     "?allocate@?$allocator@UDIJOYSTATE@@@std@@QAEPAUDIJOYSTATE@@I@Z",  # 0040e2d0
@@ -355,15 +357,23 @@ partial = true
     "?allocate@?$allocator@PAVBgmBuffer@@@std@@QAEPAPAVBgmBuffer@@I@Z",  # 00406080
     "??A?$vector@IV?$allocator@I@std@@@std@@QAEAAII@Z",  # 0040df90
 ]
+"text/text_ltcg.obj" = [
+    "?_Growmap@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@IAEXI@Z",  # 00410050
+    "?_Xlen@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@KAXXZ",  # 00410430
+]
 "graphics/graphics_ltcg.obj" = [
     "?at@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@QAEAAUTextureHandle@@I@Z",  # 0040c410
     "?find@?$_Tree@V?$_Tmap_traits@IPAVCDesignObjectBase@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIPAVCDesignObjectBase@@@std@@@3@$0A@@std@@@std@@QAE?AViterator@12@ABI@Z",  # 0040d010
+    "?_Xran@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@KAXXZ",  # 0040c660
 ]
 "battle/camera.obj" = [
     "_fabsf",  # 0071a5d0
 ]
 "image/image_ltcg.obj" = [
     "?allocate@?$allocator@PAPAUIDirect3DTexture9@@@std@@QAEPAPAPAUIDirect3DTexture9@@I@Z",  # 00406080
+    "?_Assign_n@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@IAEXIABUTextureHandle@@@Z",  # 0040c5f0
+    "?_Insert_n@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@IAEXV?$_Vector_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@2@IABUTextureHandle@@@Z",  # 0040cb60
+    "?_Xlen@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@KAXXZ",  # 00413e90
 ]
 "input/input_ltcg.obj" = [
     "?clear@?$vector@IV?$allocator@I@std@@@std@@QAEXXZ",  # 0040e030
@@ -372,11 +382,6 @@ partial = true
 # A visible base destructor lets VC8 inline it into the deleting destructor.
 "input/input_manager.obj" = [
     "??_GCInputManager@@UAEPAXI@Z",  # 0040a130
-]
-
-"io/csv_parse.obj" = [
-    "?pop_back@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXXZ",  # 004103d0
-    "?destroy@?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@QAEXPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@@Z",  # 00410510
 ]
 
 "game/scenario.obj" = [
@@ -1035,9 +1040,14 @@ partial = true
 group = "image"
 
 [tests.image_text_test.providers]
+"text_ltcg.obj" = ["?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z"]
 "image_ltcg.obj" = [
     "?allocate@?$allocator@PAPAUIDirect3DTexture9@@@std@@QAEPAPAPAUIDirect3DTexture9@@I@Z",
     "?allocate@?$allocator@I@std@@QAEPAII@Z",
+    "?_Assign_n@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@IAEXIABUTextureHandle@@@Z",  # 0040c5f0
+    "?_Insert_n@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@IAEXV?$_Vector_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@2@IABUTextureHandle@@@Z",  # 0040cb60
+    "?_Xlen@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@KAXXZ",  # 00413e90
+    "?_Construct_n@?$vector@UDesignRegion@@V?$allocator@UDesignRegion@@@std@@@std@@QAEXIABUDesignRegion@@@Z",  # 0040c920
 ]
 
 [tests.load_texture_test]
@@ -1053,6 +1063,7 @@ group = "image"
 group = "image"
 
 [tests.design_load_test.providers]
+"graphics_ltcg.obj" = ["?_Xran@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@KAXXZ"]
 "image_ltcg.obj" = [
     "?allocate@?$allocator@PAPAUIDirect3DTexture9@@@std@@QAEPAPAPAUIDirect3DTexture9@@I@Z",
     "?allocate@?$allocator@I@std@@QAEPAII@Z",

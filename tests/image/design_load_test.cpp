@@ -4,6 +4,9 @@
 #include "bitmap_files.h"
 #include "graphics/design_elements.h"
 
+#include <stdexcept>
+#include <vector>
+
 namespace {
 
 const char kLayout[] = "ui\\layout.dat";
@@ -124,6 +127,36 @@ void WriteLayout() {
     Integer(out, 80);
 }
 
+void CheckTextureSlots() {
+    // The source handle may be part of the vector being grown or cleared.
+    std::vector<TextureHandle> slots;
+    slots.assign(3, TextureHandle(17));
+    slots[2] = TextureHandle(29);
+    slots.insert(slots.begin() + 1, 2, slots.back());
+    assert(slots.size() == 5 && slots[0] == 17 && slots[1] == 29);
+    assert(slots[2] == 29 && slots[3] == 17 && slots[4] == 29);
+
+    // In-place insertion exercises both sizes of the suffix being moved.
+    slots.assign(2, slots.back());
+    slots.insert(slots.begin() + 1, 2, TextureHandle(41));
+    slots.insert(slots.begin() + 2, 1, slots.front());
+    assert(slots.size() == 5 && slots[0] == 29 && slots[1] == 41);
+    assert(slots[2] == 29 && slots[3] == 41 && slots[4] == 29);
+
+    try {
+        slots.at(slots.size());
+        assert(false);
+    } catch (const std::out_of_range&) {
+    }
+    try {
+        // The existing slots put this count over the limit before allocation.
+        slots.insert(slots.begin(), slots.max_size(), slots.front());
+        assert(false);
+    } catch (const std::length_error&) {
+    }
+    assert(slots.size() == 5 && slots[1] == 41 && slots[4] == 29);
+}
+
 void CheckEmpty() {
     {
         CFileWriter out(kLayout);
@@ -219,6 +252,7 @@ extern "C" HRESULT WINAPI D3DXCreateTexture(IDirect3DDevice9* device, UINT width
 }
 
 int main() {
+    CheckTextureSlots();
     AttachDevice();
     IDirect3DSurface9Vtbl surface_api = {};
     surface_api.GetDesc = Describe;

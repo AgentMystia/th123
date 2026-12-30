@@ -15,7 +15,10 @@ When the text module is selected, its LTCG group also compiles
 [font.cpp](../src/input/font.cpp). VC8 can then see that destroying a
 temporary font does not throw. The input-only file list and profile
 tests link the standalone `input/font.obj` from the same source. This
-keeps the exception cleanup of other font users unchanged.
+keeps the exception cleanup of other font users unchanged. The font and
+image tests use the text group directly. Linking the input group ahead of
+it can select a private calling convention for string assignment when
+parsing a tag.
 
 ## Layout and coverage
 
@@ -82,6 +85,12 @@ line breaks. The test compares each accent pixel with GDI's period mask.
 It also checks the positions, colors and measured bounds of mixed-width
 and long ruby readings against a separately drawn font. It runs without
 game assets or a Direct3D device.
+
+A 20-field color tag exercises repeated growth of the string deque. The
+test checks its pixels against the two-field case and verifies the
+providers of `_Growmap` and `_Xlen` in the LINK map. The
+[image test](../tests/image/image_text_test.cpp) checks the requested RGB
+value after drawing into a texture with padded rows.
 
 [The manifest](../config/text.csv) records exact functions for font
 setup, binding the annotation target, setting and resetting colors,

@@ -214,6 +214,15 @@ static void TestMarkup() {
         }
     }
 
+    // More than 16 fields grow the deque twice beyond the initial map.
+    // Only the first value controls the color, even for heap-backed fields.
+    memcpy(baseline, pixels, sizeof(pixels));
+    SetTarget(font, style);
+    font.Draw("<color = 0f97E1 1 2 3 4 5 6 7 8\t9 10 11 12 13 14 15 16 "
+              "abcdefghijklmnop 18>W</color>W", NULL, NULL);
+    assert(font.color == kSolid && font.gradients.empty());
+    assert(memcmp(baseline, pixels, sizeof(pixels)) == 0);
+
     SetTarget(font, style);
     font.Draw("<ruby=AB>WWW</ruby>", NULL, NULL);
     assert(!font.in_ruby && strcmp(font.ruby.c_str(), "AB") == 0);

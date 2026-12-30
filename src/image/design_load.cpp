@@ -11,6 +11,10 @@ struct DesignRegion {
 
 TH123_SIZE(DesignRegion, 0x10);
 
+// Keep the two-argument allocation calls in VC8's vector growth paths.
+template __declspec(noinline) TextureHandle* std::_Allocate(size_t, TextureHandle*);
+template __declspec(noinline) DesignRegion* std::_Allocate(size_t, DesignRegion*);
+
 // Fill textures use the top-left corner and keep the whole UV span for Draw.
 void CGage::SetFillTexture(TextureHandle handle, int w, int h, Direction from) {
     direction = from;
