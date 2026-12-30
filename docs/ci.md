@@ -12,7 +12,7 @@
 
 `python3 tools/import_layout.py --snapshot` 从 10 个 SDK 导入库重建[四个导入区间](imports.md#从-sdk-重建导入区间)，核对各自的摘要。按序号导入的 14 个 Winsock 入口另行检查 COFF 名称与编号。
 
-CI 为两种应用链接都设置 `SDK=1`，从[实际的 VC8 链接映像](imports.md#直接链接-sdk)核对 10 个 DLL、171 个导入项及两段 DirectX 数据。缺少原版时以 SDK 和快照重建的导入表为比较基准。没有完整 SDK 的本地工作区仍可单独运行默认的 `make check-records` 或 `make check-link`。
+CI 用同一批对象和快照先运行 `make check-records SDK=0`，再运行 `make check-records SDK=1`。两次分别检查默认链接与加入 SDK 输入后的链接。VC8 折叠的私有函数可能分别来自不同的运行库成员，两次检查都按[对应的配置](../project.toml)核实提供者和地址。加入 SDK 时还从[实际的 VC8 链接映像](imports.md#直接链接-sdk)核对 10 个 DLL、171 个导入项及两段 DirectX 数据。缺少原版时以 SDK 和快照重建的导入表为比较基准。没有完整 SDK 的本地工作区仍可单独运行默认的 `make check-records` 或 `make check-link`。
 
 快照检查能发现构建结果相对已核验版本的变化。它依赖仓库内快照的可信度，不能独立证明快照来自原版。涉及快照变更的评审应结合原版复核。
 
@@ -28,6 +28,7 @@ CI 为两种应用链接都设置 `SDK=1`，从[实际的 VC8 链接映像](impo
 make check
 make progress
 make check-records
+make check-records SDK=1
 make check-resources
 make check-directx
 make test-retail

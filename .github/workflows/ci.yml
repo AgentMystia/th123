@@ -117,6 +117,9 @@ jobs:
       - name: Compile all modules with their pinned compilers
         run: make compile PYTHON=python3
 
+      - name: Verify the default link and its folded CRT providers without SDK inputs
+        run: make check-records PYTHON=python3 SDK=0
+
       - name: Check relocated records, LINK maps and SDK data in the application image
         run: make check-records PYTHON=python3 SDK=1
 
