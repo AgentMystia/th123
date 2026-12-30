@@ -346,10 +346,16 @@ N 必须与 COFF 符号偏移一致。运行库成员仍使用其独立的整节
 它与 `g_Renderer` 各自所在的节均包含前置消息指针。`g_MipLevels` 和 `g_BaseMip`
 在同一个 8 字节的 `.data$mip` 节中，分别初始为 1 和 0。
 [VC8 头文件](../src/core/vc8_new.h)将其他三个编译单元中 `<new>` 定义的消息指针放在单独的
-`.data$vc` 节中，这三份指针不计入核验结果。普通 `.data` 分别保存空字符串 `g_TrackPath`
+`.data$alloc` 节中。这三份指针无法逐一确认原始归属，不计入核验结果。普通 `.data` 分别保存空字符串 `g_TrackPath`
 （内联容量为 15）、带内嵌 `CTile` 的 `g_FrameRateNumber` 和三个菜单对象。菜单节中
 `g_DialogText`、`g_RewardRows`、`g_ProfileSeat` 的偏移为 0、152、320，按完整的 468 字节
 核对三个虚表指针与对象间的对齐字节。动态初始化入口仍按 `.CRT$XCU` 中的声明顺序独立核对。
+
+[渲染器状态](../src/startup/renderer_state.cpp)将分配失败消息的指针和 `g_Renderer`
+放进同一个 56 字节的 `.data$graphics` 输入节。普通诊断链接和启用 SDK 的链接都把它排在
+`.data$alloc` 之后，紧接着是 `.data$mip` 和 `.data$palette`。以 `g_Renderer` 为起点，
+`g_MipLevels`、`g_BaseMip` 和 `g_Palette` 的偏移依次为 52、56 和 60 字节。
+这部分相对布局与原版一致。消息指针和虚表指针按各自链接结果中的地址核对。
 
 空调色板 `g_Palette` 的 8 字节位于原版 `.data` 的 `00896b88`，对应文件偏移 `00496b88`。
 该节的文件数据到偏移 `00497000` 为止（不含）。选人画面的 `0041ffa9` 和角色图案加载的
