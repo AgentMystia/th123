@@ -1,5 +1,5 @@
 #include "game/network_display.h"
 
-int SessionResources::Status() const {
+int CNetworkUDP::Status() const {
     return status;
 }

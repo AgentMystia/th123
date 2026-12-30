@@ -11,13 +11,13 @@ template __declspec(noinline) NET_PACKET_UDP_BUFFER*& std::vector<NET_PACKET_UDP
 template __declspec(noinline) void std::deque<ResourceHandle>::push_back(const ResourceHandle&);
 
 // Called with the queue locked. Wake the worker only after releasing it.
-static __forceinline void Publish(SessionResources& session, const ResourceHandle& id) {
+static __forceinline void Publish(CNetworkUDP& session, const ResourceHandle& id) {
     session.packets.push_back(id);
     LeaveCriticalSection(&session.queue_lock.section);
     SetEvent(session.wake);
 }
 
-static __forceinline NET_PACKET_UDP_BUFFER* NewMessage(SessionResources& session, ResourceHandle& id,
+static __forceinline NET_PACKET_UDP_BUFFER* NewMessage(CNetworkUDP& session, ResourceHandle& id,
                                                      char kind, unsigned int interval) {
     NET_PACKET_UDP_BUFFER* packet = session.packet_pool.Allocate(&id);
     packet->data[0] = kind;
@@ -28,7 +28,7 @@ static __forceinline NET_PACKET_UDP_BUFFER* NewMessage(SessionResources& session
 
 // A serial requests replacement of the previous unsent packet. Leave the
 // scan at each call site so VC8 keeps the shared pool release out of line.
-void SessionResources::QueueMessage(const unsigned char* data, unsigned int size,
+void CNetworkUDP::QueueMessage(const unsigned char* data, unsigned int size,
                                     unsigned int interval, unsigned int* serial) {
     ResourceHandle id;
     NET_PACKET_UDP_BUFFER* packet = NewMessage(*this, id, 14, interval);
@@ -53,7 +53,7 @@ void SessionResources::QueueMessage(const unsigned char* data, unsigned int size
     Publish(*this, id);
 }
 
-void SessionResources::QueuePeerMessage(unsigned int peer, const unsigned char* data,
+void CNetworkUDP::QueuePeerMessage(unsigned int peer, const unsigned char* data,
                                         unsigned int size, unsigned int interval, unsigned int* serial) {
     if (peers[peer].id == -1)
         return;
@@ -85,7 +85,7 @@ static __forceinline void Send(SOCKET socket, NET_PACKET_UDP_BUFFER& packet) {
            reinterpret_cast<sockaddr*>(&packet.destination), sizeof(packet.destination));
 }
 
-void SessionResources::Dispatch() {
+void CNetworkUDP::Dispatch() {
     wake = CreateEventA(0, FALSE, FALSE, 0);
     while (running) {
         WaitForSingleObject(wake, INFINITE);
@@ -122,12 +122,12 @@ void SessionResources::Dispatch() {
 }
 
 DWORD WINAPI MonitorSession(void* session) {
-    static_cast<SessionResources*>(session)->Dispatch();
+    static_cast<CNetworkUDP*>(session)->Dispatch();
     return 0;
 }
 
 DWORD WINAPI SendPackets(void* owner) {
-    SessionResources& session = *static_cast<SessionResources*>(owner);
+    CNetworkUDP& session = *static_cast<CNetworkUDP*>(owner);
     HANDLE timer = CreateEventA(0, FALSE, FALSE, 0);
     __declspec(align(8)) NET_PACKET_UDP_BUFFER packet;
     SessionHeartbeat& message = packet.heartbeat;

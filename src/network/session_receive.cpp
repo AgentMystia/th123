@@ -15,20 +15,20 @@ static __forceinline bool SameAddress(const sockaddr_in& a, const sockaddr_in& b
 // constructor. Its release is still inlined, like the other send_lock scopes.
 class RemoteHeartbeatGuard : private NativeSectionGuard {
 public:
-    __forceinline explicit RemoteHeartbeatGuard(SessionResources& session);
+    __forceinline explicit RemoteHeartbeatGuard(CNetworkUDP& session);
 };
 
 #pragma inline_depth(0)
-__forceinline RemoteHeartbeatGuard::RemoteHeartbeatGuard(SessionResources& session)
+__forceinline RemoteHeartbeatGuard::RemoteHeartbeatGuard(CNetworkUDP& session)
     : NativeSectionGuard(session.send_lock) {}
 #pragma inline_depth()
 
 DWORD WINAPI ReceivePackets(void* owner) {
-    static_cast<SessionResources*>(owner)->ReceiveDatagrams();
+    static_cast<CNetworkUDP*>(owner)->ReceiveDatagrams();
     return 0;
 }
 
-void SessionResources::ReceiveDatagrams() {
+void CNetworkUDP::ReceiveDatagrams() {
     __declspec(align(8)) NET_PACKET_UDP_BUFFER incoming;
     __declspec(align(8)) NET_PACKET_UDP_BUFFER outgoing;
     sockaddr_in source;
@@ -154,7 +154,7 @@ void SessionResources::ReceiveDatagrams() {
     }
 }
 
-void SessionResources::HandleAccepted(const sockaddr_in& source, const SessionAcceptance& response) {
+void CNetworkUDP::HandleAccepted(const sockaddr_in& source, const SessionAcceptance& response) {
     if (status != 3)
         return;
     NativeSectionGuard guard(send_lock);
@@ -166,14 +166,14 @@ void SessionResources::HandleAccepted(const sockaddr_in& source, const SessionAc
     status = 0;
 }
 
-void SessionResources::HandleRejected(const int& reason) {
+void CNetworkUDP::HandleRejected(const int& reason) {
     NativeSectionGuard callbacks(listener_lock);
     if (listener)
         listener->Rejected(reason);
     status = 9;
 }
 
-void SessionResources::HandleRedirect(const SessionRedirect& addresses) {
+void CNetworkUDP::HandleRedirect(const SessionRedirect& addresses) {
     NativeSectionGuard guard(send_lock);
     int count = addresses.count > 4 ? 4 : addresses.count;
     for (int i = 0; i < count; ++i) {

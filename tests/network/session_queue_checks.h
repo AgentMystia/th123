@@ -12,7 +12,7 @@ unsigned int slots;
 
 // The worker creates and owns the auto-reset event. Read it atomically and
 // bound the wait so an early exit cannot leave the test blocked forever.
-static HANDLE WaitForWake(SessionResources& current) {
+static HANDLE WaitForWake(CNetworkUDP& current) {
     DWORD start = GetTickCount();
     while (GetTickCount() - start < 5000) {
         HANDLE event = InterlockedCompareExchangePointer(&current.wake, 0, 0);
@@ -65,7 +65,7 @@ static bool CheckDatagram(const char* data, int count, const sockaddr* address) 
 }
 
 static void CheckQueue() {
-    SessionResources current;
+    CNetworkUDP current;
     session = &current;
     AddPeers(current, 1);
     current.running = true;
@@ -125,7 +125,7 @@ static void CheckQueue() {
 }
 
 static void CheckHeartbeat() {
-    SessionResources current;
+    CNetworkUDP current;
     session = &current;
     AddPeers(current, 2);
     current.socket = 73;

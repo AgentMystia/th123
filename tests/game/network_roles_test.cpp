@@ -23,17 +23,17 @@ static int closed;
 static int queued;
 static int requested;
 
-void SessionResources::SetListener(INetworkUDPEventProc* value) {
+void CNetworkUDP::SetListener(INetworkUDPEventProc* value) {
     listener = installed = value;
     ++listener_changes;
 }
 
-bool SessionResources::PeerExpired(unsigned int index) {
+bool CNetworkUDP::PeerExpired(unsigned int index) {
     assert(index == 0 && this == &g_Network->session);
     return expired;
 }
 
-void SessionResources::ClosePeer(unsigned int index) {
+void CNetworkUDP::ClosePeer(unsigned int index) {
     assert(index == 0 && expired && this == &g_Network->session);
     ++closed;
 }
@@ -110,13 +110,13 @@ static void CheckMessage(const unsigned char* data, unsigned int size, unsigned 
     }
 }
 
-void SessionResources::QueueMessage(const unsigned char* data, unsigned int size,
+void CNetworkUDP::QueueMessage(const unsigned char* data, unsigned int size,
                                     unsigned int interval, unsigned int* serial) {
     assert(this == &g_Network->session);
     CheckMessage(data, size, interval, serial, false);
 }
 
-void SessionResources::QueuePeerMessage(unsigned int peer, const unsigned char* data,
+void CNetworkUDP::QueuePeerMessage(unsigned int peer, const unsigned char* data,
                                         unsigned int size, unsigned int interval, unsigned int* serial) {
     assert(this == &g_Network->session && (dispatching || !peer));
     reply_peer = peer;

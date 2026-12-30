@@ -69,7 +69,7 @@ CNetworkBase* CreateClient() {
     return g_Network;
 }
 
-bool SessionResources::Open(const SessionVersion& selected, unsigned short port) {
+bool CNetworkUDP::Open(const SessionVersion& selected, unsigned short port) {
     assert(this == &g_Network->session);
     if (session_requests == 1) {
         assert(port == 10800 && selected.words[0] == 10);
@@ -82,7 +82,7 @@ bool SessionResources::Open(const SessionVersion& selected, unsigned short port)
     return true;
 }
 
-bool SessionResources::Request(const char* address, unsigned short port,
+bool CNetworkUDP::Request(const char* address, unsigned short port,
                                const SessionRequest* request, unsigned short size) {
     assert(this == &g_Network->session && peer_limit == 1);
     assert(!strcmp(address, "test-host") && port == 10800 && size == 40);

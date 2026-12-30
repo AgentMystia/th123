@@ -74,7 +74,7 @@ public:
 
 // Both slot allocation and insertion in the multimap must come from the game
 // object. Its private tree methods are not callable by an ordinary test unit.
-static void AddPeers(SessionResources& current, unsigned int count) {
+static void AddPeers(CNetworkUDP& current, unsigned int count) {
     current.peer_count = 0;
     if (!count)
         return;
@@ -294,7 +294,7 @@ static void CheckAdmission(Exchange& frame, ReceivingListener& listener) {
 }
 
 static void CheckReceipt() {
-    SessionResources current;
+    CNetworkUDP current;
     session = &current;
     AddPeers(current, 2);
     current.socket = 73;

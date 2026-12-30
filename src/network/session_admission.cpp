@@ -8,7 +8,7 @@ __declspec(noinline) int SessionVersion::operator==(const SessionVersion& other)
     return memcmp(words, other.words, sizeof words) == 0;
 }
 
-void SessionResources::HandleJoin(const sockaddr_in& source, const SessionJoin& join) {
+void CNetworkUDP::HandleJoin(const sockaddr_in& source, const SessionJoin& join) {
     if (!running || !peer_limit || !(version == join.version || alternate == join.version))
         return;
     NET_PACKET_UDP_BUFFER outgoing;

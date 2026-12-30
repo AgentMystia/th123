@@ -93,9 +93,20 @@ public:
     virtual void PeerClosed(unsigned int) {}
 };
 
+class CNetworkWinsock {
+public:
+    virtual ~CNetworkWinsock() {}
+};
+
 // The connection menu reads the status while waiting for a reply.
-struct SessionResources {
+class CNetworkUDP : public CNetworkWinsock {
+public:
+    CNetworkUDP();
+    virtual ~CNetworkUDP();
+
     typedef std::multimap<unsigned long, SessionPeer*> PeerIndex;
+    // The second tree has two 32-bit fields per entry. Their purpose is unknown.
+    typedef std::map<unsigned long, unsigned int> SecondaryIndex;
 
     bool Bind(unsigned short port);
     bool Open(const SessionVersion& version, unsigned short port);
@@ -119,7 +130,6 @@ struct SessionResources {
     bool PeerExpired(unsigned int index);
     void SetListener(INetworkUDPEventProc* value);
 
-    unsigned char unknown_000[4];
     SessionVersion version;
     SessionVersion alternate;
     unsigned short unknown_024;
@@ -155,7 +165,7 @@ struct SessionResources {
     int status;
     int target_index;
     std::vector<sockaddr_in> targets;
-    unsigned char unknown_15c[0x0c];
+    SecondaryIndex unknown_15c;
     std::deque<ResourceHandle> packets;
     CHandleManager<NET_PACKET_UDP_BUFFER> packet_pool;
     HANDLE wake;
@@ -163,38 +173,40 @@ struct SessionResources {
     unsigned char message[0x100];
 };
 
-TH123_SIZE(SessionResources, 0x300);
-TH123_OFFSET(SessionResources, version, 0x04);
-TH123_OFFSET(SessionResources, alternate, 0x14);
-TH123_OFFSET(SessionResources, unknown_024, 0x24);
-TH123_OFFSET(SessionResources, socket, 0x28);
-TH123_OFFSET(SessionResources, local, 0x2c);
-TH123_OFFSET(SessionResources, target, 0x3c);
-TH123_OFFSET(SessionResources, previous_target, 0x4c);
-TH123_OFFSET(SessionResources, monitor, 0x5c);
-TH123_OFFSET(SessionResources, receiver, 0x64);
-TH123_OFFSET(SessionResources, sender, 0x6c);
-TH123_OFFSET(SessionResources, running, 0x74);
-TH123_OFFSET(SessionResources, buffer, 0x78);
-TH123_OFFSET(SessionResources, buffer_size, 0x7c);
-TH123_OFFSET(SessionResources, listener, 0x80);
-TH123_OFFSET(SessionResources, listener_lock, 0x84);
-TH123_OFFSET(SessionResources, requested, 0xa0);
-TH123_OFFSET(SessionResources, remote, 0xc0);
-TH123_OFFSET(SessionResources, remote_misses, 0xd4);
-TH123_OFFSET(SessionResources, remote_slots, 0xdc);
-TH123_OFFSET(SessionResources, send_lock, 0xe0);
-TH123_OFFSET(SessionResources, by_address, 0xfc);
-TH123_OFFSET(SessionResources, peers, 0x108);
-TH123_OFFSET(SessionResources, peer_count, 0x118);
-TH123_OFFSET(SessionResources, peer_limit, 0x11c);
-TH123_OFFSET(SessionResources, peer_lock, 0x120);
-TH123_OFFSET(SessionResources, request, 0x13c);
-TH123_OFFSET(SessionResources, status, 0x144);
-TH123_OFFSET(SessionResources, target_index, 0x148);
-TH123_OFFSET(SessionResources, targets, 0x14c);
-TH123_OFFSET(SessionResources, packets, 0x168);
-TH123_OFFSET(SessionResources, packet_pool, 0x17c);
-TH123_OFFSET(SessionResources, wake, 0x1e0);
-TH123_OFFSET(SessionResources, queue_lock, 0x1e4);
-TH123_OFFSET(SessionResources, message, 0x200);
+TH123_SIZE(CNetworkWinsock, 4);
+TH123_SIZE(CNetworkUDP, 0x300);
+TH123_OFFSET(CNetworkUDP, version, 0x04);
+TH123_OFFSET(CNetworkUDP, alternate, 0x14);
+TH123_OFFSET(CNetworkUDP, unknown_024, 0x24);
+TH123_OFFSET(CNetworkUDP, socket, 0x28);
+TH123_OFFSET(CNetworkUDP, local, 0x2c);
+TH123_OFFSET(CNetworkUDP, target, 0x3c);
+TH123_OFFSET(CNetworkUDP, previous_target, 0x4c);
+TH123_OFFSET(CNetworkUDP, monitor, 0x5c);
+TH123_OFFSET(CNetworkUDP, receiver, 0x64);
+TH123_OFFSET(CNetworkUDP, sender, 0x6c);
+TH123_OFFSET(CNetworkUDP, running, 0x74);
+TH123_OFFSET(CNetworkUDP, buffer, 0x78);
+TH123_OFFSET(CNetworkUDP, buffer_size, 0x7c);
+TH123_OFFSET(CNetworkUDP, listener, 0x80);
+TH123_OFFSET(CNetworkUDP, listener_lock, 0x84);
+TH123_OFFSET(CNetworkUDP, requested, 0xa0);
+TH123_OFFSET(CNetworkUDP, remote, 0xc0);
+TH123_OFFSET(CNetworkUDP, remote_misses, 0xd4);
+TH123_OFFSET(CNetworkUDP, remote_slots, 0xdc);
+TH123_OFFSET(CNetworkUDP, send_lock, 0xe0);
+TH123_OFFSET(CNetworkUDP, by_address, 0xfc);
+TH123_OFFSET(CNetworkUDP, peers, 0x108);
+TH123_OFFSET(CNetworkUDP, peer_count, 0x118);
+TH123_OFFSET(CNetworkUDP, peer_limit, 0x11c);
+TH123_OFFSET(CNetworkUDP, peer_lock, 0x120);
+TH123_OFFSET(CNetworkUDP, request, 0x13c);
+TH123_OFFSET(CNetworkUDP, status, 0x144);
+TH123_OFFSET(CNetworkUDP, target_index, 0x148);
+TH123_OFFSET(CNetworkUDP, targets, 0x14c);
+TH123_OFFSET(CNetworkUDP, unknown_15c, 0x15c);
+TH123_OFFSET(CNetworkUDP, packets, 0x168);
+TH123_OFFSET(CNetworkUDP, packet_pool, 0x17c);
+TH123_OFFSET(CNetworkUDP, wake, 0x1e0);
+TH123_OFFSET(CNetworkUDP, queue_lock, 0x1e4);
+TH123_OFFSET(CNetworkUDP, message, 0x200);

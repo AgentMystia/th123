@@ -8,7 +8,7 @@
 
 CCriticalSection g_SocketLock;
 
-static SessionResources* session;
+static CNetworkUDP* session;
 static char calls[32];
 static int used;
 
@@ -93,12 +93,12 @@ static SessionPeer& Slot(unsigned int index) {
     return (&session->peers.front())[index];
 }
 
-template __forceinline void SessionResources::PeerIndex::const_iterator::_Inc();
-template __forceinline SessionResources::PeerIndex::const_iterator&
-    SessionResources::PeerIndex::const_iterator::operator++();
+template __forceinline void CNetworkUDP::PeerIndex::const_iterator::_Inc();
+template __forceinline CNetworkUDP::PeerIndex::const_iterator&
+    CNetworkUDP::PeerIndex::const_iterator::operator++();
 
 static bool Indexed(SessionPeer& peer) {
-    typedef SessionResources::PeerIndex Peers;
+    typedef CNetworkUDP::PeerIndex Peers;
     const Peers& entries = session->by_address;
     for (Peers::const_iterator it = entries.begin(); it != entries.end(); ++it) {
         if (it->second == &peer)
@@ -207,13 +207,13 @@ void WorkerThread::Join() {
     }
 }
 
-static void AddPeers(SessionResources& current, unsigned int count);
+static void AddPeers(CNetworkUDP& current, unsigned int count);
 
 #include "session_queue_checks.h"
 #include "session_receive_checks.h"
 
 static void CheckPeerIndex() {
-    SessionResources current;
+    CNetworkUDP current;
     session = &current;
     used = 0;
     AddPeers(current, 3);
@@ -238,7 +238,7 @@ static void CheckPeerIndex() {
 }
 
 static void Stop(unsigned int users, unsigned int count, const char* expected) {
-    SessionResources current;
+    CNetworkUDP current;
     session = &current;
     used = 0;
     AddPeers(current, count);
@@ -274,7 +274,7 @@ static void Stop(unsigned int users, unsigned int count, const char* expected) {
 }
 
 static void CheckOpen() {
-    SessionResources current;
+    CNetworkUDP current;
     session = &current;
     used = 0;
     current.running = false;

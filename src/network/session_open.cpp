@@ -32,7 +32,7 @@ bool AcquireSockets() {
     return true;
 }
 
-bool SessionResources::Bind(unsigned short port) {
+bool CNetworkUDP::Bind(unsigned short port) {
     local.sin_family = AF_INET;
     local.sin_port = htons(port);
     local.sin_addr.s_addr = INADDR_ANY;
@@ -47,7 +47,7 @@ DWORD WINAPI MonitorSession(void* session);
 DWORD WINAPI ReceivePackets(void* session);
 DWORD WINAPI SendPackets(void* session);
 
-bool SessionResources::Open(const SessionVersion& selected, unsigned short port) {
+bool CNetworkUDP::Open(const SessionVersion& selected, unsigned short port) {
     status = 1;
     peer_limit = 16;
     // Only the id distinguishes a free slot. Other fields are filled on acceptance.

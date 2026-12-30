@@ -10,6 +10,7 @@
 #include "texture/palette.h"
 #include "message_checks.h"
 #include "timer_checks.h"
+#include "session_checks.h"
 
 #include <assert.h>
 #include <stdexcept>
@@ -178,6 +179,7 @@ static void CheckButtonCounts() {
 
 int main() {
     CheckAudioState();
+    CheckSessionLifetime();
     CheckButtonCounts();
     assert(!g_GraphicsDevice.direct3d && !g_GraphicsDevice.device);
     assert(!g_GraphicsDevice.swap_chain && g_GraphicsDevice.listeners.empty());

@@ -131,7 +131,7 @@ public:
     unsigned char unknown_3b1[0x3b4 - 0x3b1];
     int reply;
     int standalone;
-    SessionResources session;
+    CNetworkUDP session;
     Replay* replay;
     unsigned char replay_id;
     int replay_offset;

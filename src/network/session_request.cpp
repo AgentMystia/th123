@@ -17,7 +17,7 @@ static __forceinline bool WorkerActive(const WorkerThread& worker) {
 }
 
 struct RequestParameters {
-    SessionResources* session;
+    CNetworkUDP* session;
     unsigned short size;
     unsigned char* data;
     int claimed;
@@ -25,7 +25,7 @@ struct RequestParameters {
 
 static DWORD WINAPI SendRequest(void* data);
 
-bool SessionResources::Request(const char* address, unsigned short port,
+bool CNetworkUDP::Request(const char* address, unsigned short port,
                                const SessionRequest* payload, unsigned short size) {
     if (WorkerActive(request))
         return false;
@@ -86,7 +86,7 @@ static __forceinline void SendGreeting(SOCKET socket, const NET_PACKET_UDP_BUFFE
 
 static DWORD WINAPI SendRequest(void* data) {
     RequestParameters& job = *static_cast<RequestParameters*>(data);
-    SessionResources& session = *job.session;
+    CNetworkUDP& session = *job.session;
     HANDLE thread = session.request.handle;
     NET_PACKET_UDP_BUFFER greeting;
     NET_PACKET_UDP_BUFFER joining;

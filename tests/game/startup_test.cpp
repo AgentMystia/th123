@@ -206,7 +206,7 @@ void GameProgress::Save() {
     order += "save";
 }
 
-void SessionResources::Stop() { order += " stop"; }
+void CNetworkUDP::Stop() { order += " stop"; }
 void DestroyCommonManagers() { order += " common"; }
 void ShutdownMenus() { order += " menus"; }
 void CardReader::ReleaseSystemCards() { order += " cards"; }

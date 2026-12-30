@@ -9,7 +9,7 @@
 
 CCriticalSection g_SocketLock;
 
-static SessionResources* session;
+static CNetworkUDP* session;
 static SessionRequest player;
 static unsigned int sent;
 static unsigned int joined;
@@ -134,12 +134,10 @@ static void Finish(unsigned int greetings, unsigned int joins, unsigned int clos
 }
 
 int main() {
-    SessionResources current;
+    CNetworkUDP current;
     session = &current;
     current.socket = 30;
     current.running = true;
-    current.buffer = 0;
-    current.buffer_size = 0;
     current.version = LinkedVersion();
     current.unknown_024 = 10800;
     current.peer_limit = 4;
