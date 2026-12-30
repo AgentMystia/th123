@@ -21,9 +21,16 @@ struct ByteTables {
     void Initialize();
 };
 
-struct CharacterTables : ByteTables {
-    CharacterTables() {}
-    explicit CharacterTables(unsigned long locale);
+}
+
+namespace boost {
+namespace re_detail {
+
+template <>
+class w32_regex_traits_implementation<char> : public pattern::ByteTables {
+public:
+    w32_regex_traits_implementation() {}
+    explicit w32_regex_traits_implementation(unsigned long locale);
 
     typedef std::map<long, std::string> Messages;
     Messages messages;
@@ -41,6 +48,11 @@ struct CharacterTables : ByteTables {
     std::string LookupCollatingName(const char* first, const char* last) const;
 };
 
+}
+}
+
+namespace pattern {
+
 struct SharedTables {
     const CharacterTables* tables;
     SharedCount count;
@@ -51,12 +63,17 @@ struct SharedTables {
 
 SharedTables LocaleTables(unsigned long locale);
 
-struct Traits : SharedTables {
-    Traits() {}
-    explicit Traits(unsigned long locale) : SharedTables(LocaleTables(locale)) {}
+}
+
+namespace boost {
+
+template <>
+struct regex_traits_wrapper<pattern::NativeTraits> : pattern::SharedTables {
+    regex_traits_wrapper() {}
+    explicit regex_traits_wrapper(unsigned long locale) : SharedTables(pattern::LocaleTables(locale)) {}
 
     unsigned char EscapeSyntax(char ch) const {
-        const CharacterTables* alphabet = tables;
+        const pattern::CharacterTables* alphabet = tables;
         return alphabet->syntax[static_cast<unsigned char>(ch)];
     }
     char Translate(char ch, bool ignore_case) const {
@@ -86,6 +103,10 @@ struct Traits : SharedTables {
     int Value(char ch, int radix) const;
     int Read(const char*& first, const char* last, int radix) const;
 };
+
+}
+
+namespace pattern {
 
 int ReadInteger(const char*& first, const char* last, int radix, const Traits& traits);
 

@@ -21,6 +21,10 @@ static void InsertLast(GroupIterator first, GroupIterator last) {
     }
 }
 
+}
+
+using namespace pattern;
+
 void NamedGroups::Register(const char* first, const char* last, int index) {
     NamedGroup group;
     group.index = index;
@@ -28,6 +32,4 @@ void NamedGroups::Register(const char* first, const char* last, int index) {
     group.key = hash % (INT_MAX - 10001) + 10000;
     groups.push_back(group);
     InsertLast(groups.begin(), groups.end());
-}
-
 }

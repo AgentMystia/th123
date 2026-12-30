@@ -5,7 +5,6 @@
 
 namespace pattern {
 
-struct Traits;
 struct Step;
 struct State;
 
@@ -45,23 +44,7 @@ struct NamedGroup {
 unsigned GroupHash(const char* first, const char* last);
 unsigned GroupKey(const char* first, const char* last);
 
-struct NamedGroupsBase {
-    virtual int Resolve(const char* first, const char* last) const = 0;
-    virtual int Resolve(int key) const = 0;
-};
-
-struct NamedGroups : NamedGroupsBase {
-    typedef std::vector<NamedGroup> Table;
-    Table groups;
-
-    void Register(const char* first, const char* last, int index);
-
-    virtual int Resolve(const char* first, const char* last) const;
-    virtual int Resolve(int key) const;
-};
-
 TH123_SIZE(NamedGroup, 8);
-TH123_SIZE(NamedGroups, 0x14);
 
 struct SharedTraits {
     Traits* object;
@@ -71,30 +54,62 @@ struct SharedTraits {
     explicit SharedTraits(Traits* traits);
 };
 
-// Fields read through the compiled expression's shared pointer.
-struct Program : NamedGroups {
-    Program();
-    explicit Program(const SharedTraits& traits) : characters(traits), source(NULL), length(0) {}
+}
 
-    SharedTraits characters;
+namespace boost {
+namespace re_detail {
+
+template <>
+class named_subexpressions_base<char> {
+public:
+    virtual int Resolve(const char* first, const char* last) const = 0;
+    virtual int Resolve(int key) const = 0;
+};
+
+template <>
+class named_subexpressions<char> : public named_subexpressions_base<char> {
+public:
+    typedef std::vector<pattern::NamedGroup> Table;
+    Table groups;
+
+    void Register(const char* first, const char* last, int index);
+
+    virtual int Resolve(const char* first, const char* last) const;
+    virtual int Resolve(int key) const;
+};
+
+// Fields read through the compiled expression's shared pointer.
+template <>
+struct regex_data<char, pattern::NativeTraits> : named_subexpressions<char> {
+    regex_data();
+    explicit regex_data(const pattern::SharedTraits& traits)
+        : characters(traits), source(NULL), length(0) {}
+
+    pattern::SharedTraits characters;
     unsigned flags;
     int status;
     const char* source;
     unsigned length;
     unsigned capture_count;
     union {
-        State* root;
-        const Step* first_state;
+        pattern::State* root;
+        const pattern::Step* first_state;
     };
     unsigned restart;
     unsigned char start_map[256];
     unsigned nullable;
-    StateBuffer states;
+    pattern::StateBuffer states;
     unsigned word_class;
-    Offsets capture_offsets;
+    pattern::Offsets capture_offsets;
     bool has_recursion;
 };
 
+}
+}
+
+namespace pattern {
+
+TH123_SIZE(NamedGroups, 0x14);
 TH123_SIZE(SharedTraits, 8);
 TH123_OFFSET(Program, characters, 0x14);
 TH123_OFFSET(Program, flags, 0x1c);

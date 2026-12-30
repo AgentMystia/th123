@@ -20,8 +20,6 @@ struct Shared {
     ~Shared();
 };
 
-struct Program;
-
 class Expression {
 public:
     Expression(const char* text, unsigned flags = 0);

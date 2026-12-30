@@ -4,6 +4,10 @@ namespace pattern {
 
 std::string __fastcall DefaultCollatingName(const std::string& name);
 
+}
+
+using namespace pattern;
+
 std::string CharacterTables::LookupCollatingName(const char* first, const char* last) const {
     if (!collating_names.empty()) {
         std::map<std::string, std::string>::const_iterator found =
@@ -21,6 +25,4 @@ std::string CharacterTables::LookupCollatingName(const char* first, const char* 
         return std::string(1, *first);
     }
     return std::string();
-}
-
 }

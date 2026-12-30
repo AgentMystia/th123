@@ -13,7 +13,7 @@ namespace pattern {
 
 SharedCount::SharedCount(CharacterTables* tables) : block(NULL) {
     try {
-        block = new Owner<CharacterTables>(tables);
+        block = new boost::detail::sp_counted_impl_p<CharacterTables>(tables);
     } catch (...) {
         DeleteObject(tables);
         throw;

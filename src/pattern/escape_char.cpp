@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <string.h>
 
-namespace pattern {
+using namespace pattern;
 
 int Traits::Value(char ch, int radix) const {
     int value = ch > 'f' ? -1 : ch >= 'a' ? ch - 'a' + 10 :
@@ -11,6 +11,8 @@ int Traits::Value(char ch, int radix) const {
                 ch > '9' ? -1 : ch >= '0' ? ch - '0' : -1;
     return value < radix ? value : -1;
 }
+
+namespace pattern {
 
 int ReadInteger(const char*& first, const char* last, int radix, const Traits& traits) {
     // The caller supplies a readable sentinel at last.

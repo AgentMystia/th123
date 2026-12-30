@@ -9,7 +9,7 @@ void EnableOwner(const void* owner, const void* object, ...) throw() {}
 
 SharedCount::SharedCount(CompiledProgram* program) : block(NULL) {
     try {
-        block = new Owner<CompiledProgram>(program);
+        block = new boost::detail::sp_counted_impl_p<CompiledProgram>(program);
     } catch (...) {
         DeleteObject(program);
         throw;
@@ -18,7 +18,7 @@ SharedCount::SharedCount(CompiledProgram* program) : block(NULL) {
 
 SharedCount::SharedCount(Traits* traits) : block(NULL) {
     try {
-        block = new Owner<Traits>(traits);
+        block = new boost::detail::sp_counted_impl_p<Traits>(traits);
     } catch (...) {
         DeleteObject(traits);
         throw;

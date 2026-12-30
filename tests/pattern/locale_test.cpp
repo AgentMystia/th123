@@ -1,5 +1,6 @@
 #include "pattern/catalog.h"
 #include "pattern/compiler.h"
+#include "pattern/owner.h"
 #include "pattern/stack_pool.h"
 
 #include <windows.h>
@@ -74,6 +75,9 @@ static void CheckCache() {
     {
         SharedTables hit = LocaleTables(0x409);
         assert(hit.count.block == first && hit.count.UseCount() == 2);
+        typedef boost::detail::sp_counted_impl_p<CharacterTables> TableOwner;
+        TableOwner* owner = dynamic_cast<TableOwner*>(hit.count.block);
+        assert(owner && owner->object == hit.tables);
         CheckTables(*hit.tables);
         Traits another(0x409);
         assert(another.tables == hit.tables && hit.count.UseCount() == 3);

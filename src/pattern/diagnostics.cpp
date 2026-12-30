@@ -1,7 +1,7 @@
 #include "pattern/compiler.h"
 #include "pattern/error.h"
 
-namespace pattern {
+using namespace pattern;
 
 std::string CharacterTables::Message(int code) const {
     if (!messages.empty()) {
@@ -15,6 +15,8 @@ std::string CharacterTables::Message(int code) const {
 std::string Traits::Message(int code) const {
     return tables->Message(code);
 }
+
+namespace pattern {
 
 void Compiler::Fail(int code, unsigned position) {
     if (!program->status) {

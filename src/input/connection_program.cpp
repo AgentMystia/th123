@@ -10,6 +10,9 @@ SharedTraits::SharedTraits(Traits* traits) : object(traits), count(traits) {
     EnableOwner(this, traits, traits);
 }
 
-Program::Program() : characters(new Traits(GetUserDefaultLCID())), source(NULL), length(0) {}
-
 }
+
+using namespace pattern;
+
+Program::regex_data()
+    : characters(new Traits(GetUserDefaultLCID())), source(NULL), length(0) {}

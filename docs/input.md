@@ -376,9 +376,14 @@ If allocating the [owner](../src/input/connection_owner.cpp) throws, the
 constructor deletes the incoming object and propagates the exception.
 [Menu tests](../tests/input/connect_command_checks.h) use counted character
 tables and verify their release after a successful search and a failed parse.
-The catalogs also check the base-class offsets, class hierarchies and
-complete object locators for these types. The seven type descriptors
-remain references because the reconstructed classes use local names.
+The [pattern types](../src/pattern/types.h) keep short local names for
+the Boost specializations identified by RTTI. These are the Win32
+character traits for `char`, the compiled expression and its named
+groups, and the shared owners. The catalogs check nine type descriptors
+(833 bytes) from `00895c74` through the catalog owner at `00896590`,
+along with the base-class offsets, hierarchies and complete object
+locators. The menu and locale tests downcast through the name table and
+control blocks to verify that each owner retains the correct object.
 
 The [name table](../src/pattern/names.cpp) at the start of the compiled
 expression maps keys to capture indices. Keys below 10000 are reserved.

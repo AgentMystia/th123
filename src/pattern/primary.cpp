@@ -1,6 +1,6 @@
 #include "pattern/compiler.h"
 
-namespace pattern {
+using namespace pattern;
 
 std::string CharacterTables::Primary(const char* first, const char* last) const {
     std::string key;
@@ -33,6 +33,4 @@ std::string CharacterTables::Primary(const char* first, const char* last) const 
         key = std::string(1, '\0');
     }
     return key;
-}
-
 }

@@ -5,6 +5,7 @@
 #include "input/connection_unwind.h"
 #include "input/menu_connect.h"
 #include "io/system.h"
+#include "pattern/owner.h"
 
 // The real reader is exercised separately by file_test. Menu tests never
 // open the system clipboard.
@@ -108,8 +109,19 @@ static void CheckRanges(Expression& expression) {
     result.Reset(2, first, last);
     assert(result[0].first == last);
     result.SetNames(Shared());
+    // The matcher sees the name table through the base of the compiled program.
+    const NamedGroupsBase* names = expression.Data();
+    assert(dynamic_cast<const NamedGroups*>(names) == active_program);
+    assert(dynamic_cast<const CompiledProgram*>(names) == active_program);
+
+    typedef boost::detail::sp_counted_impl_p<CompiledProgram> ProgramOwner;
+    typedef boost::detail::sp_counted_impl_p<Traits> TraitsOwner;
     ControlBlock& control = *expression.Storage().count.block;
-    assert(control.references == 1);
+    ProgramOwner* program = dynamic_cast<ProgramOwner*>(&control);
+    TraitsOwner* traits = dynamic_cast<TraitsOwner*>(active_program->characters.count.block);
+    assert(program && program->object == active_program && control.references == 1);
+    assert(traits && traits->object == active_program->characters.object);
+    assert(!dynamic_cast<TraitsOwner*>(&control));
     {
         Shared owner = expression.Storage();
         owner = owner;

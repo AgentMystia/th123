@@ -1,18 +1,22 @@
 #pragma once
 
+#include "pattern/types.h"
+
 #include <intrin.h>
 #include <cstddef>
 #include <typeinfo>
 
 struct HINSTANCE__;
 
-namespace pattern {
+namespace boost {
+namespace detail {
 
 // Dispose the payload at the last strong reference. The implicit weak
 // reference pins the control block until disposal has returned.
-struct ControlBlock {
-    ControlBlock() : references(1), weak_references(1) {}
-    virtual ~ControlBlock() {}
+class sp_counted_base {
+public:
+    sp_counted_base() : references(1), weak_references(1) {}
+    virtual ~sp_counted_base() {}
     virtual void Dispose() = 0;
     virtual void Destroy() { delete this; }
     virtual void* Deleter(const std::type_info&) = 0;
@@ -23,9 +27,19 @@ struct ControlBlock {
     void Release();
 };
 
-struct CompiledProgram;
-struct Traits;
-struct CharacterTables;
+inline void sp_counted_base::Release() {
+    if (!_InterlockedDecrement(&references)) {
+        Dispose();
+        if (!_InterlockedDecrement(&weak_references)) {
+            Destroy();
+        }
+    }
+}
+
+}
+}
+
+namespace pattern {
 
 struct SharedCount {
     ControlBlock* block;
@@ -47,15 +61,6 @@ struct SharedCount {
 private:
     SharedCount& operator=(const SharedCount&);
 };
-
-inline void ControlBlock::Release() {
-    if (!_InterlockedDecrement(&references)) {
-        Dispose();
-        if (!_InterlockedDecrement(&weak_references)) {
-            Destroy();
-        }
-    }
-}
 
 inline SharedCount::~SharedCount() {
     if (block) {

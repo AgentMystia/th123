@@ -9,7 +9,11 @@ extern const unsigned catalog_masks[] = {
     0x104, 0x100, 0x20, 4, 0x5d7, 2, 0x5df, 0x10, 8, 1, 0x80, 0x40, 0x400, 0x800
 };
 
-CharacterTables::CharacterTables(unsigned long id) : ByteTables(id) {
+}
+
+using namespace pattern;
+
+CharacterTables::w32_regex_traits_implementation(unsigned long id) : ByteTables(id) {
     Catalog catalog;
     std::string name = CatalogPath();
     if (!name.empty()) {
@@ -45,6 +49,4 @@ CharacterTables::CharacterTables(unsigned long id) : ByteTables(id) {
         }
     }
     sort_format = DetectSortFormat(*this, sort_marker);
-}
-
 }

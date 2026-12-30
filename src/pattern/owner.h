@@ -9,12 +9,19 @@ inline void DeleteObject(T* object) {
     delete object;
 }
 
+}
+
+namespace boost {
+namespace detail {
+
 template <class T>
-struct Owner : ControlBlock {
+class sp_counted_impl_p : public sp_counted_base {
+public:
     T* object;
-    explicit Owner(T* object) : object(object) {}
-    virtual void Dispose() { DeleteObject(object); }
+    explicit sp_counted_impl_p(T* object) : object(object) {}
+    virtual void Dispose() { pattern::DeleteObject(object); }
     virtual void* Deleter(const std::type_info&) { return NULL; }
 };
 
+}
 }

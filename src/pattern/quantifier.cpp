@@ -85,9 +85,15 @@ bool Compiler::Repeat(unsigned minimum, unsigned maximum) {
     return true;
 }
 
+}
+
+using namespace pattern;
+
 int Traits::Read(const char*& first, const char* last, int radix) const {
     return ReadInteger(first, last, radix, *this);
 }
+
+namespace pattern {
 
 bool Compiler::ParseInterval(bool escaped) {
     SkipSpaces();

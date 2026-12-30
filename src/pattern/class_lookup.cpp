@@ -10,6 +10,10 @@ extern const unsigned class_masks[] = {
     0x5df, 0x10, 8, 8, 1, 0x800, 1, 0x2000, 0x504, 0x504, 0x80
 };
 
+}
+
+using namespace pattern;
+
 unsigned CharacterTables::LookupClassExact(const char* first, const char* last) const {
     if (!aliases.empty()) {
         std::map<std::string, unsigned>::const_iterator found =
@@ -34,6 +38,4 @@ unsigned CharacterTables::LookupClass(const char* first, const char* last) const
         name[i] = folded;
     }
     return LookupClassExact(&*name.begin(), &*name.begin() + name.size());
-}
-
 }
