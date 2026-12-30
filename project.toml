@@ -544,6 +544,21 @@ include = [
 fixture = "config123.dat"
 fixture_sha256 = "9bf1a9acb036e34914484f9c9959f3e556e1e8ab1feb24607bb983372229c42f"
 
+[tests.text_resource_test]
+group = "image"
+include = ["io/text_resource.obj", "io/io_ltcg.obj", "io/csv_read.obj"]
+
+[tests.text_resource_test.providers]
+"image_ltcg.obj" = [
+    "?Open@ScopedResource@@QAE_NPBD@Z",
+    "?ReadPlain@TextResource@@AAE_NPBD@Z",
+]
+"io_ltcg.obj" = ["?Load@Csv@@QAE_NPBD@Z"]
+"text_resource.obj" = [
+    "?Open@TextResource@@QAI_NPBD@Z",
+    "?Load@TextResource@@QAI_NPBD@Z",
+]
+
 [tests.csv_test]
 include = ["file.obj", "csv_read.obj", "io_ltcg.obj"]
 
@@ -1255,7 +1270,7 @@ partial = true
 
 [ltcg.image]
 sources = ["text_texture.cpp", "load_texture.cpp", "design_load.cpp", "bitmap_load.cpp", "load_palette.cpp"]
-shared_sources = ["io/resource_open.cpp", "graphics/design_elements.cpp"]
+shared_sources = ["io/resource_open.cpp", "io/text_plain.cpp", "graphics/design_elements.cpp"]
 partial = true
 
 [tests.image_text_test]

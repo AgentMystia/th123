@@ -412,8 +412,7 @@ a loop before that atom and appends a jump back to the loop. A possessive
 suffix surrounds both states with an independent group, index `-3`.
 Interval bounds accept spaces, a missing upper limit and an escaped
 closing brace. The tests inspect the actual state offsets, repetition
-limits and syntax errors. They supply fixtures for extension groups,
-escapes and sets.
+limits and syntax errors. They supply fixtures for escapes and sets.
 
 The [group reader](../src/pattern/parse_group.cpp) saves its enclosing
 branch, capture base and case settings while recursively parsing nested
@@ -422,6 +421,15 @@ have closed. Flag `0x800000` stores the offsets of both parentheses in
 capture order. Flag `0x400000` suppresses capture numbering and offsets.
 The [option reader](../src/pattern/options.cpp) accepts a sequence of
 positive modifiers and at most one negative modifier after a minus sign.
+
+The [extension reader](../src/pattern/extensions.cpp) handles named and
+noncapturing groups, assertions, option changes, recursion and conditions.
+In a branch reset group, `(?|...)`, each alternative starts numbering at
+the same capture base. Later captures resume after the highest number in
+any alternative. A bare `(?i)` enables case folding for the rest of the
+enclosing group, while `(?i:...)` restores the previous mode at its end.
+A condition without an explicit else branch gets a jump to the closing
+marker. The `DEFINE` condition uses index 9999 and rejects an else branch.
 
 [Finalization](../src/pattern/finalize.cpp) appends an accept state and
 a terminated copy of the expression. The [offset pass](../src/pattern/relocate.cpp)

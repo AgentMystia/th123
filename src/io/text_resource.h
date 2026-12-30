@@ -2,8 +2,8 @@
 
 #include "layout.h"
 
-// The provider owns the choice of format. On success text is a
-// zero-terminated allocation, released when the caller finishes parsing.
+// Owns the writable text until the parser has consumed it. A successful
+// nonempty load appends a zero byte outside the reported size.
 class TextResource {
 public:
     TextResource() : text(0), size(0) {}
@@ -20,6 +20,11 @@ public:
     unsigned int size;
 
 private:
+    bool Read(const char* path, const char* extension);
+    bool ReadPlain(const char* path);
+    // Converted resource handling is provided separately.
+    bool ReadConverted(const char* path);
+
     TextResource(const TextResource&);
     TextResource& operator=(const TextResource&);
 };

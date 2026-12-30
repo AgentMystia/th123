@@ -107,10 +107,18 @@ enum Syntax {
     kPipe = 11,
     kEscape = 12,
     kComment = 13,
+    kMinus = 14,
     kOpenBrace = 15,
     kCloseBrace = 16,
+    kDigit = 17,
+    kOpenAngle = 20,
+    kCloseAngle = 21,
+    kQuote = 25,
     kNewline = 26,
-    kComma = 27
+    kComma = 27,
+    kColon = 36,
+    kEquals = 37,
+    kBang = 53
 };
 
 struct State {

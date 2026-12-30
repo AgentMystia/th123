@@ -70,6 +70,7 @@ address,size,kind,symbol
 00414870,,public_reference,?SetTexture@CNumber@@QAEXUTextureHandle@@HHHHHMHH_N@Z
 00415530,51,public_library,?_Buynode@?$list@IV?$allocator@I@std@@@std@@IAEPAU_Node@?$_List_nod@IV?$allocator@I@std@@@2@PAU342@0ABI@Z
 00415530,51,library,?_Buynode@?$list@PAVCDesignObjectBase@@V?$allocator@PAVCDesignObjectBase@@@std@@@std@@IAEPAU_Node@?$_List_nod@PAVCDesignObjectBase@@V?$allocator@PAVCDesignObjectBase@@@std@@@2@PAU342@0ABQAVCDesignObjectBase@@@Z
+00419970,234,public,?ReadPlain@TextResource@@AAE_NPBD@Z
 00419b70,1047,function,?Load@Palette@@AAE_NPBDE@Z
 00419f90,243,function,?LoadConverted@Palette@@AAE_NPBD@Z
 0041a090,,reference,??0CBitmapData@@QAE@XZ
@@ -120,6 +121,7 @@ address,size,kind,symbol
 0085466b,,reference,__ehhandler$?Load@CBitmapData@@UAE_NPBD@Z
 00854698,,reference,__ehhandler$?LoadConverted@Palette@@AAE_NPBD@Z
 008546cb,,reference,__ehhandler$?Load@Palette@@AAE_NPBDE@Z
+008546f8,,reference,__ehhandler$?ReadPlain@TextResource@@AAE_NPBD@Z
 008548a0,,reference,__ehhandler$?_Insert_n@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@IAEXV?$_Vector_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@2@IABUTextureHandle@@@Z
 008548c0,,reference,__ehhandler$?_Construct_n@?$vector@UDesignRegion@@V?$allocator@UDesignRegion@@@std@@@std@@QAEXIABUDesignRegion@@@Z
 008548e8,,reference,__ehhandler$?_Incsize@?$list@IV?$allocator@I@std@@@std@@IAEXI@Z

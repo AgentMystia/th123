@@ -40,6 +40,16 @@ struct ParserInput {
         tables.syntax['}'] = kCloseBrace;
         tables.syntax['\n'] = kNewline;
         tables.syntax[','] = kComma;
+        tables.syntax['-'] = kMinus;
+        tables.syntax['<'] = kOpenAngle;
+        tables.syntax['>'] = kCloseAngle;
+        tables.syntax['\''] = kQuote;
+        tables.syntax[':'] = kColon;
+        tables.syntax['='] = kEquals;
+        tables.syntax['!'] = kBang;
+        for (char digit = '0'; digit <= '9'; ++digit) {
+            tables.syntax[digit] = kDigit;
+        }
         tables.lower['A'] = 'a';
         tables.lower[0xff] = 'z';
     }
@@ -63,7 +73,6 @@ bool Compiler::ParseBasicEscape() {
     return false;
 }
 
-bool Compiler::ParseExtension() { assert(false); return false; }
 bool Compiler::ParseEscape() { assert(false); return false; }
 bool Compiler::ParseSet() { assert(false); return false; }
 
@@ -188,6 +197,90 @@ static void CheckGroups() {
         Fixture missing(errors[i]);
         missing.Parse(missing.first, missing.last, 0x40000);
         assert(missing.output.status == 8 && !missing.output.source);
+    }
+}
+
+static State* FindState(Fixture& compiler, StateType type) {
+    State* state = compiler.output.root;
+    while (state && state->type != type) {
+        state = state->successor;
+    }
+    assert(state);
+    return state;
+}
+
+static void CheckExtensions() {
+    Fixture names("(?<abc>x)(?'second'y)");
+    names.Parse(names.first, names.last, 0x800000);
+    assert(names.captures == 2 && names.closed_groups == 3);
+    assert(names.output.Resolve(names.first + 3, names.first + 6) == 1);
+    assert(names.output.Resolve(names.first + 12, names.first + 18) == 2);
+    assert(names.output.capture_offsets[0] == CaptureOffsets(0, 8));
+    assert(names.output.capture_offsets[1] == CaptureOffsets(9, 20));
+
+    Fixture shared("(?|(a)|(b)(c))(d)");
+    shared.Parse(shared.first, shared.last, 0);
+    assert(shared.captures == 3 && shared.closed_groups == 7 && shared.capture_base == -1);
+
+    Fixture look("(?<=ab)c");
+    look.Parse(look.first, look.last, 0);
+    assert(!look.captures);
+    assert(static_cast<BackstepState*>(FindState(look, kBackstep))->count == 2);
+    assert(static_cast<BackReference*>(Next(look.output.root))->index == -1);
+
+    Fixture change("(?i:A)A");
+    change.Parse(change.first, change.last, 0);
+    Case* enable = static_cast<Case*>(FindState(change, kCase));
+    assert(enable->ignore_case && static_cast<Literal*>(Next(enable))->Text()[0] == 'a');
+    Case* restore = static_cast<Case*>(Next(Next(enable)));
+    assert(restore->type == kCase && !restore->ignore_case && !change.ignore_case);
+
+    Fixture modifier("(?i)A");
+    modifier.Parse(modifier.first, modifier.last, 0);
+    assert(static_cast<Literal*>(FindState(modifier, kLiteral))->Text()[0] == 'a');
+    assert(!modifier.ignore_case && modifier.output.flags == 0);
+
+    Fixture assertion("(?(?=a)a|b)");
+    assertion.Parse(assertion.first, assertion.last, 0);
+    Alternate* branch = static_cast<Alternate*>(FindState(assertion, kAlternate));
+    assert(Next(branch)->type == kStart && branch->destination->type == kLiteral);
+    assert(static_cast<BackReference*>(Next(branch))->index == -1);
+
+    Fixture tagged("(?<abc>x)(?(<abc>)y|z)");
+    tagged.Parse(tagged.first, tagged.last, 0);
+    BackReference* check = static_cast<BackReference*>(FindState(tagged, kCondition));
+    assert(tagged.output.Resolve(check->index) == 1);
+
+    Fixture comment("(?#note)(?:a)");
+    comment.Parse(comment.first, comment.last, 0);
+    assert(!comment.captures && static_cast<Literal*>(FindState(comment, kLiteral))->Text()[0] == 'a');
+
+    const char* calls[] = { "(?<tag>x)(?&tag)", "(?<tag>x)(?P>tag)", "(x)(?1)",
+                            "(x)(?-1)", "(?+1)(x)", "(?R)" };
+    for (unsigned i = 0; i != sizeof(calls) / sizeof(calls[0]); ++i) {
+        Fixture recursive(calls[i]);
+        recursive.Parse(recursive.first, recursive.last, 0);
+        assert(recursive.output.has_recursion);
+        Recursion* call = static_cast<Recursion*>(FindState(recursive, kRecurse));
+        assert(call->start->type == kStart);
+        assert(static_cast<BackReference*>(call->start)->index == (i == 5 ? 0 : 1));
+    }
+
+    const char* conditions[] = { "(x)(?(1)a|b)", "(?(R)a)", "(?(R1)a|b)", "(?(DEFINE)(x))" };
+    int indices[] = { 1, 0, -2, 9999 };
+    for (unsigned i = 0; i != sizeof(conditions) / sizeof(conditions[0]); ++i) {
+        Fixture branch(conditions[i]);
+        branch.Parse(branch.first, branch.last, 0);
+        assert(static_cast<BackReference*>(FindState(branch, kCondition))->index == indices[i]);
+    }
+
+    const char* errors[] = { "(?", "(?)", "(?=)", "(?<=a+)b", "(?+0)", "(?<abc",
+                             "(?(1)a|b|c)", "(?(DEFINE)a|b)" };
+    int codes[] = { 13, 13, 17, 2, 6, 8, 2, 2 };
+    for (unsigned i = 0; i != sizeof(errors) / sizeof(errors[0]); ++i) {
+        Fixture invalid(errors[i]);
+        invalid.Parse(invalid.first, invalid.last, 0x40000);
+        assert(invalid.output.status == codes[i]);
     }
 }
 
@@ -765,6 +858,7 @@ int main() {
     CheckParser();
     CheckGroups();
     CheckOptions();
+    CheckExtensions();
     CheckSyntax();
     CheckQuantifiers();
     CheckFinalization();

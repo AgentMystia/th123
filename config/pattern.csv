@@ -157,7 +157,7 @@ address,size,kind,symbol
 00845570,,reference,?ParseEscape@Compiler@pattern@@QAE_NXZ
 00845b70,,reference,?ParseSet@Compiler@pattern@@QAE_NXZ
 00845d80,632,function,?Optimize@Compiler@pattern@@QAEXPAUState@2@@Z
-008461d0,,reference,?ParseExtension@Compiler@pattern@@QAE_NXZ
+008461d0,2585,function,?ParseExtension@Compiler@pattern@@QAE_NXZ
 00847880,293,function,?Finalize@Compiler@pattern@@QAEXPBD0@Z
 008479d0,526,function,?ParseGroup@Compiler@pattern@@QAE_NXZ
 00847be0,,reference,?ParseBasicEscape@Compiler@pattern@@QAE_NXZ
@@ -274,6 +274,7 @@ address,size,kind,symbol
 00870680,5,literal,?lower_class@pattern@@3QBDB
 00870685,1,literal,?space_class@pattern@@3QBDB
 00870686,1,literal,?word_class@pattern@@3QBDB
+008706b8,7,literal,??_C@_06ELOHELOA@DEFINE?$AA@
 00870c48,84,literal,?messages@pattern@@3QBQBDB
 00870ca8,8,literal,??_C@_07PBILKAFL@Success?$AA@
 00870cb0,9,literal,??_C@_08NKAAFJCL@No?5match?$AA@
