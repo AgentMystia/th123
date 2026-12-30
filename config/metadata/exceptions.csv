@@ -446,6 +446,7 @@ address,size,kind,symbol
 00851cc8,35,eh_code+8,__ehhandler$?_Xran@?$vector@PAVYoumuObject@@V?$allocator@PAVYoumuObject@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xran@?$vector@PAVYukariObject@@V?$allocator@PAVYukariObject@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xran@?$vector@PAVYuyukoObject@@V?$allocator@PAVYuyukoObject@@@std@@@std@@KAXXZ
+00851cc8,35,eh_code+8,__ehhandler$?_Incsize@?$list@PAVCDesignObjectBase@@V?$allocator@PAVCDesignObjectBase@@@std@@@std@@IAEXI@Z
 00851d1c,71,eh_code+44,__ehhandler$??0CBattleManagerBase@@QAE@XZ
 00851d1c,71,eh_code+44,__ehhandler$??1CBattleManagerBase@@UAE@XZ
 00851d4b,38,eh_code+11,__ehhandler$??0?$TObjectManagerBase@VInfoEffectObject@@VEffectObjectBase@@@@QAE@XZ
@@ -707,7 +708,14 @@ address,size,kind,symbol
 008542de,57,eh_code+30,__ehhandler$??1BgmBuffer@@QAE@XZ
 00854391,44,eh_code+17,__ehhandler$??$_Construct@UOpeningLayer@@U1@@std@@YAXPAUOpeningLayer@@ABU1@@Z
 00854391,44,eh_code+17,__ehhandler$??$_Construct@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@YAXPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@@Z
+008543bb,44,eh_code+11,__ehhandler$?LoadDDS@@YGJPAPAUIDirect3DTexture9@@PBDPAI2@Z
+008543f6,68,eh_code+22,__ehhandler$?LoadTexture@@YGJPAPAUIDirect3DTexture9@@PBDPAI2@Z
 008544c8,35,eh_code+8,__ehhandler$?Prepare@BgmBuffer@@QAEXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MM@Z
+00854608,35,eh_code+8,__ehhandler$?LoadConverted@CBitmapData@@UAE_NPBD@Z
+00854638,35,eh_code+8,__ehhandler$?LoadPng@CBitmapData@@UAE_NPBD@Z
+0085466b,44,eh_code+11,__ehhandler$?Load@CBitmapData@@UAE_NPBD@Z
+00854698,35,eh_code+8,__ehhandler$?LoadConverted@Palette@@AAE_NPBD@Z
+008546cb,44,eh_code+11,__ehhandler$?Load@Palette@@AAE_NPBDE@Z
 00854879,52,eh_code+25,__ehhandler$??0DirectInput@@QAE@XZ
 008548e8,35,eh_code+8,__ehhandler$?_Incsize@?$list@IV?$allocator@I@std@@@std@@IAEXI@Z
 00854918,35,eh_code+8,__ehhandler$??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@0@Z
@@ -723,6 +731,7 @@ address,size,kind,symbol
 00854e70,40,eh_code+0,__ehhandler$?UpdateLoop@Application@@SAXXZ
 00854eb3,46,eh_code+19,__ehhandler$??1CScript@@QAE@XZ
 008550b8,35,eh_code+8,__ehhandler$?Allocate@?$CHandleManager@PAUIDirect3DTexture9@@@@QAEPAPAUIDirect3DTexture9@@PAUResourceHandle@@@Z
+008550f6,68,eh_code+22,__ehhandler$?Load@CDesignBase@@UAEXPBD@Z
 008786f0,44,eh_data+8,__ehfuncinfo$??1CBattle@@UAE@XZ
 00878714,164,eh_data+0,__ehfuncinfo$?Create@CSceneManager@@UAEPAUIScene@@H@Z
 008787c8,52,eh_data+16,__ehfuncinfo$??1OpeningLayer@@QAE@XZ
@@ -1080,6 +1089,7 @@ address,size,kind,symbol
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xran@?$vector@PAVYoumuObject@@V?$allocator@PAVYoumuObject@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xran@?$vector@PAVYukariObject@@V?$allocator@PAVYukariObject@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xran@?$vector@PAVYuyukoObject@@V?$allocator@PAVYuyukoObject@@@std@@@std@@KAXXZ
+0087cee0,44,eh_data+8,__ehfuncinfo$?_Incsize@?$list@PAVCDesignObjectBase@@V?$allocator@PAVCDesignObjectBase@@@std@@@std@@IAEXI@Z
 0087cf14,52,eh_data+16,__ehfuncinfo$??0CBattleManagerBase@@QAE@XZ
 0087cf14,52,eh_data+16,__ehfuncinfo$??1CBattleManagerBase@@UAE@XZ
 0087cf40,44,eh_data+8,__ehfuncinfo$??0?$TObjectManagerBase@VInfoEffectObject@@VEffectObjectBase@@@@QAE@XZ
@@ -1341,7 +1351,14 @@ address,size,kind,symbol
 0087feec,60,eh_data+24,__ehfuncinfo$??1BgmBuffer@@QAE@XZ
 0087fffc,44,eh_data+8,__ehfuncinfo$??$_Construct@UOpeningLayer@@U1@@std@@YAXPAUOpeningLayer@@ABU1@@Z
 0087fffc,44,eh_data+8,__ehfuncinfo$??$_Construct@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@YAXPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@@Z
+00880028,44,eh_data+8,__ehfuncinfo$?LoadDDS@@YGJPAPAUIDirect3DTexture9@@PBDPAI2@Z
+00880054,44,eh_data+8,__ehfuncinfo$?LoadTexture@@YGJPAPAUIDirect3DTexture9@@PBDPAI2@Z
 00880100,44,eh_data+8,__ehfuncinfo$?Prepare@BgmBuffer@@QAEXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MM@Z
+008802a0,44,eh_data+8,__ehfuncinfo$?LoadConverted@CBitmapData@@UAE_NPBD@Z
+008802cc,44,eh_data+8,__ehfuncinfo$?LoadPng@CBitmapData@@UAE_NPBD@Z
+008802f8,44,eh_data+8,__ehfuncinfo$?Load@CBitmapData@@UAE_NPBD@Z
+00880324,44,eh_data+8,__ehfuncinfo$?LoadConverted@Palette@@AAE_NPBD@Z
+00880350,44,eh_data+8,__ehfuncinfo$?Load@Palette@@AAE_NPBDE@Z
 0088049c,52,eh_data+16,__ehfuncinfo$??0DirectInput@@QAE@XZ
 008805ac,44,eh_data+8,__ehfuncinfo$?_Incsize@?$list@IV?$allocator@I@std@@@std@@IAEXI@Z
 008805d8,44,eh_data+8,__ehfuncinfo$??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@0@Z
@@ -1357,3 +1374,4 @@ address,size,kind,symbol
 00880cb4,88,eh_data+52,__ehfuncinfo$?UpdateLoop@Application@@SAXXZ
 00880ce8,52,eh_data+16,__ehfuncinfo$??1CScript@@QAE@XZ
 00880e8c,44,eh_data+8,__ehfuncinfo$?Allocate@?$CHandleManager@PAUIDirect3DTexture9@@@@QAEPAPAUIDirect3DTexture9@@PAUResourceHandle@@@Z
+00880ec0,52,eh_data+16,__ehfuncinfo$?Load@CDesignBase@@UAEXPBD@Z

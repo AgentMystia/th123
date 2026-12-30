@@ -39,6 +39,7 @@ public:
         }
     }
 
+    void SetFillTexture(TextureHandle handle, int w, int h, Direction from);
     virtual void Draw(float x, float y);
     virtual void DrawWorld(float x, float y);
 

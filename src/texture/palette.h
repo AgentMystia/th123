@@ -17,6 +17,11 @@ struct Palette {
     unsigned char* colors;
 
 private:
+    friend struct AssetMode;
+
+    bool Load(const char* path, unsigned char requested);
+    bool LoadConverted(const char* path);
+
     Palette(const Palette&);
     Palette& operator=(const Palette&);
 };

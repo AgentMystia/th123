@@ -10,7 +10,7 @@
 #include <string.h>
 
 // Select only loose files under this test's temporary working directory.
-bool ResourceReader::Open(const char* path) {
+bool ScopedResource::Open(const char* path) {
     assert(!reader);
     reader = new CFileReader(path);
     if (reader->IsOpen())

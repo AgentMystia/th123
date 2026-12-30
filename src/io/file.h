@@ -41,6 +41,9 @@ private:
     CFileReader(const CFileReader&);
     CFileReader& operator=(const CFileReader&);
 
+protected:
+    CFileReader() : handle(0) {}
+
     HANDLE handle;
     DWORD transferred;
 };

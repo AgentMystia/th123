@@ -20,7 +20,7 @@ static int palette_loads;
 
 // The test runner supplies an empty working directory. Serve only the small
 // synthetic pattern below, through the ordinary loose-file reader.
-bool ResourceReader::Open(const char* path) {
+bool ScopedResource::Open(const char* path) {
     assert(!reader && !strcmp(path, expected_path));
     reader = new CFileReader("sample.pat");
     if (reader->IsOpen()) {

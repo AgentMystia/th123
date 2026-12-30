@@ -147,7 +147,7 @@ void TestPlayback() {
 
 } // namespace
 
-bool ResourceReader::Open(const char* path) {
+bool ScopedResource::Open(const char* path) {
     assert(!reader && !strcmp(path, kPatternPath));
     reader = new CFileReader("sample.pat");
     if (reader->IsOpen()) {

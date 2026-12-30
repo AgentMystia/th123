@@ -13,7 +13,7 @@ address,size,kind,symbol
 0040c5f0,,reference,?_Assign_n@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@IAEXIABUTextureHandle@@@Z
 0040c660,,reference,?_Xran@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@KAXXZ
 0040d1c0,,reference,??1ResourceReader@@QAE@XZ
-0040d1e0,,reference,?Open@ResourceReader@@QAE_NPBD@Z
+0040d1e0,,reference,?Open@ScopedResource@@QAE_NPBD@Z
 0040d350,,reference,?SplitPath@CSystem@@QBEXPBDPAD1@Z
 00414cd0,,reference,??0ResourceReader@@QAE@XZ
 00418150,,reference,??0CBaseEffect@@QAE@XZ

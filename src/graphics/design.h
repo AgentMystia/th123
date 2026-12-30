@@ -14,7 +14,8 @@ class CDesignNumber;
 class CDesignObjectBase : public IColor {
 public:
     CDesignObjectBase() : visible(true) {
-        offset.x = offset.y = 0;
+        offset.x = 0;
+        offset.y = 0;
     }
 
     virtual void SetColor(unsigned long) {}
@@ -37,7 +38,11 @@ TH123_OFFSET(CDesignObjectBase, visible, 0x14);
 class CDesignBase : public IColor {
 public:
     typedef std::list<CDesignObjectBase*> Objects;
-    typedef std::map<unsigned int, CDesignObjectBase*> Index;
+
+    class Index : public std::map<unsigned int, CDesignObjectBase*> {
+    public:
+        std::pair<iterator, bool> __stdcall Add(const value_type& entry);
+    };
 
     CDesignBase();
     virtual void SetColor(unsigned long color);

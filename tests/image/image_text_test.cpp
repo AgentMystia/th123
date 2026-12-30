@@ -1,26 +1,5 @@
 // Route the real GDI text renderer to an in-memory level-zero texture.
-#define CINTERFACE
-#include "../graphics/device_log.h"
-#include "../graphics/effect_api.h"
-#include "input/font.h"
-#include "io/system.h"
-
-#include <assert.h>
-#include <string.h>
-
-CSystem g_System;
-
-// The graphics object also contains effect setup, unused by the upload path.
-void __stdcall GraphicsDevice::Unregister(IRestore*) {
-    assert(false);
-}
-
-HRESULT WINAPI D3DXCreateEffect(IDirect3DDevice9*, const void*, UINT, const D3DXMACRO*,
-                                ID3DXInclude*, DWORD, ID3DXEffectPool*, ID3DXEffect**,
-                                ID3DXBuffer**) {
-    assert(false);
-    return E_NOTIMPL;
-}
+#include "image_fixture.h"
 
 static const unsigned kSide = 96;
 static const unsigned kStride = 104;

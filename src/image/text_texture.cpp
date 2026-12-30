@@ -1,39 +1,13 @@
-#include "graphics/texture.h"
-#include "graphics/device.h"
-#include "core/handle_manager_impl.h"
+#include "image/texture_upload.h"
 #include "input/font.h"
 
-#pragma warning(push)
-#pragma warning(disable: 4819)
-#include <d3dx9.h>
-#pragma warning(pop)
-
 #include <cstring>
-
-typedef CHandleManager<IDirect3DTexture9*> TexturePool;
-
-// A recycled slot may still contain the old texture pointer.
-static __forceinline IDirect3DTexture9** Reserve(TexturePool& pool, TextureHandle& texture) {
-    IDirect3DTexture9** slot = pool.Allocate(&texture);
-    *slot = 0;
-    return slot;
-}
 
 static HRESULT __stdcall RenderText(IDirect3DTexture9** image, const char* text, CFont* font,
                                     unsigned int height, unsigned int width,
                                     int* text_width, int* text_height) {
-    if (g_GraphicsDevice.caps.TextureCaps & D3DPTEXTURECAPS_SQUAREONLY) {
-        if (width < height) {
-            width = height;
-        } else {
-            height = width;
-        }
-    }
-
-    EnterCriticalSection(&g_GraphicsDevice.lock.section);
-    HRESULT result = D3DXCreateTexture(g_GraphicsDevice.device, width, height, 1, 0,
-                                       D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, image);
-    LeaveCriticalSection(&g_GraphicsDevice.lock.section);
+    SquareOnly(width, height);
+    HRESULT result = AllocateTexture(width, height, 1, D3DFMT_A8R8G8B8, image);
     if (FAILED(result)) {
         return result;
     }

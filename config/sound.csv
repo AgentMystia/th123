@@ -60,6 +60,7 @@ address,size,kind,symbol
 00408b40,,reference,?Load@CWaveBuffer@@QAE_NPBD@Z
 00409b50,,reference,?ResourceKey@@YAIPBDH@Z
 0040d1c0,15,public,??1ResourceReader@@QAE@XZ
+0040d1c0,,public_reference,??1ScopedResource@@QAE@XZ
 0040df90,43,public_library,??A?$vector@IV?$allocator@I@std@@@std@@QAEAAII@Z
 0040dfc0,,public_reference,?push_back@?$vector@IV?$allocator@I@std@@@std@@QAEXABI@Z
 00410350,118,library,?_Xlen@?$deque@PAVCDSBuffer@@V?$allocator@PAVCDSBuffer@@@std@@@std@@KAXXZ

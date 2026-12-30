@@ -63,7 +63,7 @@ address,size,kind,symbol
 0040cfb0,87,library,??$_Allocate@UBox@@@std@@YAPAUBox@@IPAU1@@Z
 0040d080,55,library,??$_Uninit_fill_n@PAUBox@@IU1@V?$allocator@UBox@@@std@@@std@@YAXPAUBox@@IABU1@AAV?$allocator@UBox@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 0040d1c0,,reference,??1ResourceReader@@QAE@XZ
-0040d1e0,,reference,?Open@ResourceReader@@QAE_NPBD@Z
+0040d1e0,,reference,?Open@ScopedResource@@QAE_NPBD@Z
 0040dfc0,,reference,?push_back@?$vector@IV?$allocator@I@std@@@std@@QAEXABI@Z
 0040f2d0,,reference,?Open@IniFile@@QAE_NPBD@Z
 0040f320,,reference,?ReadInt@IniFile@@QBEHPBD0@Z

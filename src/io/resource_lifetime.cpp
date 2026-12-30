@@ -1,7 +1,5 @@
 #include "io/resource_reader.h"
 
-ResourceReader::ResourceReader() : reader(0) {}
+ResourceReader::ResourceReader() {}
 
-ResourceReader::~ResourceReader() {
-    delete reader;
-}
+ResourceReader::~ResourceReader() {}
