@@ -12,8 +12,8 @@ void Yukari::ResetRound() {
     CharacterEx::ResetRound();
     shadow_offset = -6.0f;
     for (int i = 0; i < 2; ++i) {
-        unknown_898[i] = 0.0f;
-        unknown_8a0[i] = 0.0f;
+        trap_x[i] = 0.0f;
+        trap_y[i] = 0.0f;
     }
     scatter_delay = scatter_timer = skill_106_count = 0;
     edge_step = 0;
@@ -21,7 +21,7 @@ void Yukari::ResetRound() {
     edge_timer = 0;
     ring_tick = 0;
     hit_effect_active = 0;
-    unknown_892 = 0;
+    stored_shots = 0;
     unknown_894 = false;
     unknown_895 = false;
     skill_111_count = 0;

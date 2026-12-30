@@ -612,6 +612,16 @@ include = [
     "fighters/patchouli_object_update.obj",
 ]
 
+[tests.yukari_object_update_test]
+group = "character"
+include = [
+    "battle/character_setup.obj", "battle/contact.obj", "battle/attack_actions.obj",
+    "fighters/character_object.obj", "fighters/common_object.obj", "fighters/common_object_update.obj",
+    "fighters/object_trail.obj", "fighters/object_trail_setup.obj", "fighters/spawn.obj",
+    "fighters/yukari.obj", "fighters/yukari_object_setup.obj",
+    "fighters/yukari_object_update.obj",
+]
+
 [tests.iku_object_update_test]
 group = "character"
 include = [

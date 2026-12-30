@@ -18,11 +18,11 @@ public:
     virtual bool HandleCustomEvent(int id);
 
     short hit_effect_active;
-    short unknown_892;
+    short stored_shots;
     bool unknown_894;
     bool unknown_895;
-    float unknown_898[2];
-    float unknown_8a0[2];
+    float trap_x[2];
+    float trap_y[2];
     short skill_106_count;
     short scatter_timer;
     short scatter_delay;
@@ -37,6 +37,9 @@ public:
 
 TH123_SIZE(Yukari, 0x8d4);
 TH123_OFFSET(Yukari, hit_effect_active, 0x890);
+TH123_OFFSET(Yukari, stored_shots, 0x892);
+TH123_OFFSET(Yukari, trap_x, 0x898);
+TH123_OFFSET(Yukari, trap_y, 0x8a0);
 TH123_OFFSET(Yukari, skill_106_count, 0x8a8);
 TH123_OFFSET(Yukari, scatter_timer, 0x8aa);
 TH123_OFFSET(Yukari, scatter_delay, 0x8ac);

@@ -19,6 +19,7 @@ address,size,kind,symbol
 004096f0,,reference,?Tan@@YAMH@Z
 00409760,,reference,?Atan2@@YAMMM@Z
 004097a0,,reference,?Square@@YAMM@Z
+004097c0,,reference,?Square@@YAHH@Z
 004098d0,,reference,?RandomU32@@YAIXZ
 004099f0,,reference,?RandomRange@@YAII@Z
 0040aec0,,reference,??0CCriticalSection@@QAE@XZ
@@ -769,6 +770,7 @@ address,size,kind,symbol
 005ded80,30,compiler,??_G?$CharacterObjectManager@VYukari@@VYukariObject@@@@UAEPAXI@Z
 005deda0,126,function,??0Yukari@@QAE@PAUPlayerInfo@@@Z
 005dee20,10320,function,?HandleInput@Yukari@@UAEXXZ
+005e1670,41644,function,?Update@YukariObject@@UAEXXZ
 005eb920,10008,function,?InitializeAction@YukariObject@@UAEXXZ
 005ee040,1492,function,?HandleCustomEvent@Yukari@@UAE_NH@Z
 005ee620,103008,function,?Update@Suika@@UAEXXZ
@@ -2363,6 +2365,9 @@ address,size,kind,symbol
 0085d784,,reference,??_7?$CharacterObjectManager@VYukari@@VYukariObject@@@@6B?$TObjectManagerBase@VYukariObject@@VCharacterObject@@@@@
 0085d78c,,reference,??_7?$CharacterObjectManager@VYukari@@VYukariObject@@@@6BICharacterObjectManager@@@
 0085d7bc,,reference,??_7Yukari@@6B@
+0085d860,4,literal,__real@44a64000
+0085d868,8,literal,__real@c06cc00000000000
+0085d870,8,literal,__real@c08f400000000000
 0085d878,4,literal,__real@450e8000
 0085d87c,4,literal,__real@c3160000
 0085d8a0,4,literal,__real@c37a0000
