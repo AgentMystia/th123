@@ -749,6 +749,7 @@ members = [
     "build/intel/mt_obj/calloc.obj",
     "build/intel/mt_obj/close.obj",
     "build/intel/mt_obj/closeall.obj",
+    "build/intel/mt_obj/cmiscdat.obj",
     "build/intel/mt_obj/commit.obj",
     "build/intel/mt_obj/convrtcp.obj",
     "build/intel/mt_obj/cpp_obj/_ctype.obj",
@@ -801,6 +802,7 @@ members = [
     "build/intel/mt_obj/initcon.obj",
     "build/intel/mt_obj/initcrit.obj",
     "build/intel/mt_obj/initctyp.obj",
+    "build/intel/mt_obj/inithelp.obj",
     "build/intel/mt_obj/initmon.obj",
     "build/intel/mt_obj/initnum.obj",
     "build/intel/mt_obj/inittime.obj",
@@ -833,6 +835,7 @@ members = [
     "build/intel/mt_obj/purevirt.obj",
     "build/intel/mt_obj/putwch.obj",
     "build/intel/mt_obj/qsort.obj",
+    "build/intel/mt_obj/rand_s.obj",
     "build/intel/mt_obj/read.obj",
     "build/intel/mt_obj/realloc.obj",
     "build/intel/mt_obj/sbheap.obj",
@@ -1229,6 +1232,7 @@ only = [
     "??0invalid_argument@std@@QAE@ABV01@@Z",  # 007fb979
     "__initp_misc_winxfltr",  # 0081fb44
     "_sprintf_s",  # 0081fe2a
+    "__initp_misc_invarg",  # 0081fe46
     "__mbschr_l",  # 0082040f
     "__mbschr",  # 008204c9
     "__localtime64_s",  # 008204dc
@@ -1284,10 +1288,15 @@ only = [
     "_exit",  # 008241f5
     "__cexit",  # 00824217
     "__c_exit",  # 00824226
+    "__init_pointers",  # 00824235
     "_acos",  # 00824290
     "__CIacos",  # 008242d0
     "__CIacos_default",  # 0082430b
     "__acos_default",  # 0082431f
+    "__initp_misc_purevirt",  # 00824d7e
+    "__initp_eh_hooks",  # 00825a95
+    "__initp_misc_cfltcvt_tab",  # 008266ae
+    "__initp_heap_handler",  # 0082675b
     "__vsnprintf_helper",  # 0082727b
     "__vsprintf_s_l",  # 00827345
     "__tzset_nolock",  # 00828449
@@ -1347,6 +1356,9 @@ only = [
     "__read",  # 008302b6
     "__copysign",  # 008315df
     "__fpclass",  # 00831605
+    "__initp_misc_winsig",  # 008317db
+    "__initp_misc_rand_s",  # 008319e5
+    "__initp_misc_initcrit",  # 008319ef
     "__CIacos_pentium4",  # 00831ad0
     "__acos_pentium4",  # 00831ae8
     "__output_s_l",  # 00832bf6

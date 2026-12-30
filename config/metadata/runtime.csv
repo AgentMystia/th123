@@ -41,6 +41,7 @@ address,size,kind,symbol
 0081fe01,13,library,?what@exception@std@@UBEPBDXZ
 0081fe0e,28,compiler,??_Gexception@std@@UAEPAXI@Z
 0081fe2a,28,library,_sprintf_s
+0081fe46,10,library,__initp_misc_invarg
 0081fe50,,reference,__invoke_watson
 0081ff4c,36,library,__invalid_parameter
 0081ff70,16,library,__invalid_parameter_noinfo
@@ -176,6 +177,7 @@ address,size,kind,symbol
 00824206,17,library,__exit
 00824217,15,library,__cexit
 00824226,15,library,__c_exit
+00824235,76,library,__init_pointers
 00824290,326,library_block,_acos
 008242d0,,reference,__CIacos
 0082430b,,reference,__CIacos_default
@@ -195,6 +197,7 @@ address,size,kind,symbol
 00824a4a,119,library,__getptd_noexit
 00824ac1,24,library,__getptd
 00824bfa,,reference,__mtinit
+00824d7e,10,library,__initp_misc_purevirt
 00824d88,11,library,??1bad_exception@std@@UAE@XZ
 00824d93,34,compiler,??_Gbad_exception@std@@UAEPAXI@Z
 00824db5,92,library,___TypeMatch
@@ -216,6 +219,7 @@ address,size,kind,symbol
 00825a12,57,library,?terminate@@YAXXZ
 00825a4b,19,library,?unexpected@@YAXXZ
 00825a5e,55,library,?_inconsistency@@YAXXZ
+00825a95,17,library,__initp_eh_hooks
 00825ab0,76,library_block,__CallSettingFrame@12
 00825ad7,,reference,__NLG_Return
 00825c00,113,library,__forcdecpt_l
@@ -235,10 +239,11 @@ address,size,kind,symbol
 0082650f,248,library,__cftog_l
 00826607,134,library,__cfltcvt_l
 0082668d,33,library,__cfltcvt
-008266ae,,reference,__initp_misc_cfltcvt_tab
+008266ae,31,library,__initp_misc_cfltcvt_tab
 008266cd,41,library,__setdefaultprecision
 008266f6,60,library,__ms_p5_test_fdiv
 00826732,41,library,__ms_p5_mp_test_fdiv
+0082675b,10,library,__initp_heap_handler
 00826765,34,library,__callnewh
 00826787,352,library,__flsbuf
 008268e7,2452,library,__output_l
@@ -457,9 +462,12 @@ address,size,kind,symbol
 008315df,38,library,__copysign
 00831605,148,library,__fpclass
 00831720,,reference,__IsNonwritableInCurrentImage
+008317db,25,library,__initp_misc_winsig
 008317f4,52,library,_siglookup
 00831828,13,library,___get_sigabrt
 00831835,432,library,_raise
+008319e5,10,library,__initp_misc_rand_s
+008319ef,10,library,__initp_misc_initcrit
 008319f9,16,library,___crtInitCritSecNoSpinCount@8
 00831a09,197,library,___crtInitCritSecAndSpinCount
 00831ad0,1364,library_block,__CIacos_pentium4
@@ -707,7 +715,7 @@ address,size,kind,symbol
 00894898,,reference,_rterrs
 00894950,,reference,___flsindex
 0089495c,32,rtti,??_R0?AVbad_exception@std@@@8
-00894980,,reference,__cfltcvt_tab
+00894980,40,literal,__cfltcvt_tab
 008949a8,,reference,___nullstring
 008949ac,,reference,___wnullstring
 008949b0,44,literal,__indefinite
@@ -821,6 +829,7 @@ address,size,kind,symbol
 0089b570,,reference,_ctrlbreak_action
 0089b574,,reference,_abort_action
 0089b578,,reference,_term_action
+0089b580,,reference,_g_pfnRtlGenRandom
 0089b584,,reference,___pfnInitCritSecAndSpinCount
 0089b5c4,,reference,?pfnMessageBox@?1??__crtMessageBoxA@@9@9
 0089b5c8,,reference,?pfnGetActiveWindow@?1??__crtMessageBoxA@@9@9
