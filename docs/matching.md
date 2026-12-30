@@ -382,6 +382,10 @@ N 必须与 COFF 符号偏移一致。运行库成员仍使用其独立的整节
 
 应用链接先核验[首段代码的绝对位置](startup.md#首段代码的位置)，再检查[应用代码的相对位置](startup.md#应用代码的相对位置)。[`/ORDER` 文件](../tools/text_layout.py)按地址表生成，仅列出符号名。两个步骤均从实际 LINK 映射表逐项验证位置、别名和提供对象。`make check-records` 与 `make check-link` 使用同一套布局检查。
 
+VC8 的 `crt0msg.obj` 在 `008679ec` 至 `00867f48` 之间提供 22 个诊断消息字符串。
+[运行库目录](../config/metadata/runtime.csv)逐个核对完整的只读节，共 1,318 字节，
+包括末尾的空字符。字符串之间的 54 字节对齐空隙不计入这个数字。
+
 原版在 `007fb8ce`、`007fb8d9` 和 `007fb979` 调用 `std::invalid_argument` 的析构、删除析构、复制构造。普通源对象也会生成这些名称，先链接它们会使两个析构入口折叠到 `00401740` 和 `004016f0`。
 
 为重建这段顺序，应用链接调用 VC8 的 `LINK /LIB` 将[匹配器](../src/input/connection_matcher.cpp)和[异常抛出](../src/pattern/throw_standard.cpp)两个源对象组成临时 `matcher.lib`，排在 `libcpmt.lib`、`libcmt.lib` 之后。[核验工具](../tools/matcher_archive.py)逐个读取归档，要求成员名和内容与编译输入完全一致。映射表须显示这两个成员的全部已登记独立函数都由该库提供，并核实三个异常引用与删除析构的弱别名来自已固定的 `libcpmt:string.obj`。库名和分组是重建时的选择。
