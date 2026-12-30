@@ -345,7 +345,7 @@ timer is active, selection changes only the caller's slot. Offset `740` holds
 the timer and `742` selects a texture from the auxiliary deque. Replacing
 a previously assigned opponent updates existing objects first.
 
-[Round setup](../src/battle/round.cpp) at `0046b9a0` clears held and released
+[Round setup](../src/battle/round_reset.cpp) at `0046b9a0` clears held and released
 inputs, seeds the history and resets positions to 480 and 800. It restores
 the ordinary HP and spirit gauges, locks all skills and requests the idle
 action. The object manager and any attached controller must be ready before this call.
