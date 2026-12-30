@@ -89,6 +89,8 @@ address,size,kind,symbol
 00821691,65,library,_check_managed_app
 008216d2,480,library,___tmainCRTStartup
 008218b2,10,library,_WinMainCRTStartup
+008218d0,206,library_block+16,_strchr
+008218d6,,reference,___from_strstr_to_strchr
 0082198e,106,library,__controlfp_s
 008219f8,175,library,_printf
 00821aa7,,reference,__get_printf_count_output

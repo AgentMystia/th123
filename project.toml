@@ -818,6 +818,14 @@ __sin_pentium4 = 24
 __CIsqrt = 0
 _sqrt = 20
 
+[link.runtime.libcmt.blocks."build/intel/mt_obj/strchr.obj"]
+_strchr = 16
+___from_strstr_to_strchr = 22
+
+# This member includes all 16 bytes before its first public entry.
+[link.runtime.libcmt.block_prefixes]
+"build/intel/mt_obj/strchr.obj" = 16
+
 [link.runtime.libcmt.tables."build/intel/mt_obj/cpp_obj/mbctype.obj"]
 ___initialmbcinfo = 0
 __mbctype = 544

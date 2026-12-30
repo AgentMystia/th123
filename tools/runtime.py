@@ -108,7 +108,7 @@ class Library:
         tables = block_members(options.get("tables", {}))
         if not tables.keys() <= set(requested):
             raise ValueError("runtime tables require selected archive members")
-        blocks = block_members(options.get("blocks", {}))
+        blocks = block_members(options.get("blocks", {}), options.get("block_prefixes"))
         requested = requested + list(blocks)
         if not requested or len(set(requested)) != len(requested):
             raise ValueError(f"empty or repeated member selection for {lib}")

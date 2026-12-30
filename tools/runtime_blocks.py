@@ -13,16 +13,22 @@ if TYPE_CHECKING:
     from runtime import Library
 
 
-def block_members(groups: dict) -> Mapping[str, Mapping[str, int]]:
+def block_members(groups: dict, prefixes: dict | None = None) -> Mapping[str, Mapping[str, int]]:
     """Every public label has a reviewed section-relative offset."""
     if not isinstance(groups, dict):
         raise ValueError("invalid runtime block selection")
+    if prefixes is None:
+        prefixes = {}
+    if (not isinstance(prefixes, dict) or prefixes.keys() - groups.keys()
+            or not all(type(n) is int and n > 0 for n in prefixes.values())):
+        raise ValueError("invalid runtime block prefix selection")
     selected, seen = {}, set()
     for name, labels in groups.items():
         if (not isinstance(name, str) or not name or not isinstance(labels, dict)
                 or len(labels) < 2 or not all(isinstance(k, str) and k for k in labels)
                 or not all(type(n) is int and n >= 0 for n in labels.values())
-                or 0 not in labels.values() or len(set(labels.values())) != len(labels)
+                or min(labels.values()) != prefixes.get(name, 0)
+                or len(set(labels.values())) != len(labels)
                 or seen.intersection(labels)):
             raise ValueError(f"invalid or repeated runtime block entry for {name}")
         seen.update(labels)
@@ -30,8 +36,8 @@ def block_members(groups: dict) -> Mapping[str, Mapping[str, int]]:
     return MappingProxyType(selected)
 
 
-def check_span(entry: Entry | None, name: str, kind: str, size: int) -> None:
-    if (not entry or entry.module != "runtime" or entry.symbol != name or entry.prefix
+def check_span(entry: Entry | None, name: str, kind: str, size: int, prefix: int = 0) -> None:
+    if (not entry or entry.module != "runtime" or entry.symbol != name or entry.prefix != prefix
             or entry.kind != kind or entry.size != size):
         raise ValueError(f"{name} requires one complete runtime {kind} record")
 
@@ -93,13 +99,15 @@ class _BlockData(Definition):
     """The accompanying data section may hold pointers back into the same .text."""
 
     code: str
+    code_offset: int
 
     def target_name(self, target: Symbol) -> str:
         name = super().target_name(target)
         return self.code if target.section > 0 else name
 
     def target_offset(self, target: Symbol) -> int:
-        return target.offset if target.section else 0
+        # Entries store the VA of the public function. COFF uses the section base.
+        return target.offset - self.code_offset if target.section else 0
 
 
 @dataclass(frozen=True, init=False)
@@ -126,12 +134,12 @@ class CodeBlock(Definition):
             raise ValueError(f"{name} does not match the declared .text block")
         symbols = [s for s in obj.symbols.values() if s.section == number
                    and (s.is_function or s.external)]
-        first = next(s for s in symbols if s.external and not s.offset)
+        first = min((s for s in symbols if s.external), key=lambda s: s.offset)
         if not first.is_function or any(not s.external for s in symbols):
             raise ValueError(f"{name} needs an initial public function and no private functions")
         path = Path(library.path.name) / Path(name).name
         super().__init__(path, first, section)
-        check_span(entries.get(first.name), first.name, "library_block", len(section.data))
+        self.check_code(entries.get(first.name))
 
         roots = {number: first.name}
         data = {}
@@ -151,7 +159,7 @@ class CodeBlock(Definition):
             key = anchor.name if anchor.external else local_key(library, name, anchor)
             check_span(entries.get(key), key, "literal", len(z.data))
             roots[i] = key
-            data[key] = _BlockData(path, anchor, z, first.name)
+            data[key] = _BlockData(path, anchor, z, first.name, first.offset)
 
         public = set()
         for i, group in labels.items():
@@ -164,7 +172,7 @@ class CodeBlock(Definition):
                 public.add(key)
                 if key != root.symbol:
                     check_span(entries.get(key), key, "reference", 0)
-                    if entries[key].address != root.address + offset:
+                    if entries[key].address != root.start + offset:
                         raise ValueError(f"wrong address for label {key} in {name}")
 
         used_data = False
@@ -194,8 +202,8 @@ class CodeBlock(Definition):
         object.__setattr__(self, "labels", frozenset(public))
         object.__setattr__(self, "data", MappingProxyType(data))
 
-    def check_code(self, entry: Entry) -> None:
-        check_span(entry, self.symbol.name, "library_block", len(self.section.data))
+    def check_code(self, entry: Entry | None) -> None:
+        check_span(entry, self.symbol.name, "library_block", len(self.section.data), self.symbol.offset)
 
     def target_name(self, target: Symbol) -> str:
         name = super().target_name(target)

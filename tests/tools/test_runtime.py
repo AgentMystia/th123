@@ -14,7 +14,7 @@ from coff import (
     CODE, COMDAT, DIR32, EXTERNAL, FILE, RELOCATION, REL32, SECTION, SELECT_ANY, SELECT_NODUPLICATES,
     INITIALIZED, STATIC, SYMBOL, Relocation, Section,
 )
-from compare import Definition, Entry, compare, relocate
+from compare import Definition, Entry, compare, read_catalogs, relocate
 from evidence import manifest, row, summary
 from project import TARGET, catalogs
 from retail import ImportTable
@@ -768,7 +768,7 @@ def test_block_owners_and_entry_offsets_are_required(library):
         runtime.add_runtime([pin_block(library, plain_object(BLOCK_PUBLIC, sections=2))], entries, {})
 
 
-def block_table(word=1, back=2, flags=INITIALIZED, fixup=DIR32, index=3, offset=2):
+def block_table(word=1, back=2, flags=INITIALIZED, fixup=DIR32, index=3, offset=2, prefix=0):
     """The code reads table[2 + word]. The table also points back into the code."""
     start = FILE.size + 2 * SECTION.size
     rel = start + 16
@@ -778,7 +778,7 @@ def block_table(word=1, back=2, flags=INITIALIZED, fixup=DIR32, index=3, offset=
         SECTION.pack(b".rdata", 0, 0, 8, start + 8, rel + RELOCATION.size, 0, 1, 0, flags),
         b"demo", pack("<i", word), b"data", pack("<i", back),
         RELOCATION.pack(4, index, fixup), RELOCATION.pack(4, 0, DIR32),
-        SYMBOL.pack(b"_tiny", 0, 1, 0x20, EXTERNAL, 0),
+        SYMBOL.pack(b"_tiny", prefix, 1, 0x20, EXTERNAL, 0),
         SYMBOL.pack(b"_second", 4, 1, 0, EXTERNAL, 0),
         SYMBOL.pack(b"_word", 0, 2, 0, STATIC, 0),
         SYMBOL.pack(b"part", offset, 2, 0, STATIC, 0),
@@ -788,6 +788,67 @@ def block_table(word=1, back=2, flags=INITIALIZED, fixup=DIR32, index=3, offset=
 
 def table_entries():
     return {**block_entries(), LOCAL: Entry(0x408000, 8, "literal", LOCAL, "runtime")}
+
+
+def test_block_prefix_preserves_the_section_and_public_entry(library, tmp_path):
+    catalog = tmp_path / "runtime.csv"
+    catalog.write_text("address,size,kind,symbol\n"
+                       "00402002,8,library_block+2,_tiny\n00402004,,reference,_second\n")
+    entries = read_catalogs([catalog])
+    entry = entries["_tiny"]
+    assert (entry.start, entry.address, entry.size) == (0x402000, 0x402002, 8)
+    labels = {"_tiny": 2, "_second": 4}
+    library[1]["block_prefixes"] = {MEMBER: 2}
+    symbols = [(b"_tiny", 2, 0x20, EXTERNAL), BLOCK_PUBLIC[1]]
+    lib = pin_block(library, plain_object(symbols), labels)
+    index = {}
+    owners = runtime.add_runtime([lib], entries, index)
+    data = {0x402000: b"demo" + bytes(4)}
+    image = SimpleNamespace(read=lambda address, size, **kwargs: data[address])
+    results = compare(entries, index, image)
+    assert len(results) == 1 and results[0].matches
+    assert summary(results)["library_block_bytes"] == 8
+    assert summary(results)["function_bytes"] == 0
+    data[0x402000] = b"Xemo" + bytes(4)
+    assert compare(entries, index, image)[0].first_difference() == 0
+    path = tmp_path / "application.map"
+    path.write_text("0001:00000012 _tiny 00401012 f libcpmt:tiny.obj\n"
+                    "0001:00000014 _second 00401014 libcpmt:tiny.obj\n")
+    check_block_map(path, [lib], owners)
+    with pytest.raises(ValueError, match="complete runtime"):
+        runtime.add_runtime([lib], block_entries(), {})
+    with pytest.raises(ValueError, match="declared .text block"):
+        runtime.add_runtime([pin_block(library, plain_object(BLOCK_PUBLIC), labels)], entries, {})
+    catalog.write_text(catalog.read_text() + "00401fff,2,library,_overlap\n")
+    with pytest.raises(ValueError, match="overlap"):
+        read_catalogs([catalog])
+
+
+@pytest.mark.parametrize("prefix", ["", "0", "02", "-1", "8", "10"])
+def test_block_prefix_syntax_and_size(tmp_path, prefix):
+    path = tmp_path / "runtime.csv"
+    path.write_text(f"address,size,kind,symbol\n00402002,8,library_block+{prefix},_tiny\n")
+    with pytest.raises(ValueError, match="runtime block prefix"):
+        read_catalogs([path])
+
+
+@pytest.mark.parametrize("setting", [{MEMBER: 0}, {MEMBER: 1}, {MEMBER: True},
+                                     {"other.obj": 2}, [MEMBER]])
+def test_block_prefix_needs_explicit_matching_offsets(library, setting):
+    library[1]["block_prefixes"] = setting
+    with pytest.raises(ValueError, match="runtime block"):
+        pin_block(library, plain_object(BLOCK_PUBLIC), {"_tiny": 2, "_second": 4})
+
+
+def test_block_data_references_the_code_section_base_with_a_prefix(library):
+    library[1]["block_prefixes"] = {MEMBER: 2}
+    lib = pin_block(library, block_table(prefix=2), {"_tiny": 2, "_second": 4})
+    entries, index = table_entries(), {}
+    entries["_tiny"] = replace(BLOCK, address=0x402002, prefix=2)
+    runtime.add_runtime([lib], entries, index)
+    data = {0x402000: b"demo" + pack("<I", 0x408003), 0x408000: b"data" + pack("<I", 0x402004)}
+    image = SimpleNamespace(read=lambda address, size, **kw: data[address])
+    assert all(r.matches for r in compare(entries, index, image))
 
 
 def test_block_relocates_both_sections_and_checks_their_digests(library, tmp_path):

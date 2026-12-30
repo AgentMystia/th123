@@ -17,6 +17,7 @@ static void TestBufferMoves() {
         source[i] = static_cast<char>('a' + i % 26);
 
     // Include short tails, unaligned starts, and the larger block-copy path.
+    const char* (__cdecl* volatile find)(const char*, int) = strchr;
     const size_t lengths[] = {0, 1, 3, 4, 15, 16, 31, 255, 2048};
     for (size_t i = 0; i < sizeof(lengths) / sizeof(lengths[0]); ++i) {
         size_t n = lengths[i];
@@ -24,6 +25,9 @@ static void TestBufferMoves() {
         assert(memcpy(buffer + 1, source, n) == buffer + 1);
         assert(!memcmp(buffer + 1, source, n));
         assert(strlen(buffer + 1) == n);
+        assert(find(buffer + 1, 0) == buffer + 1 + n);
+        assert(find(buffer + 1, 'a') == (n ? buffer + 1 : NULL));
+        assert(!find(buffer + 1, ':'));
         assert(memchr(buffer + 1, 0, n) == NULL);
         assert(memchr(buffer + 1, 0, n + 1) == buffer + n + 1);
         assert(memmove(buffer + 4, buffer + 1, n) == buffer + 4);

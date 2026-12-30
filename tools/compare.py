@@ -31,7 +31,8 @@ class Entry:
     @property
     def start(self) -> int:
         # MSVC places the complete-object locator pointer before the first slot.
-        # Exception labels can follow one or more cleanup functions or tables.
+        # Exception labels can follow cleanup functions or tables. A CRT
+        # block may also have bytes before the first public entry.
         return self.address - (4 if self.kind == "vtable" else self.prefix)
 
     @property
@@ -94,11 +95,16 @@ def read_catalogs(paths: list[Path]) -> dict[str, Entry]:
                     raise ValueError(f"{where}: expected the runtime ___ImageBase reference")
                 if name.startswith("__imp__"):
                     raise ValueError(f"{where}: use the import table for {name}")
+                prefix = 0
+                if kind.startswith("library_block+"):
+                    match = re.fullmatch(r"library_block\+([1-9][0-9]*)", kind)
+                    if not match or int(match[1]) >= size:
+                        raise ValueError(f"{where}: invalid runtime block prefix")
+                    kind, prefix = "library_block", int(match[1])
                 if kind == "library_block" and path.stem != "runtime":
                     raise ValueError(f"{where}: only a runtime archive can provide a library block")
                 if kind in CODE_KINDS and name.startswith(("??_G", "??_E", "??__E", "??__F")):
                     kind = "compiler"
-                prefix = 0
                 if kind.startswith("eh_"):
                     location = re.fullmatch(r"(eh_code|eh_data)\+([0-9]+)", kind)
                     if not location:
