@@ -1,6 +1,7 @@
 """Check the selected library and deleting destructor providers in VC8 LINK maps."""
 
 import argparse
+import re
 import shutil
 import subprocess
 import sys
@@ -9,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 from application_link import verify_application
 from build import compile_objects, run, windows
-from compare import index_objects, read_catalogs, read_entries, select_definitions
+from compare import LOCAL_PREFIX, index_objects, read_catalogs, read_entries, select_definitions
 from matcher_archive import matcher_archive
 from project import CONFIG, DEV, ROOT, catalogs, library_owners, link_order, read_original
 from retail import Retail
@@ -20,11 +21,37 @@ from verified import check_records
 
 
 def read_map(path: Path, symbols: set[str]) -> dict[str, str]:
+    # VC8 reports private functions under their raw names in "Static symbols".
+    # Other members can have unrelated functions with exactly the same names.
+    private = {}
+    for key in symbols:
+        if key.startswith(LOCAL_PREFIX):
+            archive, member = key.removeprefix(LOCAL_PREFIX).split(":", 1)
+            member, _, label = member.partition("!")
+            pair = (label, f"{archive}:{Path(member).name}")
+            if not label or label in symbols or pair in private:
+                raise ValueError(f"ambiguous private function in link map: {key}")
+            private[pair] = key
     selected = {}
+    locations = set()
+    static = False
     for line in path.read_text(encoding="cp932", errors="replace").splitlines():
+        if line.strip() == "Static symbols":
+            static = True
         columns = line.split()
-        if len(columns) >= 4 and columns[1] in symbols and ":" in columns[0]:
+        if len(columns) >= 4 and ":" in columns[0]:
             name = columns[1]
+            key = private.get((name, columns[-1]))
+            if key:
+                if (not static or len(columns) != 5 or columns[3] != "f"
+                        or not re.fullmatch(r"[0-9a-fA-F]{4}:[0-9a-fA-F]{8}", columns[0])
+                        or not re.fullmatch(r"[0-9a-fA-F]{8}", columns[2])
+                        or int(columns[2], 16) in locations):
+                    raise ValueError(f"invalid or duplicate private function in link map: {key}")
+                locations.add(int(columns[2], 16))
+                name = key
+            elif name not in symbols or name.startswith(LOCAL_PREFIX):
+                continue
             if name in selected:
                 raise ValueError(f"ambiguous link map entry for {name}")
             selected[name] = columns[-1]

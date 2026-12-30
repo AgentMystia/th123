@@ -6,7 +6,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
 
-from coff import CODE, COMDAT, DIR32, INITIALIZED, SELECT_ANY, UNINITIALIZED, Object, Symbol
+from coff import (
+    CODE, COMDAT, DIR32, INITIALIZED, REL32, SELECT_ANY, SELECT_NODUPLICATES, UNINITIALIZED, Object, Symbol,
+)
 from compare import LOCAL_PREFIX, Definition, Entry
 from project import CONFIG, DEV
 from runtime_blocks import CodeBlock, block_members
@@ -236,6 +238,60 @@ class LocalDataUser(Definition):
         return name
 
 
+@dataclass(frozen=True)
+class LocalFunctionUser(Definition):
+    """Resolve private functions by their original COFF symbols, never by basename."""
+
+    functions: Mapping[Symbol, str]
+
+    def target_name(self, target: Symbol) -> str:
+        return self.functions.get(target, super().target_name(target))
+
+
+def local_functions(library: Library, name: str, obj: Object,
+                    entries: dict[str, Entry]) -> Mapping[Symbol, str]:
+    """A private COMDAT must be called directly by a registered public function."""
+    functions = {}
+    for symbol, section in obj.definitions():
+        key = local_key(library, name, symbol)
+        entry = entries.get(key)
+        if not entry or entry.kind != "library":
+            continue
+        labels = [s for s in obj.symbols.values()
+                  if s.section == symbol.section and (s.external or s.is_function)]
+        if (entry.module != "runtime" or entry.prefix or entry.symbol != key
+                or not section.data or len(section.data) != entry.size or section.name != ".text"
+                or not section.flags & CODE or not section.flags & COMDAT
+                or section.selection != SELECT_NODUPLICATES or labels != [symbol]
+                or not symbol.static or symbol.external or not symbol.is_function
+                or symbol.offset or symbol.fallback
+                or symbol.name in entries or key in functions.values()):
+            raise ValueError(f"{key} needs one complete private function COMDAT")
+        if any(other != key and e.size and e.start == entry.start for other, e in entries.items()):
+            raise ValueError(f"duplicate runtime function address for {key}")
+        functions[symbol] = key
+    if not functions:
+        return {}
+    called = set()
+    for symbol, section in obj.definitions():
+        entry = entries.get(functions.get(symbol, symbol.name))
+        if not entry or entry.kind != "library" or entry.module != "runtime":
+            continue
+        for rel in section.relocations:
+            if rel.target not in functions:
+                continue
+            if (rel.kind != REL32 or rel.offset < 1
+                    or section.data[rel.offset - 1:rel.offset + 4] != b"\xe8" + bytes(4)):
+                raise ValueError(f"{functions[rel.target]} needs a direct local call")
+            if (symbol.external and symbol.is_function and not symbol.offset and not entry.prefix
+                    and section.name == ".text" and section.flags & CODE and section.flags & COMDAT
+                    and len(section.data) == entry.size):
+                called.add(rel.target)
+    if called != functions.keys():
+        raise ValueError(f"{name} needs a public caller for each private function")
+    return MappingProxyType(functions)
+
+
 def check_shared(entry: Entry, definition: Definition, copies: list[Definition]) -> None:
     """Require identical SELECT_ANY sections, including every relocation."""
     symbol, section = definition.symbol, definition.section
@@ -259,8 +315,9 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
     """Index only runtime-owned records, never replace a source-built definition."""
     records = {k: e for k, e in entries.items() if e.module == "runtime" and e.kind != "reference"}
     for key, entry in entries.items():
-        if key.startswith(LOCAL_PREFIX) and (entry.module != "runtime" or entry.kind != "literal"):
-            raise ValueError(f"{key} is reserved for runtime literals")
+        if key.startswith(LOCAL_PREFIX) and (
+                entry.module != "runtime" or entry.kind not in ("literal", "library")):
+            raise ValueError(f"{key} is reserved for runtime literals and private functions")
     owners = {}
     found = {}
     prior_symbols, block_symbols = set(), set()
@@ -283,14 +340,16 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
                     selected[key] = [definition]
                 continue
             has_code = False
-            for symbol, section in Object.parse(data).definitions():
-                key = symbol.name
+            obj = Object.parse(data)
+            functions = local_functions(library, name, obj, entries)
+            for symbol, section in obj.definitions():
+                key = functions.get(symbol, symbol.name)
                 prior_symbols.add(key)
                 if key in block_symbols:
                     raise ValueError(f"multiple providers for runtime symbol {key}")
                 if key not in records:
                     continue
-                if key.startswith(LOCAL_PREFIX):
+                if symbol.name.startswith(LOCAL_PREFIX):
                     raise ValueError(f"unexpected COFF definition for {key}")
                 group = library.shared.get(key)
                 if key in index or key in found or (key in selected and not group):
@@ -299,7 +358,10 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
                     raise ValueError(f"unlisted runtime block {key}")
                 if records[key].kind == "function":
                     raise ValueError(f"runtime entry cannot count as game code: {key}")
-                if any(local_key(library, name, r.target) in records for r in section.relocations):
+                if functions and any(r.target in functions for r in section.relocations):
+                    definition = LocalFunctionUser(Path(library.path.name) / member, symbol,
+                                                   section, functions)
+                elif any(local_key(library, name, r.target) in records for r in section.relocations):
                     definition = LocalDataUser(library, name, key, entries)
                     for local, literal in definition.data.items():
                         if (local in index or local in found

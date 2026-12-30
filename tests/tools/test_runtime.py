@@ -377,6 +377,101 @@ def test_extra_shared_runtime_copy_needs_review(library):
         runtime.add_runtime(runtime.load_libraries([CATALOG], "sp1"), entries, {})
 
 
+PRIVATE = f"local:libcpmt:{MEMBER}!_emit"
+
+
+def private_object(root=b"_tiny", body=b"abc", storage=STATIC, selection=SELECT_NODUPLICATES,
+                   kind=0x20, offset=0, opcode=b"\xe8", addend=0, fixup=REL32, alias=False):
+    start = FILE.size + 2 * SECTION.size
+    rel = start + 5 + len(body)
+    return b"".join([
+        FILE.pack(0x14C, 2, 0, rel + RELOCATION.size, 6 + alias, 0, 0),
+        SECTION.pack(b".text", 0, 0, 5, start, rel, 0, 1, 0, CODE | COMDAT),
+        SECTION.pack(b".text", 0, 0, len(body), start + 5, 0, 0, 0, 0, CODE | COMDAT),
+        opcode + pack("<I", addend), body, RELOCATION.pack(1, 5, fixup),
+        SYMBOL.pack(b".text", 0, 1, 0, STATIC, 1),
+        pack("<IHHIhBBh", 5, 1, 0, 0, 0, SELECT_NODUPLICATES, 0, 0),
+        SYMBOL.pack(root, 0, 1, 0x20, EXTERNAL, 0),
+        SYMBOL.pack(b".text", 0, 2, 0, STATIC, 1),
+        pack("<IHHIhBBh", len(body), 0, 0, 0, 0, selection, 0, 0),
+        SYMBOL.pack(b"_emit", offset, 2, kind, storage, 0),
+        SYMBOL.pack(b"_alias", 0, 2, 0x20, STATIC, 0) if alias else b"",
+        pack("<I", 4),
+    ])
+
+
+def private_entries():
+    return {
+        "_tiny": Entry(0x401000, 5, "library", "_tiny", "runtime"),
+        PRIVATE: Entry(0x401123, 3, "library", PRIVATE, "runtime"),
+    }
+
+
+def test_private_calls_keep_their_member_and_full_relocation(library):
+    path, options = library
+    path.write_bytes(archive(private_object()) + record("other.obj/", private_object(b"_other", b"def")))
+    options.update(sp1=hashlib.sha256(path.read_bytes()).hexdigest(), members=[MEMBER, "other.obj"])
+    other = "local:libcpmt:other.obj!_emit"
+    entries = private_entries()
+    entries["_other"] = Entry(0x402000, 5, "library", "_other", "runtime")
+    entries[other] = Entry(0x402321, 3, "library", other, "runtime")
+    index = {}
+    assert runtime.add_runtime(runtime.load_libraries([CATALOG], "sp1"), entries, index) == {
+        "_tiny": "libcpmt:tiny.obj", PRIVATE: "libcpmt:tiny.obj",
+        "_other": "libcpmt:other.obj", other: "libcpmt:other.obj"}
+    assert "_emit" not in index
+    expected = {0x401000: b"\xe8" + pack("<I", 0x11e), 0x401123: b"abc",
+                0x402000: b"\xe8" + pack("<I", 0x31c), 0x402321: b"def"}
+    image = SimpleNamespace(read=lambda address, size, **kw: expected[address])
+    assert all(result.matches for result in compare(entries, index, image))
+    expected[0x401000] = expected[0x402000]
+    expected[0x402321] = b"deg"
+    failures = {r.entry.symbol for r in compare(entries, index, image) if not r.matches}
+    assert failures == {"_tiny", other}
+
+
+@pytest.mark.parametrize("change", [
+    dict(storage=EXTERNAL), dict(storage=6), dict(kind=0), dict(selection=SELECT_ANY), dict(offset=1),
+    dict(alias=True), dict(body=b"abcd"), dict(fixup=DIR32), dict(addend=1), dict(opcode=b"!"),
+])
+def test_private_helper_requires_a_complete_section_and_direct_call(library, change):
+    lib = pin(library, private_object(**change))
+    with pytest.raises(ValueError, match="private function COMDAT|direct local call"):
+        runtime.add_runtime([lib], private_entries(), {})
+
+
+def test_private_function_needs_one_name_address_and_public_caller(library):
+    lib = pin(library, private_object())
+    entries = private_entries()
+    with pytest.raises(ValueError, match="public caller"):
+        runtime.add_runtime([lib], {PRIVATE: entries[PRIVATE]}, {})
+    with pytest.raises(ValueError, match="private function COMDAT"):
+        runtime.add_runtime([lib], {**entries, "_emit": replace(entries[PRIVATE], symbol="_emit")}, {})
+    with pytest.raises(ValueError, match="duplicate runtime function address"):
+        runtime.add_runtime([lib], {**entries, "_alias": replace(entries[PRIVATE], symbol="_alias")}, {})
+
+
+def test_private_map_uses_only_static_functions_with_the_exact_provider(tmp_path):
+    path = tmp_path / "providers.map"
+    other = "local:libcpmt:other.obj!_emit"
+    header = " Static symbols\n"
+    row = " 0001:00000200 _emit 00401200 f libcpmt:tiny.obj\n"
+    second = " 0001:00000203 _emit 00401203 f libcpmt:other.obj\n"
+    path.write_text(header + second + row)
+    assert check_link.read_map(path, {PRIVATE}) == {PRIVATE: "libcpmt:tiny.obj"}
+    assert check_link.read_map(path, {PRIVATE, other})[other] == "libcpmt:other.obj"
+    path.write_text(header + second)
+    assert not check_link.read_map(path, {PRIVATE})
+    for text in (row, header + row + row, header + row.replace(" f ", " "),
+                 header + row + second.replace("00401203", "00401200")):
+        path.write_text(text)
+        with pytest.raises(ValueError, match="private function"):
+            check_link.read_map(path, {PRIVATE, other})
+    for label in ("_emit", "local:libcpmt:extra/tiny.obj!_emit"):
+        with pytest.raises(ValueError, match="ambiguous private function"):
+            check_link.read_map(path, {PRIVATE, label})
+
+
 LOCAL = f"local:libcpmt:{MEMBER}!_word"
 
 

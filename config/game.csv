@@ -776,7 +776,7 @@ address,size,kind,symbol
 00820c26,,reference,_strcpy_s
 00820daf,,reference,_atexit
 00820f20,,reference,__chkstk
-00821041,,reference,__vswprintf_s_l
+00821041,,reference,__vswprintf_c_l
 0082107a,,reference,_atoi
 0082107f,,reference,_strtok_s
 0082116b,,reference,_strncpy_s

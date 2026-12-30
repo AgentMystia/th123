@@ -562,6 +562,7 @@ members = [
     "build/intel/mt_obj/cpp_obj/tolower.obj",
     "build/intel/mt_obj/cpp_obj/w_loc.obj",
     "build/intel/mt_obj/cpp_obj/wctomb.obj",
+    "build/intel/mt_obj/cpp_obj/woutput.obj",
     "build/intel/mt_obj/crt0dat.obj",
     "build/intel/mt_obj/crt0msg.obj",
     "build/intel/mt_obj/crtheap.obj",
@@ -838,6 +839,7 @@ only = [
     "__stricmp_l",  # 00820df6
     "__stricmp",  # 00820ec9
     "__vswprintf_helper",  # 00820f4b
+    "__vswprintf_c_l",  # 00821041
     "_atoi",  # 0082107a
     "_strtok_s",  # 0082107f
     "__atof_l",  # 0082121e
@@ -895,6 +897,10 @@ only = [
     "___timezone",  # 00828ed1
     "___tzname",  # 00828ed7
     "__recalloc_crt",  # 00829245
+    "local:libcmt:build/intel/mt_obj/cpp_obj/woutput.obj!_write_char",  # 00829476
+    "local:libcmt:build/intel/mt_obj/cpp_obj/woutput.obj!_write_multi_char",  # 0082949b
+    "local:libcmt:build/intel/mt_obj/cpp_obj/woutput.obj!_write_string",  # 008294c0
+    "__woutput_l",  # 0082950f
     "__fltin2",  # 0082a073
     "___heap_select",  # 0082c6eb
     "__heap_init",  # 0082c746

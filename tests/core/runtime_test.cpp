@@ -3,9 +3,11 @@
 #include <assert.h>
 #include <math.h>
 #include <mbstring.h>
+#include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <wchar.h>
 
 static int __cdecl CompareIntegers(const void* left, const void* right) {
     int a = *static_cast<const int*>(left);
@@ -43,6 +45,27 @@ static void TestFields() {
     free(row);
 }
 
+static int Format(wchar_t* output, size_t capacity, const wchar_t* format, ...) {
+    va_list args;
+    va_start(args, format);
+    int count = _vswprintf_c_l(output, capacity, format, NULL, args);
+    va_end(args);
+    return count;
+}
+
+static void TestWideFormatting() {
+    wchar_t output[32];
+    assert(Format(output, 32, L"%S", "127.0.0.1") == 9);
+    assert(!wcscmp(output, L"127.0.0.1"));
+    assert(Format(output, 32, L"%03d %-4.2ls!", 7, L"abc") == 9);
+    assert(!wcscmp(output, L"007 ab  !"));
+    output[5] = L'#';
+    assert(Format(output, 5, L"%ls", L"text") == 4);
+    assert(!wcscmp(output, L"text") && output[5] == L'#');
+    assert(Format(output, 5, L"%ls", L"longer") == -1);
+    assert(output[4] == L'\0' && output[5] == L'#');
+}
+
 static void TestLeapDay() {
     // Pin the zone in this test process so UTC and local time agree.
     assert(_putenv("TZ=UTC0") == 0);
@@ -60,6 +83,7 @@ static void TestLeapDay() {
 int main() {
     TestSortingAndGrowth();
     TestFields();
+    TestWideFormatting();
     TestLeapDay();
     return 0;
 }

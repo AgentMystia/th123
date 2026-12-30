@@ -1,6 +1,6 @@
 """Read the i386 COFF sections emitted by VC8 with function-level linking."""
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from struct import Struct, unpack_from
 
 FILE = Struct("<HHIIIHH")
@@ -30,6 +30,7 @@ class Symbol:
     is_function: bool
     fallback: str | None = None
     external: bool = True
+    static: bool = field(default=False, kw_only=True)
 
     def __post_init__(self):
         if self.name == IMAGE_BASE_SYMBOL and (
@@ -99,7 +100,7 @@ class Object:
             else:
                 name = key.rstrip(b"\0").decode("latin-1")
             symbols[index] = Symbol(name, offset, section, kind == 0x20,
-                                    external=storage == EXTERNAL)
+                                    external=storage == EXTERNAL, static=storage == STATIC)
             if storage == WEAK_EXTERNAL:
                 if auxiliary != 1 or index + 1 >= total:
                     raise ValueError(f"missing weak external record for {name}")

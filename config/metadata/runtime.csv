@@ -67,6 +67,7 @@ address,size,kind,symbol
 00820df6,211,library,__stricmp_l
 00820ec9,80,library,__stricmp
 00820f4b,246,library,__vswprintf_helper
+00821041,40,library,__vswprintf_c_l
 00821069,17,library,_atol
 0082107a,5,library,_atoi
 0082107f,236,library,_strtok_s
@@ -90,6 +91,7 @@ address,size,kind,symbol
 008218b2,10,library,_WinMainCRTStartup
 0082198e,106,library,__controlfp_s
 008219f8,175,library,_printf
+00821aa7,,reference,__get_printf_count_output
 00821abd,182,library,_fabs
 00821ba0,297,library_block,_cos
 00821be0,,reference,__CIcos
@@ -295,6 +297,10 @@ address,size,kind,symbol
 00829295,163,library,__msize
 00829338,279,library,__tolower_l
 0082944f,39,library,_tolower
+00829476,37,library,local:libcmt:build/intel/mt_obj/cpp_obj/woutput.obj!_write_char
+0082949b,37,library,local:libcmt:build/intel/mt_obj/cpp_obj/woutput.obj!_write_multi_char
+008294c0,79,library,local:libcmt:build/intel/mt_obj/cpp_obj/woutput.obj!_write_string
+0082950f,2320,library,__woutput_l
 00829e1f,555,library,?strtoxl@@YAKPAUlocaleinfo_struct@@PBDPAPBDHH@Z
 0082a04a,41,library,_strtol
 0082a073,165,library,__fltin2
@@ -441,6 +447,7 @@ address,size,kind,symbol
 00833be0,70,library,_strcspn
 00833c30,64,library,_strpbrk
 00833c70,,reference,__getenv_helper_nolock
+00833cf1,,reference,__fputwc_nolock
 00833ecf,275,library,__mbtowc_l
 00833fe2,23,library,_mbtowc
 00833ff9,1346,library,__ld12tod
@@ -497,6 +504,7 @@ address,size,kind,symbol
 00868048,8,literal,__real@4147ffff80000000
 00868050,26,literal,??_C@_0BK@NHEOCAHP@IsProcessorFeaturePresent?$AA@
 0086806c,9,literal,??_C@_08CPNIBGIE@KERNEL32?$AA@
+00868090,,reference,___lookuptable
 008680f0,68,literal,local:libcmt:../build/intel/mt_obj/common.obj!One
 008680f8,,reference,__DEFAULT_CW_in_mem
 008680fa,,reference,__pi_by_2_to_61
@@ -605,6 +613,8 @@ address,size,kind,symbol
 00894950,,reference,___flsindex
 0089495c,32,rtti,??_R0?AVbad_exception@std@@@8
 00894980,,reference,__cfltcvt_tab
+008949a8,,reference,___nullstring
+008949ac,,reference,___wnullstring
 008949b0,44,literal,__indefinite
 008949ba,,reference,__piby2
 008949e0,,reference,___initialmbcinfo
