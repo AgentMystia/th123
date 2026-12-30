@@ -9,6 +9,7 @@ compiler = "sp1"
 flags = ["/nologo", "/O2", "/MT", "/EHsc", "/Gy", "/DNDEBUG", "/D_WIN32_WINNT=0x0501"]
 
 [build.module_flags]
+effects = ["/DTH123_MATCH_RETAIL_LAYOUT"]
 fighters = ["/DTH123_MATCH_RETAIL_LAYOUT"]
 text = ["/DTH123_MATCH_RETAIL_LAYOUT"]
 framework = ["/fp:strict", "/fp:except-"]
@@ -169,6 +170,13 @@ include = [
     "graphics/renderer.obj", "graphics/render_state.obj", "graphics/sprite.obj",
     "battle/environment.obj", "battle/camera.obj", "critical_section.obj", "math.obj", "core_ltcg.obj",
     "battle/weather_lifetime.obj",
+]
+
+[tests.effect_patterns_test]
+group = "character"
+modules = ["io"]
+include = [
+    "effects/effect_patterns.obj", "io/resource_lifetime.obj", "io/file.obj", "io/system.obj",
 ]
 
 [tests.sprite_effects_test]

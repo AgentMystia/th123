@@ -74,8 +74,7 @@ void CEffectManager<T>::Detach(AnimationObject* object) {
 template <class T>
 CEffectManager<T>::~CEffectManager() {}
 
-// The pattern readers are still external. Instantiate only the pool and
-// dispatch logic shared by the four effect types.
+// The four pattern reader specializations live in effects/effect_patterns.cpp.
 template <> void CEffectManager<WeatherEffectObject>::LoadPatterns(const char*);
 template class CEffectManager<WeatherEffectObject>;
 template <> void CEffectManager<EffectObject>::LoadPatterns(const char*);

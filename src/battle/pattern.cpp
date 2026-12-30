@@ -1,11 +1,10 @@
 #include "battle/pattern.h"
 
-#include "battle/frame_style.h"
+#include "battle/pattern_read.h"
 #include "core/character_id.h"
 #include "core/character_name.h"
 #include "framework/asset_mode.h"
 #include "io/ini.h"
-#include "io/resource_reader.h"
 #include "texture/palette.h"
 
 #include <cstddef>
@@ -25,48 +24,7 @@ namespace {
 
 typedef std::map<int, CharacterPatternData*> Patterns;
 
-__forceinline void Read(ResourceReader& input, void* destination, unsigned int size) {
-    input.reader->Read(destination, size);
-}
-
-__forceinline void ReadStyle(ResourceReader& input, CharacterFrameData& frame,
-                             const char& version, short& value) {
-    frame.style = new FrameStyle;
-    short blend;
-    Read(input, &blend, 2);
-    switch (blend) {
-    case 0:
-        frame.style->blend = kBlendAlpha;
-        break;
-    case 1:
-        frame.style->blend = kBlendAdd;
-        break;
-    case 2:
-        frame.style->blend = kBlendSubtract;
-        break;
-    }
-    // PAT stores the four channels in alpha, red, green, blue order.
-    Read(input, reinterpret_cast<unsigned char*>(&frame.style->color) + 3, 1);
-    Read(input, reinterpret_cast<unsigned char*>(&frame.style->color) + 2, 1);
-    Read(input, reinterpret_cast<unsigned char*>(&frame.style->color) + 1, 1);
-    Read(input, &frame.style->color, 1);
-
-    if (version >= 5) {
-        Read(input, &value, 2);
-        frame.style->scale.x = value / 100.0f;
-        Read(input, &value, 2);
-        frame.style->scale.y = value / 100.0f;
-    } else {
-        Read(input, &value, 2);
-        frame.style->scale.y = frame.style->scale.x = value / 100.0f;
-    }
-    Read(input, &value, 2);
-    frame.style->rotation.x = static_cast<float>(value);
-    Read(input, &value, 2);
-    frame.style->rotation.y = static_cast<float>(value);
-    Read(input, &value, 2);
-    frame.style->rotation.z = static_cast<float>(value);
-}
+using PatternRead::Read;
 
 __forceinline void ReadProperties(ResourceReader& input, CharacterFrameData& frame, short& value) {
     Read(input, &frame.damage, 2);
@@ -127,33 +85,6 @@ __forceinline void ReadBoxes(ResourceReader& input, CharacterFrameData& frame) {
     }
 }
 
-__forceinline void ReadFrame(ResourceReader& input, CharacterFrameData& frame,
-                             int base_texture, const char& version) {
-    int texture;
-    Read(input, &texture, 4);
-    frame.texture = static_cast<short>(base_texture + static_cast<short>(texture));
-    Read(input, &frame.x, 2);
-    Read(input, &frame.y, 2);
-    Read(input, &frame.width, 2);
-    Read(input, &frame.height, 2);
-    Read(input, &frame.origin_x, 2);
-    Read(input, &frame.origin_y, 2);
-    Read(input, &frame.duration, 2);
-    Read(input, &frame.type, 1);
-    short value;
-    if (frame.type == FrameData::kStyled) {
-        ReadStyle(input, frame, version, value);
-    }
-    ReadProperties(input, frame, value);
-    ReadBoxes(input, frame);
-    if (version >= 4) {
-        // Six 32-bit attachment coordinates are transferred as one block.
-        unsigned char* bytes = reinterpret_cast<unsigned char*>(&frame);
-        Read(input, bytes + offsetof(CharacterFrameData, anchor_x), 6 * sizeof(int));
-        Read(input, frame.unknown_a0, sizeof(frame.unknown_a0));
-    }
-}
-
 __forceinline void ReadSequence(ResourceReader& input, CharacterPatternData*& current,
                                 int base_texture, const char& version) {
     Read(input, &current->action_lock, 2);
@@ -163,7 +94,17 @@ __forceinline void ReadSequence(ResourceReader& input, CharacterPatternData*& cu
     Read(input, &frames, 4);
     current->frames.assign(frames, CharacterFrameData());
     for (int j = 0; j < frames; ++j) {
-        ReadFrame(input, current->frames[j], base_texture, version);
+        CharacterFrameData& frame = current->frames[j];
+        short value;
+        PatternRead::ReadImage(input, frame, base_texture, version, value);
+        ReadProperties(input, frame, value);
+        ReadBoxes(input, frame);
+        if (version >= 4) {
+            // Six 32-bit attachment coordinates are transferred as one block.
+            unsigned char* bytes = reinterpret_cast<unsigned char*>(&frame);
+            Read(input, bytes + offsetof(CharacterFrameData, anchor_x), 6 * sizeof(int));
+            Read(input, frame.unknown_a0, sizeof(frame.unknown_a0));
+        }
     }
 }
 

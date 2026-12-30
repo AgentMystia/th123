@@ -302,6 +302,7 @@ template CHandleManagerEx<WeatherEffectObject>::~CHandleManagerEx();
 template CHandleManagerEx<InfoEffectObject>::~CHandleManagerEx();
 template CHandleManagerEx<EffectObject>::~CHandleManagerEx();
 
+#ifndef TH123_TEST_REAL_EFFECT_PATTERNS
 template <> void CEffectManager<CSelectObject>::LoadPatterns(const char* path) {
     assert(strcmp(path, "sample") == 0);
     textures.push_back(222);
@@ -318,6 +319,7 @@ template <> void CEffectManager<WeatherEffectObject>::LoadPatterns(const char* p
 template <> void CEffectManager<InfoEffectObject>::LoadPatterns(const char* path) {
     assert(strcmp(path, "data/infoEffect/effect.pat") == 0);
 }
+#endif
 
 // Only the full HUD fixture supplies the battle manager and mode accessors.
 #ifndef TH123_TEST_REAL_HUD
@@ -512,12 +514,14 @@ void BackgroundManager::TransformShadow(CEffectSprite&) {
     capture.shadow_y = capture.translate_y;
 }
 
-// These constructors are not checked implementations. In particular the original
+// These constructors supply synthetic frames. In particular the original
 // character frame constructor clears memory across the vptr and the three vectors.
 // Construct their C++ test equivalents normally and initialize only scalar state.
+#ifndef TH123_TEST_REAL_EFFECT_PATTERNS
 FrameData::FrameData()
     : origin_x(0), origin_y(0), duration(0), texture(0), x(0), y(0), width(0), height(0),
       type(kDoubleSize), style(0) {}
+#endif
 
 CharacterFrameData::CharacterFrameData()
     : damage(0), rate(0), chip_damage(0), spirit_damage(0), recovery_delay(0), stagger_damage(0),

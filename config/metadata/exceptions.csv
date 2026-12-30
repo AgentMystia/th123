@@ -124,11 +124,15 @@ address,size,kind,symbol
 0084ce96,49,eh_code+22,__ehhandler$??1?$TObjectManagerBase@VCSelectObject@@VEffectObjectBase@@@@UAE@XZ
 0084cee9,68,eh_code+41,__ehhandler$??0?$CEffectManager@VCSelectObject@@@@QAE@XZ
 0084cf18,35,eh_code+8,__ehhandler$??0AnimationObjectBase@@QAE@XZ
+0084cf48,35,eh_code+8,__ehhandler$?_Insert_n@?$vector@VFrameData@@V?$allocator@VFrameData@@@std@@@std@@IAEXV?$_Vector_iterator@VFrameData@@V?$allocator@VFrameData@@@std@@@2@IABVFrameData@@@Z
 0084cf7b,38,eh_code+11,__ehhandler$??1PatternData@@UAE@XZ
+0084cfa0,27,eh_code+0,__ehhandler$??0?$vector@VFrameData@@V?$allocator@VFrameData@@@std@@@std@@QAE@ABV01@@Z
+0084cfc8,35,eh_code+8,__ehhandler$?_Assign_n@?$vector@VFrameData@@V?$allocator@VFrameData@@@std@@@std@@IAEXIABVFrameData@@@Z
 0084cffb,38,eh_code+11,__ehhandler$??0PatternData@@QAE@XZ
 0084d044,63,eh_code+36,__ehhandler$?Allocate@?$CHandleManagerEx@VCSelectObject@@@@QAEPAVCSelectObject@@PAUResourceHandle@@@Z
 0084d044,63,eh_code+36,__ehhandler$?Allocate@?$CHandleManagerEx@VInfoEffectObject@@@@QAEPAVInfoEffectObject@@PAUResourceHandle@@@Z
 0084d071,44,eh_code+17,__ehhandler$??$_Construct@VCharacterPatternData@@V1@@std@@YAXPAVCharacterPatternData@@ABV1@@Z
+0084d071,44,eh_code+17,__ehhandler$??$_Construct@VPatternData@@V1@@std@@YAXPAVPatternData@@ABV1@@Z
 0084d0d5,96,eh_code+69,__ehhandler$??1?$CEffectManager@VCSelectObject@@@@UAE@XZ
 0084d336,628,eh_code+582,__ehhandler$??0CSelect@@QAE@XZ
 0084d56b,534,eh_code+507,__ehhandler$??1CSelect@@UAE@XZ
@@ -195,6 +199,10 @@ address,size,kind,symbol
 0084e6d9,68,eh_code+41,__ehhandler$??0?$CEffectManager@VEffectObject@@@@QAE@XZ
 0084e745,96,eh_code+69,__ehhandler$??1?$CEffectManager@VWeatherEffectObject@@@@UAE@XZ
 0084e7a5,96,eh_code+69,__ehhandler$??1?$CEffectManager@VEffectObject@@@@UAE@XZ
+0084e802,112,eh_code+66,__ehhandler$?LoadPatterns@?$CEffectManager@VCSelectObject@@@@QAEXPBD@Z
+0084e802,112,eh_code+66,__ehhandler$?LoadPatterns@?$CEffectManager@VEffectObject@@@@QAEXPBD@Z
+0084e802,112,eh_code+66,__ehhandler$?LoadPatterns@?$CEffectManager@VInfoEffectObject@@@@QAEXPBD@Z
+0084e802,112,eh_code+66,__ehhandler$?LoadPatterns@?$CEffectManager@VWeatherEffectObject@@@@QAEXPBD@Z
 0084e85c,71,eh_code+44,__ehhandler$??1WeatherManager@@QAE@XZ
 0084e8ac,71,eh_code+44,__ehhandler$??0WeatherManager@@QAE@XZ
 0084e915,96,eh_code+69,__ehhandler$??1StoryManager@@QAE@XZ
@@ -370,6 +378,7 @@ address,size,kind,symbol
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$deque@UD3DXVECTOR2@@V?$allocator@UD3DXVECTOR2@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$deque@UPose@Youmu@@V?$allocator@UPose@Youmu@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$deque@VCTile@@V?$allocator@VCTile@@@std@@@std@@KAXXZ
+00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$deque@VPatternData@@V?$allocator@VPatternData@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$deque@Viterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@V?$allocator@Viterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@@3@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$deque@W4CharacterId@@V?$allocator@W4CharacterId@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$deque@_NV?$allocator@_N@std@@@std@@KAXXZ
@@ -399,6 +408,7 @@ address,size,kind,symbol
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@UReplayRound@@V?$allocator@UReplayRound@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@UStoryCardStats@@V?$allocator@UStoryCardStats@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@VCInputManagerEx@@V?$allocator@VCInputManagerEx@@@std@@@std@@KAXXZ
+00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@VFrameData@@V?$allocator@VFrameData@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@W4CharacterId@@V?$allocator@W4CharacterId@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xran@?$deque@UPose@Youmu@@V?$allocator@UPose@Youmu@@@std@@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xran@?$vector@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@std@@KAXXZ
@@ -629,6 +639,7 @@ address,size,kind,symbol
 008532b8,35,eh_code+8,__ehhandler$?_Insert@?$_Tree@V?$_Tmap_traits@HHU?$less@H@std@@V?$allocator@U?$pair@$$CBHH@std@@@2@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HHU?$less@H@std@@V?$allocator@U?$pair@$$CBHH@std@@@2@$0A@@std@@@2@ABU?$pair@$$CBHH@2@@Z
 008532b8,35,eh_code+8,__ehhandler$?_Insert@?$_Tree@V?$_Tmap_traits@HPAUOpeningLayer@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAUOpeningLayer@@@std@@@3@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HPAUOpeningLayer@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAUOpeningLayer@@@std@@@3@$0A@@std@@@2@ABU?$pair@$$CBHPAUOpeningLayer@@@2@@Z
 008532b8,35,eh_code+8,__ehhandler$?_Insert@?$_Tree@V?$_Tmap_traits@HPAVCharacterPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVCharacterPatternData@@@std@@@3@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HPAVCharacterPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVCharacterPatternData@@@std@@@3@$0A@@std@@@2@ABU?$pair@$$CBHPAVCharacterPatternData@@@2@@Z
+008532b8,35,eh_code+8,__ehhandler$?_Insert@?$_Tree@V?$_Tmap_traits@HPAVPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVPatternData@@@std@@@3@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HPAVPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVPatternData@@@std@@@3@$0A@@std@@@2@ABU?$pair@$$CBHPAVPatternData@@@2@@Z
 008532b8,35,eh_code+8,__ehhandler$?_Insert@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@2@ABU?$pair@$$CBHUCardDefinition@@@2@@Z
 008532b8,35,eh_code+8,__ehhandler$?_Insert@?$_Tree@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@2@ABU?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@Z
 008532b8,35,eh_code+8,__ehhandler$?_Insert@?$_Tree@V?$_Tmap_traits@HViterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@U?$less@H@3@V?$allocator@U?$pair@$$CBHViterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@@std@@@3@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HViterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@U?$less@H@3@V?$allocator@U?$pair@$$CBHViterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@@std@@@3@$0A@@std@@@2@ABU?$pair@$$CBHViterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@@2@@Z
@@ -733,11 +744,15 @@ address,size,kind,symbol
 00878b80,52,eh_data+16,__ehfuncinfo$??1?$TObjectManagerBase@VCSelectObject@@VEffectObjectBase@@@@UAE@XZ
 00878bc4,68,eh_data+32,__ehfuncinfo$??0?$CEffectManager@VCSelectObject@@@@QAE@XZ
 00878bf0,44,eh_data+8,__ehfuncinfo$??0AnimationObjectBase@@QAE@XZ
+00878c34,148,eh_data+32,__ehfuncinfo$?_Insert_n@?$vector@VFrameData@@V?$allocator@VFrameData@@@std@@@std@@IAEXV?$_Vector_iterator@VFrameData@@V?$allocator@VFrameData@@@std@@@2@IABVFrameData@@@Z
 00878cb0,44,eh_data+8,__ehfuncinfo$??1PatternData@@UAE@XZ
+00878d08,88,eh_data+52,__ehfuncinfo$??0?$vector@VFrameData@@V?$allocator@VFrameData@@@std@@@std@@QAE@ABV01@@Z
+00878d34,44,eh_data+8,__ehfuncinfo$?_Assign_n@?$vector@VFrameData@@V?$allocator@VFrameData@@@std@@@std@@IAEXIABVFrameData@@@Z
 00878d60,44,eh_data+8,__ehfuncinfo$??0PatternData@@QAE@XZ
 00878d9c,60,eh_data+24,__ehfuncinfo$?Allocate@?$CHandleManagerEx@VCSelectObject@@@@QAEPAVCSelectObject@@PAUResourceHandle@@@Z
 00878d9c,60,eh_data+24,__ehfuncinfo$?Allocate@?$CHandleManagerEx@VInfoEffectObject@@@@QAEPAVInfoEffectObject@@PAUResourceHandle@@@Z
 00878dc8,44,eh_data+8,__ehfuncinfo$??$_Construct@VCharacterPatternData@@V1@@std@@YAXPAVCharacterPatternData@@ABV1@@Z
+00878dc8,44,eh_data+8,__ehfuncinfo$??$_Construct@VPatternData@@V1@@std@@YAXPAVPatternData@@ABV1@@Z
 00878e0c,68,eh_data+32,__ehfuncinfo$??1?$CEffectManager@VCSelectObject@@@@UAE@XZ
 00878e30,236,eh_data+0,__ehfuncinfo$??0CSelect@@QAE@XZ
 00878f1c,236,eh_data+0,__ehfuncinfo$??1CSelect@@UAE@XZ
@@ -804,6 +819,10 @@ address,size,kind,symbol
 00879f9c,68,eh_data+32,__ehfuncinfo$??0?$CEffectManager@VEffectObject@@@@QAE@XZ
 00879fe0,68,eh_data+32,__ehfuncinfo$??1?$CEffectManager@VWeatherEffectObject@@@@UAE@XZ
 0087a024,68,eh_data+32,__ehfuncinfo$??1?$CEffectManager@VEffectObject@@@@UAE@XZ
+0087a048,84,eh_data+0,__ehfuncinfo$?LoadPatterns@?$CEffectManager@VCSelectObject@@@@QAEXPBD@Z
+0087a048,84,eh_data+0,__ehfuncinfo$?LoadPatterns@?$CEffectManager@VEffectObject@@@@QAEXPBD@Z
+0087a048,84,eh_data+0,__ehfuncinfo$?LoadPatterns@?$CEffectManager@VInfoEffectObject@@@@QAEXPBD@Z
+0087a048,84,eh_data+0,__ehfuncinfo$?LoadPatterns@?$CEffectManager@VWeatherEffectObject@@@@QAEXPBD@Z
 0087a0bc,68,eh_data+32,__ehfuncinfo$??1WeatherManager@@QAE@XZ
 0087a100,68,eh_data+32,__ehfuncinfo$??0WeatherManager@@QAE@XZ
 0087a124,84,eh_data+0,__ehfuncinfo$??1StoryManager@@QAE@XZ
@@ -979,6 +998,7 @@ address,size,kind,symbol
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$deque@UD3DXVECTOR2@@V?$allocator@UD3DXVECTOR2@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$deque@UPose@Youmu@@V?$allocator@UPose@Youmu@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$deque@VCTile@@V?$allocator@VCTile@@@std@@@std@@KAXXZ
+0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$deque@VPatternData@@V?$allocator@VPatternData@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$deque@Viterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@V?$allocator@Viterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@@3@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$deque@W4CharacterId@@V?$allocator@W4CharacterId@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$deque@_NV?$allocator@_N@std@@@std@@KAXXZ
@@ -1008,6 +1028,7 @@ address,size,kind,symbol
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@UReplayRound@@V?$allocator@UReplayRound@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@UStoryCardStats@@V?$allocator@UStoryCardStats@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@VCInputManagerEx@@V?$allocator@VCInputManagerEx@@@std@@@std@@KAXXZ
+0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@VFrameData@@V?$allocator@VFrameData@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@W4CharacterId@@V?$allocator@W4CharacterId@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xran@?$deque@UPose@Youmu@@V?$allocator@UPose@Youmu@@@std@@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xran@?$vector@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@std@@KAXXZ
@@ -1238,6 +1259,7 @@ address,size,kind,symbol
 0087e9b4,44,eh_data+8,__ehfuncinfo$?_Insert@?$_Tree@V?$_Tmap_traits@HHU?$less@H@std@@V?$allocator@U?$pair@$$CBHH@std@@@2@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HHU?$less@H@std@@V?$allocator@U?$pair@$$CBHH@std@@@2@$0A@@std@@@2@ABU?$pair@$$CBHH@2@@Z
 0087e9b4,44,eh_data+8,__ehfuncinfo$?_Insert@?$_Tree@V?$_Tmap_traits@HPAUOpeningLayer@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAUOpeningLayer@@@std@@@3@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HPAUOpeningLayer@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAUOpeningLayer@@@std@@@3@$0A@@std@@@2@ABU?$pair@$$CBHPAUOpeningLayer@@@2@@Z
 0087e9b4,44,eh_data+8,__ehfuncinfo$?_Insert@?$_Tree@V?$_Tmap_traits@HPAVCharacterPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVCharacterPatternData@@@std@@@3@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HPAVCharacterPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVCharacterPatternData@@@std@@@3@$0A@@std@@@2@ABU?$pair@$$CBHPAVCharacterPatternData@@@2@@Z
+0087e9b4,44,eh_data+8,__ehfuncinfo$?_Insert@?$_Tree@V?$_Tmap_traits@HPAVPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVPatternData@@@std@@@3@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HPAVPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVPatternData@@@std@@@3@$0A@@std@@@2@ABU?$pair@$$CBHPAVPatternData@@@2@@Z
 0087e9b4,44,eh_data+8,__ehfuncinfo$?_Insert@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@2@ABU?$pair@$$CBHUCardDefinition@@@2@@Z
 0087e9b4,44,eh_data+8,__ehfuncinfo$?_Insert@?$_Tree@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@2@ABU?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@Z
 0087e9b4,44,eh_data+8,__ehfuncinfo$?_Insert@?$_Tree@V?$_Tmap_traits@HViterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@U?$less@H@3@V?$allocator@U?$pair@$$CBHViterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@@std@@@3@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HViterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@U?$less@H@3@V?$allocator@U?$pair@$$CBHViterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@@std@@@3@$0A@@std@@@2@ABU?$pair@$$CBHViterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@@2@@Z
