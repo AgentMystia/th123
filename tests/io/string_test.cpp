@@ -1,6 +1,8 @@
 #include "io/system.h"
 #include <assert.h>
+#include <cstdlib>
 #include <cstring>
+#include <malloc.h>
 #include <new>
 #include <stdexcept>
 #include <string>
@@ -53,6 +55,23 @@ static void TestStringBounds() {
     }
 }
 
+static void TestExceptionStorage() {
+    const std::exception empty;
+    assert(!strcmp(empty.what(), "Unknown exception"));
+
+    // VC8's two message constructors distinguish owned and borrowed text.
+    char text[] = "resource";
+    const std::exception owned(text);
+    const std::exception copy(owned);
+    text[0] = 'R';
+    assert(!strcmp(owned.what(), "resource"));
+    assert(!strcmp(copy.what(), "resource") && copy.what() != owned.what());
+
+    const std::exception borrowed(text, 1);
+    const std::exception alias(borrowed);
+    assert(alias.what() == text && borrowed.what() == text);
+}
+
 static void TestExceptionTypes() {
     try {
         throw std::length_error("string length");
@@ -73,12 +92,82 @@ static void TestExceptionTypes() {
     }
 }
 
+static void TestResizeStorage() {
+    char* text = static_cast<char*>(std::malloc(5));
+    assert(text);
+    memcpy(text, "snow", 5);
+    text = static_cast<char*>(std::realloc(text, 256));
+    assert(text && !strcmp(text, "snow"));
+    text = static_cast<char*>(std::realloc(text, 3));
+    assert(text && !memcmp(text, "sno", 3));
+    std::free(text);
+}
+
+static void TestSmallBlocks() {
+    // VC8 disables the small-block heap by default on recent systems.
+    const size_t previous = _get_sbh_threshold();
+    assert(_set_sbh_threshold(256) && _get_sbh_threshold() == 256);
+    char* buffer = static_cast<char*>(std::calloc(8, 1));
+    assert(buffer);
+    for (int i = 0; i < 8; ++i)
+        assert(buffer[i] == 0);
+    memcpy(buffer, "ice", 4);
+    buffer = static_cast<char*>(std::realloc(buffer, 80));
+    assert(buffer && !strcmp(buffer, "ice"));
+    buffer = static_cast<char*>(std::realloc(buffer, 512));
+    assert(buffer && !strcmp(buffer, "ice"));
+    std::free(buffer);
+    assert(_set_sbh_threshold(previous) && _get_sbh_threshold() == previous);
+}
+
+struct Label {
+    static int live;
+    static int fail_at;
+    int index;
+    std::string text;
+
+    Label() : index(live), text(32, 'x') {
+        if (index == fail_at)
+            throw std::bad_alloc();
+        ++live;
+    }
+
+    ~Label() {
+        assert(live == index + 1);
+        --live;
+    }
+};
+
+int Label::live;
+int Label::fail_at = -1;
+
+static void TestArrayCleanup() {
+    Label* labels = new Label[5];
+    assert(Label::live == 5);
+    delete[] labels;
+    assert(Label::live == 0);
+
+    // The fourth constructor throws after allocating its own string.
+    Label::fail_at = 3;
+    try {
+        labels = new Label[5];
+        delete[] labels;
+        assert(false);
+    } catch (const std::bad_alloc&) {
+        assert(Label::live == 0);
+    }
+}
+
 int main() {
     TestGrowth(11); // Exactly 15 characters fit in VC8's short string storage.
     TestGrowth(12);
     TestGrowth(96);
     TestExceptionText();
     TestExceptionTypes();
+    TestExceptionStorage();
     TestStringBounds();
+    TestResizeStorage();
+    TestArrayCleanup();
+    TestSmallBlocks();
     return 0;
 }

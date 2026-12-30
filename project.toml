@@ -402,6 +402,36 @@ sp1 = "e1b17cb213bfcf77e3c0988f8cb33ec8be143872d1c52de62c5da07ea1eb8031"
 rtm = "879af746bfb52ac705176de540a7543662d6ed3207fab8448ac45d17238ad565"
 members = ["build/intel/mt_obj/string.obj"]
 
+[link.runtime.libcmt]
+sp1 = "3bc6c5b90f8507964839fd0264d8565c3b766d01f9efcad336532a11e8f06ac3"
+rtm = "b20711704d94d164b53000be4be4819b42c6025609adc1429c6949d2fd62714a"
+members = [
+    "../build/intel/mt_obj/ehprolg3.obj",
+    "../build/intel/mt_obj/ehvecctr.obj",
+    "../build/intel/mt_obj/ehvecdtr.obj",
+    "../build/intel/mt_obj/stdexcpt.obj",
+    "../build/intel/mt_obj/throw.obj",
+    "../build/intel/mt_obj/trnsctrl.obj",
+    "build/intel/mt_obj/calloc.obj",
+    "build/intel/mt_obj/cpp_obj/ismbbyte.obj",
+    "build/intel/mt_obj/crtheap.obj",
+    "build/intel/mt_obj/delete.obj",
+    "build/intel/mt_obj/delete2.obj",
+    "build/intel/mt_obj/dosmap.obj",
+    "build/intel/mt_obj/free.obj",
+    "build/intel/mt_obj/malloc.obj",
+    "build/intel/mt_obj/memcpy_s.obj",
+    "build/intel/mt_obj/memmove_s.obj",
+    "build/intel/mt_obj/mlock.obj",
+    "build/intel/mt_obj/new.obj",
+    "build/intel/mt_obj/realloc.obj",
+    "build/intel/mt_obj/sbheap.obj",
+    "build/intel/mt_obj/splitpath_s.obj",
+    "build/intel/mt_obj/strcat_s.obj",
+    "build/intel/mt_obj/strcpy_s.obj",
+    "build/intel/mt_obj/strncpy_s.obj",
+]
+
 [link.select_any]
 # VC8 selects a COMDAT by symbol name before folding identical bytes at one address.
 "core/fabs_float.obj" = [

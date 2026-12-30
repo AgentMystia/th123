@@ -2,6 +2,7 @@
 #include "io/system.h"
 
 #include <assert.h>
+#include <errno.h>
 #include <string.h>
 
 static void TestFile() {
@@ -51,6 +52,25 @@ static void TestFile() {
     assert(!absent.IsOpen());
 }
 
+static void TestPathBuffers() {
+    char path[32];
+    assert(strcpy_s(path, sizeof(path), "save/") == 0);
+    assert(strcat_s(path, sizeof(path), "player.pf") == 0);
+
+    char directory[MAX_PATH];
+    char filename[MAX_PATH];
+    g_System.SplitPath(path, directory, filename);
+    assert(!strcmp(directory, "save/") && !strcmp(filename, "player.pf"));
+
+    char stem[7];
+    assert(strncpy_s(stem, sizeof(stem), filename, _TRUNCATE) == STRUNCATE);
+    assert(!strcmp(stem, "player"));
+    assert(memmove_s(path, sizeof(path), path + strlen(directory), strlen(filename) + 1) == 0);
+    assert(!strcmp(path, filename));
+    assert(memcpy_s(path + strlen(stem), sizeof(path) - strlen(stem), ".txt", 5) == 0);
+    assert(!strcmp(path, "player.txt"));
+}
+
 static void TestText() {
     for (int value = 0; value < 256; ++value) {
         bool lead = (value >= 0x81 && value <= 0x9f) || (value >= 0xe0 && value <= 0xfe);
@@ -77,5 +97,6 @@ static void TestText() {
 int main() {
     TestFile();
     TestText();
+    TestPathBuffers();
     return 0;
 }
