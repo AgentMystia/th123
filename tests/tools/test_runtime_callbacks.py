@@ -9,7 +9,7 @@ import pytest
 
 from coff import CODE, COMDAT, DIR32, REL32, Object, Relocation, Section, Symbol
 from compare import Definition, Entry, relocate
-from cpp_initializers import Initializer, Initializers
+from cpp_initializers import Initializer, InitializerCode, Initializers
 from runtime_callbacks import CONSOLE, WINDOWS, Callbacks, pointer
 from runtime_dispatch import check_link as check_dispatch
 from runtime_labels import LinkedBlock, check_link as check_labels
@@ -206,17 +206,20 @@ def linked_cpp_initializers(tmp_path, dll):
     base = ranges["___xi_a"] - 0x2040
     ranges.update({"___xc_a": base + 0x2030, "___xc_z": base + 0x203c})
     text = path.read_text().replace("Address Publics", "0002:00000034 00000008H .CRT$XCU DATA\nAddress Publics")
+    text = "0001:00000100 00000013H .text$yc CODE\n" + text
     targets = ["??__EOne@@YAXXZ", "??__ETwo@@YAXXZ"]
     owner = "input002.obj" if dll else "table.obj"
     text += "Static symbols\n"
     data = bytearray(image.read_bytes())
+    data[0x303:0x310] = b"\xcc" * 13
     items = []
     for i, name in enumerate(targets):
         offset = 0x100 + 16 * i
         address = base + 0x1000 + offset
         text += f"0001:{offset:08x} {name} {address:08x} f {owner}\n"
         pack_into("<I", data, 0x434 + 4 * i, address)
-        items.append(Initializer(Path(owner), f"_item{i}$initializer$", name, None))
+        code = InitializerCode(i + 2, 3, 0x401100 + 16 * i)
+        items.append(Initializer(Path(owner), f"_item{i}$initializer$", name, None, code))
     image.write_bytes(data)
     path.write_text(text)
     return path, image, providers, ranges, Initializers(tuple(items))
@@ -402,3 +405,70 @@ def test_code_alias_and_handler_map_rows_are_exact(tmp_path, before, after):
     path.write_text(path.read_text().replace(before, after))
     with pytest.raises(ValueError):
         check_labels(path, image, blocks)
+
+@pytest.mark.parametrize("dll", [True, False])
+@pytest.mark.parametrize("change", [
+    None, "padding", "header", "missing", "duplicate", "length", "type", "late", "range",
+    "section", "extra", "swap section", "swap object", "shift map and pointers",
+])
+def test_cpp_code_placement(callbacks, tmp_path, dll, change, capsys):
+    path, image, providers, ranges, plan = linked_cpp_initializers(tmp_path, dll)
+    text = path.read_text()
+    header = "0001:00000100 00000013H .text$yc CODE"
+    data = bytearray(image.read_bytes())
+    if change == "padding":
+        data[0x30f] = 0x90
+    if change == "extra":
+        text += "0001:00000112 ??__EExtra@@YAXXZ 00401112 f table.obj\n"
+    if change == "header":
+        text = text.replace(header, header.replace("100 ", "0ff "))
+    if change == "missing":
+        text = text.replace(header, "")
+    if change == "duplicate":
+        text = header + "\n" + text
+    if change == "length":
+        text = text.replace("00000013H", "00000014H")
+    if change == "type":
+        text = text.replace("yc CODE", "yc DATA")
+    if change == "late":
+        text = text.replace(header, "") + header + "\n"
+    if change == "range":
+        text = text.replace(header, header.replace("100 ", "1f0 "))
+    if change == "section":
+        text = text.replace(header, header.replace("0001:", "0002:"))
+    if change in ("swap section", "swap object"):
+        one, two = plan.items
+        if change == "swap section":
+            one = replace(one, code=replace(one.code, section=4))
+        else:
+            one = replace(one, input_index=1)
+        plan = Initializers((one, two))
+    if change == "shift map and pointers":
+        address = ranges["___xc_a"] - 0x2030 + 0x1110
+        text = text.replace("0001:00000110", "0001:00000120").replace(f"{address:08x}", f"{address+16:08x}")
+        pack_into("<I", data, 0x438, address + 16)
+    image.write_bytes(data)
+    path.write_text(text)
+    if change is not None:
+        with pytest.raises(ValueError):
+            callbacks[0].check_link(path, image, providers, ranges, plan)
+    else:
+        callbacks[0].check_link(path, image, providers, ranges, plan)
+        output = capsys.readouterr().out
+        assert "6 B code, 13 B alignment, original runs 1, shared alignment 13 B" in output
+
+
+def test_cpp_code_is_independent_of_constructor_stage_order(callbacks, tmp_path, capsys):
+    path, image, providers, ranges, plan = linked_cpp_initializers(tmp_path, False)
+    one, two = plan.items
+    late = replace(one, owner=Path("late.obj"), input_index=1, code=replace(one.code, original=0x401200))
+    # Stage order chooses the first pointer. The other object emits its code first.
+    table = Initializers((late, two))
+    text = path.read_text().replace(one.target, "temporary").replace(two.target, one.target)
+    text = text.replace("00401110 f table.obj", "00401110 f late.obj")
+    path.write_text(text.replace("temporary", two.target))
+    data = bytearray(image.read_bytes())
+    data[0x434:0x43c] = data[0x438:0x43c] + data[0x434:0x438]
+    image.write_bytes(data)
+    callbacks[0].check_link(path, image, providers, ranges, table)
+    assert "original runs 2, shared alignment 0 B" in capsys.readouterr().out

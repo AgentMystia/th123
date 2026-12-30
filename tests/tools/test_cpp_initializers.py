@@ -29,6 +29,8 @@ def make_object(names, address, entries, group=".CRT$XCU", obj=None):
         if address:
             entries[label] = Entry(address + 4 * i, len(names) * 4, "literal", label, "initializers", 4 * i)
     sections[number] = Section(group, 0x40300040, bytes(len(names) * 4), tuple(rels))
+    for rel in rels:
+        symbols[len(symbols)] = Symbol(".text$yc", 0, rel.target.section, False, external=False, static=True)
     return obj
 
 
@@ -233,3 +235,45 @@ def test_unknown_repeated_or_unplaced_initializer_stage(group):
     make_object(["Other"], None if group == ".CRT$XCV" else 0x402008, entries, group, obj)
     with pytest.raises(ValueError):
         contribution(Path("wrong.obj"), obj, entries)
+
+@pytest.mark.parametrize("change", ["orphan", "alias", "extra", "missing marker", "misplaced marker"])
+def test_initializer_code_must_be_a_whole_private_section(change):
+    entries = {}
+    obj = make_object(["One"], 0x402004, entries)
+    if change == "orphan":
+        obj.sections[3] = obj.sections[2]
+    if change == "alias":
+        obj.symbols[4] = replace(obj.symbols[2], name="other")
+    if change == "extra":
+        obj.symbols[4] = replace(obj.symbols[2], name="other", offset=1)
+    if change == "missing marker":
+        del obj.symbols[3]
+    if change == "misplaced marker":
+        obj.symbols[3] = replace(obj.symbols[3], offset=1)
+    with pytest.raises(ValueError, match="text"):
+        contribution(Path("wrong.obj"), obj, entries)
+
+
+@pytest.mark.parametrize("change", [None, "padding", "misaligned", "overlap", "gap"])
+def test_original_initializer_alignment(inputs, change):
+    paths, entries = inputs
+    original = {0x402004: "One", 0x402008: "Two", 0x402010: "Three"}
+    first = entries["??__EOne@@YAXXZ"]
+    second = entries["??__ETwo@@YAXXZ"]
+    delta = {"misaligned": 13, "overlap": 0, "gap": 32}.get(change, 16)
+    entries[second.symbol] = replace(second, address=first.address + delta)
+    gaps = []
+
+    class Image:
+        def read(self, address, length, *, code=False):
+            if code:
+                gaps.append((address, length))
+                return (b"x" if change == "padding" else b"\xcc") * length
+            return pack("<I", entries[f"??__E{original[address]}@@YAXXZ"].address)
+
+    if change not in (None, "gap"):
+        with pytest.raises(ValueError, match="constructor"):
+            Initializers.collect(paths, entries, Image())
+    else:
+        Initializers.collect(paths, entries, Image())
+        assert gaps == ([] if change == "gap" else [(first.address + 3, 13)])
