@@ -89,6 +89,39 @@ def test_progress_reproduces_every_symbol_and_counts_alias_once(sample):
     assert "**12.50%**（3 / 24 字节）" in snapshot
 
 
+def test_text_coverage_counts_code_prefixes_once_and_leaves_gaps(sample):
+    # The first two entries cover one folded game function, followed by a
+    # gap, a runtime block with two entries and a handler with a cleanup.
+    data = [
+        ("function", 0, 0, 3), ("function", 0, 0, 3),
+        ("library_block", 4, 6, 5), ("library_block", 4, 8, 5),
+        ("eh_code", 9, 10, 2), ("compiler", 11, 11, 3), ("library", 22, 22, 2),
+        ("eh_data", 24, 24, 8), ("literal", 32, 32, 4),
+    ]
+    rows = [{"kind": kind, "start": f"{0x401000 + start:08x}", "size": size,
+             "address": f"{0x401000 + entry:08x}", "matches": True}
+            for kind, start, entry, size in data]
+    image = progress.Retail(b"")
+    assert progress.text_coverage(image, list(reversed(rows))) == (24, 15)
+    rows[-3]["matches"] = False
+    assert progress.text_coverage(image, rows) == (24, 13)
+    with pytest.raises(ValueError, match="overlapping"):
+        progress.text_coverage(image, rows + [dict(rows[0], size=4)])
+    with pytest.raises(ValueError, match="outside .text"):
+        progress.text_coverage(image, rows + [dict(rows[0], start="00401017")])
+
+
+def test_progress_separates_game_coverage_from_all_code(sample):
+    for entry in [Entry(0x401004, 2, "library", "helper", "sample"),
+                  Entry(0x401020, 2, "literal", "table", "sample")]:
+        sample.results.append(Result(entry, b"ab", b"ab", [], 0, ("sample/scene.obj",)))
+    _, report = evidence.measure(None, None, sample.compiler, [sample.obj])
+    rendered = progress.render(report)
+    assert "**12.50%**（3 / 24 字节）" in rendered
+    assert "**20.83%**（5 / 24 字节）" in rendered
+    assert "还有 19 字节" in rendered
+
+
 def test_coverage_rejects_ambiguous_code_or_out_of_bounds_ranges(sample):
     image = progress.Retail(b"")
     code = image.sections[0]

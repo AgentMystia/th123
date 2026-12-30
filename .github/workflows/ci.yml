@@ -93,6 +93,9 @@ jobs:
       - name: Test the VC8 resource compiler with a generated icon
         run: make test-resources PYTHON=python3
 
+      - name: Verify DirectInput formats and DirectX GUIDs against the SDK data snapshot
+        run: python3 tools/check_directx.py --snapshot
+
       - name: Cache compiled SP1 objects
         uses: actions/cache@v4
         with:
@@ -115,7 +118,7 @@ jobs:
           ORIGINAL_URL: ${{ secrets.TH123_ORIGINAL_EXE_URL }}
         run: |
           if [ -z "$ORIGINAL_URL" ]; then
-            echo "The build passed the snapshot and LINK checks. The original EXE is unavailable for direct comparison." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "覆盖率来自已核验快照。本次构建通过了快照和 LINK 检查，未读取原版 EXE 做直接比对。" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           mkdir -p "$TH123_ORIGINAL"
@@ -124,6 +127,13 @@ jobs:
           make match PYTHON=python3
           make check-link PYTHON=python3
           make check-resources PYTHON=python3
+          make check-directx PYTHON=python3
           make progress PYTHON=python3
           git diff --exit-code docs/progress.md config/verified.json
-          cat docs/progress.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish the verified coverage report with links to this commit
+        run: |
+          commit="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_SHA"
+          sed -e "s|](\.\./config/|]($commit/config/|g" \
+              -e "s|](matching\.md)|]($commit/docs/matching.md)|g" \
+              docs/progress.md >> "$GITHUB_STEP_SUMMARY"

@@ -33,35 +33,37 @@ def inputs():
 def saved(tmp_path):
     report, entry, obj = inputs()
     path = tmp_path / "snapshot.json"
-    path.write_text(export_records(report, ImportTable({"ReadFile": 0x402000})))
+    path.write_text(export_records(report, ImportTable({"ReadFile": 0x402000}), "progress"))
     return path, entry, obj
 
 
 def test_verified_digest_uses_full_relocated_bytes(saved, capsys):
     path, entry, obj = saved
-    check_records(path, {"run": entry}, {"run": [obj]}, {})
+    check_records(path, {"run": entry}, {"run": [obj]}, {}, "progress")
     assert "1 records" in capsys.readouterr().out
-    assert set(json.loads(path.read_text())) == {"target_sha256", "modules", "imports"}
+    assert set(json.loads(path.read_text())) == {
+        "target_sha256", "progress_sha256", "modules", "imports",
+    }
     for position in range(entry.size):
         data = bytearray(obj.section.data)
         data[position] ^= 1
         other = replace(obj, section=replace(obj.section, data=bytes(data)))
         with pytest.raises(ValueError, match="changed in game"):
-            check_records(path, {"run": entry}, {"run": [other]}, {})
+            check_records(path, {"run": entry}, {"run": [other]}, {}, "progress")
         with pytest.raises(ValueError, match="conflicting"):
-            check_records(path, {"run": entry}, {"run": [obj, other]}, {})
+            check_records(path, {"run": entry}, {"run": [obj, other]}, {}, "progress")
 
 
 def test_verified_snapshot_requires_passing_full_build():
     table = ImportTable({})
     report, _, _ = inputs()
     with pytest.raises(ValueError, match="passing full"):
-        export_records(dict(report, flags={}), table)
+        export_records(dict(report, flags={}), table, "progress")
     with pytest.raises(ValueError, match="passing full"):
-        export_records(dict(report, summary={"passed": False}), table)
+        export_records(dict(report, summary={"passed": False}), table, "progress")
     report["results"][0]["original_sha256"] = "0" * 64
     with pytest.raises(ValueError, match="passing full"):
-        export_records(report, table)
+        export_records(report, table, "progress")
 
 
 def test_verified_snapshot_binds_address_length_and_symbol(saved):
@@ -70,11 +72,11 @@ def test_verified_snapshot_binds_address_length_and_symbol(saved):
                    dict(module="scene"), dict(size=4)):
         changed = replace(entry, **change)
         with pytest.raises(ValueError):
-            check_records(path, {changed.symbol: changed}, {changed.symbol: [obj]}, {})
+            check_records(path, {changed.symbol: changed}, {changed.symbol: [obj]}, {}, "progress")
     with pytest.raises(ValueError, match="missing definition"):
-        check_records(path, {"run": entry}, {}, {})
+        check_records(path, {"run": entry}, {}, {}, "progress")
     with pytest.raises(ValueError, match="empty record"):
-        check_records(path, {}, {}, {})
+        check_records(path, {}, {}, {}, "progress")
 
 
 @pytest.mark.parametrize("key,value,reason", [
@@ -82,6 +84,7 @@ def test_verified_snapshot_binds_address_length_and_symbol(saved):
     ("imports", {"ReadFile": "00402004"}, "changed in game"),
     ("imports", {"ReadFile": "bad"}, "invalid import slot"),
     ("target_sha256", "0" * 64, "pinned target"),
+    ("progress_sha256", "0" * 64, "progress report changed"),
     ("modules", {"other": "0" * 64}, "changed in game, other"),
 ])
 def test_invalid_snapshot(saved, key, value, reason):
@@ -90,4 +93,19 @@ def test_invalid_snapshot(saved, key, value, reason):
     data[key] = value
     path.write_text(json.dumps(data))
     with pytest.raises(ValueError, match=reason):
-        check_records(path, {"run": entry}, {"run": [obj]}, {})
+        check_records(path, {"run": entry}, {"run": [obj]}, {}, "progress")
+
+
+def test_stale_progress_fails_even_when_every_object_matches(saved):
+    path, entry, obj = saved
+    with pytest.raises(ValueError, match="progress report changed"):
+        check_records(path, {"run": entry}, {"run": [obj]}, {}, "old progress")
+
+
+def test_missing_progress_digest_fails_closed(saved):
+    path, entry, obj = saved
+    data = json.loads(path.read_text())
+    del data["progress_sha256"]
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="progress report changed"):
+        check_records(path, {"run": entry}, {"run": [obj]}, {}, "progress")

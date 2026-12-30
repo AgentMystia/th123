@@ -70,7 +70,8 @@ def verify(version: str, snapshot: Path | None = None) -> None:
     libraries = load_libraries(configs, version)
     runtime = add_runtime(libraries, entries, index)
     if snapshot is not None:
-        check_records(snapshot, entries, index, owners)
+        progress = (ROOT / "docs" / "progress.md").read_text(encoding="utf-8")
+        check_records(snapshot, entries, index, owners, progress)
     participants = set()
     expected = {}
     for symbol in owners:

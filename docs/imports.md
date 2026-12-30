@@ -35,3 +35,14 @@ DirectX SDK 的原始导入库可从[工具链配置脚本](../tools/ci/setup_to
 | `00481294` | 2,918 | DLL 名、提示值和导入名称，覆盖至 `.rdata` 的有效末尾 |
 
 未传入 `CANDIDATE` 时只验证原版布局和 SDK 来源。该命令不生成导入表、不执行映像，也不把这些字节计入函数覆盖率。最终仍由 `make check-exe` 核对整个文件。
+
+## DirectX 静态数据
+
+`make check-directx` 另行核验静态链接的两个区间。需要 April 2007 SDK 的 x86 版 `dinput8.lib` 和 `dxguid.lib`。若本机的 SDK 目录只有 D3D 导入库，可通过 `TH123_DXSDK_LIB` 指定包含原始库的目录。[检查器](../tools/check_directx.py)先按[清单](../config/directx.json)核对库文件的 SHA-256，再从 COFF 成员重建数据并逐字节比对原版。
+
+| 原版区间（右端不含） | 长度 | 来源 |
+| --- | ---: | --- |
+| `0080f330–008106a0` | 4,976 | `dilib5.obj`、`dilib2.obj`、`dilib3.obj` 中的鼠标、键盘、手柄对象描述符，共 11 + 256 + 44 项 |
+| `00867068–0086779c` | 1,844 | 三份设备顺序表和 `DIDATAFORMAT`、两处四字节对齐间隙及 `dxguid.obj` 中的 18 个 GUID |
+
+对象描述符位于 `.text`，不计入游戏函数覆盖率。检查器按 `dxguid.obj` 中节的先后排列保留的 GUID，再解析每个对象的 `pguid` 以及三个格式定义指向各自对象表的绝对重定位。已经在地址表登记的符号还要与计算出的位置相符。两个区间均检查长度和摘要。`python3 tools/check_directx.py --snapshot` 可在没有原版时复核相同的 SDK 构建结果。

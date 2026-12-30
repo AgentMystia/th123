@@ -5,7 +5,7 @@ MATCH_FLAGS = --compiler $(COMPILER) $(MODULE_FLAGS)
 IMPORT_CANDIDATE := $(CANDIDATE)
 CANDIDATE ?= build/$(COMPILER)/th123.exe
 
-.PHONY: check-inputs progress all compile match rebuild report list diff test test-tools test-cpp test-retail check check-exe check-imports check-link check-records resources check-resources test-resources
+.PHONY: check-inputs progress all compile match rebuild report list diff test test-tools test-cpp test-retail check check-exe check-imports check-directx check-link check-records resources check-resources test-resources
 all: match
 
 compile:
@@ -56,6 +56,9 @@ test-resources:
 
 check-imports:
 	$(PYTHON) tools/check_imports.py $(if $(IMPORT_CANDIDATE),"$(IMPORT_CANDIDATE)")
+
+check-directx:
+	$(PYTHON) tools/check_directx.py
 
 check-exe:
 	$(PYTHON) tools/check_exe.py "$(CANDIDATE)"

@@ -1,0 +1,14 @@
+{
+  "dinput8.lib": "07ddfe33d0c254ce17b56a996b81d29b52e89463dfad9c8b05c53bcc2abd7385",
+  "dxguid.lib": "2d1df2d91ba54dbeba6c9f9045e2de07e6403c67253d60912a0f41b39c0065d2",
+  ".text": {
+    "address": "0080f330",
+    "size": 4976,
+    "sha256": "5a8d3c5634305668088558487f5edd7824805ccdcc73c32bc542795b59034541"
+  },
+  ".rdata": {
+    "address": "00867068",
+    "size": 1844,
+    "sha256": "89853a3dc1bf610b511ae534978261b4785fa8549ab5569359ab418a8a3807ec"
+  }
+}

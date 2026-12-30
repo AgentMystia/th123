@@ -259,7 +259,8 @@ EOF
 }
 
 if [[ -f "$TOOLS/msvc8-sp1/bin/cl.exe" && -f "$TOOLS/msvc8-rtm/bin/cl.exe" \
-      && -f "$TOOLS/msvc8-sp1-libs/libcmt.lib" && -f "$TOOLS/dxsdk-apr2007/lib/d3dx9.lib" ]]; then
+      && -f "$TOOLS/msvc8-sp1-libs/libcmt.lib" && -f "$TOOLS/dxsdk-apr2007/lib/d3dx9.lib" \
+      && -f "$TOOLS/dxsdk-apr2007/lib/dinput8.lib" && -f "$TOOLS/dxsdk-apr2007/lib/dxguid.lib" ]]; then
     echo "Toolchain already present under $TOOLS; skipping downloads."
 else
     provision_tools

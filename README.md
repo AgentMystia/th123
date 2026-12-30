@@ -34,6 +34,7 @@ Wine 的调试器可能在 x86 断言失败后返回零。测试运行器同时�
 | 单独运行一个 x86 测试 | `python tools/test_cpp.py --module io --test profile_test --retail` |
 | [验证 Windows 资源段](docs/resources.md) | `make check-resources` |
 | [核实 SDK 导入来源](docs/imports.md) | `make check-imports` |
+| [核对 DirectInput 格式和 DirectX GUID](docs/imports.md#directx-静态数据) | `make check-directx` |
 | 核对已链接候选文件的导入表 | `make check-imports CANDIDATE=build/sp1/th123.exe` |
 | 核对未来的完整链接产物 | `make check-exe CANDIDATE=build/sp1/th123.exe` |
 

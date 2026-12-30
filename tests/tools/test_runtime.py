@@ -581,12 +581,12 @@ def test_local_data_and_its_caller_survive_snapshot_verification(library, tmp_pa
         "summary": {"passed": True}, "results": [row(result) for result in results],
     }
     path = tmp_path / "snapshot.json"
-    path.write_text(export_records(report, ImportTable({})))
-    check_records(path, entries, index, {})
+    path.write_text(export_records(report, ImportTable({}), "progress"))
+    check_records(path, entries, index, {}, "progress")
     changed = {}
     runtime.add_runtime([pin(library, local_object(word=b"abce"))], entries, changed)
     with pytest.raises(ValueError, match="changed in runtime"):
-        check_records(path, entries, changed, {})
+        check_records(path, entries, changed, {}, "progress")
 
 
 BLOCK = replace(PLAIN_ENTRY, kind="library_block")
@@ -698,12 +698,12 @@ def test_block_relocates_both_sections_and_checks_their_digests(library, tmp_pat
         "summary": summary(results), "results": [row(result) for result in results],
     }
     path = tmp_path / "snapshot.json"
-    path.write_text(export_records(report, ImportTable({})))
-    check_records(path, entries, index, {})
+    path.write_text(export_records(report, ImportTable({}), "progress"))
+    check_records(path, entries, index, {}, "progress")
     changed = {}
     runtime.add_runtime([pin_block(library, block_table(back=3))], entries, changed)
     with pytest.raises(ValueError, match="changed in runtime"):
-        check_records(path, entries, changed, {})
+        check_records(path, entries, changed, {}, "progress")
     data[0x408000] = b"Data" + data[0x408000][4:]
     assert not any(r.matches for r in compare(entries, index, image))
 

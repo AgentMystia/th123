@@ -25,7 +25,7 @@ def fingerprints(rows: list[dict], digest_key: str) -> dict[str, str]:
     }
 
 
-def export_records(report: dict, image: Retail) -> str:
+def export_records(report: dict, image: Retail, progress: str) -> str:
     """Called only after progress has remeasured the full build against the original."""
     if (report["target"] != TARGET or not report["summary"]["passed"]
             or sorted(report["flags"]) != catalogs()[0]
@@ -34,6 +34,7 @@ def export_records(report: dict, image: Retail) -> str:
         raise ValueError("a passing full comparison is required to publish a snapshot")
     snapshot = {
         "target_sha256": TARGET["sha256"],
+        "progress_sha256": hashlib.sha256(progress.encode("utf-8")).hexdigest(),
         "imports": {name: f"{address:08x}" for name, address in image.imports.items()},
         "modules": fingerprints(report["results"], "original_sha256"),
     }
@@ -41,13 +42,15 @@ def export_records(report: dict, image: Retail) -> str:
 
 
 def check_records(path: Path, entries: dict[str, Entry], index: dict[str, list[Definition]],
-                  owners: dict[str, str]) -> None:
+                  owners: dict[str, str], progress: str) -> None:
     """Replay the compiler-side checks. Never construct or report a PE comparison."""
     snapshot = json.loads(path.read_text(encoding="utf-8"))
     if (not isinstance(snapshot, dict) or snapshot.get("target_sha256") != TARGET["sha256"]
             or not isinstance(snapshot.get("imports"), dict)
             or not isinstance(snapshot.get("modules"), dict)):
         raise ValueError(f"{path}: expected a snapshot for the pinned target")
+    if snapshot.get("progress_sha256") != hashlib.sha256(progress.encode("utf-8")).hexdigest():
+        raise ValueError(f"{path}: progress report changed. Run make progress with the original PE")
     imports = {}
     for name, address in snapshot["imports"].items():
         if not isinstance(address, str) or len(address) != 8 or any(c not in "0123456789abcdef" for c in address):

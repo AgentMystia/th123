@@ -6,9 +6,13 @@
 
 在已配好工具链的工作区运行 `make check-records`。它会编译当前源码，读取 [已核验记录的摘要](../config/verified.json)，对每个登记项解析完整的重定位。每个模块的 SHA-256 绑定了修饰名、类型、入口地址、区间起点、长度、重定位数和完整字节的 SHA-256。共享同一地址的各个名称都参与核对。缺失定义、冲突副本、无法解析的重定位、长度变化或模块摘要不同都会使检查失败。
 
-快照还保存目标 EXE 的 SHA-256 和具名导入槽地址。地址只供比较工具解析导入引用。这个文件不含原版代码，也不参与编译或链接。LINK 映射表的来源检查与 `make check-link` 共用同一套逻辑。
+快照还保存目标 EXE 和[进度表](progress.md)的 SHA-256，以及具名导入槽地址。地址只供比较工具解析导入引用。这个文件不含原版代码，也不参与编译或链接。LINK 映射表的来源检查与 `make check-link` 共用同一套逻辑。
+
+`make check-records` 会核对同一次 `make progress` 生成的进度表。遗漏更新进度表或手动更改百分比都会使检查失败。x86 测试通过后，GitHub Actions 在任务摘要中显示进度表，链接指向该次构建的提交。缺少原版文件时，摘要会说明覆盖率来自快照。
 
 快照检查能发现构建结果相对已核验版本的变化。它依赖仓库内快照的可信度，不能独立证明快照来自原版。涉及快照变更的评审应结合原版复核。
+
+公开环境用 `python3 tools/check_directx.py --snapshot` 从固定的 x86 SDK 库还原 [DirectX 静态数据](imports.md#directx-静态数据)，分别检查两个区间的长度和 SHA-256。
 
 公开环境还会用 `make test-resources` 编译一幅合成图标与应用清单。实际图标和完整[资源段](resources.md)在有私有输入时单独核验。
 
@@ -21,11 +25,12 @@ make check
 make progress
 make check-records
 make check-resources
+make check-directx
 make test-retail
 ```
 
 `make progress` 会重新读取固定指纹的 EXE 和当前对象。只有完整比较通过、报告和当前输入相符后，才会写入 [进度表](progress.md) 与快照。两份文件随变更一起提交。请勿根据未通过的构建手动填写摘要。
 
-配置了 `TH123_ORIGINAL_EXE_URL` 的受信任 GitHub Actions 环境还会核对下载文件的 SHA-256，执行 `make match`、`make check-link`、`make check-resources` 和 `make progress`，检查两份已提交文件是否仍可复现。请勿将原版文件、私有下载地址或访问凭据提交到仓库。
+配置了 `TH123_ORIGINAL_EXE_URL` 的受信任 GitHub Actions 环境还会核对下载文件的 SHA-256，执行 `make match`、`make check-link`、`make check-resources`、`make check-directx` 和 `make progress`，检查两份已提交文件是否仍可复现。请勿将原版文件、私有下载地址或访问凭据提交到仓库。
 
 上述检查覆盖已登记的完整区间。最终交付仍须由 `make check-exe` 对比实际链接产物与原版文件的全部字节。
