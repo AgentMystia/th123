@@ -1,18 +1,16 @@
 """Check VC8's static C initializer and pre-termination pointers."""
 
 import hashlib
-import re
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from struct import unpack_from
 from types import MappingProxyType
 
-import pefile
-
 from coff import CODE, COMDAT, DIR32, SELECT_NODUPLICATES, Object, Section, Symbol
 from compare import LOCAL_PREFIX, Definition, Entry
 from cpp_initializers import Initializers
+from runtime_image import LinkedImage
 from runtime_initializers import READONLY_DWORD
 
 # Both startup variants contribute an XIY pointer. Only wincrt0 belongs
@@ -118,35 +116,12 @@ class Callbacks:
         """Check the actual pointers before LINK's temporary PE is removed."""
         if image is None:
             raise ValueError("runtime callback validation requires the diagnostic image")
-        data = image.read_bytes()
-        try:
-            pe = pefile.PE(data=data, fast_load=True)
-        except pefile.PEFormatError as error:
-            raise ValueError(f"{image}: invalid diagnostic PE") from error
-        if pe.FILE_HEADER.Machine != 0x14C or pe.OPTIONAL_HEADER.Magic != 0x10B:
-            raise ValueError("expected a VC8 x86 callback image")
-        base = pe.OPTIONAL_HEADER.ImageBase
-        dll = bool(pe.FILE_HEADER.IMAGE_FILE_DLL)
+        linked = LinkedImage(image)
+        data, base, locate = linked.data, linked.base, linked.locate
+        dll = bool(linked.pe.FILE_HEADER.IMAGE_FILE_DLL)
         if dll == ("_WinMainCRTStartup" in providers):
             raise ValueError("wrong startup variant for the callback image")
         startup = "libcmt:crt0.obj" if dll else "libcmt:wincrt0.obj"
-
-        def locate(position: str, name: bytes, size: int) -> tuple[int, int]:
-            if not re.fullmatch("[0-9a-fA-F]{4}:[0-9a-fA-F]{8}", position):
-                raise ValueError("malformed runtime callback location")
-            number, offset = (int(v, 16) for v in position.split(":"))
-            if not 1 <= number <= len(pe.sections):
-                raise ValueError("unexpected runtime callback segment")
-            section = pe.sections[number - 1]
-            start = section.PointerToRawData
-            if (section.Name.rstrip(b"\0") != name
-                    or bool(section.IMAGE_SCN_CNT_CODE) != (name == b".text")
-                    or bool(section.IMAGE_SCN_MEM_EXECUTE) != (name == b".text")
-                    or bool(section.IMAGE_SCN_MEM_WRITE) != (name == b".data")
-                    or start < pe.OPTIONAL_HEADER.SizeOfHeaders or start + section.SizeOfRawData > len(data)
-                    or offset + size > min(section.SizeOfRawData, section.Misc_VirtualSize)):
-                raise ValueError(f"invalid runtime callback location {position}")
-            return base + section.VirtualAddress + offset, start + offset
 
         # VC8 can pull XIC members in different orders for the two links.
         # Each pointer still has to occur exactly once in its own subsection.

@@ -794,6 +794,7 @@ members = [
     "build/intel/mt_obj/cpp_obj/wctomb.obj",
     "build/intel/mt_obj/cpp_obj/woutput.obj",
     "build/intel/mt_obj/crt0dat.obj",
+    "build/intel/mt_obj/crt0fp.obj",
     "build/intel/mt_obj/crt0msg.obj",
     "build/intel/mt_obj/crtheap.obj",
     "build/intel/mt_obj/crtmbox.obj",
@@ -922,6 +923,19 @@ __rtchsifneg = 451
 [link.runtime.libcmt.blocks."../build/intel/mt_obj/87fmod.obj"]
 _fmod = 0
 __CIfmod = 10
+
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/87tran.obj"]
+__fFEXP = 17
+__rtinfpopse = 120
+__rtinfnpopse = 122
+__fFLN = 138
+__rtinfpop = 319
+__rtinfnpop = 321
+__ffexpm1 = 350
+
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/87triga.obj"]
+__fFATN2 = 28
+__rtpiby2 = 108
 
 [link.runtime.libcmt.blocks."../build/intel/mt_obj/acos.obj"]
 _acos = 0
@@ -1057,7 +1071,14 @@ XPXA = ["___endstdio"]
 [link.runtime.libcmt.private_tails]
 "build/intel/mt_obj/wincrt0.obj" = ["_WinMainCRTStartup", "___tmainCRTStartup"]
 
+# These x87 members expose public labels, with local targets in the dispatch table.
+[link.runtime.libcmt.dispatch_tables]
+"../build/intel/mt_obj/87tran.obj" = { symbol = "__OP_EXPjmptab", slots = 4 }
+"../build/intel/mt_obj/87triga.obj" = { symbol = "__OP_ATAN2jmptab", slots = 16 }
+
 [link.runtime.libcmt.block_prefixes]
+"../build/intel/mt_obj/87tran.obj" = 17
+"../build/intel/mt_obj/87triga.obj" = 28
 "build/intel/mt_obj/strchr.obj" = 16
 
 [link.runtime.libcmt.tables."build/intel/mt_obj/cpp_obj/mbctype.obj"]
@@ -1311,6 +1332,13 @@ only = [
     "__cos_pentium4",  # 0082d838
     "__CIpow_pentium4",  # 0082da30
     "__pow_pentium4",  # 0082da49
+    "__fFEXP",  # 0082e5a1
+    "__rtinfpopse",  # 0082e608
+    "__rtinfnpopse",  # 0082e60a
+    "__fFLN",  # 0082e61a
+    "__rtinfpop",  # 0082e6cf
+    "__rtinfnpop",  # 0082e6d1
+    "__ffexpm1",  # 0082e6ee
     "__d_inttype",  # 0082e797
     "__powhlp",  # 0082e7fb
     "__CIlog10_pentium4",  # 0082e940
@@ -1346,6 +1374,10 @@ only = [
     "__allshl",  # 0084c9f0
     "??_C@_02CLFPBFFP@TZ?$AA@",  # 008681c0
     "__half",  # 00894460
+    "__infinity",  # 00895470
+    "__minfinity",  # 0089547a
+    "__logemax",  # 00895484
+    "__OP_EXPjmptab",  # 008954aa
     "__lookuptrailbytes",  # 00895608
 ]
 [link.application.shared]

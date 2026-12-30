@@ -12,7 +12,7 @@ import check_link
 import runtime
 from coff import (
     CODE, COMDAT, DIR32, EXTERNAL, FILE, RELOCATION, REL32, SECTION, SELECT_ANY, SELECT_NODUPLICATES,
-    INITIALIZED, STATIC, SYMBOL, Relocation, Section,
+    INITIALIZED, LABEL, STATIC, SYMBOL, Relocation, Section,
 )
 from compare import Definition, Entry, compare, read_catalogs, relocate
 from evidence import manifest, row, summary
@@ -1435,3 +1435,80 @@ def test_block_label_is_unique_in_either_archive_order(library):
         lib, = runtime.load_libraries([CATALOG], "sp1")
         with pytest.raises(ValueError, match="multiple providers"):
             runtime.add_runtime([lib], {**block_entries(), "_other": extra}, {})
+
+
+DISPATCH = {"symbol": "_table", "slots": 4}
+
+
+def x87_object(storage=LABEL, offset=6, kind=DIR32, first=2, word=0, at=16, function=0):
+    start = FILE.size + 2 * SECTION.size
+    rel = start + 40
+    return b"".join([
+        FILE.pack(0x14C, 2, 0, rel + 4 * RELOCATION.size, 6, 0, 0),
+        SECTION.pack(b".text", 0, 0, 8, start, 0, 0, 0, 0, CODE),
+        SECTION.pack(b".data", 0, 0, 32, start + 8, rel, 0, 4, 0, INITIALIZED),
+        b"abcdefgh", bytes(16), pack("<I", word), bytes(12),
+        RELOCATION.pack(at, first, kind), RELOCATION.pack(20, 3, DIR32),
+        RELOCATION.pack(24, 4, DIR32), RELOCATION.pack(28, 3, DIR32),
+        SYMBOL.pack(b"_tiny", 2, 1, function, EXTERNAL, 0),
+        SYMBOL.pack(b"_second", 4, 1, 0, EXTERNAL, 0),
+        SYMBOL.pack(b"tiny", 2, 1, 0, LABEL, 0),
+        SYMBOL.pack(b"later", offset, 1, 0, storage, 0),
+        SYMBOL.pack(b"_away", 0, 0, 0, EXTERNAL, 0),
+        SYMBOL.pack(b"_table", 0, 2, 0, EXTERNAL, 0),
+        pack("<I", 4),
+    ])
+
+
+def pin_dispatch(library, config, **options):
+    library[1].update(block_prefixes={MEMBER: 2}, dispatch_tables=config)
+    return pin_block(library, x87_object(**options), {"_tiny": 2, "_second": 4})
+
+
+def dispatch_entries():
+    return {
+        "_tiny": replace(BLOCK, address=BLOCK.address + 2, prefix=2),
+        "_second": ALIAS,
+        "_table": Entry(0x403000, 32, "literal", "_table", "runtime"),
+        "_away": Entry(0x401000, 0, "reference", "_away", "runtime"),
+    }
+
+
+def test_x87_labels_and_complete_dispatch_data(library, tmp_path):
+    config = {MEMBER: DISPATCH}
+    lib = pin_dispatch(library, config)
+    assert lib.record()["dispatch_tables"] == config
+    entries, index = dispatch_entries(), {}
+    owners = runtime.add_runtime([lib], entries, index)
+    assert owners == dict.fromkeys(("_tiny", "_second", "_table"), "libcpmt:tiny.obj")
+    data, = index["_table"]
+    expected = bytes(16) + pack("<4I", 0x402002, 0x402006, 0x401000, 0x402006)
+    assert relocate(data, entries["_table"], entries, None) == (expected, [])
+    path = tmp_path / "check.map"
+    path.write_text("0001:00000002 _tiny 00402002 libcpmt:tiny.obj\n"
+                    "0001:00000004 _second 00402004 libcpmt:tiny.obj\n"
+                    "0003:00000000 _table 00403000 libcpmt:tiny.obj\n")
+    with pytest.raises(ValueError, match="linked image"):
+        check_block_map(path, [lib], owners)
+    with pytest.raises(ValueError, match="initial public function"):
+        runtime.add_runtime([pin_dispatch(library, {})], entries, {})
+
+
+@pytest.mark.parametrize("config", [
+    [], {"unknown": DISPATCH}, {MEMBER: None}, {MEMBER: {"slots": 4}},
+    {MEMBER: {**DISPATCH, "slots": 8}}, {MEMBER: {**DISPATCH, "slots": 4.0}},
+    {MEMBER: {**DISPATCH, "symbol": ""}}, {MEMBER: {**DISPATCH, "extra": 1}},
+])
+def test_invalid_x87_configuration(library, config):
+    with pytest.raises(ValueError, match="dispatch"):
+        pin_dispatch(library, config)
+
+
+@pytest.mark.parametrize("options", [
+    {"storage": STATIC}, {"offset": 0}, {"offset": 8}, {"kind": REL32},
+    {"first": 0}, {"first": 3}, {"first": 4}, {"at": 12}, {"word": 1}, {"function": 0x20},
+])
+def test_x87_requires_label_addresses_and_exact_pointers(library, options):
+    lib = pin_dispatch(library, {MEMBER: DISPATCH}, **options)
+    with pytest.raises(ValueError, match="dispatch|labels only"):
+        runtime.add_runtime([lib], dispatch_entries(), {})

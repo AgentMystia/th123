@@ -11,6 +11,7 @@ from coff import CODE, COMDAT, DIR32, REL32, Object, Relocation, Section, Symbol
 from compare import Definition, Entry, relocate
 from cpp_initializers import Initializer, Initializers
 from runtime_callbacks import CONSOLE, WINDOWS, Callbacks, pointer
+from runtime_dispatch import check_link as check_dispatch
 
 GROUPS = {
     "XIC": ["_start", "_open", "_math", "_locale", "_cpu"],
@@ -279,3 +280,42 @@ def test_wrong_cpp_pointer_or_map_location(callbacks, tmp_path, error):
     path.write_text(text)
     with pytest.raises(ValueError):
         callbacks[0].check_link(path, image, providers, ranges, plan)
+
+
+def dispatch_fixture(tmp_path, dll=False):
+    path, image, _, _ = link_fixture(tmp_path, dll)
+    base = 0x10000000 if dll else 0x400000
+    owners = {"_first": "crt:math.obj", "_other": "crt:other.obj", "_table": "crt:math.obj"}
+    with path.open("a") as output:
+        for name, section, offset in [("_table", 3, 48), ("_first", 1, 130), ("_other", 1, 160)]:
+            address = base + section * 4096 + offset
+            output.write(f"000{section}:{offset:08x} {name} {address:08x} {owners[name]}\n")
+    data = bytearray(image.read_bytes())
+    pack_into("<4I", data, 0x640, base + 0x1082, base + 0x1086, base + 0x10a0, base + 0x1086)
+    image.write_bytes(data)
+    return path, image, owners, {"_table": (("_first", 0), ("_first", 4), ("_other", 0), ("_first", 4))}
+
+
+@pytest.mark.parametrize("dll", [True, False])
+def test_linked_dispatch_slots_use_the_preferred_addresses(tmp_path, dll):
+    args = dispatch_fixture(tmp_path, dll)
+    check_dispatch(*args)
+    image = args[1]
+    data = bytearray(image.read_bytes())
+    data[0x64c] ^= 1
+    image.write_bytes(data)
+    with pytest.raises(ValueError, match="dispatch pointers"):
+        check_dispatch(*args)
+
+
+@pytest.mark.parametrize("before, after", [
+    ("0003:00000030", "0002:00000030"), ("00000082", "00000083"), ("_table", "_missing"),
+    ("004010a0", "004010a1"), ("crt:other.obj", "crt:math.obj"),
+    ("_first 00401082", "_first 00401082 f"), ("0001:00000082", "Static symbols\n0001:00000082"),
+])
+def test_linked_dispatch_requires_public_labels_and_providers(tmp_path, before, after):
+    args = dispatch_fixture(tmp_path)
+    path = args[0]
+    path.write_text(path.read_text().replace(before, after))
+    with pytest.raises(ValueError):
+        check_dispatch(*args)

@@ -94,6 +94,25 @@ static void CheckMathEntries() {
     assert(_isnan(angle(2.0)) && errno == EDOM);
 }
 
+// Run the last checks on the VC8 x87 paths, including the special entries
+// for zero coordinates in the two-argument arctangent table.
+static void CheckX87Dispatch() {
+    _set_SSE2_enable(0);
+    double (__cdecl* volatile exponential)(double) = exp;
+    double (__cdecl* volatile logarithm)(double) = log;
+    double (__cdecl* volatile direction)(double, double) = atan2;
+    const double pi = 3.141592653589793;
+    assert(exponential(0.0) == 1.0);
+    assert(fabs(exponential(1.0) - 2.718281828459045) < 1e-14);
+    assert(fabs(exponential(-2.0) - 0.1353352832366127) < 1e-14);
+    assert(logarithm(1.0) == 0.0);
+    assert(fabs(logarithm(exponential(3.5)) - 3.5) < 1e-14);
+    assert(direction(0.0, 1.0) == 0.0);
+    assert(fabs(direction(0.0, -1.0) - pi) < 1e-14);
+    assert(fabs(direction(1.0, 0.0) - pi / 2) < 1e-14);
+    assert(fabs(direction(-1.0, 0.0) + pi / 2) < 1e-14);
+}
+
 static void CheckAngles() {
     assert(Cos(0) == 1.0f && Cos(180) == -1.0f);
     assert(Sin(90) == 1.0f && Sin(270) == -1.0f);
@@ -170,5 +189,6 @@ int main() {
     CheckMathEntries();
     CheckWideArithmetic();
     CheckDecimalConversions();
+    CheckX87Dispatch();
     return 0;
 }

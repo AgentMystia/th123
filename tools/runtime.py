@@ -18,6 +18,7 @@ from runtime_blocks import (
     CodeBlock, block_members, check_function_table, check_private_table, check_span, check_table,
     function_tables,
 )
+from runtime_dispatch import DispatchTable, dispatch_tables
 from runtime_jumps import EXCEPT_LIST, PROVIDER, ROUTINES, absolute_source, jump_reference
 from setup_runtime import archive_path
 
@@ -101,6 +102,7 @@ class Library:
     initializers: Mapping[str, str]
     callbacks: runtime_callbacks.Callbacks | None
     blocks: Mapping[str, Mapping[str, int]]
+    dispatch_tables: Mapping[str, DispatchTable]
     tables: Mapping[str, Mapping[str, int]]
     function_tables: Mapping[str, tuple[tuple[str, str], ...]]
     private_tables: Mapping[str, Mapping[str, int]]
@@ -135,6 +137,7 @@ class Library:
         if not (tables.keys() | private_tables.keys() | functions.keys()) <= set(requested):
             raise ValueError("runtime tables require selected archive members")
         blocks = block_members(options.get("blocks", {}), options.get("block_prefixes"))
+        dispatch = dispatch_tables(options.get("dispatch_tables", {}), blocks)
         requested = requested + list(blocks)
         initializers = options.get("initializers", {})
         if "initializers" in options:
@@ -200,6 +203,7 @@ class Library:
         object.__setattr__(self, "callbacks", callbacks)
         object.__setattr__(self, "private", MappingProxyType(private))
         object.__setattr__(self, "blocks", blocks)
+        object.__setattr__(self, "dispatch_tables", dispatch)
         object.__setattr__(self, "tables", tables)
         object.__setattr__(self, "function_tables", functions)
         object.__setattr__(self, "private_tables", private_tables)
@@ -230,6 +234,11 @@ class Library:
             }}
         if self.blocks:
             record["blocks"] = {name: dict(group) for name, group in self.blocks.items()}
+        if self.dispatch_tables:
+            record["dispatch_tables"] = {
+                name: {"symbol": table.symbol, "slots": table.slots}
+                for name, table in self.dispatch_tables.items()
+            }
         if self.tables:
             record["tables"] = {name: dict(group) for name, group in self.tables.items()}
         if self.function_tables:

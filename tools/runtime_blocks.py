@@ -6,6 +6,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
+import runtime_dispatch
 import runtime_initializers
 from coff import (
     CODE, COMDAT, DIR32, INITIALIZED, REL32, SELECT_NODUPLICATES, UNINITIALIZED, Object, Symbol,
@@ -259,7 +260,12 @@ class CodeBlock(Definition):
         symbols = [s for s in obj.symbols.values() if s.section == number
                    and (s.is_function or s.external)]
         first = min((s for s in symbols if s.external), key=lambda s: s.offset)
-        if not first.is_function or any(not s.external for s in symbols):
+        dispatch = library.dispatch_tables.get(name)
+        if dispatch:
+            # The x87 dispatch members mark their public .text entries as labels,
+            # with the first address independently supplied by the data table.
+            dispatch.targets(obj)
+        elif not first.is_function or any(not s.external for s in symbols):
             raise ValueError(f"{name} needs an initial public function and no private functions")
         path = Path(library.path.name) / Path(name).name
         super().__init__(path, first, section)
@@ -321,7 +327,7 @@ class CodeBlock(Definition):
                     raise ValueError(f"invalid cross-section target in {name}")
                 if i == number:
                     used_data = True
-        if data and not used_data:
+        if data and not used_data and not dispatch:
             raise ValueError(f"unused data section in {name}")
         object.__setattr__(self, "labels", frozenset(public))
         object.__setattr__(self, "data", MappingProxyType(data))
@@ -341,6 +347,7 @@ def check_block_map(path: Path, libraries: list["Library"], providers: dict[str,
                     image: Path | None = None, initializers: Initializers | None = None) -> None:
     """Check both section offsets and preferred addresses relative to the first public label."""
     selected = {}
+    dispatch = {}
     for lib in libraries:
         if lib.initializers:
             owner = f"{lib.path.stem}:{Path(lib.initializers['member']).name}"
@@ -362,6 +369,8 @@ def check_block_map(path: Path, libraries: list["Library"], providers: dict[str,
                 continue
             if any(providers.get(key) != owner for key in labels):
                 raise ValueError(f"partial or conflicting provider selection for {owner}")
+            if table := lib.dispatch_tables.get(member):
+                dispatch[table.symbol] = table.targets(Object.parse(lib.objects[member]))
             for number, group in enumerate(groups):
                 for key, offset in group.items():
                     selected[key] = (owner, number, offset)
@@ -382,3 +391,5 @@ def check_block_map(path: Path, libraries: list["Library"], providers: dict[str,
         seen.add(key)
     if seen != selected.keys():
         raise ValueError(f"missing runtime block label in {path}")
+    if dispatch:
+        runtime_dispatch.check_link(path, image, providers, dispatch)
