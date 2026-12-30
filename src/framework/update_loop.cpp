@@ -8,25 +8,24 @@
 #include <mmsystem.h>
 #include <string.h>
 
-static void ActivateScene() {
-    Application& app = g_Application;
-    if (!app.pending) {
+void Application::ActivateScene() {
+    if (!pending) {
         return;
     }
-    EnterCriticalSection(&app.scene_lock.section);
-    IScene* previous = app.current;
-    app.current = app.pending;
-    app.pending = 0;
-    LeaveCriticalSection(&app.scene_lock.section);
+    EnterCriticalSection(&scene_lock.section);
+    IScene* previous = current;
+    current = pending;
+    pending = 0;
+    LeaveCriticalSection(&scene_lock.section);
     if (previous) {
-        previous->Leave(app.requested_id);
-        app.retired.push_back(previous);
-        SetEvent(app.disposal_event);
+        previous->Leave(requested_id);
+        retired.push_back(previous);
+        SetEvent(disposal_event);
     }
-    if (app.current) {
-        app.current->Enter(app.current_id);
+    if (current) {
+        current->Enter(current_id);
     }
-    app.current_id = app.requested_id;
+    current_id = requested_id;
 }
 
 static __forceinline void MeasureFrameRate(Application& app) {
@@ -60,24 +59,24 @@ static __forceinline void PollInput() {
     }
 }
 
-static __forceinline void UpdateScene(Application& app) {
-    app.manager->Update();
-    if (app.current_id == app.requested_id) {
-        if (app.fade) {
-            app.fade->Update();
+__forceinline void Application::UpdateScene() {
+    manager->Update();
+    if (current_id == requested_id) {
+        if (fade) {
+            fade->Update();
         }
-        if (app.current) {
-            app.requested_id = app.current->Update();
-            if (app.requested_id == -1) {
-                app.running = false;
+        if (current) {
+            requested_id = current->Update();
+            if (requested_id == -1) {
+                running = false;
                 return;
             }
-            ++app.updates;
+            ++updates;
         }
-        if (app.requested_id != app.current_id) {
-            app.load_thread.Launch(Application::LoadSceneThread, 0);
+        if (requested_id != current_id) {
+            load_thread.Launch(Application::LoadSceneThread, 0);
         }
-    } else if (!app.fade || app.fade->FadeOut()) {
+    } else if (!fade || fade->FadeOut()) {
         ActivateScene();
     }
 }
@@ -126,7 +125,7 @@ void Application::UpdateLoop() {
             if (app.settings.input) {
                 PollInput();
             }
-            UpdateScene(app);
+            app.UpdateScene();
             if (!app.settings.threaded_drawing) {
                 DrawFrame(app);
             }

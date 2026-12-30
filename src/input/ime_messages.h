@@ -3,7 +3,7 @@
 #include "input/ime.h"
 #include "io/text.h"
 
-static void MoveImeCaret(int direction) {
+inline void MoveImeCaret(int direction) {
     if (direction < 0) {
         if (g_Ime.caret < 2) {
             g_Ime.caret = 0;
@@ -28,7 +28,7 @@ static void MoveImeCaret(int direction) {
 }
 
 // Return true when the window procedure should stop processing the message.
-static bool __stdcall HandleImeMessage(HWND window, UINT message, WPARAM key, LPARAM flags) {
+inline bool __stdcall HandleImeMessage(HWND window, UINT message, WPARAM key, LPARAM flags) {
     if (!g_Ime.active) {
         return false;
     }

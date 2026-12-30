@@ -490,8 +490,7 @@ text_ranges = [
     [0x00405d40, 0x0040607a],
     [0x004060e0, 0x004063d4],
     [0x00406420, 0x00406481],
-    [0x00406560, 0x00407c45],
-    [0x00407cf0, 0x00408a15],
+    [0x00406560, 0x00408a15],
     [0x00408b40, 0x0040af4b],
     [0x0040af60, 0x0040b05e],
     [0x0040b080, 0x0040b16c],
@@ -507,9 +506,7 @@ text_ranges = [
     [0x0040de10, 0x0040df8e],
     [0x0040dfc0, 0x0040e0f3],
     [0x0040e120, 0x0040e23f],
-    [0x0040e2d0, 0x0040edd7],
-    [0x0040ee80, 0x0040eff6],
-    [0x0040f2d0, 0x0040fbae],
+    [0x0040e2d0, 0x0040fbae],
     [0x0040fc00, 0x0041034d],
     # Graphics, input, networking and text.
     [0x004103d0, 0x00410508],
@@ -2395,6 +2392,9 @@ include = [
     "?_Xlen@?$vector@IV?$allocator@I@std@@@std@@KAXXZ",  # 00413e90
 ]
 "framework_ltcg.obj" = [
+    "?ActivateScene@Application@@AAEXXZ",  # 00407c50
+    "?MoveImeCaret@@YAXH@Z",  # 0040ede0
+    "?HandleImeMessage@@YG_NPAUHWND__@@IIJ@Z",  # 0040f000
     "?_Buynode@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@IAEPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@2@PAU342@00ABU?$pair@$$CBKPAUSessionPeer@@@2@D@Z",  # 00416b00
     "?Open@CNetworkUDP@@QAE_NABUSessionVersion@@G@Z",  # 00413090
     "?_Xlen@?$vector@USessionPeer@@V?$allocator@USessionPeer@@@std@@@std@@KAXXZ",  # 00413e90

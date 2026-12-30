@@ -89,6 +89,10 @@ public:
     CCriticalSection scene_lock;
     int requested_id;
     int current_id;
+
+private:
+    void UpdateScene();
+    void ActivateScene();
 };
 
 TH123_SIZE(Application, 0xb8);

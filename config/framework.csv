@@ -93,7 +93,7 @@ address,size,kind,symbol
 00407790,54,function,??0ApplicationSettings@@QAE@XZ
 00407970,472,public,?Initialize@Application@@QAE_NABUApplicationSettings@@@Z
 00407b50,245,public,?Shutdown@Application@@QAEXXZ
-00407c50,148,function,?ActivateScene@@YAXXZ
+00407c50,148,function,?ActivateScene@Application@@AAEXXZ
 00407cf0,177,function,?PumpMessages@Application@@QAEXXZ
 00407db0,771,public,?UpdateLoop@Application@@SAXXZ
 004080c0,401,function,?RenderLoop@Application@@SAXXZ
