@@ -20,11 +20,12 @@ JUMP_SIZE = 6
 class ImportLibrary:
     owner: str
     symbols: dict[Import, str]
+    records: dict[Import, bytes]
 
 
 def import_library(path: Path, archive: bytes, dll: str, group: tuple[Import, ...]) -> ImportLibrary:
     """Keep the original decorated name even for imports specified by ordinal."""
-    names = {}
+    names, records = {}, {}
     for provider, raw in members(archive):
         if raw[:4] != b"\0\0\xff\xff":
             continue
@@ -37,9 +38,10 @@ def import_library(path: Path, archive: bytes, dll: str, group: tuple[Import, ..
         if item in names or symbol in names.values():
             raise ValueError(f"ambiguous SDK symbol {symbol}")
         names[item] = symbol
+        records[item] = raw
     if names.keys() != set(group):
         raise ValueError(f"missing SDK symbols for {dll}")
-    return ImportLibrary(f"{path.stem}:{dll}", names)
+    return ImportLibrary(f"{path.stem}:{dll}", names, records)
 
 
 def slot_addresses(tables: Tables, libraries: dict[str, ImportLibrary]) -> dict[str, int]:

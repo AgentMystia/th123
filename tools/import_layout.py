@@ -48,7 +48,8 @@ def select_imports(dll: str, raw: bytes, wanted: set[str]) -> dict[str, Import]:
 
 
 def assemble(base: int, first: int, directory: int, slots: dict[str, int],
-             groups: dict[str, dict[str, Import]], order: dict) -> Tables:
+             groups: dict[str, dict[str, Import]], order: dict, *,
+             dll_names_last: bool = False) -> Tables:
     """Place SDK members in descriptor, thunk and hint/name order independently."""
     if not groups or list(groups) != list(order):
         raise ValueError("unexpected DLL descriptor order")
@@ -87,8 +88,12 @@ def assemble(base: int, first: int, directory: int, slots: dict[str, int],
                 if item is None or item.name is None:
                     raise ValueError(f"unexpected named import {label} from {dll}")
                 append(item.name, item.value)
-            if phase == "initial":
+            if phase == "initial" and not dll_names_last:
                 append(dll)
+    # The diagnostic link offers short records before the descriptor members.
+    if dll_names_last:
+        for dll in groups:
+            append(dll)
 
     # VC8 groups the IAT by case-sensitive DLL name. Every group has its
     # own null thunk. The unbound lookup table uses the same entries.

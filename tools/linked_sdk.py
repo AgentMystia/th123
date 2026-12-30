@@ -15,6 +15,7 @@ from compare import Entry
 from import_thunks import ImportThunks, import_library, reviewed_thunks
 from project import ROOT
 from retail import Retail
+from sdk_order import check_index, check_linked_bytes, ordered_libraries
 
 # Each is still a reference in the address book. No substitute is linked for it.
 UNFINISHED = {
@@ -45,20 +46,24 @@ def unresolved(log: Path, allowed: set[str]) -> set[str]:
     return found
 
 
-def check_groups(expected: imports.Tables, actual: imports.Tables) -> list[str]:
-    """Compare identities and extents. Slot order is reported separately."""
+def check_groups(expected: imports.Tables, actual: imports.Tables) -> None:
+    """Require each import in its retail slot even when the two regions move."""
     if (actual.base != expected.base or list(actual.imports) != list(expected.imports)
             or any(len(getattr(actual, name)) != len(getattr(expected, name))
-                   for name in ("iat", "descriptors", "lookup", "names"))):
+                   for name in ("iat", "descriptors", "lookup", "names"))
+            or actual.iat != actual.lookup):
         raise ValueError("SDK image has unexpected DLL order, image base or table lengths")
-    different = []
-    for dll, group in expected.imports.items():
-        linked = actual.imports[dll]
-        if len(linked) != len(group) or set(linked) != set(group):
-            raise ValueError(f"unexpected import, hint or ordinal for {dll}")
-        if linked != group:
-            different.append(dll)
-    return different
+    for i, (dll, group) in enumerate(expected.imports.items()):
+        if actual.imports[dll] != group:
+            raise ValueError(f"unexpected SDK import order, hint or ordinal for {dll}")
+        offset = i * imports.DESCRIPTOR.size
+        # read_tables has checked the name pointer, null slots and all raw
+        # words. Verify where each DLL starts within both arrays as well.
+        lookup, _, _, _, iat = imports.DESCRIPTOR.unpack_from(actual.descriptors, offset)
+        old_lookup, _, _, _, old_iat = imports.DESCRIPTOR.unpack_from(expected.descriptors, offset)
+        if (iat - actual.iat_rva != old_iat - expected.iat_rva
+                or lookup - actual.directory_rva != old_lookup - expected.directory_rva):
+            raise ValueError(f"unexpected SDK table offset for {dll}")
 
 
 def dx_positions(path: Path, base: int, rdata_rva: int) -> dict[str, Entry]:
@@ -101,12 +106,14 @@ class LinkSDK:
     tables: imports.Tables
     allowed: set[str]
     thunks: ImportThunks
+    order: dict[str, list[int]]
 
     def verify(self, image: Path, path: Path, log: Path, ordered_end: int) -> None:
         pending = unresolved(log, self.allowed)
         raw = image.read_bytes()
         linked = imports.read_tables(raw)
-        different = check_groups(self.tables, linked)
+        check_groups(self.tables, linked)
+        check_linked_bytes(self.tables, linked, self.thunks.libraries, self.order)
         entries = dx_positions(path, linked.base, linked.iat_rva)
         # The SDK's .text data follows the last /ORDER input. The first
         # DIDATAFORMAT has a private device order table before its public name.
@@ -129,7 +136,10 @@ class LinkSDK:
         count = sum(len(group) for group in linked.imports.values())
         print(f"Linked SDK: {len(linked.imports)} DLLs, {count} imports, "
               f"{len(text) + len(rdata)} DirectX bytes at linked addresses")
-        print(f"Different import slot order: {', '.join(different) or 'none'}")
+        differences = sum(a != b for a, b in zip(self.tables.names, linked.names))
+        print(f"Verified descriptor order and {count} SDK import slots in retail order")
+        print(f"Linked IAT RVA {linked.iat_rva:#x}, import directory RVA {linked.directory_rva:#x}")
+        print(f"{differences} of {len(linked.names)} bytes differ in the linked hint/name area")
         print(f"Unresolved application symbols ({len(pending)}): {', '.join(sorted(pending)) or 'none'}")
 
 
@@ -147,22 +157,25 @@ def link_sdk(work: Path, entries: dict[str, Entry], snapshot: Path | None,
         baseline = imports.read_tables(original.data)
     else:
         raise ValueError("SDK check requires the original image or a snapshot")
-    libs, providers = [], {}
+    sources, providers = {}, {}
     for dll, path, _, archive in imports.libraries(records, roots):
-        libs.append(path)
+        sources[dll] = path
         providers[dll] = import_library(path, archive, dll, baseline.imports[dll])
+        check_index(archive, dll, providers[dll])
+    order = json.loads((config / "sdk_order.json").read_text(encoding="utf-8"))
+    libs = ordered_libraries(work, sources, providers, baseline.imports, order)
     thunks = reviewed_thunks(providers, baseline, entries, layout["thunks_sha256"], original)
     sdk = roots["directx"]
     dx_config = json.loads((config / "directx.json").read_text(encoding="utf-8"))
-    order = [key for key, _ in dx.FORMATS]
-    bodies = dx.raw_members(sdk / "dinput8.lib", dx_config["dinput8.lib"], set(order))
+    formats = [key for key, _ in dx.FORMATS]
+    bodies = dx.raw_members(sdk / "dinput8.lib", dx_config["dinput8.lib"], set(formats))
     bodies.update(dx.raw_members(sdk / "dxguid.lib", dx_config["dxguid.lib"], {dx.GUID_MEMBER}))
     paths = []
     parsed = {}
-    for key in [*order, dx.GUID_MEMBER]:
+    for key in [*formats, dx.GUID_MEMBER]:
         obj = work / Path(key).name
         parsed[key] = Object.parse(bodies[key])
         obj.write_bytes(bodies[key])
         paths.append(obj)
     allowed = {name for name in UNFINISHED if name in entries and entries[name].kind == "reference"}
-    return LinkSDK(paths, libs, parsed, baseline, allowed, thunks)
+    return LinkSDK(paths, libs, parsed, baseline, allowed, thunks, order)

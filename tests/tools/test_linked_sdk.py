@@ -1,6 +1,7 @@
 """Check SDK link diagnostics without linking or loading an executable."""
 
 from dataclasses import replace
+from struct import pack
 from types import SimpleNamespace
 
 import pytest
@@ -8,22 +9,40 @@ import pytest
 import check_directx as dx
 from check_imports import Import, Tables
 from linked_sdk import check_groups, check_region, dx_positions, unresolved
+from sdk_order import check_linked_bytes
 
 
 FIRST = (Import("A", 1), Import("B", 2))
 SECOND = (Import(None, 9),)
-TABLES = Tables(0x400000, 0x2000, 0x400, 0x3000, bytes(20), bytes(60), bytes(20), bytes(12),
-                {"a.dll": FIRST, "b.dll": SECOND})
 
 
-def test_sdk_slot_order_is_reported_separately_from_the_import_set():
-    assert check_groups(TABLES, replace(TABLES, iat_rva=0x4000, directory_rva=0x5000)) == []
+def tables(iat, directory):
+    names = b"\x01\0A\0\x02\0B\0a.dll\0b.dll\0"
+    lookup = directory + 60
+    strings = lookup + 20
+    addresses = pack("<5I", strings, strings + 4, 0, 0x80000009, 0)
+    first = pack("<5I", lookup, 0, 0, strings + 8, iat)
+    second = pack("<5I", lookup + 12, 0, 0, strings + 14, iat + 12)
+    return Tables(0x400000, iat, 0x400, directory, addresses, first + second + bytes(20),
+                  addresses, names, {"a.dll": FIRST, "b.dll": SECOND})
+
+
+TABLES = tables(0x2000, 0x3000)
+
+
+def test_sdk_slot_order_and_offsets_are_independent_of_section_rvas():
+    check_groups(TABLES, tables(0x4000, 0x5000))
     order = {"a.dll": FIRST[::-1], "b.dll": SECOND}
-    assert check_groups(TABLES, replace(TABLES, imports=order)) == ["a.dll"]
+    with pytest.raises(ValueError, match="import order"):
+        check_groups(TABLES, replace(TABLES, imports=order))
 
 
 @pytest.mark.parametrize("changes", [
     {"base": 0x500000},
+    {"iat_rva": 0x2010},
+    {"directory_rva": 0x3020},
+    {"lookup": TABLES.lookup[::-1]},
+    {"descriptors": TABLES.descriptors[20:40] + TABLES.descriptors[:20] + bytes(20)},
     {"iat": b""},
     {"lookup": b""},
     {"descriptors": b""},
@@ -38,6 +57,27 @@ def test_sdk_slot_order_is_reported_separately_from_the_import_set():
 def test_sdk_checks_every_hint_ordinal_and_group_extent(changes):
     with pytest.raises(ValueError, match="unexpected"):
         check_groups(TABLES, replace(TABLES, **changes))
+
+
+def test_linked_name_order_can_differ_from_thunk_order():
+    providers = {
+        "a.dll": SimpleNamespace(symbols={FIRST[0]: "_A@0", FIRST[1]: "_B@0"}),
+        "b.dll": SimpleNamespace(symbols={SECOND[0]: "_Ordinal@4"}),
+    }
+    order = {"a.dll": [1, 0], "b.dll": [0]}
+    linked = tables(0x4000, 0x5000)
+    names = linked.names[4:8] + linked.names[:4] + linked.names[8:]
+    thunks = linked.iat[4:8] + linked.iat[:4] + linked.iat[8:]
+    actual = replace(linked, names=names, iat=thunks, lookup=thunks)
+    check_groups(TABLES, actual)
+    check_linked_bytes(TABLES, actual, providers, order)
+    with pytest.raises(ValueError, match="linked SDK bytes"):
+        check_linked_bytes(TABLES, linked, providers, order)
+    for key in ("iat", "lookup", "descriptors", "names"):
+        data = getattr(actual, key)
+        bad = replace(actual, **{key: data[:-1] + b"x"})
+        with pytest.raises(ValueError, match=key):
+            check_linked_bytes(TABLES, bad, providers, order)
 
 
 WARNING = "diagnostic.exe : warning LNK4088: image being generated due to /FORCE option"

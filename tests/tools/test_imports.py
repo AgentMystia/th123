@@ -11,8 +11,10 @@ import pytest
 import check_imports
 import import_layout as layout
 import import_thunks as thunks
-from compare import Entry
+import sdk_order
 from check_imports import Import, compare_tables, read_tables, short_import, verify_library
+from compare import Entry
+from runtime import members
 
 
 RVA = 0x1000
@@ -278,6 +280,87 @@ def thunk_fixture():
     data = archive(record(), record(kind=0, value=23, symbol="_ByNumber@8"))
     lib = thunks.import_library(Path("sample.lib"), data, DLL, ITEMS)
     return read_tables(image()), {DLL: lib}, {"_ByNumber@8": 0x403000}
+
+
+def test_link_inputs_use_the_original_members_and_keep_the_full_archive(tmp_path):
+    tables, sources, _ = thunk_fixture()
+    original = tmp_path / "sample.lib"
+    data = archive(*sources[DLL].records.values())
+    original.write_bytes(data)
+    paths = sdk_order.ordered_libraries(tmp_path, {DLL: original}, sources, tables.imports, {DLL: [1, 0]})
+    assert len(paths) == 3 and paths[-1] == original and original.read_bytes() == data
+    assert paths[0].parent != paths[1].parent
+    for path, item in zip(paths[:-1], ITEMS[::-1]):
+        assert path.name == original.name
+        raw = path.read_bytes()
+        assert list(members(raw)) == [(DLL, sources[DLL].records[item])]
+        # Check both linker indices independently of the archive writer.
+        name = sources[DLL].symbols[item].encode("ascii")
+        names = b"".join(k + b"\0" for k in sorted((name, b"__imp_" + name)))
+        first = raw[68:68 + int(raw[56:66])]
+        second_start = 68 + len(first) + len(first) % 2
+        start = second_start + 60
+        second = raw[start:start + int(raw[second_start + 48:second_start + 58])]
+        offset = start + len(second) + len(second) % 2
+        assert first == pack(">III", 2, offset, offset) + names
+        assert second == pack("<IIIHH", 1, offset, 2, 1, 1) + names
+        assert raw[offset:offset + 16].rstrip() == b"sample.dll/"
+        sdk_order.check_index(raw, DLL, thunks.import_library(original, raw, DLL, (item,)))
+
+
+@pytest.mark.parametrize("order", [
+    {}, [], {DLL: [1]}, {DLL: [0, 0]}, {DLL: [0, True]}, {DLL: [-1, 0]},
+    {DLL: [1, 2]}, {DLL: [0, 1], "other.dll": []}, {DLL: "01"},
+])
+def test_reject_partial_or_invalid_import_permutations(tmp_path, order):
+    tables, sources, _ = thunk_fixture()
+    with pytest.raises(ValueError, match="order|permutation"):
+        sdk_order.ordered_libraries(tmp_path, {DLL: Path("sample.lib")}, sources, tables.imports, order)
+
+
+@pytest.mark.parametrize("error", ["owner", "record", "symbol", "extra", "truncated", "readback"])
+def test_reject_unverified_sdk_members(tmp_path, monkeypatch, error):
+    tables, sources, _ = thunk_fixture()
+    lib = sources[DLL]
+    if error == "owner":
+        sources[DLL] = replace(lib, owner="other:sample.dll")
+    if error == "record":
+        lib.records[ITEMS[0]] = record(value=8)
+    if error == "symbol":
+        lib.symbols[ITEMS[0]] = "_Other@4"
+    if error == "extra":
+        lib.records[Import(None, 42)] = record(kind=0, value=42)
+    if error == "truncated":
+        del lib.symbols[ITEMS[1]]
+    if error == "readback":
+        read = Path.read_bytes
+        monkeypatch.setattr(Path, "read_bytes", lambda p: read(p)[:-2])
+    with pytest.raises(ValueError, match="SDK"):
+        sdk_order.ordered_libraries(tmp_path, {DLL: Path("sample.lib")}, sources, tables.imports, {DLL: [0, 1]})
+
+
+@pytest.mark.parametrize("error", ["missing", "offset", "index", "alias", "length", "owner", "body"])
+def test_both_linker_names_must_select_the_intact_sdk_record(error):
+    _, sources, _ = thunk_fixture()
+    data = sdk_order.import_archive(DLL, sources[DLL], ITEMS[0])
+    lib = thunks.import_library(Path("sample.lib"), data, DLL, (ITEMS[0],))
+    if error == "missing":
+        data = archive(record())
+    if error == "offset":
+        data = data[:76] + pack(">I", 0) + data[80:]
+    if error == "index":
+        data = data[:68] + pack(">I", 3) + data[72:]
+    if error == "alias":
+        data = data.replace(b"__imp__Print", b"__imp__Other", 1)
+    if error == "length":
+        header = data.index(b"sample.dll/")
+        data = data[:header + 48] + b"1".ljust(10) + data[header + 58:]
+    if error == "owner":
+        data = data.replace(b"sample.dll/", b"other1.dll/", 1)
+    if error == "body":
+        data = data.replace(record(), record(value=8))
+    with pytest.raises(ValueError, match="SDK"):
+        sdk_order.check_index(data, DLL, lib)
 
 
 def test_import_map_links_ordinal_to_decorated_symbol_and_provider(tmp_path):
