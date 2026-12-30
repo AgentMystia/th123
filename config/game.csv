@@ -314,7 +314,7 @@ address,size,kind,symbol
 004476a0,85,public,?UpdateList@CMenuConnect@@AAEXXZ
 00449450,,reference,??0CMenuContinue@@QAE@PAVCBattleManagerStory@@@Z
 00449740,,reference,??0CMenuEnd@@QAE@PAVCBattleManagerBase@@@Z
-0044a710,,reference,??$_Unchecked_move_backward@PAPAVCharacter@@PAPAV1@@stdext@@YAPAPAVCharacter@@PAPAV1@00@Z
+0044a710,47,library,??$_Unchecked_move_backward@PAPAVCharacter@@PAPAV1@@stdext@@YAPAPAVCharacter@@PAPAV1@00@Z
 0044a740,437,library,?_Insert_n@?$vector@PAVCharacter@@V?$allocator@PAVCharacter@@@std@@@std@@IAEXV?$_Vector_iterator@PAVCharacter@@V?$allocator@PAVCharacter@@@std@@@2@IABQAVCharacter@@@Z
 0044a900,137,library,?insert@?$vector@PAVCharacter@@V?$allocator@PAVCharacter@@@std@@@std@@QAE?AV?$_Vector_iterator@PAVCharacter@@V?$allocator@PAVCharacter@@@std@@@2@V32@ABQAVCharacter@@@Z
 0044a990,,reference,??0CMenuPractice@@QAE@PAVCBattleManagerBase@@@Z
@@ -323,7 +323,7 @@ address,size,kind,symbol
 0044bfe0,117,library,?push_back@?$deque@W4CharacterId@@V?$allocator@W4CharacterId@@@std@@@std@@QAEXABW4CharacterId@@@Z
 0044dae0,41,library,??9?$_Const_iterator@$00@?$list@HV?$allocator@H@std@@@std@@QBE_NABV012@@Z
 0044dae0,41,library,??9?$_Const_iterator@$00@?$list@PAVAttackObject@@V?$allocator@PAVAttackObject@@@std@@@std@@QBE_NABV012@@Z
-0044dc00,,reference,??$_Allocate@PAPAVCInputManager@@@std@@YAPAPAPAVCInputManager@@IPAPAPAV1@@Z
+0044dc00,91,library,??$_Allocate@PAPAVCInputManager@@@std@@YAPAPAPAVCInputManager@@IPAPAPAV1@@Z
 0044dc00,91,library,??$_Allocate@PAVCharacter@@@std@@YAPAPAVCharacter@@IPAPAV1@@Z
 0044dc00,91,library,??$_Allocate@PAW4CharacterId@@@std@@YAPAPAW4CharacterId@@IPAPAW41@@Z
 0044e2b0,,reference,?Find@CDesignBase@@QAEXAAPAVCDesignSprite@@H@Z

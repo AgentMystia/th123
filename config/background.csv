@@ -48,7 +48,7 @@ address,size,kind,symbol
 0043df50,,reference,?GetGameProgress@@YAPAUGameProgress@@XZ
 00456670,,reference,??0CSpriteEx@@QAE@ABV0@@Z
 00456900,,reference,??4CSpriteEx@@QAEAAV0@ABV0@@Z
-0046e3e0,,reference,?_Buynode@?$list@UStageRequest@@V?$allocator@UStageRequest@@@std@@@std@@IAEPAU_Node@?$_List_nod@UStageRequest@@V?$allocator@UStageRequest@@@std@@@2@PAU342@0ABUStageRequest@@@Z
+0046e3e0,59,library,?_Buynode@?$list@UStageRequest@@V?$allocator@UStageRequest@@@std@@@std@@IAEPAU_Node@?$_List_nod@UStageRequest@@V?$allocator@UStageRequest@@@std@@@2@PAU342@0ABUStageRequest@@@Z
 0046e710,,reference,?_Incsize@?$list@UStageRequest@@V?$allocator@UStageRequest@@@std@@@std@@IAEXI@Z
 0046e7b0,50,library,?push_back@?$list@UStageRequest@@V?$allocator@UStageRequest@@@std@@@std@@QAEXABUStageRequest@@@Z
 0046ee20,33,library,?size@?$vector@VCEffectSprite@@V?$allocator@VCEffectSprite@@@std@@@std@@QBEIXZ

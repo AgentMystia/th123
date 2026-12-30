@@ -682,7 +682,7 @@ address,size,kind,symbol
 0044db50,137,library,?_Dec@const_iterator@?$_Tree@V?$_Tmap_traits@FCU?$less@F@std@@V?$allocator@U?$pair@$$CBFC@std@@@2@$0A@@std@@@std@@QAEXXZ
 0044db50,137,library,?_Dec@const_iterator@?$_Tree@V?$_Tset_traits@IU?$less@I@std@@V?$allocator@I@2@$0A@@std@@@std@@QAEXXZ
 0044dbe0,27,library,?_Min@?$_Tree@V?$_Tmap_traits@HViterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@U?$less@H@3@V?$allocator@U?$pair@$$CBHViterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@@std@@@3@$0A@@std@@@std@@KAPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HViterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@U?$less@H@3@V?$allocator@U?$pair@$$CBHViterator@?$_Tree@V?$_Tmap_traits@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@$0A@@std@@@std@@@std@@@3@$0A@@std@@@2@PAU342@@Z
-0044dc00,,reference,??$_Allocate@PAVCSpriteEx@@@std@@YAPAPAVCSpriteEx@@IPAPAV1@@Z
+0044dc00,91,library,??$_Allocate@PAVCSpriteEx@@@std@@YAPAPAVCSpriteEx@@IPAPAV1@@Z
 0044dc00,91,library,??$_Allocate@PAF@std@@YAPAPAFIPAPAF@Z
 0044dc00,91,library,??$_Allocate@PAI@std@@YAPAPAIIPAPAI@Z
 0044dc00,91,library,??$_Allocate@PAVCDesignSprite@@@std@@YAPAPAVCDesignSprite@@IPAPAV1@@Z
