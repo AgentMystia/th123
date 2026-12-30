@@ -143,7 +143,11 @@ Rich Header 中的 50727 和链接器 8.0 支持使用 VC2005。SP1 的 14.00.50
 
 可选的 `ltcg.<模块>.shared_sources` 允许跨模块内联。构建先确定所有参与链接时优化的源文件，再编译剩余的独立对象。例如启动组参与构建时，线程实现只进启动组，单独构建核心模块时则从同一源文件生成独立对象。两个优化组同时声明同一源文件会报错。输入摘要保留传给 CL 的源文件顺序，因为顺序会影响链接时内联。依赖文件按路径去重排序。仅改变翻译单元的顺序，也会使旧对象和相应的核验记录失效。VC8 输出为平面目录，组内文件名不能重复，包括仅大小写不同的情况。重复的唯一外部定义即使内容相同也会报错。
 
-`groups_before` 在指定源文件之前插入另一个优化组的完整输入，顺序与独立构建一致。框架组在 `application.cpp` 前纳入 `network`，在 `gamepad_enumeration.cpp` 前依次纳入 `input` 和 `io`，让 VC8 处理手柄轴范围和表格解析。接着在 `update_loop.cpp` 前依次纳入 `image`、`texture`、`graphics` 和 `sound`，最后编译[卡牌读取器的全局定义](../src/game/initial_tables.cpp)。[角色、资源与天气表](../src/game/table_lifetime.cpp)在普通编译单元中构造，保留 `_Buynode` 的 `this` 参数和 `erase` 的常规调用约定。`link.select_any` 中指向子组的记录随之归入框架对象。单独构建或测试没有选中框架对象时，仍使用子组自己的原生对象。重复归属、嵌套组及源文件重名都会使构建停止。
+`groups_before` 在指定源文件之前插入另一个优化组的完整输入，顺序与独立构建一致。框架组在 `application.cpp` 前纳入 `network`，在 `gamepad_enumeration.cpp` 前纳入 `io`，让 VC8 联合处理表格解析。接着在 `update_loop.cpp` 前依次纳入 `image`、`texture`、`graphics` 和 `sound`，最后编译[卡牌读取器的全局定义](../src/game/initial_tables.cpp)。[角色、资源与天气表](../src/game/table_lifetime.cpp)在普通编译单元中构造，保留 `_Buynode` 的 `this` 参数和 `erase` 的常规调用约定。`link.select_any` 中指向子组的记录随之归入框架对象。单独构建或测试没有选中框架对象时，仍使用子组自己的原生对象。重复归属、嵌套组及源文件重名都会使构建停止。
+
+`sources_before` 让框架先接收 [keyboard.cpp](../src/input/keyboard.cpp)，再在同一位置纳入 `io`。这个选择让键盘向量的 `_Insert_n`（`0040aca0`）保留 462 字节。设备和输入法的两个全局构造仍来自 `input_ltcg.obj`，因此可以把框架对象排在共享模板的其他副本之前，设备构造排在系统对象之后。每个来源组只能向一个接收组转出部分源文件，不能同时整组并入另一个优化组。
+
+[构建计划](../tools/build_plan.py)在未选中框架时仍让输入组按原顺序编译全部五个源文件。该版本的 `input_ltcg.obj` 使用 `build/<编译器>/standalone/input/`，避免覆盖常规构建的四源版本。两种构建共用其他独立编译的输入模块对象。[应用测试](../tests/framework/application_test.cpp)链接框架和四源输入组，核对键盘、手柄和输入法各自的提供者。
 
 完整的框架组生成 580 字节的地址索引插入函数（`00416670`）。VC8 在一个分支中展开右旋，在另一个分支中调用 `004146c0`。在 [session_stop.cpp](../src/network/session_stop.cpp) 中显式禁止内联 `_Rrotate` 会把两个分支都改为调用，函数缩短到 511 字节。只编译网络组时，两处右旋都展开，函数变为 640 字节，数据包队列的 `push_back`（`00417c30`）也因展开分配器从 95 字节变为 98 字节。因此这两处和调用插入函数的入口（`004164f0`）都登记在 [framework.csv](../config/framework.csv)。完整比较核对关联的异常清理代码和展开表。
 

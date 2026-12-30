@@ -236,6 +236,17 @@ def test_local_cpp_initializer_order(callbacks, tmp_path, dll):
     callbacks[0].check_link(*linked_cpp_initializers(tmp_path, dll))
 
 
+def test_contiguous_cpp_table_prefix(callbacks, tmp_path, capsys):
+    path, image, providers, ranges, plan = linked_cpp_initializers(tmp_path, False)
+    first = ranges["___xc_a"] + 4
+    items = tuple(replace(s, original=first + 4 * i) for i, s in enumerate(plan.items))
+    callbacks[0].check_link(path, image, providers, ranges, Initializers(items, first))
+    assert "2 C++ initializer pointers verified at original relative offsets" in capsys.readouterr().out
+    with pytest.raises(ValueError, match="interrupted"):
+        wrong = tuple(replace(s, original=v.original) for s, v in zip(items, items[::-1]))
+        callbacks[0].check_link(path, image, providers, ranges, Initializers(wrong, first))
+
+
 @pytest.mark.parametrize("error", [
     "order", "other", "end", "start", "length", "offset", "duplicate", "public", "name", "owner",
     "code", "missing", "extra", "segment", "address",

@@ -7,7 +7,7 @@ from pathlib import Path
 from struct import pack, unpack_from
 
 from coff import DIR32, SELECT_ANY, Object, Symbol
-from compare import Entry
+from compare import Definition, Entry
 from retail import Retail
 from runtime_initializers import READONLY_DWORD
 
@@ -73,6 +73,7 @@ def contribution(path: Path, obj: Object, entries: dict[str, Entry]) -> list[Ini
 @dataclass(frozen=True)
 class Initializers:
     items: tuple[Initializer, ...]
+    first: int | None = None
 
     @classmethod
     def collect(cls, objects: list[Path], entries: dict[str, Entry],
@@ -105,7 +106,40 @@ class Initializers:
                 if (item.original is not None
                         and original.read(item.original, 4) != pack("<I", entries[item.target].address)):
                     raise ValueError(f"incorrect original initializer for {item.label}")
-        return cls(tuple(result))
+        return cls(tuple(result), start)
+
+    def arrange(self, objects: list[Path], index: dict[str, list[Definition]],
+                owners: dict[str, str]) -> tuple[list[Path], "Initializers"]:
+        """LINK concatenates non-COMDAT contributions in object order."""
+        placed = {}
+        for item in self.items:
+            if item.original is not None:
+                placed.setdefault(item.owner, item.original)
+        if not placed:
+            return objects, self
+        order = sorted(placed, key=placed.get)
+        # Put these inputs where the first constructor's object normally goes.
+        # A selected COMDAT in the group must still precede every competing copy.
+        ranks = {path: i for i, path in enumerate(objects)}
+        at = ranks[order[0]]
+        for item in self.items:
+            if item.original is None:
+                at = min(at, ranks[item.owner])
+        for name in owners:
+            copies = index.get(name, [])
+            if copies and copies[0].path in placed:
+                for copy in copies[1:]:
+                    if copy.path not in placed:
+                        at = min(at, ranks[copy.path])
+        result = [*(p for p in objects[:at] if p not in placed), *order,
+                  *(p for p in objects[at:] if p not in placed)]
+        ranks = {path: i for i, path in enumerate(result)}
+        for name in owners:
+            copies = index.get(name, [])
+            if copies and min(copies, key=lambda d: ranks[d.path]) != copies[0]:
+                raise ValueError(f"initializer order would change the selected provider of {name}")
+        items = sorted(self.items, key=lambda item: ranks[item.owner])
+        return result, Initializers(tuple(items), self.first)
 
     def subset(self, copies: dict[Path, Path]) -> "Initializers":
         return Initializers(tuple(replace(s, owner=copies[s.owner]) for s in self.items if s.owner in copies))
@@ -143,6 +177,15 @@ class Initializers:
             pointer, = unpack_from("<I", data, start + i * 4)
             if pointer != addresses[item.target]:
                 raise ValueError(f"wrong {GROUP} pointer {i} for {item.target} in {path}")
+        if self.first is not None:
+            length = 0
+            for item in self.items:
+                if item.original != self.first + 4 * length:
+                    break
+                length += 1
+            if any(s.original == self.first + 4 * length for s in self.items):
+                raise ValueError(f"interrupted C++ initializer prefix in {path}")
+            print(f"{length} C++ initializer pointers verified at original relative offsets from slot zero")
         count = sum(s.original is not None for s in self.items)
         print(f"{len(self.items)} C++ initializer pointers verified in {path.name}, "
               f"{count} with original positions in complete COFF contributions")

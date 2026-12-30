@@ -2259,7 +2259,8 @@ include = ["handles/handles_ltcg.obj", "core/critical_section.obj"]
 ]
 
 [ltcg.framework]
-groups_before = { "application.cpp" = ["network"], "gamepad_enumeration.cpp" = ["input", "io"], "update_loop.cpp" = ["image", "texture", "graphics", "sound"] }
+sources_before = { "gamepad_enumeration.cpp" = ["input/keyboard.cpp"] }
+groups_before = { "application.cpp" = ["network"], "gamepad_enumeration.cpp" = ["io"], "update_loop.cpp" = ["image", "texture", "graphics", "sound"] }
 shared_sources = ["game/initial_tables.cpp"]
 sources = [
     "application.cpp", "message_dispatch.cpp", "frame_timer.cpp",
@@ -2277,10 +2278,15 @@ include = [
     "graphics/renderer.obj", "graphics/render_state.obj", "graphics/design.obj",
     "graphics/basic_sprite.obj", "graphics/number.obj", "graphics/sprite.obj",
     "graphics/texture_bind.obj", "text/text_ltcg.obj", "texture/bitmap.obj",
-    "input/direct_input.obj", "input/ime.obj", "input/ime_edit.obj", "input/ime_composition.obj",
+    "input/input_ltcg.obj", "input/direct_input.obj", "input/ime.obj", "input/ime_edit.obj", "input/ime_composition.obj",
 ]
 
 [tests.application_test.providers]
+"input_ltcg.obj" = [
+    "?ShutdownDirectInput@@YAXXZ",  # 0040d6c0
+    "?SetGamepadRange@@YGHPBUDIDEVICEOBJECTINSTANCEA@@PAX@Z",  # 0040de10
+    "?AcceptImeInput@@YAXXZ",  # 0040efb0
+]
 "startup_ltcg.obj" = [
     "?_Buynode@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@IAEPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@2@XZ",  # 00414580
     "?_Buynode@?$_Tree@V?$_Tmap_traits@KIU?$less@K@std@@V?$allocator@U?$pair@$$CBKI@std@@@2@$0A@@std@@@std@@IAEPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KIU?$less@K@std@@V?$allocator@U?$pair@$$CBKI@std@@@2@$0A@@std@@@2@XZ",  # 00414580

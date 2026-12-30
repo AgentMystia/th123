@@ -335,3 +335,93 @@ def test_complete_build_assigns_each_source_once():
     assert len(sources) == len(set(sources))
     assert set(sources) == {source for group in groups
                             for source in build_plan.source_files(ROOT / "src" / group.output.name)}
+
+
+@pytest.fixture
+def partial_group(sources):
+    game, group = sources
+    groups = build_plan.CONFIG["ltcg"]
+    for module, files in (("input", ["pad", "keyboard"]), ("io", ["data"])):
+        folder = game.parent / module
+        folder.mkdir()
+        groups[module] = {"sources": [name + ".cpp" for name in files]}
+        for name in files:
+            (folder / (name + ".cpp")).touch()
+    (game.parent / "input/read.cpp").touch()
+    group["sources_before"] = {"mode.cpp": ["input/keyboard.cpp"]}
+    group["groups_before"] = {"mode.cpp": ["io"]}
+    return game, groups
+
+
+@pytest.mark.parametrize("reverse", [True, False])
+def test_transfer_precedes_group_at_same_position(partial_group, reverse):
+    game, _ = partial_group
+    source = game.parent
+    names = ["input", "io", "game"]
+    groups = build_plan.plan(names[::-1] if reverse else names, "sp1")
+    modules = {g.output.name: g for g in groups}
+    assert modules["game"].linked == (
+        game / "scene.cpp", source / "input/keyboard.cpp", source / "io/data.cpp", game / "mode.cpp")
+    assert modules["input"].linked == (source / "input/pad.cpp",)
+    assert modules["input"].regular == (source / "input/read.cpp",)
+    assert not modules["io"].linked
+    single, = build_plan.plan(["game"], "sp1")
+    assert single == modules["game"]
+
+
+def test_standalone_transfer_keeps_a_separate_optimizer_cache(partial_group):
+    game, _ = partial_group
+    combined, _ = build_plan.plan(["input", "game"], "sp1")
+    regular, full = build_plan.plan(["input"], "sp1")
+    assert regular.regular == combined.regular and not regular.linked
+    assert regular.output == combined.output
+    assert full.linked == (game.parent / "input/pad.cpp", game.parent / "input/keyboard.cpp")
+    assert not full.regular and full.ltcg_object != combined.ltcg_object
+    assert full.ltcg_object.parts[-4:] == ("sp1", "standalone", "input", "input_ltcg.obj")
+    options = {"modules": ["game"], "include": ["input/input_ltcg.obj"]}
+    candidates = [obj for g in suite_plan("input", "sp1", options) for obj in g.objects()]
+    assert select_objects(candidates, options) == [full.ltcg_object]
+    options["include"].append("game/game_ltcg.obj")
+    candidates = [obj for g in suite_plan("input", "sp1", options) for obj in g.objects()]
+    assert select_objects(candidates, options)[0] == combined.ltcg_object
+
+
+@pytest.mark.parametrize("before", [
+    [], {"missing.cpp": ["input/keyboard.cpp"]}, {"mode.cpp": []},
+    {"mode.cpp": "input/keyboard.cpp"}, {"mode.cpp": [None]},
+    {"mode.cpp": ["input/./keyboard.cpp"]}, {"mode.cpp": ["game/scene.cpp"]},
+    {"mode.cpp": ["input/bad.cpp"]}, {"mode.cpp": ["input/read.cpp"]},
+    {"mode.cpp": ["input/pad.cpp", "input/keyboard.cpp"]},
+    {"mode.cpp": ["input/keyboard.cpp", "input/keyboard.cpp"]},
+])
+def test_invalid_transfers(partial_group, before):
+    _, groups = partial_group
+    groups["game"]["sources_before"] = before
+    with pytest.raises(ValueError):
+        build_plan.plan(["input", "game"], "sp1")
+
+
+@pytest.mark.parametrize("change", ["two receivers", "nested", "whole group", "shared"])
+def test_conflicting_transfers(partial_group, change):
+    game, groups = partial_group
+    if change == "whole group":
+        groups["game"]["groups_before"]["mode.cpp"].append("input")
+    if change == "shared":
+        groups["game"]["shared_sources"] = ["input/keyboard.cpp"]
+    if change in ("two receivers", "nested"):
+        other = game.parent / "other"
+        other.mkdir()
+        (other / "setup.cpp").touch()
+        target = "input/pad.cpp" if change == "two receivers" else "game/scene.cpp"
+        groups["other"] = {"sources": ["setup.cpp"], "sources_before": {"setup.cpp": [target]}}
+    with pytest.raises(ValueError):
+        build_plan.plan(list(groups), "sp1")
+
+
+def test_missing_transfer_rejected_only_for_its_build(partial_group):
+    game, _ = partial_group
+    (game.parent / "input/keyboard.cpp").unlink()
+    standalone, = build_plan.plan(["io"], "sp1")
+    assert [p.name for p in standalone.linked] == ["data.cpp"]
+    with pytest.raises(ValueError, match="missing shared LTCG source"):
+        build_plan.plan(["game"], "sp1")

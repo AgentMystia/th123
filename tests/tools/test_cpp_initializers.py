@@ -7,7 +7,7 @@ from struct import pack
 import pytest
 
 from coff import DIR32, REL32, Object, Relocation, Section, Symbol
-from compare import Entry
+from compare import Definition, Entry
 from cpp_initializers import Initializers, contribution
 
 
@@ -149,3 +149,45 @@ def test_reject_partial_or_ambiguous_contributions(error):
         del entries[first.target.name]
     with pytest.raises(ValueError):
         contribution(Path("wrong.obj"), obj, entries)
+
+
+def shared_copy(path):
+    name = "_shared"
+    return Definition(path, Symbol(name, 0, 1, True), Section(".text", 0x60501020, b"abc", (), 2))
+
+
+def test_arrange_preserves_other_inputs_and_complete_sections(inputs):
+    (a, b, pending), entries = inputs
+    first = a.with_name("header.obj")
+    other = a.with_name("other.obj")
+    for path in (first, other):
+        path.write_bytes(b"other")
+    paths = [first, b, other, a, pending]
+    plan = Initializers.collect(paths, entries)
+    objects, ordered = plan.arrange(paths, {}, {})
+    assert objects == [first, other, a, b, pending]
+    assert [s.owner for s in ordered.items] == [a, a, b, pending]
+    assert ordered.first == 0x402004
+    assert ordered.subset({b: Path("input001.obj")}).first is None
+
+
+def test_arrange_stops_before_a_competing_comdat(inputs):
+    (a, b, pending), entries = inputs
+    other = a.with_name("other.obj")
+    other.write_bytes(b"other")
+    paths = [b, other, a, pending]
+    plan = Initializers.collect(paths, entries)
+    selected = shared_copy(b)
+    index = {"_shared": [selected, shared_copy(other)]}
+    objects, _ = plan.arrange(paths, index, {"_shared": selected.source})
+    assert objects == [a, b, other, pending]
+    index["_shared"].append(shared_copy(a))
+    with pytest.raises(ValueError, match="selected provider"):
+        plan.arrange(paths, index, {"_shared": selected.source})
+
+
+def test_arrange_leaves_unplaced_initializers_unchanged(inputs):
+    (_, _, pending), entries = inputs
+    unplaced = {k: e for k, e in entries.items() if not k.endswith("$initializer$")}
+    plan = Initializers.collect([pending], unplaced)
+    assert plan.arrange([pending], {}, {}) == ([pending], plan)

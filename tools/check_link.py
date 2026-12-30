@@ -103,10 +103,19 @@ def verify(version: str, snapshot: Path | None = None, *, sdk: bool = False) -> 
     objects = link_order(compile_objects(modules, version, False))
     index = index_objects(objects)
     libraries = load_libraries(configs, version)
-    runtime = add_runtime(libraries, entries, index)
-    initializers = None
+    # Only the application needs retail startup order. Keep the independent
+    # forced-provider link in its original module order and check its own table.
+    subset_objects = objects
+    subset_initializers = initializers = None
     if any(lib.callbacks for lib in libraries):
-        initializers = Initializers.collect(objects, entries, original)
+        subset_initializers = Initializers.collect(objects, entries, original)
+        objects, initializers = subset_initializers.arrange(objects, index, owners)
+        # Derive implicit SELECT_ANY owners from the actual command line as well.
+        ranks = {path: i for i, path in enumerate(objects)}
+        for definitions in index.values():
+            if len(definitions) > 1:
+                definitions.sort(key=lambda d: ranks[d.path])
+    runtime = add_runtime(libraries, entries, index)
     if snapshot is not None:
         progress = (ROOT / "docs" / "progress.md").read_text(encoding="utf-8")
         check_records(snapshot, entries, index, owners, progress)
@@ -139,7 +148,7 @@ def verify(version: str, snapshot: Path | None = None, *, sdk: bool = False) -> 
         # The map omits directory names. Give two objects named e.g. playback.obj
         # different basenames without changing their contents or their order.
         copies = {}
-        for path in objects:
+        for path in subset_objects:
             if path in participants:
                 copy = work / f"input{len(copies):03d}.obj"
                 shutil.copyfile(path, copy)
@@ -175,7 +184,7 @@ def verify(version: str, snapshot: Path | None = None, *, sdk: bool = False) -> 
                              layout.ordered.end, objects, entries, index, owners)
         check_jump_map(map_path, libraries)
         check_block_map(map_path, libraries, runtime, work / "providers.dll",
-                        initializers.subset(copies) if initializers else None)
+                        subset_initializers.subset(copies) if subset_initializers else None)
         for symbol, owner in runtime.items():
             if actual.get(symbol) != owner:
                 raise ValueError(f"expected {symbol} from {owner} in {map_path}")
