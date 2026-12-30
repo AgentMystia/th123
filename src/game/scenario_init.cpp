@@ -1,5 +1,13 @@
+// VC8 emits the explicitly instantiated pair destructor in this subsection.
+// Keep the two records at 00456a90 separate from the string at 00401e00.
+#pragma code_seg(push, ".text$s")
+#include <utility>
+#pragma code_seg(pop)
+
 #include "game/scenario.h"
 #include "game/scenario_commands.h"
+
+template std::pair<std::string, CScript::ICommandFactory*>::~pair();
 
 static inline void SetGradient(FontStyle& initial) {
     initial.red_top = 255;

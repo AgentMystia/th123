@@ -9,7 +9,7 @@ import pytest
 
 from coff import CODE, COMDAT, FILE, SECTION, SELECT_ANY, SYMBOL, Section, Symbol
 from compare import Definition, Entry, index_objects
-from text_layout import ALIGN_16_BYTES, START, Padding, text_layout, text_prefix
+from text_layout import ALIGN_16_BYTES, START, Padding, check_text_folds, text_layout, text_prefix
 
 LEFT = Path("graphics/renderer.obj")
 RIGHT = Path("game/other.obj")
@@ -379,3 +379,138 @@ def test_alignment_requires_file_backed_code_at_the_expected_base(tmp_path, offs
     path.write_bytes(raw)
     with pytest.raises(ValueError):
         alignment_layout().ordered.check_padding(path, None)
+
+
+def test_many_ranges_ignore_complete_gap_functions_and_keep_final_alias():
+    entries, index = inputs()
+    ranges = []
+    for i in range(256):
+        start = 0x401100 + 0x40 * i
+        step = function(start, 7, f"_step{i}")
+        omitted = function(start - 16, 16, f"_gap{i}")
+        entries[step.symbol] = step
+        entries[omitted.symbol] = omitted
+        index[step.symbol] = [definition(step, RIGHT)]
+        ranges.append([start, start + step.size])
+    alias = replace(step, symbol="_last_alias")
+    entries[alias.symbol] = alias
+    index[alias.symbol] = [definition(alias, LEFT)]
+    layout = text_layout(START + 48, ranges, [LEFT, RIGHT], entries, index, {})
+    assert layout.original == prefix()
+    assert len(layout.ordered.symbols) == 260
+    assert layout.ordered.symbols["_last_alias"].address == START + 48 + 255 * 16
+    assert layout.ordered.symbols["_step255"].address == layout.ordered.symbols["_last_alias"].address
+    entries[omitted.symbol] = replace(omitted, size=17)
+    with pytest.raises(ValueError, match="overlap"):
+        text_layout(START + 48, ranges, [LEFT, RIGHT], entries, index, {})
+
+
+FOLD = """ 0001:00000100 00000026H .text$s CODE
+ 0001:00000100 ?left@@YAXXZ 00401100 f renderer.obj
+ 0001:00000100 ?right@@YAXXZ 00401100 f i other.obj
+"""
+
+
+def verify_fold(tmp_path, content=FOLD, change=None, section=".text$s", address=0x406000):
+    path = tmp_path / "application.map"
+    path.write_text(content)
+    entries, index = {}, {}
+    for name, owner in (("?left@@YAXXZ", LEFT), ("?right@@YAXXZ", RIGHT)):
+        entry = function(0x406000, 38, name)
+        body = definition(entry, owner)
+        entries[name] = entry
+        index[name] = [replace(body, section=replace(body.section, name=".text$s"))]
+    if change:
+        change(entries, index)
+    check_text_folds(path, {section: address}, START + 64, [LEFT, RIGHT], entries, index, {})
+
+
+def test_subsection_has_exactly_the_two_expected_names(tmp_path):
+    verify_fold(tmp_path)
+
+
+@pytest.mark.parametrize("change", [
+    (".text$s", ".text"), ("00000026H", "00000027H"), (" CODE", " DATA"),
+    ("0001:00000100", "0002:00000100"), ("00000100", "00000101"),
+    ("00401100", "00401200"), ("renderer.obj", "other.obj"),
+    (" f i ", " i "), ("?right", "?left"), ("?left", "?other"),
+])
+def test_fold_requires_one_aligned_shared_address_and_the_reviewed_owners(tmp_path, change):
+    with pytest.raises(ValueError):
+        verify_fold(tmp_path, FOLD.replace(*change))
+
+
+@pytest.mark.parametrize("extra", [
+    " 0001:00000100 00000026H .text$s CODE\n",
+    " 0001:00000100 ?extra@@YAXXZ 00401100 f other.obj\n",
+    " 0001:00000110 ?extra@@YAXXZ 00401110 f other.obj\n",
+])
+def test_no_additional_section_or_folded_body(tmp_path, extra):
+    with pytest.raises(ValueError):
+        verify_fold(tmp_path, FOLD + extra)
+
+
+@pytest.mark.parametrize("args", [
+    {"section": ".text"}, {"address": 0x406001}, {"address": 0x406010},
+    {"content": FOLD.partition(" 0001:00000100 ?right")[0]},
+    {"content": FOLD.replace("00000100", "00000020").replace("00401100", "00401020")},
+    {"change": lambda es, ix: es.pop("?left@@YAXXZ")},
+    {"change": lambda es, ix: ix.pop("?right@@YAXXZ")},
+    {"change": lambda es, ix: ix.update({"?left@@YAXXZ": [definition(es["?left@@YAXXZ"], LEFT)]})},
+])
+def test_subsection_requires_complete_definitions_outside_the_ordered_range(tmp_path, args):
+    with pytest.raises(ValueError):
+        verify_fold(tmp_path, **args)
+
+
+def folded_catches():
+    entries, index = catch_inputs()
+    other = function(0x401100, 7, "_other_step@4")
+    entries[other.symbol] = other
+    index[other.symbol] = [definition(other, RIGHT)]
+    for parent in ("_step@4", other.symbol):
+        body = index[parent][0]
+        for number in (2, 4):
+            name = f"__catch${parent}${number}"
+            symbol = Symbol(name, number, 1, True, external=False, static=True)
+            index[name] = [Definition(body.path, symbol, body.section)]
+    return entries, index
+
+
+def folded_map(source):
+    public = ORDERED + " 0001:00000030 _other_step@4 00401030 f i other.obj\n"
+    labels = [f" 0001:0000003{n} __catch${name}${n} 0040103{n} f i {source}\n"
+              for n in (2, 4) for name in ("_step@4", "_other_step@4")]
+    return public + " Static symbols\n" + "".join(labels)
+
+
+@pytest.mark.parametrize("source", ["renderer.obj", "other.obj"])
+def test_icf_selects_one_catch_owner_for_both_complete_parents(tmp_path, source):
+    layout = text_layout(START + 48, RANGES, [LEFT, RIGHT], *folded_catches(), {})
+    path = tmp_path / "application.map"
+    path.write_text(folded_map(source))
+    layout.ordered.check_map(path)
+
+
+@pytest.mark.parametrize("change", ["foreign", "per_name", "per_offset", "public", "offset", "incomplete"])
+def test_fold_rejects_mixed_owners_or_different_catch_sets(tmp_path, change):
+    entries, index = folded_catches()
+    rows = folded_map("renderer.obj")
+    if change == "foreign":
+        rows = folded_map("unrelated.obj")
+    if change == "per_name":
+        rows = rows.replace("_other_step@4$2 00401032 f i renderer.obj", "_other_step@4$2 00401032 f i other.obj")
+    if change == "per_offset":
+        rows = rows.replace("00401034 f i renderer.obj", "00401034 f i other.obj")
+    if change == "public":
+        rows = rows.replace("_other_step@4 00401030 f i other.obj", "_other_step@4 00401030 f i renderer.obj")
+    if change == "offset":
+        rows = rows.replace("0001:00000034", "0001:00000033")
+    if change == "incomplete":
+        del index["__catch$_other_step@4$4"]
+        rows = "".join(line for line in rows.splitlines(True) if "__catch$_other_step@4$4" not in line)
+    layout = text_layout(START + 48, RANGES, [LEFT, RIGHT], entries, index, {})
+    path = tmp_path / "application.map"
+    path.write_text(rows)
+    with pytest.raises(ValueError):
+        layout.ordered.check_map(path)

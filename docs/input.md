@@ -826,8 +826,10 @@ The factory map stores a pair with a const key. VC8 emits separate cleanup
 calls for the two types. The script manifest retains the public convention
 for the map element destructor at `00401e00`, so the optimizer emits the same
 38-byte body as the scenario and opening command objects. The temporary
-pair destructor has the same body at `00456a90`. Their final positions
-still need separate verification because LINK can fold the two bodies.
+pair destructor has the same body at `00456a90`. The [application link](startup.md)
+keeps that copy in a separate subsection shared with the locale table entry
+destructor. The map element has its original address. The other copy still
+needs its final placement.
 
 The parser fixture checks empty arguments, repeated colons, long prefixes,
 spaces and tabs with and without a fallback handler. It also parses 128

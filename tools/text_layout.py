@@ -1,13 +1,14 @@
 """Order public function COMDATs by their reviewed VAs and check VC8's actual MAP."""
 
 import re
-from collections import Counter
+from collections import Counter, defaultdict, deque
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import pefile
 
-from coff import CODE, SELECT_ANY, SELECT_NODUPLICATES, Object
+from coff import CODE, SELECT_ANY, SELECT_NODUPLICATES, Object, Symbol
 from compare import Definition, Entry, providers
 from project import TARGET
 from retail import Retail
@@ -73,7 +74,28 @@ class TextPrefix:
             if raw[pos:pos + gap.size] != expected:
                 raise ValueError(f"{path}: unexpected linked .text padding at {gap.linked:#x}")
 
+    def _catch_groups(self) -> dict[str, tuple[int, frozenset[str]]]:
+        """ICF keeps all public names but attaches static labels to one copy."""
+        parents = defaultdict(set)
+        shapes = defaultdict(set)
+        for name, place in self.symbols.items():
+            parents[place.address].add(name)
+        for label, place in self.catches.items():
+            name, _, number = label.removeprefix("__catch$").rpartition("$")
+            shapes[name].add((number, place.address))
+        groups = {}
+        for name, shape in shapes.items():
+            start = self.symbols[name].address
+            peers = parents[start]
+            if len(peers) > 1 and all(shapes.get(peer) == shape for peer in peers):
+                owners = frozenset(self.symbols[peer].source for peer in peers)
+                for number, _ in shape:
+                    groups[f"__catch${name}${number}"] = start, owners
+        return groups
+
     def check_map(self, path: Path) -> None:
+        groups = self._catch_groups()
+        representatives = {}
         sections = []
         seen = set()
         static = False
@@ -98,10 +120,17 @@ class TextPrefix:
             inside = offset and int(offset[1], 16) == 1 and int(offset[2], 16) < self.end - START
             if expected is None and not inside and not START <= va < self.end:
                 continue
+            owner = fields[-1]
+            if name in groups:
+                start, sources = groups[name]
+                if owner not in sources or representatives.setdefault(start, owner) != owner:
+                    raise ValueError(f"{path}: inconsistent folded catch provider for {name}")
+            elif expected and owner != expected.source:
+                raise ValueError(f"{path}: unexpected .text provider for {name}")
             if (not expected or name in seen or not offset or int(offset[1], 16) != 1
                     or (name in self.catches) != static
                     or int(offset[2], 16) != expected.address - START or va != expected.address
-                    or fields[3:-1] not in (["f"], ["f", "i"]) or fields[-1] != expected.source):
+                    or fields[3:-1] not in (["f"], ["f", "i"])):
                 raise ValueError(f"{path}: unexpected .text position, alias or provider for {name}")
             seen.add(name)
         if (len(sections) != 1 or len(sections[0]) != 4 or sections[0][0] != "0001:00000000"
@@ -113,16 +142,101 @@ class TextPrefix:
             raise ValueError(f"{path}: missing ordered .text symbol {min(missing)}")
 
 
+def check_text_folds(path: Path, folds: dict[str, int], ordered_end: int,
+                     objects: list[Path], entries: dict[str, Entry],
+                     index: dict[str, list[Definition]], owners: dict[str, str]) -> None:
+    """Each listed VC8 subsection must contain one complete, shared function body."""
+    if not isinstance(folds, dict):
+        raise ValueError("expected a table of folded .text subsections")
+    if not folds:
+        return
+    rows = [line.split() for line in path.read_text(encoding="cp932", errors="replace").splitlines()]
+    names = Counter(obj.name for obj in objects)
+    for section, address in folds.items():
+        if (not isinstance(section, str) or not re.fullmatch(r"\.text\$[a-zA-Z0-9]+", section)
+                or type(address) is not int or address < START or address % 16):
+            raise ValueError("invalid folded .text subsection")
+        bodies = [e for e in entries.values() if e.is_code and e.start == address]
+        if len(bodies) < 2 or len({e.size for e in bodies}) != 1 or bodies[0].size <= 0:
+            raise ValueError(f"expected one shared body for {section}")
+        size = bodies[0].size
+        expected = {}
+        for entry in bodies:
+            defs = providers(entry, entries, index, owners)
+            if not defs:
+                raise ValueError(f"missing folded definition of {entry.symbol}")
+            body = defs[0]
+            body.check_code(entry)
+            if (entry.start != entry.address or not body.symbol.external or body.symbol.offset
+                    or body.section.name != section or body.section.selection != SELECT_ANY
+                    or not body.section.flags & CODE or len(body.section.data) != size
+                    or body.section.flags & ALIGN_MASK != ALIGN_16_BYTES
+                    or body.path not in objects or names[body.path.name] != 1):
+                raise ValueError(f"expected a complete, unambiguous COMDAT for {entry.symbol}")
+            expected[entry.symbol] = body.path.name
+        headers = [row for row in rows if row[2:3] == [section]]
+        if (len(headers) != 1 or headers[0][1:] != [f"{size:08x}H", section, "CODE"]
+                or not re.fullmatch(r"0001:[0-9a-fA-F]{8}", headers[0][0])):
+            raise ValueError(f"missing or malformed MAP section {section}")
+        location = headers[0][0]
+        first = START + int(location[5:], 16)
+        if first < ordered_end or first % 16:
+            raise ValueError(f"invalid position of {section}")
+        seen = set()
+        for row in rows:
+            if len(row) < 3 or row in headers:
+                continue
+            name = row[1]
+            va = int(row[2], 16) if re.fullmatch("[0-9a-fA-F]{8}", row[2]) else 0
+            if name not in expected and not first <= va < first + size and row[0] != location:
+                continue
+            if (name in seen or expected.get(name) != row[-1] or row[0] != location or va != first
+                    or row[3:-1] not in (["f"], ["f", "i"])):
+                raise ValueError(f"unexpected position or provider for {name} in {section}")
+            seen.add(name)
+        if seen != expected.keys():
+            raise ValueError(f"missing folded MAP symbol in {section}")
+
+
 @dataclass(frozen=True)
 class TextLayout:
     original: TextPrefix
     ordered: TextPrefix
 
 
+class _LayoutInputs:
+    """Consume nonoverlapping ranges in VA order, including aliases at each VA."""
+
+    def __init__(self, objects: list[Path], entries: dict[str, Entry],
+                 index: dict[str, list[Definition]], owners: dict[str, str]):
+        self.entries = entries
+        self.index = index
+        self.owners = owners
+        self.names = Counter(p.name for p in objects)
+        self.objects = set(objects)
+        self.pending = deque(sorted((e for e in entries.values() if e.is_code),
+                                    key=lambda e: (e.start, e.symbol)))
+        self.labels = [name for name in index if name.startswith("__catch$")]
+        self.destructors: dict[Path, list[Symbol]] = {}
+
+    def prefix(self, end: int) -> TextPrefix:
+        if type(end) is not int or end <= START or end % 16:
+            raise ValueError("expected an aligned end for the reviewed .text prefix")
+        return _append(TextPrefix(START, {}, {}), START, end, self)
+
+    def interval(self, start: int, end: int) -> Iterator[Entry]:
+        # A partial body coming from the preceding gap must still be rejected.
+        while self.pending and self.pending[0].start < end:
+            entry = self.pending.popleft()
+            if start == START or entry.start >= start or entry.start + entry.size > start:
+                yield entry
+
+
 def text_layout(end: int, ranges: list[list[int]], objects: list[Path], entries: dict[str, Entry],
                 index: dict[str, list[Definition]], owners: dict[str, str]) -> TextLayout:
     """Place each complete interval after the preceding ones, preserving its internal distances."""
-    original = text_prefix(end, objects, entries, index, owners)
+    inputs = _LayoutInputs(objects, entries, index, owners)
+    original = inputs.prefix(end)
     if not isinstance(ranges, list) or not ranges:
         raise ValueError("missing reviewed .text ranges")
     ordered = original
@@ -133,7 +247,7 @@ def text_layout(end: int, ranges: list[list[int]], objects: list[Path], entries:
         start, stop = bounds
         if start < end or start % 16 or stop <= start:
             raise ValueError("invalid, overlapping or out-of-order .text ranges")
-        ordered = _append(ordered, start, stop, objects, entries, index, owners)
+        ordered = _append(ordered, start, stop, inputs)
         end = stop
     return TextLayout(original, ordered)
 
@@ -141,27 +255,20 @@ def text_layout(end: int, ranges: list[list[int]], objects: list[Path], entries:
 def text_prefix(end: int, objects: list[Path], entries: dict[str, Entry],
                 index: dict[str, list[Definition]], owners: dict[str, str]) -> TextPrefix:
     """Require the complete contiguous sequence, including every registered alias."""
-    if type(end) is not int or end <= START or end % 16:
-        raise ValueError("expected an aligned end for the reviewed .text prefix")
-    return _append(TextPrefix(START, {}, {}), START, end, objects, entries, index, owners)
+    return _LayoutInputs(objects, entries, index, owners).prefix(end)
 
 
-def _append(previous: TextPrefix, start: int, end: int, objects: list[Path],
-            entries: dict[str, Entry], index: dict[str, list[Definition]],
-            owners: dict[str, str]) -> TextPrefix:
-    names = Counter(p.name for p in objects)
-    rows = sorted((e for e in entries.values() if e.is_code and e.start < end
-                   and (start == START or e.start >= start or e.start + e.size > start)),
-                  key=lambda e: (e.start, e.symbol))
+def _append(previous: TextPrefix, start: int, end: int, inputs: _LayoutInputs) -> TextPrefix:
+    entries, index = inputs.entries, inputs.index
     symbols, aliases = previous.symbols.copy(), previous.aliases.copy()
     catches = previous.catches.copy()
     padding = list(previous.padding)
     chosen_bodies = {}
-    destructors = {}
+    destructors = inputs.destructors
     base = (previous.end + 15) & ~15
     following = start
     last = None
-    for entry in rows:
+    for entry in inputs.interval(start, end):
         name = entry.symbol
         if (entry.kind not in ("function", "library", "compiler") or entry.start != entry.address
                 or entry.size <= 0 or not re.fullmatch(r"[?@_][?@_$a-zA-Z0-9]+", name)):
@@ -178,7 +285,7 @@ def _append(previous: TextPrefix, start: int, end: int, objects: list[Path],
             if gap > 0:
                 padding.append(Padding(body_end, base + body_end - start, gap))
 
-        definitions = providers(entry, entries, index, owners)
+        definitions = providers(entry, entries, index, inputs.owners)
         if not definitions:
             raise ValueError(f"{name}: no object for the ordered .text symbol")
         chosen = definitions[0]
@@ -187,8 +294,8 @@ def _append(previous: TextPrefix, start: int, end: int, objects: list[Path],
         if (not chosen.symbol.external or chosen.symbol.offset or section.name != ".text"
                 or section.selection not in (SELECT_ANY, SELECT_NODUPLICATES)
                 or not section.flags & CODE or section.flags & ALIGN_MASK != ALIGN_16_BYTES
-                or len(section.data) != entry.size or chosen.path not in objects
-                or names[chosen.path.name] != 1):
+                or len(section.data) != entry.size or chosen.path not in inputs.objects
+                or inputs.names[chosen.path.name] != 1):
             raise ValueError(f"{name}: expected a complete 16-byte aligned COMDAT and unique MAP owner")
         symbols[name] = Placement(base + entry.address - start, chosen.path.name)
         chosen_bodies[name] = chosen
@@ -214,14 +321,12 @@ def _append(previous: TextPrefix, start: int, end: int, objects: list[Path],
         raise ValueError("incomplete .text interval")
     # VC8 lists in-function catch blocks as static functions in the MAP.
     # A label follows its COMDAT. It is never a separate /ORDER input.
-    for label, definitions in index.items():
-        if not label.startswith("__catch$"):
-            continue
+    for label in inputs.labels:
         parent, _, number = label.removeprefix("__catch$").rpartition("$")
         body = chosen_bodies.get(parent)
         if body is None:
             continue
-        for local in definitions:
+        for local in index[label]:
             symbol = local.symbol
             if local.path != body.path or symbol.section != body.symbol.section:
                 continue
