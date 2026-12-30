@@ -8,6 +8,10 @@
       "files": 167,
       "sha256": "a0c23a33a5a238dadd237af91e7453ae2d792e2d7377c64a1a8564fd00614aa7"
     },
+    "msvc8-sp1-kb971090": {
+      "files": 1,
+      "sha256": "cf52d3894cfa945bf6108dcfd9612513919c1ef48f72b84880cdedcc35b6c589"
+    },
     "msvc8-sp1-libs": {
       "files": 58,
       "sha256": "14915128318500758637c2e9b55c6ff7b0eafce79ed12534b0315b074d2ee4e5"

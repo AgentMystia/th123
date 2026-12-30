@@ -83,7 +83,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ github.workspace }}/../th123-dev/tools
-          key: toolchain-v1-${{ hashFiles('tools/ci/setup_toolchain.sh', 'config/inputs.json') }}
+          key: toolchain-v1-${{ hashFiles('tools/ci/setup_toolchain.sh', 'tools/setup_runtime.py', 'config/inputs.json') }}
           restore-keys: |
             toolchain-v1-
 

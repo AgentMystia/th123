@@ -13,6 +13,7 @@ from coff import (
 from compare import LOCAL_PREFIX, Definition, Entry
 from project import CONFIG, DEV
 from runtime_blocks import CodeBlock, block_members, check_span, check_table
+from setup_runtime import archive_path
 
 
 def members(raw: bytes) -> Iterator[tuple[str, bytes]]:
@@ -97,7 +98,8 @@ class Library:
         directory = DEV / "tools" / directories[compiler]
         if lib not in ("libcpmt", "libcmt"):
             raise ValueError(f"unknown VC8 runtime library {lib}")
-        path = directory / (lib + ".lib")
+        path = (archive_path(DEV) if lib == "libcmt" and compiler == "sp1"
+                else directory / (lib + ".lib"))
         raw = path.read_bytes()
         digest = hashlib.sha256(raw).hexdigest()
         if digest != options.get(compiler):

@@ -11,6 +11,7 @@
 ```sh
 source /workspace/th123-dev/activate.sh
 cd /workspace/th123
+python tools/setup_runtime.py
 make check-inputs
 make check-resources
 make check-imports
@@ -19,6 +20,8 @@ make check-link
 make test-tools
 make test-retail
 ```
+
+首次运行 `tools/setup_runtime.py` 需要 `curl`、`cabextract` 和 `7z`。脚本从 [Microsoft KB971090](https://www.microsoft.com/en-ca/download/details.aspx?id=25287) 提取 x86 静态 C 运行库并验证指纹。离线时可运行 `python tools/setup_runtime.py --package /path/to/VS80sp1-KB971090-X86-INTL.exe`。已核验的库可重复使用，CI 自动完成这一步。
 
 `make check` 一次执行输入校验、全仓逐项比较、链接来源校验和常规测试。需要读取原版生成的文件样本时，再执行 `make test-retail`。所有构建和测试产物写入 `build/`。比较工具以只读方式访问外部原始文件，测试使用独立的临时目录。
 

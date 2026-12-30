@@ -12,6 +12,7 @@ from build import compile_groups, flags_for, run, windows
 from build_plan import Module, plan
 from check_link import read_map
 from project import CONFIG, DEV, ROOT, link_order
+from setup_runtime import archive_path, checked_archive
 
 
 def suite_options(module: str, name: str) -> dict:
@@ -107,6 +108,8 @@ def run_suite(module: str, version: str, retail: bool, selected_test: str | None
     flags = [flag for flag in flags_for(module) if flag != "/DNDEBUG"]
     if module == "codec":
         flags.append("/I" + windows(ROOT / "src/codec"))
+    # Put the same C runtime used for the full comparison ahead of default libraries.
+    runtime = [checked_archive(archive_path(DEV))] if version == "sp1" else []
     for source in tests:
         exe = destination / source.with_suffix(".exe").name
         obj = exe.with_suffix(".obj")
@@ -121,7 +124,7 @@ def run_suite(module: str, version: str, retail: bool, selected_test: str | None
         inputs = [*selected, source] if providers else [source, *selected]
         map_flags = ["/MAP:" + windows(link_map)] if providers else []
         run(str(DEV / "msvc-in-container.sh"), version, *flags, "/I" + windows(ROOT / "src"),
-            "/UNDEBUG", "/Fo" + windows(obj), "/Fe" + windows(exe), *map(windows, inputs),
+            "/UNDEBUG", "/Fo" + windows(obj), "/Fe" + windows(exe), *map(windows, inputs), *map(windows, runtime),
             "/link", "/INCREMENTAL:NO", "/OPT:REF", "/OPT:ICF", *map_flags,
             "user32.lib", "gdi32.lib", "winmm.lib", "ole32.lib")
         if providers:

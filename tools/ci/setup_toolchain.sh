@@ -266,6 +266,7 @@ else
     provision_tools
 fi
 
+TH123_DEV="$DEV" "$PYTHON" "$REPO_ROOT/tools/setup_runtime.py"
 provision_effect_compiler
 provision_codec_compiler
 write_wrappers
