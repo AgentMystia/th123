@@ -1,0 +1,217 @@
+{
+  "target_sha256": "f0db93660ceb8635a1921e0ba4686fcfbd5c492311dee6ef7061b7bada16731e",
+  "iat_rva": "00457000",
+  "directory_rva": "00480ee4",
+  "sha256": {
+    "iat": "46e888815392d79f607595d097b17112ebd8d030392c184d2783f8c5aa796b5e",
+    "descriptors": "adc2d7035de113ebe1bb832cbf01db36edf5ee54aca1fbacb3862b8325102612",
+    "lookup": "46e888815392d79f607595d097b17112ebd8d030392c184d2783f8c5aa796b5e",
+    "names": "f9a0fc21f758b81b3b0dcb5fa2a7206c96a926d79d386912005b8671dc4d913d"
+  },
+  "name_order": {
+    "KERNEL32.dll": {
+      "initial": [
+        "CreateEventA",
+        "CloseHandle",
+        "WaitForSingleObject",
+        "CreateFileA",
+        "ReadFile",
+        "SetFilePointer",
+        "GetFileSize",
+        "WriteFile",
+        "FindClose",
+        "FindNextFileA",
+        "FindFirstFileA",
+        "CreateDirectoryA",
+        "GetFileAttributesA",
+        "DeleteFileA",
+        "CopyFileA",
+        "MoveFileA",
+        "SetEvent",
+        "SetCurrentDirectoryA",
+        "GetModuleFileNameA",
+        "GetLastError",
+        "CreateMutexA"
+      ],
+      "remaining": [
+        "GetVersionExA",
+        "TryEnterCriticalSection",
+        "InitializeCriticalSection",
+        "LeaveCriticalSection",
+        "EnterCriticalSection",
+        "DeleteCriticalSection",
+        "GlobalLock",
+        "GlobalUnlock",
+        "GetPrivateProfileStringA",
+        "GetCurrentDirectoryA",
+        "GetPrivateProfileIntA",
+        "SetThreadPriority",
+        "GetExitCodeThread",
+        "CreateThread",
+        "ExitProcess",
+        "lstrlenA",
+        "RtlUnwind",
+        "TerminateProcess",
+        "GetCurrentProcess",
+        "UnhandledExceptionFilter",
+        "SetUnhandledExceptionFilter",
+        "IsDebuggerPresent",
+        "RaiseException",
+        "GetSystemTimeAsFileTime",
+        "GetCommandLineA",
+        "HeapFree",
+        "HeapAlloc",
+        "GetProcessHeap",
+        "GetStartupInfoA",
+        "HeapReAlloc",
+        "GetProcAddress",
+        "GetModuleHandleA",
+        "GetStdHandle",
+        "TlsGetValue",
+        "TlsAlloc",
+        "TlsSetValue",
+        "TlsFree",
+        "InterlockedIncrement",
+        "SetLastError",
+        "GetCurrentThreadId",
+        "InterlockedDecrement",
+        "GetCPInfo",
+        "GetACP",
+        "GetOEMCP",
+        "IsValidCodePage",
+        "WideCharToMultiByte",
+        "GetTimeZoneInformation",
+        "Sleep",
+        "HeapSize",
+        "FreeEnvironmentStringsA",
+        "GetEnvironmentStrings",
+        "FreeEnvironmentStringsW",
+        "GetEnvironmentStringsW",
+        "SetHandleCount",
+        "GetFileType",
+        "HeapDestroy",
+        "HeapCreate",
+        "VirtualFree",
+        "QueryPerformanceCounter",
+        "GetTickCount",
+        "GetCurrentProcessId",
+        "VirtualAlloc",
+        "MultiByteToWideChar",
+        "LCMapStringA",
+        "LCMapStringW",
+        "SetStdHandle",
+        "GetConsoleCP",
+        "GetConsoleMode",
+        "FreeLibrary",
+        "InterlockedExchange",
+        "LoadLibraryA",
+        "GetLocaleInfoA",
+        "GetStringTypeA",
+        "GetStringTypeW",
+        "GetUserDefaultLCID",
+        "FlushFileBuffers",
+        "WriteConsoleA",
+        "GetConsoleOutputCP",
+        "WriteConsoleW",
+        "CompareStringA",
+        "CompareStringW",
+        "SetEnvironmentVariableA",
+        "GetStringTypeExA",
+        "InterlockedCompareExchange"
+      ]
+    },
+    "USER32.dll": {
+      "initial": [
+        "wsprintfA",
+        "SetRect",
+        "SendMessageA",
+        "MessageBoxA",
+        "UpdateWindow",
+        "ShowWindow",
+        "CreateWindowExA",
+        "RegisterClassExA",
+        "LoadCursorA",
+        "LoadImageA",
+        "LoadIconA",
+        "GetSystemMetrics"
+      ],
+      "remaining": [
+        "TranslateMessage",
+        "PostQuitMessage",
+        "DispatchMessageA",
+        "DefWindowProcA",
+        "PeekMessageA",
+        "SetWindowTextA",
+        "ShowCursor",
+        "GetMessageA",
+        "OpenClipboard",
+        "CloseClipboard",
+        "GetClipboardData",
+        "GetWindowRect",
+        "ToAscii",
+        "ReleaseDC",
+        "GetDC",
+        "GetWindowLongA",
+        "GetWindowInfo",
+        "SetWindowPos",
+        "LoadStringA"
+      ]
+    },
+    "GDI32.dll": {
+      "initial": [
+        "GetStockObject"
+      ],
+      "remaining": [
+        "CreateFontA",
+        "GetTextMetricsA",
+        "SelectObject",
+        "GetGlyphOutlineA",
+        "DeleteObject"
+      ]
+    },
+    "ole32.dll": {
+      "initial": [
+        "CoUninitialize",
+        "CoInitialize"
+      ],
+      "remaining": [
+        "CoCreateInstance"
+      ]
+    },
+    "WINMM.dll": {
+      "initial": [
+        "timeGetTime",
+        "timeBeginPeriod"
+      ]
+    },
+    "IMM32.dll": {
+      "initial": [
+        "ImmSetCandidateWindow",
+        "ImmGetContext",
+        "ImmReleaseContext",
+        "ImmGetCompositionStringA"
+      ]
+    },
+    "d3dx9_33.dll": {
+      "initial": [
+        "D3DXVec2Hermite",
+        "D3DXVec2Normalize",
+        "D3DXCreateTexture",
+        "D3DXCreateEffect"
+      ]
+    },
+    "d3d9.dll": {
+      "initial": [
+        "Direct3DCreate9"
+      ]
+    },
+    "WS2_32.dll": {
+      "initial": []
+    },
+    "imagehlp.dll": {
+      "initial": [
+        "MakeSureDirectoryPathExists"
+      ]
+    }
+  }
+}

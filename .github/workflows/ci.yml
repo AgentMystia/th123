@@ -93,6 +93,9 @@ jobs:
       - name: Test the VC8 resource compiler with a generated icon
         run: make test-resources PYTHON=python3
 
+      - name: Rebuild SDK import tables and verify their layout against the snapshot
+        run: python3 tools/import_layout.py --snapshot
+
       - name: Verify DirectInput formats and DirectX GUIDs against the SDK data snapshot
         run: python3 tools/check_directx.py --snapshot
 
@@ -127,6 +130,7 @@ jobs:
           make match PYTHON=python3
           make check-link PYTHON=python3
           make check-resources PYTHON=python3
+          make check-imports PYTHON=python3
           make check-directx PYTHON=python3
           make progress PYTHON=python3
           git diff --exit-code docs/progress.md config/verified.json

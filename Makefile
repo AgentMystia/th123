@@ -55,6 +55,7 @@ test-resources:
 	PYTHONPATH=tools $(PYTHON) tools/ci/smoke_resources.py
 
 check-imports:
+	$(PYTHON) tools/import_layout.py
 	$(PYTHON) tools/check_imports.py $(if $(IMPORT_CANDIDATE),"$(IMPORT_CANDIDATE)")
 
 check-directx:

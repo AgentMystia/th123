@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import sys
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from struct import Struct
@@ -190,11 +191,16 @@ def verify_library(raw: bytes, dll: str, imports: tuple[Import, ...]) -> None:
         raise ValueError(f"missing {missing} in the library for {dll}")
 
 
-def verify_sources(tables: Tables, config: dict, roots: dict[str, Path]) -> None:
-    if list(tables.imports) != list(config):
-        raise ValueError("the import descriptor list differs from the reviewed library order")
-    for dll, items in tables.imports.items():
-        source = config[dll]
+def sdk_roots() -> dict[str, Path]:
+    return {
+        "platform": Path(os.environ.get("TH123_PLATFORM_LIB", DEV / "tools/msvc8-rtm/PlatformSDK/Lib")),
+        "directx": Path(os.environ.get("TH123_DXSDK_LIB", DEV / "tools/dxsdk-apr2007/lib")),
+    }
+
+
+def libraries(config: dict, roots: dict[str, Path]) -> Iterator[tuple[str, Path, str, bytes]]:
+    """Yield SDK archives in the reviewed descriptor order, after checking their hashes."""
+    for dll, source in config.items():
         directory = roots[source["sdk"]]
         filenames = [p for p in directory.iterdir() if p.name.lower() == source["file"].lower()]
         if len(filenames) != 1:
@@ -205,6 +211,14 @@ def verify_sources(tables: Tables, config: dict, roots: dict[str, Path]) -> None
         version = source["sha256"].get(digest)
         if not version:
             raise ValueError(f"unrecognized library {path}, SHA-256 {digest}")
+        yield dll, path, version, raw
+
+
+def verify_sources(tables: Tables, config: dict, roots: dict[str, Path]) -> None:
+    if list(tables.imports) != list(config):
+        raise ValueError("the import descriptor list differs from the reviewed library order")
+    for dll, path, version, raw in libraries(config, roots):
+        items = tables.imports[dll]
         verify_library(raw, dll, items)
         print(f"OK {dll}: {len(items)} imports from {path.name} ({version})")
 
@@ -227,12 +241,8 @@ def compare_tables(expected: Tables, actual: Tables) -> bool:
 
 def check(candidate: Path | None) -> int:
     retail = read_tables(read_original())
-    roots = {
-        "platform": Path(os.environ.get("TH123_PLATFORM_LIB", DEV / "tools/msvc8-rtm/PlatformSDK/Lib")),
-        "directx": Path(os.environ.get("TH123_DXSDK_LIB", DEV / "tools/dxsdk-apr2007/lib")),
-    }
     config = json.loads((ROOT / "config/imports.json").read_text(encoding="utf-8"))
-    verify_sources(retail, config, roots)
+    verify_sources(retail, config, sdk_roots())
     count = sum(len(t) for t in retail.imports.values())
     ordinals = sum(i.name is None for t in retail.imports.values() for i in t)
     print(f"Retail SDK imports verified: {count - ordinals} by name, {ordinals} by ordinal")

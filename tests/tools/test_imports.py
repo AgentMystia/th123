@@ -8,6 +8,7 @@ from struct import pack, pack_into
 import pytest
 
 import check_imports
+import import_layout as layout
 from check_imports import Import, compare_tables, read_tables, short_import, verify_library
 
 
@@ -156,3 +157,106 @@ def test_candidate_check_is_separate_and_uses_pinned_sdk_sources(tmp_path, monke
     lib.unlink()
     with pytest.raises(ValueError, match="missing"):
         check_imports.check(None)
+
+
+def import_layout_fixture():
+    data = archive(record(), record(kind=0, value=23, symbol="_ByNumber@8"))
+    wanted = {"Print", "ByNumber"}
+    symbols = layout.select_imports(DLL, data, wanted)
+    slots = {"Print": 0x401000, "ByNumber": 0x401004}
+    return slots, {DLL: symbols}, {DLL: {"initial": ["Print"]}}
+
+
+def test_rebuild_from_short_coff_members():
+    slots, groups, names = import_layout_fixture()
+    got = layout.assemble(0x400000, RVA, RVA + DIRECTORY, slots, groups, names)
+    # Only this small fixture has .rdata at a file offset different from its RVA.
+    assert replace(got, file_offset=RAW) == read_tables(image())
+
+
+def test_rebuild_dll_order_and_second_pass_are_independent():
+    # Descriptor order, alphabetic IAT order, and the order of hint/name
+    # records are intentionally different. The ordinal contributes no name.
+    slots = {"More": 0x401000, "First": 0x401008, "Later": 0x40100C, "Number": 0x401010}
+    groups = {
+        "z.dll": {"Later": Import("Later", 91), "First": Import("First", 42), "Number": Import(None, 2)},
+        "a.dll": {"More": Import("More", 32)},
+    }
+    order = {"z.dll": {"initial": ["First"], "remaining": ["Later"]}, "a.dll": {"initial": ["More"]}}
+    data = layout.assemble(0x400000, RVA, 0x1100, slots, groups, order)
+    assert list(data.imports) == ["z.dll", "a.dll"]
+    assert data.imports["z.dll"] == (Import("First", 42), Import("Later", 91), Import(None, 2))
+    assert data.lookup == data.iat == pack("<6I", 0x1162, 0, 0x1154, 0x1170, 0x80000002, 0)
+    assert data.descriptors == (pack("<5I", 0x1144, 0, 0, 0x115C, 0x1008)
+                                + pack("<5I", 0x113C, 0, 0, 0x116A, 0x1000) + bytes(20))
+    assert data.names == b"*\0First\0z.dll\0 \0More\0\0a.dll\0[\0Later\0"
+
+
+@pytest.mark.parametrize("order", [
+    {}, {DLL: {}}, {DLL: {"initial": []}}, {DLL: {"initial": "Print"}},
+    {DLL: {"initial": ["ByNumber"]}}, {DLL: {"initial": ["Print", "Other"]}},
+    {DLL: {"initial": ["Print"], "remaining": ["Print"]}},
+    {DLL: {"initial": ["Print"], "remain": []}},
+])
+def test_rebuild_rejects_wrong_name_membership(order):
+    slots, groups, _ = import_layout_fixture()
+    with pytest.raises(ValueError):
+        layout.assemble(0x400000, RVA, RVA + DIRECTORY, slots, groups, order)
+
+
+@pytest.mark.parametrize("slots", [
+    {}, {"Print": 0x401000}, {"Print": 0x401000, "ByNumber": 0x401000},
+    {"Print": 0x401004, "ByNumber": 0x401008}, {"Print": 0x401000, "ByNumber": 0x401008},
+])
+def test_rebuild_requires_each_slot_once_with_no_gaps(slots):
+    _, groups, order = import_layout_fixture()
+    with pytest.raises(ValueError):
+        layout.assemble(0x400000, RVA, RVA + DIRECTORY, slots, groups, order)
+
+
+@pytest.mark.parametrize("first,directory", [(0, 0x1030), (0x1001, 0x1030), (0x1000, 0x1031),
+                                             (0x1000, 0x1008), (0x1000, 0xFFFFFFFC)])
+def test_rebuild_rejects_overlapping_or_invalid_rvas(first, directory):
+    slots, groups, order = import_layout_fixture()
+    with pytest.raises(ValueError):
+        layout.assemble(0x400000, first, directory, slots, groups, order)
+
+
+@pytest.mark.parametrize("raw", [
+    archive(record(), record()), archive(record(dll="other.dll")),
+    archive(record(kind=0, value=7, symbol="_ByNumber")),
+    archive(record(kind=0, value=8, symbol="_ByNumber@4"), record(kind=0, value=8, symbol="_Other@4")),
+])
+def test_rebuild_rejects_ambiguous_or_malformed_members(raw):
+    with pytest.raises(ValueError):
+        layout.select_imports(DLL, raw, {"Print", "ByNumber", "Other"})
+
+
+def test_import_snapshot_uses_no_original_and_checks_all_parts(tmp_path, monkeypatch, capsys):
+    slots, _, order = import_layout_fixture()
+    tables = read_tables(image())
+    sig = layout.TARGET["sha256"]
+    archive_data = archive(record(), record(kind=0, value=23, symbol="_ByNumber@8"))
+    (tmp_path / "sample.lib").write_bytes(archive_data)
+    config = {DLL: {"sdk": "platform", "file": "sample.lib",
+                    "sha256": {hashlib.sha256(archive_data).hexdigest(): "fixture"}}}
+    snapshot = {"target_sha256": sig, "imports": {n: f"{a:08x}" for n, a in slots.items()}}
+    digests = {k: hashlib.sha256(getattr(tables, k)).hexdigest()
+               for k in ("iat", "lookup", "descriptors", "names")}
+    recipe = {"target_sha256": sig, "iat_rva": "00001000", "directory_rva": "00001030",
+              "sha256": digests, "name_order": order}
+    roots = {"platform": tmp_path}
+    monkeypatch.setattr(layout, "ROOT", tmp_path)
+    monkeypatch.setattr(layout, "sdk_roots", lambda: roots)
+    monkeypatch.setattr(layout, "read_original", lambda: pytest.fail("unexpected PE access"))
+    (tmp_path / "config").mkdir()
+    for name, data in [("imports", config), ("verified", snapshot), ("import_layout", recipe)]:
+        (tmp_path / "config" / (name + ".json")).write_text(json.dumps(data))
+    layout.check(True)
+    assert "2 imports, 84 bytes" in capsys.readouterr().out
+    for key in digests:
+        corrupt = {**recipe, "sha256": {**digests, key: "00" * 32}}
+        with pytest.raises(ValueError, match=key):
+            layout.rebuild(config, corrupt, snapshot, roots)
+    with pytest.raises(ValueError, match="target"):
+        layout.rebuild(config, recipe, {**snapshot, "target_sha256": "00" * 32}, roots)

@@ -34,7 +34,17 @@ DirectX SDK 的原始导入库可从[工具链配置脚本](../tools/ci/setup_to
 | `00480fc0` | 724 | 导入查找表（ILT），各槽与绑定前的 IAT 一致 |
 | `00481294` | 2,918 | DLL 名、提示值和导入名称，覆盖至 `.rdata` 的有效末尾 |
 
-未传入 `CANDIDATE` 时只验证原版布局和 SDK 来源。该命令不生成导入表、不执行映像，也不把这些字节计入函数覆盖率。最终仍由 `make check-exe` 核对整个文件。
+## 从 SDK 重建导入区间
+
+`make check-imports` 每次都用[重建工具](../tools/import_layout.py)在内存中生成上述四段，共 4,586 字节。生成过程使用 SDK 库成员、[导入槽地址](../config/verified.json)及[名称排列](../config/import_layout.json)。原版 PE 只用作比较基准。无原版时，`python3 tools/import_layout.py --snapshot` 将生成结果与四个区间各自的 SHA-256 核对。
+
+三个次序分别决定最终位置。
+
+- 描述符采用[导入库清单](../config/imports.json)中的 DLL 顺序。
+- 导入地址表和查找表按 DLL 名区分大小写排序。每组按登记的槽地址排列，计算每个槽的实际位置并核对，组末保留空槽。
+- 名称区先写入各组的首批名称和相应的 DLL 名，随后依次补入 KERNEL32、USER32、GDI32 和 ole32 的其余名称。提示值和按序号导入的编号均来自 SDK。Winsock 的 14 个入口由 COFF 中的 stdcall 符号确定槽位，名称区没有这些函数名。
+
+重建检查不执行映像，不计入函数覆盖率。它只覆盖这四段数据，尚不能证明最终的 VC8 链接具有相同的导入布局。传入 `CANDIDATE` 时还会独立检查实际的 PE 文件。最终仍由 `make check-exe` 核对整个文件。
 
 ## DirectX 静态数据
 
