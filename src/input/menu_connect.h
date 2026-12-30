@@ -70,6 +70,7 @@ private:
     void StartHost();
     void StartClient();
     void RememberAddress();
+    static int FormatAddress(wchar_t* address, size_t size, const wchar_t* format, ...);
     void UpdateAddress();
     void UpdateList();
     void UpdateClipboard();

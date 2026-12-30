@@ -320,7 +320,7 @@ address,size,kind,symbol
 00444790,,reference,?DrawMenuOverlay@@YA_NXZ
 00444910,,reference,?ShutdownMenus@@YAXXZ
 00444f40,,reference,??0CMenuBattle@@QAE@PAVCBattleManagerBase@@@Z
-00445e00,27,function,?FormatAddress@@YAHPA_WIPB_WZZ
+00445e00,27,function,?FormatAddress@CMenuConnect@@CAHPA_WIPB_WZZ
 00446360,,reference,?EditAddress@CMenuConnect@@QAE?AW4DialogResult@@XZ
 004469e0,84,public,?UpdateClipboard@CMenuConnect@@AAEXXZ
 004472b0,329,public,?UpdateAddress@CMenuConnect@@AAEXXZ

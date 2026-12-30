@@ -275,6 +275,9 @@ movement before confirmation. Clipboard input searches for four decimal
 groups of up to three digits followed by a colon and a port of up to five
 digits. This step checks the format only. The [capture adapter](../src/input/connection_capture.cpp)
 reads the whole match from slot two, after the suffix and prefix.
+The [dialog formatter](../src/game/connect_choices.cpp) at `00445e00`
+writes the selected label to the menu's wide text buffer. The local
+fixture checks that replacing a longer label leaves no old suffix.
 
 [SearchRange](../src/input/connection_matcher.cpp) at `00448670` rejects
 expressions marked as failed before creating a matcher. Its stack frame
@@ -353,7 +356,10 @@ compares the full match first, then numbered captures in order. An earlier
 start wins. When the starts agree, the longer of two participating ranges
 wins. An empty capture at the end of the input has the same bounds as a
 missing capture, so the participation flag breaks that tie. Copying the
-winning ranges also updates the prefix and suffix.
+winning ranges also updates the prefix and suffix. When a lower-numbered
+capture wins on participation, a longer later capture cannot reverse the
+decision. The checked iterator operations `operator->` and `operator*`
+share 37 bytes at `00838740`.
 
 The [character set builder](../src/input/connection_tokens.cpp) stores
 individual entries, range endpoints and equivalents in separate vectors.

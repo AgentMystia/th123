@@ -23,6 +23,7 @@ void __fastcall Matches::KeepBest(Matches& other) {
     int offset = 0;
     int next_offset = 0;
     unsigned i = 0;
+    // VC8 shares the checked iterator dereference and arrow at 00838740.
     for (; i < Size(); ++i, ++current, ++next) {
         // An absent group and an empty match at the end share the same bounds.
         if (current->first == end) {
@@ -34,7 +35,7 @@ void __fastcall Matches::KeepBest(Matches& other) {
             if (current->matched == false && next->matched == true) {
                 break;
             }
-            if (current->matched == true && next->matched == false) {
+            if ((*current).matched == true && (*next).matched == false) {
                 return;
             }
             continue;
@@ -59,7 +60,7 @@ void __fastcall Matches::KeepBest(Matches& other) {
         if (length != next_length || (current->matched == false && next->matched == true)) {
             break;
         }
-        if (current->matched == true && next->matched == false) {
+        if ((*current).matched == true && (*next).matched == false) {
             return;
         }
     }

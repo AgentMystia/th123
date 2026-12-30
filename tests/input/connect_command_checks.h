@@ -730,6 +730,14 @@ static void CheckBest(Expression& expression) {
     assert(m.StepAccept() && best[2].matched);
     candidate.End(2, m.last, true, false);
     assert(m.StepAccept() && best[2].matched && best.Text(1) == "ab");
+
+    // Group 2 cannot improve the result if group 1 loses on participation.
+    candidate.End(1, m.first + 2, false, false);
+    candidate.Start(2, m.first, false);
+    candidate.End(2, m.last, true, false);
+    assert(m.StepAccept() && best[1].matched && best.Text(2).empty());
+    candidate.End(1, m.first + 2, true, false);
+    assert(m.StepAccept() && best.Text(2) == text);
 }
 
 static void CheckRepeatStates(Expression& expression) {

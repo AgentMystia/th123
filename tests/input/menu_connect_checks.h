@@ -184,11 +184,18 @@ static void TestConnectLists(CMenuConnect& menu) {
     // This entry is supplied directly, without accessing the clipboard.
     menu.state = CMenuConnect::kClipboard;
     menu.step = CMenuConnect::kChooseEndpoint;
-    menu.ReadEndpoint("test-host:11111");
+    menu.ReadEndpoint("temporary-entry:1234");
     menu.ShowConfirmation("Connect?", false);
     held.buttons[0] = 1;
     assert(menu.Update() && menu.state == CMenuConnect::kCommands);
     menu.state = CMenuConnect::kClipboard;
+    menu.ShowConfirmation("Connect?", true);
+    assert(menu.Update() && menu.step == CMenuConnect::kAskToPlay);
+    assert(!wcscmp(menu.address_text, L"temporary-entry"));
+
+    // A shorter entry replaces the entire previous label, including its suffix.
+    menu.step = CMenuConnect::kChooseEndpoint;
+    menu.ReadEndpoint("test-host:11111");
     menu.ShowConfirmation("Connect?", true);
     assert(menu.Update() && menu.step == CMenuConnect::kAskToPlay);
     assert(!wcscmp(menu.address_text, L"test-host"));

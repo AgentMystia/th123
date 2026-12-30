@@ -8,7 +8,7 @@
 // the formatter and its three callers need whole-program optimization.
 extern template std::string& std::string::assign(const char*, size_t);
 
-static int FormatAddress(wchar_t* address, size_t size, const wchar_t* format, ...) {
+int CMenuConnect::FormatAddress(wchar_t* address, size_t size, const wchar_t* format, ...) {
     va_list args;
     va_start(args, format);
     int length = _vswprintf_c_l(address, size, format, NULL, args);
