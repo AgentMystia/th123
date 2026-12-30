@@ -69,6 +69,34 @@ def verify(monkeypatch, folder, contents, actual=ACTUAL, matcher=None, padding=(
         assert all(not path.exists() for path in temporary)
 
 
+def test_private_provider_depends_on_the_actual_sdk_inputs(monkeypatch, tmp_path):
+    monkeypatch.setitem(OPTIONS, "without_sdk", OPTIONS["shared"])
+    monkeypatch.setitem(OPTIONS, "shared", {})
+    sdk = SimpleNamespace(objects=[], libraries=[], verify=lambda *args: None)
+    base = MAP.replace("libcmt:b.obj", "libcmt:a.obj")
+    assert verify(monkeypatch, tmp_path, MAP) == ACTUAL
+    assert verify(monkeypatch, tmp_path, base, sdk=sdk) == ACTUAL
+    for contents, inputs in [(base, None), (MAP, sdk)]:
+        with pytest.raises(ValueError, match="expected _move from"):
+            verify(monkeypatch, tmp_path, contents, sdk=inputs)
+
+
+@pytest.mark.parametrize("without_sdk", [
+    [], {"_missing": "libcmt:a.obj"}, {"_move": "libcmt:other.obj"},
+    {"_move": "libcmt:a.obj"}, {"_sort": "libcmt:q.obj"},
+])
+@pytest.mark.parametrize("sdk", [True, False])
+def test_sdk_selection_always_validates_all_owners(without_sdk, sdk):
+    options = {**OPTIONS, "shared": {}, "without_sdk": without_sdk}
+    with pytest.raises(ValueError, match="providers|provider"):
+        application_link.providers(options, [LIBRARY], RUNTIME, sdk=sdk)
+
+
+def test_sdk_and_ordinary_provider_lists_must_be_disjoint():
+    with pytest.raises(ValueError, match="separate providers"):
+        application_link.providers({**OPTIONS, "without_sdk": OPTIONS["shared"]}, [LIBRARY], RUNTIME)
+
+
 def test_application_does_not_replace_the_subset_check(monkeypatch, tmp_path):
     assert verify(monkeypatch, tmp_path, MAP) == ACTUAL
     assert (tmp_path / "application.map").read_text() == MAP

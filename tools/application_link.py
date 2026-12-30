@@ -18,26 +18,30 @@ from text_layout import TextLayout
 
 
 def providers(options: dict, libraries: list[Library],
-              runtime: dict[str, str]) -> tuple[dict[str, str], dict[str, str]]:
+              runtime: dict[str, str], *, sdk: bool = False) -> tuple[dict[str, str], dict[str, str]]:
     """The original subset still needs its reviewed owners, even for shared code."""
-    if not isinstance(options, dict) or set(options) != {"only", "shared"}:
+    if not isinstance(options, dict) or set(options) - {"without_sdk"} != {"only", "shared"}:
         raise ValueError("expected application-only symbols and shared providers")
     only, shared = options["only"], options["shared"]
     if (not isinstance(only, list) or not all(isinstance(k, str) and k in runtime for k in only)
             or len(set(only)) != len(only) or not isinstance(shared, dict)):
         raise ValueError("invalid application runtime selection")
+    without_sdk = options.get("without_sdk", {})
+    if not isinstance(without_sdk, dict) or shared.keys() & without_sdk.keys():
+        raise ValueError("expected separate providers for the application without SDK inputs")
     subset = {key: owner for key, owner in runtime.items() if key not in only}
     if not subset:
         raise ValueError("no runtime providers in the original subset")
     application = runtime.copy()
     # A different provider is allowed only among the copies checked byte for byte.
-    for key, owner in shared.items():
+    for key, owner in {**shared, **without_sdk}.items():
         allowed = {f"{lib.path.stem}:{Path(name).name}" for lib in libraries
                    for name in lib.shared.get(key, ())}
         if (key not in subset or not isinstance(owner, str) or owner not in allowed
                 or owner == subset[key]):
             raise ValueError(f"invalid shared provider for {key} in the application")
-        application[key] = owner
+        if not sdk or key in shared:
+            application[key] = owner
     return subset, application
 
 
@@ -73,7 +77,7 @@ def verify_application(version: str, folder: Path, objects: list[Path], librarie
                        original: Retail | None = None, sdk: LinkSDK | None = None,
                        initializers: Initializers | None = None) -> dict[str, str]:
     """Verify every application provider and return the original subset for its own check."""
-    subset, application = providers(options, libraries, runtime)
+    subset, application = providers(options, libraries, runtime, sdk=sdk is not None)
     stale = (runtime.keys() - subset.keys()) & actual.keys()
     if stale:
         raise ValueError(f"{min(stale)} is also present in the subset link")
