@@ -147,6 +147,19 @@ void TestHitModifiers() {
             g_WeatherId = Character::kNoWeather;
         }
     }
+
+    // At 120 damage these fractions give 15 and 7.5. Drain and reflection
+    // truncate separately, before the signed change to the attacker's HP.
+    for (int i = 0; i < 2; ++i) {
+        ContactPair pair;
+        pair.left.hp = 5000;
+        pair.left.life_drain = i ? 0.0625f : 0.125f;
+        pair.right.damage_reflection = i ? 0.125f : 0.0625f;
+        pair.battle.ResolveAttacks();
+        const int change = i ? -8 : 8;
+        assert(pair.left.combo_damage == 120 && pair.battle.hp_delta[0] == change);
+        assert(pair.left.hp == 5000 + change && pair.battle.hp_delta[1] == 0);
+    }
 }
 
 void TestGrazeThresholds() {
@@ -277,10 +290,13 @@ void TestReactions() {
         { stand, AttackFrame::kHighReaction, 0, 0, 57 },
         { AttackFrame::kCrouching, 0, 0, 0, 63 },
         { stand, 0, 71, 0, 71 },
+        { stand | counter, strong, 0, 73, 52 },
+        { stand | counter, strong | AttackFrame::kHighReaction, 0, 71, 58 },
         { stand | counter, strong, 71, 0, 74 },
         { stand | counter, strong, 73, 0, 88 },
         { stand | counter, strong, 77, 0, 77 },
         { air, 0, 71, 0, 70 },
+        { air | counter, strong, 71, 0, 70 },
         { air, 0, 73, 71, 71 },
         { air | counter, strong, 73, 71, 74 },
         { air | counter, strong, 71, 73, 88 },

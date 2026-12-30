@@ -504,7 +504,7 @@ address,size,kind,symbol
 0047a8d0,209,function,?DrawWorld@CBattleManagerBase@@QAEXXZ
 0047a9b0,39,function,?Draw@CBattleManagerBase@@UAEXXZ
 0047a9e0,,reference,?SpendSpirit@Character@@QAEXHH@Z
-0047aa50,,reference,?ApplyHit@CBattleManagerBase@@QAEXPAVAttackObject@@PAVCharacter@@@Z
+0047aa50,1910,function,?ApplyHit@CBattleManagerBase@@QAEXPAVAttackObject@@PAVCharacter@@@Z
 0047b1d0,405,function,?ApplyDamage@CBattleManagerBase@@QAEXPAVAttackObject@@PAVCharacter@@HHF_N@Z
 0047b370,275,function,?BreakGuard@CBattleManagerBase@@QAEXPAVAttackObject@@PAVCharacter@@@Z
 0047b490,308,function,?Graze@CBattleManagerBase@@QAE_NPAVAttackObject@@PAVCharacter@@@Z

@@ -69,14 +69,17 @@ void CBattleManagerBase::ApplyHit(AttackObject* attacker, Character* target) {
             if (static_cast<bool>(target->OnGround() & !target->airborne) &&
                 !(target->attack_frame->frame_flags & Frame::kAirborne)) {
                 if (frame->ground_hit_action) {
-                    if (!counter)
-                        action = frame->ground_hit_action;
-                    else if (frame->ground_hit_action == 71)
-                        action = 74;
-                    else if (frame->ground_hit_action == 73)
-                        action = 88;
-                    else
-                        action = frame->ground_hit_action;
+                    if (counter) {
+                        if (frame->ground_hit_action == 71)
+                            action = 74;
+                        else if (frame->ground_hit_action == 73)
+                            action = 88;
+                        else
+                            action = frame->ground_hit_action;
+                        // This exit lets VC8 share the two counter reactions.
+                        goto reactionChosen;
+                    }
+                    action = frame->ground_hit_action;
                 } else if (target->attack_frame->frame_flags & Frame::kStanding) {
                     if (attacker->snapshot.frame->attack_flags & Frame::kHighReaction)
                         action = static_cast<unsigned short>(56 + level);
@@ -86,14 +89,16 @@ void CBattleManagerBase::ApplyHit(AttackObject* attacker, Character* target) {
                     action = static_cast<unsigned short>(62 + level);
                 }
             } else if (frame->air_hit_action) {
-                if (!counter)
+                if (counter) {
+                    if (frame->air_hit_action == 71)
+                        action = 74;
+                    else if (frame->air_hit_action == 73)
+                        action = 88;
+                    else
+                        action = frame->air_hit_action;
+                } else {
                     action = frame->air_hit_action;
-                else if (frame->air_hit_action == 71)
-                    action = 74;
-                else if (frame->air_hit_action == 73)
-                    action = 88;
-                else
-                    action = frame->air_hit_action;
+                }
             } else {
                 action = 70;
             }
@@ -108,6 +113,7 @@ void CBattleManagerBase::ApplyHit(AttackObject* attacker, Character* target) {
         target->limit_delay = 20;
     }
 
+reactionChosen:
     // At level two the game spawns one extra effect after the loop.
     if (!target->IsHit()) {
         for (int i = 0; i <= level && i < 3; ++i)
@@ -157,9 +163,10 @@ void CBattleManagerBase::ApplyHit(AttackObject* attacker, Character* target) {
         ((1000.0 - frame->rate) * attacker->controller->rate_scale + frame->rate) / 1000.0;
     attacker->controller->combo_flags |= frame->combo_flags;
     attacker->controller->combo_damage += damage;
-    if (attacker->controller->life_drain > 0)
-        hp_delta[attacker->controller->player_index] +=
-            static_cast<short>(damage * attacker->controller->life_drain);
+    const float& drain = attacker->controller->life_drain;
+    if (drain > 0) {
+        hp_delta[attacker->controller->player_index] += static_cast<short>(damage * drain);
+    }
     if (target->controller->damage_reflection > 0) {
         float amount = damage;
         hp_delta[attacker->controller->player_index] -=
