@@ -9,18 +9,6 @@
 #include <assert.h>
 #include <string.h>
 
-// Select only loose files under this test's temporary working directory.
-bool ScopedResource::Open(const char* path) {
-    assert(!reader);
-    reader = new CFileReader(path);
-    if (reader->IsOpen())
-        return true;
-    delete reader;
-    reader = 0;
-    return false;
-}
-
-AssetMode g_AssetMode;
 StreamManager g_Streams;
 
 // No real decoder is linked. Each fake stream produces a finite run of bytes

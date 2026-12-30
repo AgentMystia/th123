@@ -68,30 +68,4 @@ bool Compiler::AddAlternate() {
     return true;
 }
 
-int Traits::Value(char ch, int radix) const {
-    int value = ch > 'f' ? -1 : ch >= 'a' ? ch - 'a' + 10 :
-                ch > 'F' ? -1 : ch >= 'A' ? ch - 'A' + 10 :
-                ch > '9' ? -1 : ch >= '0' ? ch - '0' : -1;
-    return value < radix ? value : -1;
-}
-
-int ReadInteger(const char*& first, const char* last, int radix, const Traits& traits) {
-    // The caller supplies a readable sentinel at last.
-    int digit = traits.Value(*first, radix);
-    if (first == last || digit < 0 || digit >= radix) {
-        return -1;
-    }
-    int value = 0;
-    while (first != last) {
-        digit = traits.Value(*first, radix);
-        if (digit < 0) {
-            break;
-        }
-        value *= radix;
-        value += digit;
-        ++first;
-    }
-    return value;
-}
-
 }

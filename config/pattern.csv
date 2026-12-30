@@ -4,10 +4,12 @@ address,size,kind,symbol
 004016f0,71,compiler,??_Glogic_error@std@@UAEPAXI@Z
 00401740,50,library,??1logic_error@std@@UAE@XZ
 004017a0,,reference,??0logic_error@std@@QAE@ABV01@@Z
+00401e00,,reference,??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
 004020d0,,reference,?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z
 00402200,,reference,?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z
 00405560,,reference,?compare@?$char_traits@D@std@@SAHPBD0I@Z
 00405c70,,reference,?compare@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEHIIPBDI@Z
+00434c50,,reference,??A?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAADI@Z
 0043f280,105,library,?find@?$_Tree@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@std@@QBE?AVconst_iterator@12@ABH@Z
 0044a710,47,library,??$_Unchecked_move_backward@PAJPAJ@stdext@@YAPAJPAJ00@Z
 0044dc00,91,library,??$_Allocate@J@std@@YAPAJIPAJ@Z
@@ -116,6 +118,7 @@ address,size,kind,symbol
 0083c5f0,118,library,?_Xlen@?$vector@U?$pair@_NPAUAlternate@pattern@@@std@@V?$allocator@U?$pair@_NPAUAlternate@pattern@@@std@@@2@@std@@KAXXZ
 0083c5f0,118,library,?_Xlen@?$vector@UNamedGroup@pattern@@V?$allocator@UNamedGroup@pattern@@@std@@@std@@KAXXZ
 0083c670,177,library,??0?$clone_impl@U?$error_info_injector@Vruntime_error@std@@@exception_detail@boost@@@exception_detail@boost@@QAE@ABU?$error_info_injector@Vruntime_error@std@@@12@@Z
+0083ca40,,reference,?LookupCollatingName@CharacterTables@pattern@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBD0@Z
 0083d000,153,library,??0?$error_info_injector@Vinvalid_argument@std@@@exception_detail@boost@@QAE@ABU012@@Z
 0083d0a0,34,function,?Message@Traits@pattern@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z
 0083d0d0,67,library,??$WithInfo@Vinvalid_argument@std@@@exception_detail@boost@@YA?AU?$error_info_injector@Vinvalid_argument@std@@@01@ABVinvalid_argument@std@@@Z
@@ -133,8 +136,10 @@ address,size,kind,symbol
 0083e210,137,library,?insert@?$vector@U?$pair@_NPAUAlternate@pattern@@@std@@V?$allocator@U?$pair@_NPAUAlternate@pattern@@@std@@@2@@std@@QAE?AV?$_Vector_iterator@U?$pair@_NPAUAlternate@pattern@@@std@@V?$allocator@U?$pair@_NPAUAlternate@pattern@@@std@@@2@@2@V32@ABU?$pair@_NPAUAlternate@pattern@@@2@@Z
 0083e210,137,library,?insert@?$vector@UNamedGroup@pattern@@V?$allocator@UNamedGroup@pattern@@@std@@@std@@QAE?AV?$_Vector_iterator@UNamedGroup@pattern@@V?$allocator@UNamedGroup@pattern@@@std@@@2@V32@ABUNamedGroup@pattern@@@Z
 0083e2a0,137,library,?insert@?$vector@JV?$allocator@J@std@@@std@@QAE?AV?$_Vector_iterator@JV?$allocator@J@std@@@2@V32@ABJ@Z
+0083e400,151,function,?ParseQuoted@Compiler@pattern@@QAE_NXZ
 0083e4a0,67,library,??$WithInfo@Vruntime_error@std@@@exception_detail@boost@@YA?AU?$error_info_injector@Vruntime_error@std@@@01@ABVruntime_error@std@@@Z
 0083e4f0,31,library,??$WithClone@U?$error_info_injector@Vruntime_error@std@@@exception_detail@boost@@@exception_detail@boost@@YA?AV?$clone_impl@U?$error_info_injector@Vruntime_error@std@@@exception_detail@boost@@@01@ABU?$error_info_injector@Vruntime_error@std@@@01@@Z
+0083e510,39,function,?LookupCollatingName@Traits@pattern@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBD0@Z
 0083edb0,268,function,?ParseOptions@Compiler@pattern@@QAEIXZ
 0083f2c0,46,library,??0?$clone_impl@U?$error_info_injector@Vinvalid_argument@std@@@exception_detail@boost@@@exception_detail@boost@@QAE@ABV012@@Z
 0083f320,120,library,?Clone@?$clone_impl@U?$error_info_injector@Vinvalid_argument@std@@@exception_detail@boost@@@exception_detail@boost@@UBEPAVclone_base@23@XZ
@@ -145,6 +150,7 @@ address,size,kind,symbol
 0083f470,130,library,?push_back@?$vector@U?$pair@_NPAUAlternate@pattern@@@std@@V?$allocator@U?$pair@_NPAUAlternate@pattern@@@std@@@2@@std@@QAEXABU?$pair@_NPAUAlternate@pattern@@@2@@Z
 0083f470,130,library,?push_back@?$vector@UNamedGroup@pattern@@V?$allocator@UNamedGroup@pattern@@@std@@@std@@QAEXABUNamedGroup@pattern@@@Z
 0083f500,105,library,?push_back@?$vector@JV?$allocator@J@std@@@std@@QAEXABJ@Z
+0083f5e0,860,function,?EscapeChar@Compiler@pattern@@QAEDXZ
 0083f940,,reference,?TestLongSet@pattern@@YIPBDPBD0PBULongSet@1@PBUProgram@1@_N@Z
 008427e0,69,library,??$_Lower_bound@PBUNamedGroup@pattern@@U12@H@std@@YAPBUNamedGroup@pattern@@PBU12@0ABU12@PAH@Z
 00842830,216,function,?Resolve@NamedGroups@pattern@@UBEHPBD0@Z
@@ -153,6 +159,7 @@ address,size,kind,symbol
 008431c0,181,function,??0CompilerState@pattern@@QAE@AAUProgram@1@@Z
 00843280,253,function,?AddAlternate@Compiler@pattern@@QAE_NXZ
 00843380,1014,function,?BuildStartMap@Compiler@pattern@@QAEXPAUState@2@PAEPAIE@Z
+008437e0,171,function,?ParseBackReference@Compiler@pattern@@QAE_NXZ
 00843cf0,134,function,?Register@NamedGroups@pattern@@QAEXPBD0H@Z
 00845570,,reference,?ParseEscape@Compiler@pattern@@QAE_NXZ
 00845b70,,reference,?ParseSet@Compiler@pattern@@QAE_NXZ
@@ -214,6 +221,7 @@ address,size,kind,symbol
 008501cb,,reference,__ehhandler$?Clone@?$clone_impl@U?$error_info_injector@Vlogic_error@std@@@exception_detail@boost@@@exception_detail@boost@@UBEPAVclone_base@23@XZ
 008501cb,,reference,__ehhandler$?Clone@?$clone_impl@U?$error_info_injector@Vregex_error@boost@@@exception_detail@boost@@@exception_detail@boost@@UBEPAVclone_base@23@XZ
 008501cb,,reference,__ehhandler$?Clone@?$clone_impl@U?$error_info_injector@Vruntime_error@std@@@exception_detail@boost@@@exception_detail@boost@@UBEPAVclone_base@23@XZ
+008510b8,,reference,__ehhandler$?EscapeChar@Compiler@pattern@@QAEDXZ
 00851cc8,,reference,__ehhandler$?_Xlen@?$vector@JV?$allocator@J@std@@@std@@KAXXZ
 00851cc8,,reference,__ehhandler$?_Xlen@?$vector@U?$pair@_NPAUAlternate@pattern@@@std@@V?$allocator@U?$pair@_NPAUAlternate@pattern@@@std@@@2@@std@@KAXXZ
 00851cc8,,reference,__ehhandler$?_Xlen@?$vector@UNamedGroup@pattern@@V?$allocator@UNamedGroup@pattern@@@std@@@std@@KAXXZ

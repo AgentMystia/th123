@@ -553,23 +553,26 @@ members = [
 shared_sources = ["io/resource_lifetime.cpp"]
 sources = [
     "manager.cpp", "direct_sound.cpp", "effects.cpp", "stream_buffer.cpp", "stream_source.cpp",
-    "stream.cpp", "wave.cpp", "stream_storage.cpp",
+    "stream.cpp", "wave_upload.cpp", "stream_storage.cpp",
 ]
 partial = true
 
 [tests.sound_test]
-modules = ["core", "io"]
+group = "image"
 include = [
     "sound/guids.obj", "sound/volume.obj", "sound/stream_callbacks.obj",
-    "sound/sound_ltcg.obj", "core/critical_section.obj",
-    "core/worker_thread.obj", "io/file.obj",
+    "sound/sound_ltcg.obj", "core/worker_thread.obj",
 ]
 
 [tests.sound_test.providers]
-"sound_ltcg.obj" = [
+"image_ltcg.obj" = [
+    "?Open@ScopedResource@@QAE_NPBD@Z",  # 0040d1e0
     "?Load@CWaveBuffer@@QAI_NPBD@Z",  # 00408b40
     "?LoadSample@CWaveBuffer@@QAG_NPBD@Z",  # 004196a0
     "?ReadWave@@YA_NPBDPAPADPAKPAUtWAVEFORMATEX@@@Z",  # 004197a0
+]
+"sound_ltcg.obj" = [
+    "?LoadFile@CDSBuffer@@QAE_NPBD@Z",  # 00418650
     "?allocate@?$allocator@PAPAVCDSBuffer@@@std@@QAEPAPAPAVCDSBuffer@@I@Z",
     "?allocate@?$allocator@I@std@@QAEPAII@Z",
 ]
@@ -1307,7 +1310,10 @@ partial = true
 
 [ltcg.image]
 sources = ["text_texture.cpp", "load_texture.cpp", "design_load.cpp", "bitmap_load.cpp", "load_palette.cpp"]
-shared_sources = ["io/resource_open.cpp", "io/text_plain.cpp", "graphics/design_elements.cpp"]
+shared_sources = [
+    "io/resource_open.cpp", "io/text_plain.cpp", "sound/wave.cpp",
+    "graphics/design_elements.cpp",
+]
 partial = true
 
 [tests.image_text_test]

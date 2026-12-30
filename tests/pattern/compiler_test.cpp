@@ -47,6 +47,18 @@ struct ParserInput {
         tables.syntax[':'] = kColon;
         tables.syntax['='] = kEquals;
         tables.syntax['!'] = kBang;
+        tables.syntax['a'] = kBell;
+        tables.syntax['b'] = kBackspace;
+        tables.syntax['c'] = kControl;
+        tables.syntax['e'] = kEscapeChar;
+        tables.syntax['f'] = kFormFeed;
+        tables.syntax['n'] = kLineFeed;
+        tables.syntax['r'] = kCarriageReturn;
+        tables.syntax['t'] = kTab;
+        tables.syntax['v'] = kVerticalTab;
+        tables.syntax['x'] = kHex;
+        tables.syntax['E'] = kEndQuote;
+        tables.syntax['N'] = kNamedChar;
         for (char digit = '0'; digit <= '9'; ++digit) {
             tables.syntax[digit] = kDigit;
         }
@@ -64,6 +76,12 @@ struct Fixture : ParserInput, Compiler {
 };
 
 namespace pattern {
+
+// Named escapes can resolve to one character, a digraph, or no character.
+std::string CharacterTables::LookupCollatingName(const char* first, const char* last) const {
+    std::string key(first, last);
+    return key == "space" ? " " : key == "pair" ? "ll" : "";
+}
 
 // Check restoration of parser flags when a basic escape fails.
 bool Compiler::ParseBasicEscape() {
@@ -207,6 +225,63 @@ static State* FindState(Fixture& compiler, StateType type) {
     }
     assert(state);
     return state;
+}
+
+static void CheckEscapedCharacters() {
+    const struct {
+        const char* text;
+        char expected;
+        unsigned consumed;
+    } valid[] = {
+        { "a", '\a', 1 }, { "b", '\b', 1 }, { "e", 27, 1 }, { "f", '\f', 1 },
+        { "n", '\n', 1 }, { "r", '\r', 1 }, { "t", '\t', 1 }, { "v", '\v', 1 },
+        { "cA", 1, 2 }, { "c?", 31, 2 }, { "xF!", 15, 2 }, { "x414", 'A', 3 },
+        { "xff", static_cast<char>(255), 3 }, { "x{7f}?", 127, 5 }, { "0!", 0, 1 },
+        { "01012", 'A', 4 }, { "N{space}x", ' ', 8 }, { "*", '*', 1 }
+    };
+    for (unsigned i = 0; i != sizeof(valid) / sizeof(valid[0]); ++i) {
+        Fixture f(valid[i].text);
+        assert(f.EscapeChar() == valid[i].expected);
+        assert(f.current == f.first + valid[i].consumed);
+    }
+
+    const struct {
+        const char* text;
+        int error;
+    } invalid[] = {
+        { "", 5 }, { "c", 5 }, { "x", 5 }, { "x{", 5 }, { "x?", 5 }, { "x{}", 10 },
+        { "x{80}", 10 }, { "x{2", 10 }, { "1", 5 }, { "N", 5 }, { "N?", 5 },
+        { "N{", 5 }, { "N{missing}", 3 }, { "N{pair}", 5 }
+    };
+    for (unsigned i = 0; i != sizeof(invalid) / sizeof(invalid[0]); ++i) {
+        Fixture f(invalid[i].text);
+        f.output.flags = 0x40000;
+        assert(!f.EscapeChar() && f.output.status == invalid[i].error && f.current == f.last);
+    }
+
+    Fixture quoted("Qx.*\\E!");
+    assert(quoted.ParseQuoted() && *quoted.current == '!');
+    Literal* text = static_cast<Literal*>(quoted.previous);
+    assert(text->length == 3 && !memcmp(text->Text(), "x.*", 3));
+    Fixture rest("Qyz");
+    assert(rest.ParseQuoted() && rest.current == rest.last);
+    assert(static_cast<Literal*>(rest.previous)->length == 2);
+    Fixture incomplete("Qx\\");
+    incomplete.output.flags = 0x40000;
+    assert(!incomplete.ParseQuoted() && incomplete.output.status == 5);
+
+    Fixture reference("23");
+    reference.closed_groups = 2;
+    reference.output.flags = 0x100000;
+    assert(reference.ParseBackReference() && *reference.current == '3');
+    BackReference* group = static_cast<BackReference*>(reference.previous);
+    assert(group->type == kBackReference && group->index == 2 && group->ignore_case);
+    Fixture open("2");
+    open.output.flags = 0x40000;
+    assert(!open.ParseBackReference() && open.output.status == 6);
+    Fixture octal("0101");
+    assert(octal.ParseBackReference());
+    assert(static_cast<Literal*>(octal.previous)->Text()[0] == 'A');
 }
 
 static void CheckExtensions() {
@@ -858,6 +933,7 @@ int main() {
     CheckParser();
     CheckGroups();
     CheckOptions();
+    CheckEscapedCharacters();
     CheckExtensions();
     CheckSyntax();
     CheckQuantifiers();

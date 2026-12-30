@@ -19,6 +19,7 @@ struct CharacterTables {
     unsigned LookupClassExact(const char* first, const char* last) const;
     unsigned LookupClass(const char* first, const char* last) const;
     std::string Message(int code) const;
+    std::string LookupCollatingName(const char* first, const char* last) const;
 };
 
 struct SharedTables {
@@ -34,10 +35,15 @@ struct Traits : SharedTables {
     Traits() {}
     explicit Traits(unsigned long locale) : SharedTables(LocaleTables(locale)) {}
 
+    unsigned char EscapeSyntax(char ch) const {
+        const CharacterTables* alphabet = tables;
+        return alphabet->syntax[static_cast<unsigned char>(ch)];
+    }
     char Translate(char ch, bool ignore_case) const {
         return ignore_case ? tables->lower[static_cast<unsigned char>(ch)] : ch;
     }
     std::string Message(int code) const;
+    std::string LookupCollatingName(const char* first, const char* last) const;
 
     bool IsClass(char ch, unsigned mask) const {
         if ((mask & 0x3ff) && (tables->classes[static_cast<unsigned char>(ch)] & mask & 0x3ff)) {
@@ -111,14 +117,26 @@ enum Syntax {
     kOpenBrace = 15,
     kCloseBrace = 16,
     kDigit = 17,
+    kBackspace = 18,
     kOpenAngle = 20,
     kCloseAngle = 21,
     kQuote = 25,
     kNewline = 26,
     kComma = 27,
+    kBell = 28,
+    kFormFeed = 29,
+    kLineFeed = 30,
+    kCarriageReturn = 31,
+    kTab = 32,
+    kVerticalTab = 33,
+    kHex = 34,
+    kControl = 35,
     kColon = 36,
     kEquals = 37,
-    kBang = 53
+    kEscapeChar = 38,
+    kEndQuote = 47,
+    kBang = 53,
+    kNamedChar = 56
 };
 
 struct State {
@@ -244,6 +262,9 @@ struct Compiler : CompilerState {
     bool ParseGroup();
     unsigned ParseOptions();
     bool ParseExtension();
+    char EscapeChar();
+    bool ParseQuoted();
+    bool ParseBackReference();
     bool ParseEscape();
     bool ParseBasicEscape();
     bool ParseSet();

@@ -431,6 +431,14 @@ enclosing group, while `(?i:...)` restores the previous mode at its end.
 A condition without an explicit else branch gets a jump to the closing
 marker. The `DEFINE` condition uses index 9999 and rejects an else branch.
 
+The [escape reader](../src/pattern/escape_char.cpp) accepts at most two
+hexadecimal digits without braces. Braces restrict the result to 0 through
+127. An octal character consumes up to four digits including a required
+leading zero. Numbered backreferences can use only groups that have
+already closed. The [quoted reader](../src/pattern/quoted.cpp) appends
+every character up to `\E` literally. A final unpaired backslash reports
+error 5.
+
 [Finalization](../src/pattern/finalize.cpp) appends an accept state and
 a terminated copy of the expression. The [offset pass](../src/pattern/relocate.cpp)
 now converts all state links to pointers, numbers loops and clears branch

@@ -1,16 +1,9 @@
-#include "../image/image_fixture.h"
+#include "../image/file_input_fixture.h"
 #include "io/csv.h"
 #include "io/text_resource.h"
 
 #include <cassert>
 #include <cstring>
-
-// The resource opener belongs to the image optimization group.
-extern "C" HRESULT WINAPI D3DXCreateTexture(IDirect3DDevice9*, UINT, UINT, UINT, DWORD,
-                                            D3DFORMAT, D3DPOOL, IDirect3DTexture9**) {
-    assert(false);
-    return E_NOTIMPL;
-}
 
 static const char* expected_path;
 static const char* converted_text;

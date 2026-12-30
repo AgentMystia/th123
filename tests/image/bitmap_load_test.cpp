@@ -1,12 +1,6 @@
 // Exercise file selection, row layout and palette conversion without a device.
-#include "image_fixture.h"
+#include "file_input_fixture.h"
 #include "bitmap_files.h"
-
-extern "C" HRESULT WINAPI D3DXCreateTexture(IDirect3DDevice9*, UINT, UINT, UINT, DWORD,
-                                            D3DFORMAT, D3DPOOL, IDirect3DTexture9**) {
-    assert(false);
-    return E_NOTIMPL;
-}
 
 namespace {
 

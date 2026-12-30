@@ -358,6 +358,7 @@ address,size,kind,symbol
 00851028,35,eh_code+8,__ehhandler$?SeekLabel@StoryManager@@QAE_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
 00851060,56,eh_code+16,__ehhandler$?Initialize@StoryManager@@QAEXHPAVCInputManager@@H@Z
 00851090,27,eh_code+0,__ehhandler$??$_Insert@V?$_Const_iterator@$00@?$list@HV?$allocator@H@std@@@std@@@?$list@HV?$allocator@H@std@@@std@@QAEXV?$_Iterator@$00@01@V?$_Const_iterator@$00@01@1Uforward_iterator_tag@1@@Z
+008510b8,48,eh_code+8,__ehhandler$?EscapeChar@Compiler@pattern@@QAEDXZ
 008510b8,48,eh_code+8,__ehhandler$?PrepareOpponent@StoryManager@@QAEXPAUPlayerInfo@@@Z
 008510eb,44,eh_code+11,__ehhandler$?Add@SpriteTrail@@QAEXABVCSpriteEx@@D@Z
 00851110,27,eh_code+0,__ehhandler$?_Insert_n@?$vector@UBox@@V?$allocator@UBox@@@std@@@std@@IAEXV?$_Vector_iterator@UBox@@V?$allocator@UBox@@@std@@@2@IABUBox@@@Z
@@ -830,6 +831,8 @@ address,size,kind,symbol
 0085466b,44,eh_code+11,__ehhandler$?Load@CBitmapData@@UAE_NPBD@Z
 00854698,35,eh_code+8,__ehhandler$?LoadConverted@Palette@@AAE_NPBD@Z
 008546cb,44,eh_code+11,__ehhandler$?Load@Palette@@AAE_NPBDE@Z
+00854728,35,eh_code+8,__ehhandler$?ReadWave@@YA_NPBDPAPADPAKPAUtWAVEFORMATEX@@@Z
+00854758,35,eh_code+8,__ehhandler$?LoadSample@CWaveBuffer@@QAG_NPBD@Z
 00854826,68,eh_code+22,__ehhandler$?ClosePeer@SessionResources@@QAEXI@Z
 00854879,52,eh_code+25,__ehhandler$??0DirectInput@@QAE@XZ
 008548a0,27,eh_code+0,__ehhandler$?_Insert_n@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@IAEXV?$_Vector_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@2@IABUTextureHandle@@@Z
@@ -1139,6 +1142,7 @@ address,size,kind,symbol
 0087c0e0,44,eh_data+8,__ehfuncinfo$?SeekLabel@StoryManager@@QAE_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
 0087c11c,60,eh_data+24,__ehfuncinfo$?Initialize@StoryManager@@QAEXHPAVCInputManager@@H@Z
 0087c174,88,eh_data+52,__ehfuncinfo$??$_Insert@V?$_Const_iterator@$00@?$list@HV?$allocator@H@std@@@std@@@?$list@HV?$allocator@H@std@@@std@@QAEXV?$_Iterator@$00@01@V?$_Const_iterator@$00@01@1Uforward_iterator_tag@1@@Z
+0087c1a0,44,eh_data+8,__ehfuncinfo$?EscapeChar@Compiler@pattern@@QAEDXZ
 0087c1a0,44,eh_data+8,__ehfuncinfo$?PrepareOpponent@StoryManager@@QAEXPAUPlayerInfo@@@Z
 0087c1cc,44,eh_data+8,__ehfuncinfo$?Add@SpriteTrail@@QAEXABVCSpriteEx@@D@Z
 0087c230,140,eh_data+64,__ehfuncinfo$?_Insert_n@?$vector@UBox@@V?$allocator@UBox@@@std@@@std@@IAEXV?$_Vector_iterator@UBox@@V?$allocator@UBox@@@std@@@2@IABUBox@@@Z
@@ -1611,6 +1615,8 @@ address,size,kind,symbol
 008802f8,44,eh_data+8,__ehfuncinfo$?Load@CBitmapData@@UAE_NPBD@Z
 00880324,44,eh_data+8,__ehfuncinfo$?LoadConverted@Palette@@AAE_NPBD@Z
 00880350,44,eh_data+8,__ehfuncinfo$?Load@Palette@@AAE_NPBDE@Z
+008803a8,44,eh_data+8,__ehfuncinfo$?ReadWave@@YA_NPBDPAPADPAKPAUtWAVEFORMATEX@@@Z
+008803d4,44,eh_data+8,__ehfuncinfo$?LoadSample@CWaveBuffer@@QAG_NPBD@Z
 00880468,52,eh_data+16,__ehfuncinfo$?ClosePeer@SessionResources@@QAEXI@Z
 0088049c,52,eh_data+16,__ehfuncinfo$??0DirectInput@@QAE@XZ
 00880528,140,eh_data+104,__ehfuncinfo$?_Insert_n@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@IAEXV?$_Vector_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@2@IABUTextureHandle@@@Z

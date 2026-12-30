@@ -64,7 +64,7 @@ address,size,kind,symbol
 00406080,86,library,?allocate@?$allocator@PAPAVCDSBuffer@@@std@@QAEPAPAPAVCDSBuffer@@I@Z
 00406080,86,library,?allocate@?$allocator@PAVBgmBuffer@@@std@@QAEPAPAVBgmBuffer@@I@Z
 00408710,,reference,?_Incsize@?$list@UResourceHandle@@V?$allocator@UResourceHandle@@@std@@@std@@IAEXI@Z
-00408b40,151,public,?Load@CWaveBuffer@@QAI_NPBD@Z
+00408b40,,reference,?Load@CWaveBuffer@@QAI_NPBD@Z
 00409b50,,reference,?ResourceKey@@YAIPBDH@Z
 0040c550,42,public_library,??1?$vector@IV?$allocator@I@std@@@std@@QAE@XZ
 0040d1c0,15,public,??1ResourceReader@@QAE@XZ
@@ -98,8 +98,6 @@ address,size,kind,symbol
 00418e10,81,function,?StreamSeek@SoundStream@@YAHPAX_JH@Z
 00418e70,25,function,?StreamClose@SoundStream@@YAHPAX@Z
 00418e90,23,function,?StreamTell@SoundStream@@YAJPAX@Z
-004196a0,,public_reference,?LoadSample@CWaveBuffer@@QAG_NPBD@Z
-004197a0,,reference,?ReadWave@@YA_NPBDPAPADPAKPAUtWAVEFORMATEX@@@Z
 0042f780,105,library,?find@?$_Tree@V?$_Tset_traits@IU?$less@I@std@@V?$allocator@I@2@$0A@@std@@@std@@QAE?AViterator@12@ABI@Z
 00430ca0,,reference,?MarkTrackHeard@GameProgress@@QAEXPBD@Z
 0043e160,17,function,?StopStageTrack@@YAXXZ
@@ -127,7 +125,6 @@ address,size,kind,symbol
 00820230,,reference,__ftol2_sse
 00820846,,reference,??_V@YAXPAX@Z
 00820850,,reference,_memcpy
-00820c26,,reference,_strcpy_s
 00820daf,,reference,_atexit
 00820f20,,reference,__chkstk
 00822160,,reference,_log10
@@ -178,7 +175,6 @@ address,size,kind,symbol
 00899f60,,reference,?g_GameProgress@@3UGameProgress@@A
 0089f9f8,,reference,?g_SoundManager@@3VSoundManager@@A
 0089fe50,,reference,?g_Streams@@3VStreamManager@@A
-008a0048,,reference,?g_AssetMode@@3UAssetMode@@A
 008a0fc8,,reference,?g_Primary@@3PAUIDirectSoundBuffer@@A
 008a0fcc,,reference,?g_SoundDevice@@3PAUIDirectSound8@@A
 008a0fd0,,reference,?g_Listener@@3PAUIDirectSound3DListener@@A

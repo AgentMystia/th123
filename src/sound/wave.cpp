@@ -4,7 +4,6 @@
 
 #include "framework/asset_mode.h"
 #include "io/resource_reader.h"
-#include "sound/direct_sound.h"
 
 #include <cstring>
 
@@ -14,7 +13,7 @@ bool ReadWave(const char* path, char** data, DWORD* size, WAVEFORMATEX* format) 
     // Refer to the output slot through the parameter itself. This keeps
     // VC8's stack argument for data and its register argument for size.
     char** const& buffer = data;
-    ResourceReader file;
+    ScopedResource file;
     if (!file.Open(path))
         return false;
     DWORD riff, riff_size, wave, fmt, format_size, samples;
@@ -36,10 +35,12 @@ bool ReadWave(const char* path, char** data, DWORD* size, WAVEFORMATEX* format) 
     file.reader->Read(size, 4);
     if (!*size)
         return false;
-    if (*buffer)
-        delete[] *buffer;
+    char* const previous = *buffer;
+    if (previous)
+        delete[] previous;
     *buffer = new char[*size];
-    file.reader->Read(*buffer, *size);
+    const DWORD bytes = *size;
+    file.reader->Read(*buffer, bytes);
     return true;
 }
 
@@ -60,41 +61,20 @@ bool __fastcall CWaveBuffer::Load(const char* path) {
 }
 
 bool __stdcall CWaveBuffer::LoadSample(const char* path) {
-    ResourceReader file;
+    char*& previous = data;
+    ScopedResource file;
     if (!file.Open(path))
         return false;
     file.reader->Read(&format, sizeof(format));
     file.reader->Read(&size, sizeof(size));
     if (size) {
-        if (data) {
-            delete[] data;
-            data = 0;
+        if (previous) {
+            delete[] previous;
+            previous = 0;
         }
         data = new char[size];
-        file.reader->Read(data, size);
+        const DWORD bytes = size;
+        file.reader->Read(data, bytes);
     }
-    return true;
-}
-
-bool CDSBuffer::LoadFile(const char* path) {
-    if (buffer) {
-        buffer->Release();
-        buffer = 0;
-    }
-    CWaveBuffer sample;
-    if (!sample.Load(path))
-        return false;
-    size = sample.size;
-    if (!Create(&sample.format, size))
-        return false;
-    void *first, *second;
-    DWORD first_size, second_size;
-    if (FAILED(buffer->Lock(0, size, &first, &first_size, &second, &second_size,
-                            DSBLOCK_ENTIREBUFFER))) {
-        MessageBoxA(0, "バッファのロックに失敗", "DSound-Error", MB_OK);
-        return false;
-    }
-    std::memcpy(first, sample.data, size);
-    buffer->Unlock(first, first_size, second, second_size);
     return true;
 }

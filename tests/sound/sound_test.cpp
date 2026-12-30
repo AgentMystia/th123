@@ -1,5 +1,5 @@
 // The C layout lets this test observe SDK calls without opening a playback device.
-#define CINTERFACE
+#include "../image/file_input_fixture.h"
 #include "core/sound.h"
 #include "sound/manager.h"
 #include "sound/settings.h"
@@ -230,6 +230,14 @@ void WriteSamples() {
     assert(sample.Write(&length, sizeof(length)));
     assert(sample.Write("abcdef", length));
 
+    CFileWriter empty("empty.cv3");
+    const DWORD zero = 0;
+    assert(empty.IsOpen());
+    assert(empty.Write(&pcm, sizeof(pcm)) && empty.Write(&zero, sizeof(zero)));
+
+    CFileWriter other("other.wav");
+    assert(other.IsOpen() && other.Write("FORM", 4));
+
     CFileWriter wave("voice.wav");
     assert(wave.IsOpen());
     DWORD riff_size = 36 + length;
@@ -250,18 +258,21 @@ void TestWaveSource() {
     assert(wave.format.nSamplesPerSec == 44100 && wave.format.wBitsPerSample == 16);
     assert(wave.size == 6 && !memcmp(wave.data, "abcdef", 6));
 
-    // Only voice.wav and voice.cv3 exist. Switching modes must replace
-    // the caller's extension and reload the same destination object.
+    // The .raw path does not exist. Only converted mode should resolve
+    // the request to the .cv3 file and replace the old data.
     wave.data[0] = 'x';
     char* first = wave.data;
     char path[] = "voice.raw";
     assert(!wave.Load(path) && wave.data == first && wave.size == 6);
+    assert(!wave.Load("other.wav") && wave.data == first && wave.data[0] == 'x');
     g_AssetMode.use_converted = true;
     assert(wave.Load(path) && !strcmp(path, "voice.raw"));
     assert(wave.format.nBlockAlign == 2 && wave.format.cbSize == 0);
     assert(wave.size == 6 && !memcmp(wave.data, "abcdef", 6));
     assert(!wave.Load("missing.raw"));
     assert(wave.size == 6 && !memcmp(wave.data, "abcdef", 6));
+    char* previous = wave.data;
+    assert(wave.Load("empty.wav") && !wave.size && wave.data == previous);
 }
 
 void TestStreamCallbacks() {
