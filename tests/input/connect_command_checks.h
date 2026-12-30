@@ -1,6 +1,7 @@
 #pragma once
 
 #include "input/connection_steps.h"
+#include "input/connection_compiled.h"
 #include "input/connection_unwind.h"
 #include "input/menu_connect.h"
 #include "io/system.h"
@@ -22,13 +23,21 @@ struct TestControl : ControlBlock {
 
     virtual void Dispose() { ++released; }
     virtual void Destroy() { ++destroyed; }
+    virtual void* Deleter(const std::type_info&) { return NULL; }
 };
 
 static TestControl test_control;
-static Program program;
+static Program* active_program;
 static int searches;
 static CharacterTables tables;
-static Traits alphabet;
+// Replace the system's character tables with a counted local fixture.
+SharedTables LocaleTables(unsigned long locale) {
+    test_control.references = test_control.weak_references = 1;
+    SharedTables result;
+    result.tables = &tables;
+    result.count.block = &test_control;
+    return result;
+}
 
 static Step entry = { kStart, NULL };
 static Step accept = { kAccept, NULL };
@@ -41,7 +50,7 @@ static struct {
 
 Cursor __fastcall TestLongSet(const Step* set, Cursor first, Cursor last,
                               const Program* expression, bool ignore_case) {
-    assert(set && expression == &program && !ignore_case);
+    assert(set && expression == active_program && !ignore_case);
     ++searches;
     if (first != last && *first == '!') {
         throw 7;
@@ -49,11 +58,18 @@ Cursor __fastcall TestLongSet(const Step* set, Cursor first, Cursor last,
     return first != last && *first == 'x' ? first + 1 : first;
 }
 
-void Expression::Compile(const char* first, const char* last, unsigned flags) {
-    assert(!flags && !storage.object && !storage.control);
+void CompiledProgram::Parse(const char* first, const char* last, unsigned flags) {
+    assert(!flags && !length && !source && !states.data && !states.position && !states.end);
+    assert(characters.object->tables == &tables);
+    if (first != last && *first == '!') {
+        throw 9;
+    }
     assert(std::string(first, last) ==
            "(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\:(\\d{1,5})");
-    test_control.references = test_control.weak_references = 1;
+    active_program = this;
+    Program& program = *this;
+    program.flags = flags;
+    program.status = 0;
     program.length = last - first;
     program.word_class = 24;
     program.capture_count = 4;
@@ -66,12 +82,8 @@ void Expression::Compile(const char* first, const char* last, unsigned flags) {
     strcpy_s(endpoint.text, "192.0.2.1:12000");
     program.first_state = &endpoint.step;
     program.nullable = 0;
-    alphabet.tables = &tables;
-    program.traits = &alphabet;
     memset(program.start_map, 0, sizeof program.start_map);
     program.start_map['1'] = 1;
-    storage.object = &program;
-    storage.control = &test_control;
 }
 
 // The POSIX fixture below only compares "x" and "xx" at one position.
@@ -105,17 +117,18 @@ static void CheckRanges(Expression& expression) {
     result.Reset(2, first, last);
     assert(result[0].first == last);
     result.SetNames(Shared());
-    assert(test_control.references == 1);
+    ControlBlock& control = *expression.Storage().count.block;
+    assert(control.references == 1);
     {
         Shared owner = expression.Storage();
         owner = owner;
-        assert(owner.object == &program && test_control.references == 2);
+        assert(owner.object == active_program && control.references == 2);
         result.SetNames(owner);
-        assert(test_control.references == 3);
+        assert(control.references == 3);
     }
-    assert(test_control.references == 2);
+    assert(control.references == 2);
     result.SetNames(Shared());
-    assert(test_control.references == 1);
+    assert(control.references == 1);
 
     result.Start(first + 5);
     result.End(0, last - 1, true, false);
@@ -151,6 +164,8 @@ static void CheckUnwind(Matcher& matcher) {
 }
 
 static void CheckSearch(Expression& expression) {
+    Program& program = *active_program;
+    const Traits& alphabet = *program.characters.object;
     program.first_state = &single;
     std::string text("w xx");
     Matches result;
@@ -344,6 +359,7 @@ static void CheckTextSteps(Expression& expression) {
 }
 
 static void CheckBacktracking(Expression& expression) {
+    Program& program = *active_program;
     std::string text("xxz");
     Matches result;
     Matcher m(text.begin(), text.end(), result, expression, 0, text.begin());
@@ -548,6 +564,7 @@ static void CheckBacktracking(Expression& expression) {
 }
 
 static void CheckGroups(Expression& expression) {
+    Program& program = *active_program;
     std::string text("xx");
     Matches result;
     Matcher m(text.begin(), text.end(), result, expression, 0, text.begin());
@@ -765,6 +782,7 @@ static void TestMatcher() {
     Expression expression("(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\:(\\d{1,5})");
     Matches output;
     std::string text("input");
+    Program& program = *active_program;
     program.flags = kFailed;
     int before = searches;
     assert(!Search(text, output, expression));
@@ -870,6 +888,14 @@ static void TestConnectCommands(CMenuConnect& menu) {
     assert(pattern::test_control.destroyed == 2);
     pattern::TestMatcher();
     assert(pattern::test_control.released == 3 && pattern::test_control.destroyed == 3);
+    bool rejected = false;
+    try {
+        pattern::Expression invalid("!");
+    } catch (int error) {
+        rejected = error == 9;
+    }
+    assert(rejected && pattern::test_control.released == 4);
+    assert(pattern::test_control.destroyed == 4);
     clipboard_text = NULL;
     menu.OnResume();
 

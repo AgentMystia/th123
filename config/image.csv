@@ -11,12 +11,14 @@ address,size,kind,symbol
 004046c0,,reference,?at@?$vector@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@std@@QAEAAPAPAUIDirect3DTexture9@@I@Z
 00404720,100,library,?push_back@?$vector@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@std@@QAEXABQAPAUIDirect3DTexture9@@@Z
 00404790,133,library,?insert@?$vector@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@std@@QAE?AV?$_Vector_iterator@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@2@V32@ABQAPAUIDirect3DTexture9@@@Z
+00404820,35,library,?_Ufill@?$vector@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@std@@IAEPAPAPAUIDirect3DTexture9@@PAPAPAU3@IABQAPAU3@@Z
 004048d0,,reference,?_Insert_n@?$vector@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@std@@IAEXV?$_Vector_iterator@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@2@IABQAPAUIDirect3DTexture9@@@Z
 00405030,99,public,?Load@CTextureManager@@QAE?AUTextureHandle@@PBDPAI1@Z
 004050a0,111,public,?CreateText@CTextureManager@@QAE?AUTextureHandle@@PBDPAVCFont@@IIPAH2@Z
 00405200,,reference,?GetSize@CTextureManager@@QAEXUTextureHandle@@PAI1@Z
 00405400,,public_reference,?Lookup@?$CHandleManager@PAUIDirect3DTexture9@@@@QAEPAPAUIDirect3DTexture9@@UResourceHandle@@@Z
 004054d0,91,library,?back@?$deque@PAUIDirect3DTexture9@@V?$allocator@PAUIDirect3DTexture9@@@std@@@std@@QAEAAPAUIDirect3DTexture9@@XZ
+00405530,40,library,??$_Umove@PAPAPAUIDirect3DTexture9@@@?$vector@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@std@@IAEPAPAPAUIDirect3DTexture9@@PAPAPAU2@00@Z
 00405bb0,110,library,?push_back@?$deque@PAUIDirect3DTexture9@@V?$allocator@PAUIDirect3DTexture9@@@std@@@std@@QAEXABQAUIDirect3DTexture9@@@Z
 00405dc0,350,library,?_Growmap@?$deque@PAUIDirect3DTexture9@@V?$allocator@PAUIDirect3DTexture9@@@std@@@std@@IAEXI@Z
 00406080,86,library,?allocate@?$allocator@PAPAUIDirect3DTexture9@@@std@@QAEPAPAPAUIDirect3DTexture9@@I@Z
@@ -58,6 +60,7 @@ address,size,kind,symbol
 00412910,,reference,?Draw@CFont@@QAEXPBDPAH1@Z
 00413e90,124,public_library,?_Xlen@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@KAXXZ
 00413e90,124,public_library,?_Xlen@?$vector@UDesignRegion@@V?$allocator@UDesignRegion@@@std@@@std@@KAXXZ
+00413e90,124,public_library,?_Xlen@?$vector@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@std@@KAXXZ
 00414870,,public_reference,?SetTexture@CNumber@@QAEXUTextureHandle@@HHHHHMHH_N@Z
 00415530,51,public_library,?_Buynode@?$list@IV?$allocator@I@std@@@std@@IAEPAU_Node@?$_List_nod@IV?$allocator@I@std@@@2@PAU342@0ABI@Z
 00415530,51,library,?_Buynode@?$list@PAVCDesignObjectBase@@V?$allocator@PAVCDesignObjectBase@@@std@@@std@@IAEPAU_Node@?$_List_nod@PAVCDesignObjectBase@@V?$allocator@PAVCDesignObjectBase@@@std@@@2@PAU342@0ABQAVCDesignObjectBase@@@Z
@@ -118,6 +121,7 @@ address,size,kind,symbol
 008548e8,,reference,__ehhandler$?_Xran@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@KAXXZ
 008548e8,,reference,__ehhandler$?_Xlen@?$vector@UDesignRegion@@V?$allocator@UDesignRegion@@@std@@@std@@KAXXZ
 008548e8,,reference,__ehhandler$?_Xran@?$vector@UDesignRegion@@V?$allocator@UDesignRegion@@@std@@@std@@KAXXZ
+008548e8,,reference,__ehhandler$?_Xlen@?$vector@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@std@@KAXXZ
 008550b8,,reference,__ehhandler$?Allocate@?$CHandleManager@PAUIDirect3DTexture9@@@@QAEPAPAUIDirect3DTexture9@@PAUResourceHandle@@@Z
 008550f6,,reference,__ehhandler$?Load@CDesignBase@@UAEXPBD@Z
 008575d0,,reference,??_7bad_alloc@std@@6B@

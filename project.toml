@@ -75,6 +75,7 @@ include = [
     "pattern/throw_standard.obj", "pattern/stack_lock.obj", "pattern/stack_pool.obj",
     "pattern/validation.obj", "pattern/diagnostics.obj", "pattern/error.obj", "pattern/names.obj",
     "connect_commands.obj", "connection_pattern.obj", "connection_capture.obj",
+    "connection_owner.obj", "connection_program.obj",
     "connection_matcher.obj", "connection_match_limit.obj", "connection_ranges.obj",
     "connection_result.obj", "connection_search.obj", "connection_unwind.obj",
     "connection_reference.obj", "connection_text.obj", "connection_grapheme.obj",
@@ -379,6 +380,7 @@ partial = true
     "??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ",  # 00404190
 ]
 "framework/framework_ltcg.obj" = [
+    "?allocate@?$allocator@PAUIDirectInputDevice8A@@@std@@QAEPAPAUIDirectInputDevice8A@@I@Z",  # 00406080
     "?allocate@?$allocator@I@std@@QAEPAII@Z",  # 00406080
     "?allocate@?$allocator@UDIJOYSTATE@@@std@@QAEPAUDIJOYSTATE@@I@Z",  # 0040e2d0
     "?push_back@?$vector@IV?$allocator@I@std@@@std@@QAEXABI@Z",  # 0040dfc0
@@ -409,6 +411,7 @@ partial = true
     "_fabsf",  # 0071a5d0
 ]
 "image/image_ltcg.obj" = [
+    "?_Xlen@?$vector@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@std@@KAXXZ",  # 00413e90
     "?allocate@?$allocator@PAPAUIDirect3DTexture9@@@std@@QAEPAPAPAUIDirect3DTexture9@@I@Z",  # 00406080
     "?_Assign_n@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@IAEXIABUTextureHandle@@@Z",  # 0040c5f0
     "?_Insert_n@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@IAEXV?$_Vector_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@2@IABUTextureHandle@@@Z",  # 0040cb60
@@ -1015,6 +1018,7 @@ include = [
 
 [tests.application_test.providers]
 "framework_ltcg.obj" = [
+    "?allocate@?$allocator@PAUIDirectInputDevice8A@@@std@@QAEPAPAUIDirectInputDevice8A@@I@Z",  # 00406080
     "??$_Allocate@I@std@@YAPAIIPAI@Z",  # 004106e0
     "?push_back@?$vector@IV?$allocator@I@std@@@std@@QAEXABI@Z",
     "?insert@?$vector@IV?$allocator@I@std@@@std@@QAE?AV?$_Vector_iterator@IV?$allocator@I@std@@@2@V32@ABI@Z",

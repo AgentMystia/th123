@@ -1,42 +1,20 @@
 #include "input/connection_steps.h"
+#include "input/connection_compiled.h"
 #include "pattern/error.h"
 
 #include <cstring>
-#include <intrin.h>
 #include <new>
 
 namespace pattern {
 
-inline void ControlBlock::Release() {
-    if (!_InterlockedDecrement(&references)) {
-        Dispose();
-        if (!_InterlockedDecrement(&weak_references)) {
-            Destroy();
-        }
-    }
-}
+Shared::~Shared() {}
 
-Shared::~Shared() {
-    if (control) {
-        control->Release();
-    }
-}
-
-static inline void Acquire(ControlBlock*& target, ControlBlock* const& source) {
-    target = source;
-    if (target) {
-        _InterlockedIncrement(&target->references);
-    }
-}
-
-Shared::Shared(const Shared& other) : object(other.object) {
-    Acquire(control, other.control);
-}
+Shared::Shared(const Shared& other) : object(other.object), count(other.count) {}
 
 Shared& Shared::operator=(const Shared& other) {
     Shared next(other);
     std::swap(next.object, object);
-    std::swap(next.control, control);
+    std::swap(next.count.block, count.block);
     return *this;
 }
 
@@ -50,6 +28,24 @@ void Matches::SetNames(Shared names) {
 
 Expression::Expression(const char* text, unsigned flags) {
     Compile(text, text + std::strlen(text), flags);
+}
+
+Shared::Shared(CompiledProgram* program) : object(program), count(program) {
+    EnableOwner(this, program, program);
+}
+
+Expression& Expression::Compile(const char* first, const char* last, unsigned flags) {
+    // Keep the current expression alive until the new parse succeeds.
+    Shared next;
+    if (!Data()) {
+        next = Shared(new CompiledProgram());
+    } else {
+        next = Shared(new CompiledProgram(Data()->characters));
+    }
+    static_cast<CompiledProgram*>(next.object)->Parse(first, last, flags);
+    std::swap(storage.object, next.object);
+    std::swap(storage.count.block, next.count.block);
+    return *this;
 }
 
 Expression::~Expression() {}

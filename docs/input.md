@@ -349,6 +349,23 @@ and end offsets of captures in a vector of unsigned pairs at program
 offset `0x14c`. [Token tests](../tests/input/connection_tokens_test.cpp)
 cover single and paired entries, endpoint order and capture vector growth.
 
+[Expression compilation](../src/input/connection_pattern.cpp) at
+`0084a120` builds a temporary program. Its [first construction](../src/input/connection_program.cpp)
+requests character tables for the default user locale. Subsequent builds
+share the previous traits. The new program replaces the old one only
+after parsing returns. A thrown error leaves the old expression intact.
+
+[Shared counts](../src/pattern/shared.h) manage the program, traits
+and character tables independently. The last strong reference disposes
+of the object before releasing the control block's implicit weak reference.
+If allocating the [owner](../src/input/connection_owner.cpp) throws, the
+constructor deletes the incoming object and propagates the exception.
+[Menu tests](../tests/input/connect_command_checks.h) use counted character
+tables and verify their release after a successful search and a failed parse.
+The catalogs also check the base-class offsets, class hierarchies and
+complete object locators for these types. The seven type descriptors
+remain references because the reconstructed classes use local names.
+
 The [name table](../src/pattern/names.cpp) at the start of the compiled
 expression maps keys to capture indices. Keys below 10000 are reserved.
 Group names use signed character values and a 32-bit accumulator. A

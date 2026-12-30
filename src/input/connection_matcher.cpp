@@ -6,7 +6,7 @@ __forceinline Matches::Matches(const Allocator& allocator)
     : captures(allocator), last_closed(0) {}
 
 static inline const Traits* GetTraits(const Expression& expression) {
-    return expression.Data()->traits;
+    return expression.Data()->characters.object;
 }
 
 Matcher::Matcher(Cursor first, Cursor last, Matches& output, const Expression& expression,

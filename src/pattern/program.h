@@ -1,6 +1,7 @@
 #pragma once
 
 #include "input/connection_tokens.h"
+#include "pattern/shared.h"
 
 namespace pattern {
 
@@ -12,7 +13,7 @@ struct StateBuffer {
     char* data;
     char* position;
 
-    StateBuffer() : end(NULL), data(NULL), position(NULL) {}
+    StateBuffer() { end = data = position = NULL; }
     ~StateBuffer() { ::operator delete(data); }
 
     unsigned Size() const { return position - data; }
@@ -42,7 +43,12 @@ struct NamedGroup {
 
 unsigned GroupHash(const char* first, const char* last);
 
-struct NamedGroups {
+struct NamedGroupsBase {
+    virtual int Resolve(const char* first, const char* last) const = 0;
+    virtual int Resolve(int key) const = 0;
+};
+
+struct NamedGroups : NamedGroupsBase {
     typedef std::vector<NamedGroup> Table;
     Table groups;
 
@@ -53,13 +59,23 @@ struct NamedGroups {
 TH123_SIZE(NamedGroup, 8);
 TH123_SIZE(NamedGroups, 0x14);
 
+struct SharedTraits {
+    Traits* object;
+    SharedCount count;
+
+    SharedTraits() : object(NULL) {}
+    explicit SharedTraits(Traits* traits);
+};
+
 // Fields read through the compiled expression's shared pointer.
 struct Program : NamedGroups {
-    Traits* traits;
-    unsigned unknown_18;
+    Program();
+    explicit Program(const SharedTraits& traits) : characters(traits), source(NULL), length(0) {}
+
+    SharedTraits characters;
     unsigned flags;
     int status;
-    unsigned unknown_24;
+    const char* source;
     unsigned length;
     unsigned capture_count;
     const Step* first_state;
@@ -71,6 +87,8 @@ struct Program : NamedGroups {
     Offsets capture_offsets;
 };
 
+TH123_SIZE(SharedTraits, 8);
+TH123_OFFSET(Program, characters, 0x14);
 TH123_OFFSET(Program, flags, 0x1c);
 TH123_OFFSET(Program, states, 0x13c);
 TH123_OFFSET(Program, word_class, 0x148);

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "layout.h"
+#include "pattern/shared.h"
 
 #include <string>
 #include <vector>
@@ -9,21 +10,11 @@ namespace pattern {
 
 // The connection dialog only needs the match interface and captured ranges.
 // The pattern compiler and the range matcher are separate library calls.
-struct ControlBlock {
-    virtual ~ControlBlock() {}
-    virtual void Dispose() = 0;
-    virtual void Destroy() = 0;
-
-    long references;
-    long weak_references;
-
-    void Release();
-};
-
 struct Shared {
     void* object;
-    ControlBlock* control;
-    Shared() : object(NULL), control(NULL) {}
+    SharedCount count;
+    Shared() : object(NULL) {}
+    explicit Shared(CompiledProgram* program);
     Shared(const Shared&);
     Shared& operator=(const Shared&);
     ~Shared();
@@ -41,7 +32,7 @@ public:
 
 private:
     Shared storage;
-    void Compile(const char* first, const char* last, unsigned flags);
+    Expression& Compile(const char* first, const char* last, unsigned flags);
 };
 
 struct Capture {

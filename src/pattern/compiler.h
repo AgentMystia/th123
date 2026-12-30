@@ -17,8 +17,18 @@ struct CharacterTables {
     std::string Message(int code) const;
 };
 
-struct Traits {
+struct SharedTables {
     const CharacterTables* tables;
+    SharedCount count;
+
+    SharedTables() : tables(NULL) {}
+};
+
+SharedTables LocaleTables(unsigned long locale);
+
+struct Traits : SharedTables {
+    Traits() {}
+    explicit Traits(unsigned long locale) : SharedTables(LocaleTables(locale)) {}
 
     char Translate(char ch, bool ignore_case) const {
         return ignore_case ? tables->lower[static_cast<unsigned char>(ch)] : ch;
@@ -95,7 +105,7 @@ struct Compiler {
     bool restore_case;
     std::vector<long> jumps;
 
-    const Traits& GetTraits() const { return *program->traits; }
+    const Traits& GetTraits() const { return *program->characters.object; }
     void Fail(int code, unsigned position);
     State* Append(StateType type, unsigned size);
     State* Insert(unsigned offset, StateType type, unsigned size);
@@ -111,6 +121,8 @@ struct Compiler {
     }
 };
 
+TH123_SIZE(SharedTables, 8);
+TH123_SIZE(Traits, 8);
 TH123_OFFSET(CharacterTables, lower, 0x104);
 TH123_OFFSET(CharacterTables, messages, 0x404);
 TH123_SIZE(State, 8);

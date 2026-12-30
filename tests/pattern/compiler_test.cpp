@@ -13,11 +13,11 @@ struct Fixture : Compiler {
     CharacterTables tables;
     Traits alphabet;
 
-    explicit Fixture(const char* text = "") {
+    explicit Fixture(const char* text = "") : output(SharedTraits()) {
         program = &output;
         program->flags = 0;
         program->status = 0;
-        program->traits = &alphabet;
+        program->characters.object = &alphabet;
         traits = &alphabet;
         alphabet.tables = &tables;
         tables.lower['A'] = 'a';
@@ -279,7 +279,8 @@ static void CheckValidation() {
 }
 
 static void CheckGroupNames() {
-    Program output;
+    SharedTraits traits;
+    Program output(traits);
     const char host[] = "host";
     const char port[] = "port";
     const char high[] = "\xff";
