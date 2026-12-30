@@ -26,6 +26,7 @@ address,size,kind,symbol
 0081fa8b,76,library,__FindAndUnlinkFrame
 0081fad7,94,library,?_CallCatchBlock2@@YAPAXPAUEHRegistrationNode@@PBU_s_FuncInfo@@PAXHK@Z
 0081fb44,1,library,__fpclear
+0081fb44,1,library,__initp_misc_winxfltr
 0081fb45,96,library,__cfltcvt_init
 0081fba5,30,library,__fpmath
 0081fbc3,25,library,??0bad_alloc@std@@QAE@XZ
@@ -358,7 +359,7 @@ address,size,kind,symbol
 0082bc38,,reference,__sin_pentium4
 0082bde8,61,library,?__CxxUnhandledExceptionFilter@@YGJPAU_EXCEPTION_POINTERS@@@Z
 0082be25,14,library,___CxxSetUnhandledExceptionFilter
-0082be33,,reference,__XcptFilter
+0082be33,350,library,__XcptFilter
 0082bf91,93,library,__wincmdln
 0082bfee,219,library,__setenvp
 0082c0c9,408,library,local:libcmt:build/intel/mt_obj/stdargv.obj!_parse_cmdline
@@ -732,9 +733,10 @@ address,size,kind,symbol
 008950a0,,reference,__tzname
 008950b0,4,literal,local:libcmt:../build/intel/mt_obj/ceil.obj!_newcw
 008950c0,352,literal,local:libcmt:../build/intel/mt_obj/adj_fdiv.obj!fdiv_risc_table
-00895220,,reference,__XcptActTab
+00895220,136,literal,__XcptActTab
 00895298,,reference,__First_FPE_Indx
 0089529c,,reference,__Num_FPE
+008952a0,,reference,__XcptActTabSize
 008952a4,,reference,__XcptActTabCount
 008952a8,64,literal,___badioinfo
 008952f0,,reference,?_names@?1??_get_fname@@9@9
