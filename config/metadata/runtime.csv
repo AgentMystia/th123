@@ -42,7 +42,7 @@ address,size,kind,symbol
 0081fe0e,28,compiler,??_Gexception@std@@UAEPAXI@Z
 0081fe2a,28,library,_sprintf_s
 0081fe46,10,library,__initp_misc_invarg
-0081fe50,,reference,__invoke_watson
+0081fe50,252,library,__invoke_watson
 0081ff4c,36,library,__invalid_parameter
 0081ff70,16,library,__invalid_parameter_noinfo
 0081ff80,74,library,__CxxThrowException@8
@@ -103,7 +103,7 @@ address,size,kind,symbol
 008218d6,,reference,___from_strstr_to_strchr
 0082198e,106,library,__controlfp_s
 008219f8,175,library,_printf
-00821aa7,,reference,__get_printf_count_output
+00821aa7,22,library,__get_printf_count_output
 00821abd,182,library,_fabs
 00821b80,20,library_block,_atan2
 00821b8a,,reference,__CIatan2
@@ -494,9 +494,9 @@ address,size,kind,symbol
 008321e1,70,library,__set_error_mode
 00832227,79,library,__isdigit_l
 00832276,41,library,_isdigit
-0083229f,,reference,?_ValidateExecute@@YAHP6GHXZ@Z
-0083229f,,reference,?_ValidateRead@@YAHPBXI@Z
-0083229f,,reference,?_ValidateWrite@@YAHPAXI@Z
+0083229f,13,library,?_ValidateExecute@@YAHP6GHXZ@Z
+0083229f,13,library,?_ValidateRead@@YAHPBXI@Z
+0083229f,13,library,?_ValidateWrite@@YAHPAXI@Z
 008322ac,166,library,__atodbl_l
 00832352,166,library,__atoflt_l
 008323f8,189,library,__fptostr
@@ -812,6 +812,7 @@ address,size,kind,symbol
 0089ab2c,,reference,___pInvalidArgHandler
 0089ab30,,reference,__aenvptr
 0089ab38,,reference,___error_mode
+0089ab3c,,reference,___enable_percent_n
 0089ab40,,reference,__cflush
 0089ab48,,reference,__osplatform
 0089ab4c,,reference,__osver

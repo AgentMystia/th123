@@ -168,6 +168,7 @@ static int Format(wchar_t* output, size_t capacity, const wchar_t* format, ...) 
 }
 
 static void TestNarrowFormatting() {
+    assert(_get_printf_count_output() == 0);
     char output[32];
     assert(sprintf_s(output, sizeof(output), "%#06x/%*.*s/%+05d", 42, 5, 3, "abcdef", 7) == 18);
     assert(!strcmp(output, "0x002a/  abc/+0007"));

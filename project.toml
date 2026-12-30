@@ -743,6 +743,7 @@ members = [
     "../build/intel/mt_obj/typname.obj",
     "../build/intel/mt_obj/unhandld.obj",
     "../build/intel/mt_obj/util.obj",
+    "../build/intel/mt_obj/validate.obj",
     "../build/intel/mt_obj/x10fout.obj",
     "build/intel/mt_obj/_filbuf.obj",
     "build/intel/mt_obj/_file.obj",
