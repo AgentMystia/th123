@@ -1394,6 +1394,9 @@ address,size,kind,symbol
 0087fc10,28,rtti,__CT??_R0?AVbad_alloc@std@@@8??0bad_alloc@std@@QAE@ABV01@@Z12
 0087fc2c,12,rtti,__CTA2?AVbad_alloc@std@@
 0087fc38,16,rtti,__TI2?AVbad_alloc@std@@
+0087fc48,28,rtti,__CT??_R0H@84
+0087fc64,8,rtti,__CTA1H
+0087fc6c,16,rtti,__TI1H
 0088201c,22,rtti,??_R0?AVCBattle@@@8
 00882038,24,rtti,??_R0?AVCSelectSV@@@8
 00882050,22,rtti,??_R0?AVCSelect@@@8

@@ -172,6 +172,7 @@ address,size,kind,symbol
 00858be8,13,literal,??_C@_0N@KEAKBHAH@profile2p?4pf?$AA@
 00858bf8,13,literal,??_C@_0N@CCJOGFKJ@profile1p?4pf?$AA@
 00867894,,reference,??_7type_info@@6B@
+00870f7c,15,literal,??_C@_0P@GHFPNOJB@bad?5allocation?$AA@
 00870fdc,18,literal,??_C@_0BC@KBDMBKEH@deque?$DMT?$DO?5too?5long?$AA@
 00871030,1,literal,??_C@_00CNPNBAHC@?$AA@
 00871244,2,literal,??_C@_01KMDKNFGN@?1?$AA@
