@@ -46,9 +46,6 @@ jobs:
     name: Pinned x86 build and behavior tests
     runs-on: ubuntu-latest
     timeout-minutes: 120
-    env:
-      TH123_DEV: ${{ github.workspace }}/../th123-dev
-      TH123_ORIGINAL: ${{ github.workspace }}/../th123-original
     steps:
       - name: Checkout repository (SHA-256)
         shell: bash
@@ -79,13 +76,23 @@ jobs:
       - name: Install Python dependencies
         run: python3 -m pip install --upgrade pip pefile pytest capstone
 
+      # actions/cache rejects absolute patterns containing a ".." component.
+      - name: Resolve sibling toolchain and original directories
+        run: |
+          parent="$(dirname "$GITHUB_WORKSPACE")"
+          echo "TH123_DEV=$parent/th123-dev" >> "$GITHUB_ENV"
+          echo "TH123_ORIGINAL=$parent/th123-original" >> "$GITHUB_ENV"
+
       - name: Cache compilers and SDKs
         uses: actions/cache@v4
         with:
-          path: ${{ github.workspace }}/../th123-dev/tools
+          path: ${{ env.TH123_DEV }}/tools
           key: toolchain-v1-${{ hashFiles('tools/ci/setup_toolchain.sh', 'tools/setup_runtime.py', 'config/inputs.json') }}
           restore-keys: |
             toolchain-v1-
+
+      - name: Verify or download the KB971090 x86 static C runtime
+        run: python3 tools/setup_runtime.py
 
       - name: Provision toolchain and Wine prefix
         run: ./tools/ci/setup_toolchain.sh
