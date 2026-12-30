@@ -19,7 +19,7 @@ core = ["/fp:strict", "/fp:except-"]
 graphics = ["/fp:strict", "/fp:except-"]
 texture = ["/fp:strict", "/fp:except-"]
 image = ["/fp:strict", "/fp:except-", "/DTH123_MATCH_RETAIL_LAYOUT"]
-sound = ["/fp:strict", "/fp:except-"]
+sound = ["/fp:strict", "/fp:except-", "/DTH123_MATCH_RETAIL_LAYOUT"]
 png = ["/Ob1"]
 
 [compiler.sp1]
@@ -429,7 +429,7 @@ partial = true
 shared_sources = ["io/resource_lifetime.cpp"]
 sources = [
     "manager.cpp", "direct_sound.cpp", "effects.cpp", "stream_buffer.cpp", "stream_source.cpp",
-    "stream.cpp", "wave.cpp",
+    "stream.cpp", "wave.cpp", "stream_storage.cpp",
 ]
 partial = true
 
@@ -953,7 +953,7 @@ include = [
 ]
 
 [ltcg.startup]
-sources = ["application.cpp", "frame_timer.cpp", "graphics.cpp", "palette.cpp", "textures.cpp"]
+sources = ["application.cpp", "frame_timer.cpp", "graphics.cpp", "palette.cpp", "textures.cpp", "audio_state.cpp"]
 shared_sources = ["framework/settings.cpp", "core/worker_thread.cpp", "core/critical_section.cpp"]
 partial = true
 

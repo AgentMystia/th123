@@ -24,15 +24,6 @@ AssetMode g_AssetMode;
 StreamManager g_Streams;
 StreamCallbacks g_StreamCallbacks;
 
-// All the live objects must have been destroyed by StreamManager::Shutdown.
-template<> CHandleManagerEx<BgmBuffer>::~CHandleManagerEx() {
-    assert(entries.size() == free_slots.size());
-    for (size_t i = 0; i < entries.size(); ++i) {
-        assert(!generations[i]);
-        ::operator delete(entries[i]);
-    }
-}
-
 // No real decoder is linked. Each fake stream produces a finite run of bytes
 // so a test can verify the number of reads and the exact boundary of padding.
 namespace decoder_fixture {

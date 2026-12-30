@@ -335,6 +335,8 @@ void CheckStopped() {
     assert(!g_Streams.updater.handle && !g_Streams.loader.handle);
     assert(g_Streams.pending.empty() && g_Streams.active.empty() && g_Streams.retired.empty());
     assert(g_Streams.buffers.free_slots.size() == g_Streams.buffers.entries.size());
+    for (size_t i = 0; i < g_Streams.buffers.generations.size(); ++i)
+        assert(!g_Streams.buffers.generations[i]);
     assert(decoder_fixture::opened == decoder_fixture::closed);
 }
 
@@ -570,5 +572,17 @@ int main() {
     TestPendingSync();
     TestLoopMetadata();
     TestFailedOpen();
+
+    // Free ends the lifetime of each buffer. Reuse every slot so the real
+    // pool destructor only encounters live objects at process exit.
+    size_t slots = g_Streams.buffers.entries.size();
+    assert(slots && g_Streams.buffers.free_slots.size() == slots);
+    for (size_t i = 0; i < slots; ++i) {
+        ResourceHandle id = g_Streams.Allocate();
+        BgmBuffer* buffer = g_Streams.buffers.entries[id.parts.index];
+        assert(!buffer->loaded && !buffer->output.buffer);
+        assert(buffer->state == BgmBuffer::kStopped && !buffer->source.size);
+    }
+    assert(g_Streams.buffers.free_slots.empty() && g_Streams.buffers.entries.size() == slots);
     return 0;
 }

@@ -9,6 +9,11 @@ class BgmBuffer;
 // either on the caller's thread or on the background loader.
 class StreamManager {
 public:
+    StreamManager() {
+        tick = 0;
+        wake = 0;
+        running = false;
+    }
     void Initialize();
     void Shutdown();
 

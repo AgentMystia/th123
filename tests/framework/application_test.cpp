@@ -16,6 +16,7 @@
 CSystem g_System;
 CRenderer g_Renderer;
 
+#include "audio_checks.h"
 #include "startup_checks.h"
 #include "render_checks.h"
 #include "update_checks.h"
@@ -147,6 +148,7 @@ static void CheckButtonCounts() {
 }
 
 int main() {
+    CheckAudioState();
     CheckButtonCounts();
     assert(!g_GraphicsDevice.direct3d && !g_GraphicsDevice.device);
     assert(!g_GraphicsDevice.swap_chain && g_GraphicsDevice.listeners.empty());
@@ -156,7 +158,7 @@ int main() {
     g_Palette.depth = 16;
     g_Palette.colors = static_cast<unsigned char*>(::operator new(256 * sizeof(unsigned short)));
     Application& app = g_Application;
-    // These three globals are constructed by the startup object before main.
+    // The startup object constructs the application and texture manager before main.
     assert(app.running && !app.current && !app.pending && app.retired.empty());
     assert(!g_TextureManager.handles.generation);
     for (int i = 0; i < CTextureManager::kStageCount; ++i) {
