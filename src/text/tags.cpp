@@ -10,52 +10,42 @@ template __declspec(noinline) std::string** std::_Allocate(size_t, std::string**
 template __forceinline void std::deque<std::string>::push_back(const std::string&);
 template __declspec(noinline) int std::string::compare(size_t, size_t, const char*, size_t) const;
 
-// Width and stride count pixels. A distinct row count type keeps height
-// on the stack in VC8's private calling convention.
-struct TextHeight {
-    int rows;
-};
-
-TH123_SIZE(TextHeight, 4);
-
-static __declspec(noinline) void __stdcall SetTarget(CFont& font, unsigned* pixels,
-                                                     int width, TextHeight height, int stride) {
-    font.pixels = font.destination = pixels;
-    font.width = width;
-    font.height = height.rows;
-    font.stride = stride;
+__declspec(noinline) void CFont::SetTarget(unsigned* buffer, int columns,
+                                           TextHeight row_count, int pitch) {
+    pixels = destination = buffer;
+    width = columns;
+    height = row_count.rows;
+    stride = pitch;
 }
 
-static void __stdcall SetTextColor(CFont& font, unsigned char red, unsigned char green,
-                                   unsigned char blue) {
+void CFont::SetTextColor(unsigned char red, unsigned char green, unsigned char blue) {
     // A color tag changes only the lower endpoint of a gradient.
-    if (font.base_gradient) {
-        font.gradients.push_front(new unsigned[font.style.height]);
-        int last = font.style.height - 1;
+    if (base_gradient) {
+        gradients.push_front(new unsigned[style.height]);
+        int last = style.height - 1;
         for (int i = 0; i <= last; ++i) {
-            font.gradients.front()[i] =
-                ((font.style.red_top + (red - font.style.red_top) * i / last) << 16) |
-                ((font.style.green_top + (green - font.style.green_top) * i / last) << 8) |
-                (font.style.blue_top + (blue - font.style.blue_top) * i / last);
+            gradients.front()[i] =
+                ((style.red_top + (red - style.red_top) * i / last) << 16) |
+                ((style.green_top + (green - style.green_top) * i / last) << 8) |
+                (style.blue_top + (blue - style.blue_top) * i / last);
         }
-        font.gradient = font.gradients.front();
+        gradient = gradients.front();
     } else {
-        font.color = (red << 16) | (green << 8) | blue;
+        color = (red << 16) | (green << 8) | blue;
     }
 }
 
 // A closing color tag clears every nested override.
-static void __stdcall ResetTextColor(CFont& font) {
-    ClearGradients(font);
-    if (font.base_gradient) {
-        font.gradient = font.base_gradient;
+void CFont::ResetTextColor() {
+    ClearGradients(*this);
+    if (base_gradient) {
+        gradient = base_gradient;
     } else {
-        font.color = (font.style.red_top << 16) | (font.style.green_top << 8) |
-                     font.style.blue_top;
+        color = (style.red_top << 16) | (style.green_top << 8) | style.blue_top;
     }
 }
 
-static unsigned char HexDigit(char value) {
+unsigned char CFont::HexDigit(char value) {
     if (value >= '0' && value <= '9') {
         return value - '0';
     }
@@ -119,7 +109,7 @@ static __forceinline void ReadTagFields(std::deque<std::string>& fields, const c
     delete[] tag;
 }
 
-int __stdcall ParseTag(CFont& font, const char* text, int* text_width, int* text_height) {
+int CFont::ParseTag(const char* text, int* text_width, int* text_height) {
     std::deque<std::string> fields;
     const char* end = strchr(text, '>');
     if (end) {
@@ -127,48 +117,47 @@ int __stdcall ParseTag(CFont& font, const char* text, int* text_width, int* text
         ReadTagFields(fields, text, length);
 
         if (fields[0] == "br") {
-            NextTextLine(font);
+            NextTextLine(*this);
         } else if (fields[0] == "ruby") {
             if (fields.size() > 1) {
-                font.ruby_x = font.x;
-                font.ruby_y = font.y;
-                font.ruby = fields[1];
-                font.in_ruby = true;
+                ruby_x = x;
+                ruby_y = y;
+                ruby = fields[1];
+                in_ruby = true;
             }
         } else if (fields[0] == "/ruby") {
-            if (font.in_ruby) {
+            if (in_ruby) {
                 // Place the reading directly above the annotated run.
                 CFont annotation;
-                FontStyle style;
-                int height = font.style.height / 3;
-                strcpy_s(style.face, font.style.face);
-                style.height = height;
-                CopyRubyColor(style, font.style.red_top, font.style.green_top, font.style.blue_top);
-                if (font.ruby_y >= height) {
-                    TextHeight target_height = {font.height};
-                    int origin = (font.ruby_y - height) * font.stride + font.ruby_x;
-                    SetTarget(annotation, font.pixels + origin, font.width,
-                              target_height, font.stride);
-                    SetRubySpacing(font, style, height);
-                    annotation.SetStyle(style);
+                FontStyle ruby_style;
+                int ruby_height = style.height / 3;
+                strcpy_s(ruby_style.face, style.face);
+                ruby_style.height = ruby_height;
+                CopyRubyColor(ruby_style, style.red_top, style.green_top, style.blue_top);
+                if (ruby_y >= ruby_height) {
+                    TextHeight target_height = {height};
+                    int origin = (ruby_y - ruby_height) * stride + ruby_x;
+                    annotation.SetTarget(pixels + origin, width, target_height, stride);
+                    SetRubySpacing(*this, ruby_style, ruby_height);
+                    annotation.SetStyle(ruby_style);
                     // The annotation reuses the outer measurement pointers.
-                    annotation.Draw(font.ruby.c_str(), text_width, text_height);
+                    annotation.Draw(ruby.c_str(), text_width, text_height);
                 }
-                font.in_ruby = false;
+                in_ruby = false;
             }
         } else if (fields[0] == "accent") {
-            font.accent = true;
+            accent = true;
         } else if (fields[0] == "/accent") {
-            font.accent = false;
+            accent = false;
         } else if (fields[0] == "color") {
             if (fields.size() > 1) {
                 unsigned char red = (HexDigit(fields[1].at(0)) << 4) | HexDigit(fields[1].at(1));
                 unsigned char green = (HexDigit(fields[1].at(2)) << 4) | HexDigit(fields[1].at(3));
                 unsigned char blue = (HexDigit(fields[1].at(4)) << 4) | HexDigit(fields[1].at(5));
-                SetTextColor(font, red, green, blue);
+                SetTextColor(red, green, blue);
             }
         } else if (fields[0] == "/color") {
-            ResetTextColor(font);
+            ResetTextColor();
         }
         return end - text + 1;
     }

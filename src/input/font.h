@@ -68,6 +68,23 @@ public:
     int ruby_y;
 
 private:
+    // Width and stride count pixels. A distinct row count type keeps
+    // height on the stack in VC8's private calling convention.
+    struct TextHeight {
+        int rows;
+    };
+    TH123_SIZE(TextHeight, 4);
+
+    void SetTarget(unsigned* buffer, int columns, TextHeight row_count, int pitch);
+    void BeginText();
+    void EndText();
+    void AddOutline(unsigned* source, unsigned* output);
+
+    int ParseTag(const char* text, int* text_width, int* text_height);
+    void SetTextColor(unsigned char red, unsigned char green, unsigned char blue);
+    void ResetTextColor();
+    static unsigned char HexDigit(char value);
+
     CFont(const CFont&);
     CFont& operator=(const CFont&);
 };

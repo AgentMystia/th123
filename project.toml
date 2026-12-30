@@ -275,6 +275,14 @@ include = ["text_ltcg.obj"]
 "text_ltcg.obj" = [
     "?_Growmap@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@IAEXI@Z",  # 00410050
     "?_Xlen@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@KAXXZ",  # 00410430
+    "?SetTarget@CFont@@AAEXPAIHUTextHeight@1@H@Z",  # 00411a00
+    "?SetTextColor@CFont@@AAEXEEE@Z",  # 00411a30
+    "?ResetTextColor@CFont@@AAEXXZ",  # 00411b90
+    "?BeginText@CFont@@AAEXXZ",  # 00411c40
+    "?EndText@CFont@@AAEXXZ",  # 00411d70
+    "?ParseTag@CFont@@AAEHPBDPAH1@Z",  # 00412240
+    "?AddOutline@CFont@@AAEXPAI0@Z",  # 00412a60
+    "?HexDigit@CFont@@CAED@Z",  # 00412b90
 ]
 
 [ltcg.script]
@@ -508,10 +516,8 @@ text_ranges = [
     [0x004103d0, 0x00410508],
     [0x00410540, 0x004105f9],
     [0x00410670, 0x004106d1],
-    [0x00410740, 0x004119f7],
-    [0x00411e20, 0x00412090],
-    [0x00412240, 0x00412a56],
-    [0x00412bc0, 0x00412c1d],
+    [0x00410740, 0x00412090],
+    [0x00412240, 0x00412c1d],
     [0x00412ca0, 0x004139e1],
     [0x00413a00, 0x00413b02],
     [0x00413b30, 0x00413c68],

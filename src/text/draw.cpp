@@ -2,31 +2,31 @@
 #include "io/system.h"
 #include "io/text.h"
 
-static void __stdcall BeginText(CFont& font) {
+void CFont::BeginText() {
     const HWND& window = g_System.window;
-    font.font = CreateFontA(font.style.height, 0, 0, 0, font.style.weight, font.style.italic,
-                            FALSE, FALSE, SHIFTJIS_CHARSET, OUT_TT_PRECIS, CLIP_DEFAULT_PRECIS,
-                            PROOF_QUALITY, FIXED_PITCH | FF_MODERN, font.style.face);
-    font.dc = GetDC(window);
-    font.previous = SelectObject(font.dc, font.font);
+    font = CreateFontA(style.height, 0, 0, 0, style.weight, style.italic,
+                       FALSE, FALSE, SHIFTJIS_CHARSET, OUT_TT_PRECIS, CLIP_DEFAULT_PRECIS,
+                       PROOF_QUALITY, FIXED_PITCH | FF_MODERN, style.face);
+    dc = GetDC(window);
+    previous = SelectObject(dc, font);
     TEXTMETRICA metrics;
-    GetTextMetricsA(font.dc, &metrics);
-    font.ascent = metrics.tmAscent;
-    font.x = font.style.margin_x + font.style.outline;
-    font.y = font.style.margin_y + font.style.outline;
-    font.accent = false;
-    font.in_ruby = false;
-    font.gradient = font.base_gradient;
-    ClearGradients(font);
+    GetTextMetricsA(dc, &metrics);
+    ascent = metrics.tmAscent;
+    x = style.margin_x + style.outline;
+    y = style.margin_y + style.outline;
+    accent = false;
+    in_ruby = false;
+    gradient = base_gradient;
+    ClearGradients(*this);
 }
 
-static void __stdcall EndText(CFont& font) {
-    ClearGradients(font);
-    DeleteObject(SelectObject(font.dc, font.previous));
-    ReleaseDC(g_System.window, font.dc);
-    font.font = NULL;
-    font.previous = NULL;
-    font.dc = NULL;
+void CFont::EndText() {
+    ClearGradients(*this);
+    DeleteObject(SelectObject(dc, previous));
+    ReleaseDC(g_System.window, dc);
+    font = NULL;
+    previous = NULL;
+    dc = NULL;
 }
 
 struct TextPixel {
@@ -40,17 +40,17 @@ TH123_SIZE(TextPixel, 4);
 
 // Darken partially covered glyph cells and give empty neighbors a one-pixel
 // outline. Preserve the outer border and any padding at the end of each row.
-static void __stdcall AddOutline(CFont& font, unsigned* pixels, unsigned* destination) {
-    int height = font.height;
-    int width = font.width;
-    int stride = font.stride;
-    TextPixel* src = reinterpret_cast<TextPixel*>(pixels) + stride;
-    TextPixel* dst = reinterpret_cast<TextPixel*>(destination) + stride;
-    for (int row = 1; row < height - 1; ++row) {
+void CFont::AddOutline(unsigned* source, unsigned* output) {
+    const int rows = height;
+    const int columns = width;
+    const int pitch = stride;
+    TextPixel* src = reinterpret_cast<TextPixel*>(source) + pitch;
+    TextPixel* dst = reinterpret_cast<TextPixel*>(output) + pitch;
+    for (int row = 1; row < rows - 1; ++row) {
         ++src;
         ++dst;
         int col;
-        for (col = 1; col < width - 1; ++col) {
+        for (col = 1; col < columns - 1; ++col) {
             if (src->alpha) {
                 unsigned intensity = src->alpha + 33;
                 if (intensity >= 256) {
@@ -63,14 +63,14 @@ static void __stdcall AddOutline(CFont& font, unsigned* pixels, unsigned* destin
             } else {
                 dst->alpha = src[-1].alpha;
                 dst->alpha = max(dst->alpha, src[1].alpha);
-                dst->alpha = max(dst->alpha, src[-stride].alpha);
-                dst->alpha = max(dst->alpha, src[stride].alpha);
+                dst->alpha = max(dst->alpha, src[-pitch].alpha);
+                dst->alpha = max(dst->alpha, src[pitch].alpha);
             }
             ++src;
             ++dst;
         }
-        src += stride - col;
-        dst += stride - col;
+        src += pitch - col;
+        dst += pitch - col;
     }
 }
 
@@ -91,7 +91,7 @@ void CFont::Draw(const char* text, int* text_width, int* text_height) {
     if (text_height) {
         *text_height = 0;
     }
-    BeginText(*this);
+    BeginText();
     while (length > offset) {
         unsigned code;
         unsigned char advance;
@@ -116,7 +116,7 @@ void CFont::Draw(const char* text, int* text_width, int* text_height) {
             length = 0;
             break;
         case '<':
-            offset += ParseTag(*this, text + offset, text_width, text_height);
+            offset += ParseTag(text + offset, text_width, text_height);
             break;
         default:
             // A lead byte at the very end of the string produces no glyph.
@@ -125,9 +125,9 @@ void CFont::Draw(const char* text, int* text_width, int* text_height) {
             }
         }
     }
-    EndText(*this);
+    EndText();
     if (style.outline) {
-        AddOutline(*this, scratch, destination);
+        AddOutline(scratch, destination);
         delete[] scratch;
     }
 }

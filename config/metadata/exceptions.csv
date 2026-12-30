@@ -971,7 +971,7 @@ address,size,kind,symbol
 00854c21,60,eh_code+33,__ehhandler$??0?$CHandleManager@PAVCDSBuffer@@@@QAE@XZ
 00854c21,60,eh_code+33,__ehhandler$??0?$CHandleManager@UNET_PACKET_UDP_BUFFER@@@@QAE@XZ
 00854ce5,192,eh_code+165,__ehhandler$??0CNetworkUDP@@QAE@XZ
-00854d38,102,eh_code+56,__ehhandler$?ParseTag@@YGHAAVCFont@@PBDPAH2@Z
+00854d38,102,eh_code+56,__ehhandler$?ParseTag@CFont@@AAEHPBDPAH1@Z
 00854d92,61,eh_code+34,__ehhandler$??$_Insert@V?$_Deque_const_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@std@@@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXV?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@1@V?$_Deque_const_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@1@1Ubidirectional_iterator_tag@1@@Z
 00854db0,27,eh_code+0,__ehhandler$??0?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAE@ABV01@@Z
 00854de0,56,eh_code+16,__ehhandler$?Parse@Csv@@AAEXPBD@Z
@@ -1870,7 +1870,7 @@ address,size,kind,symbol
 008809a8,60,eh_data+24,__ehfuncinfo$??0?$CHandleManager@PAVCDSBuffer@@@@QAE@XZ
 008809a8,60,eh_data+24,__ehfuncinfo$??0?$CHandleManager@UNET_PACKET_UDP_BUFFER@@@@QAE@XZ
 00880a38,140,eh_data+104,__ehfuncinfo$??0CNetworkUDP@@QAE@XZ
-00880a7c,68,eh_data+32,__ehfuncinfo$?ParseTag@@YGHAAVCFont@@PBDPAH2@Z
+00880a7c,68,eh_data+32,__ehfuncinfo$?ParseTag@CFont@@AAEHPBDPAH1@Z
 00880b18,156,eh_data+120,__ehfuncinfo$??$_Insert@V?$_Deque_const_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@std@@@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXV?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@1@V?$_Deque_const_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@1@1Ubidirectional_iterator_tag@1@@Z
 00880b70,88,eh_data+52,__ehfuncinfo$??0?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAE@ABV01@@Z
 00880ba4,52,eh_data+16,__ehfuncinfo$?Parse@Csv@@AAEXPBD@Z
