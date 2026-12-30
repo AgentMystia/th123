@@ -55,6 +55,15 @@ static void CheckMagnitude() {
     assert(_fpclass(fabs(-0.0)) == _FPCLASS_PZ);
     assert(fabs(-DBL_MIN) == DBL_MIN);
     assert(fabs(-DBL_MAX) == DBL_MAX);
+
+    // Each operation selects its own rounding mode and restores the caller's.
+    volatile double value = 1.25;
+    assert(ceil(value) == 2.0 && ceil(-value) == -1.0);
+    assert(floor(value) == 1.0 && floor(-value) == -2.0);
+    double integer;
+    assert(modf(value, &integer) == 0.25 && integer == 1.0);
+    assert(modf(-value, &integer) == -0.25 && integer == -1.0);
+    assert(_controlfp_s(&current, 0, 0) == 0 && (current & _MCW_RC) == _RC_UP);
     assert(_controlfp_s(&current, original & _MCW_RC, _MCW_RC) == 0);
     assert((current & _MCW_RC) == (original & _MCW_RC));
 }

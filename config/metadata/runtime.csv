@@ -268,6 +268,8 @@ address,size,kind,symbol
 0082f1ae,262,library,___sbh_alloc_new_group
 0082f2b4,735,library,___sbh_resize_block
 0082f593,739,library,___sbh_alloc_block
+0082f9fa,266,library,__modf_default
+0082fb04,209,library,__floor_default
 0082fbd5,,reference,__filbuf
 008302b6,,reference,__read
 008303b3,45,library,__fileno
@@ -482,7 +484,7 @@ address,size,kind,symbol
 00895014,,reference,__daylight
 00895018,,reference,__dstbias
 008950a0,,reference,__tzname
-008950b0,,reference,_newcw
+008950b0,4,literal,local:libcmt:../build/intel/mt_obj/ceil.obj!_newcw
 00895220,,reference,__XcptActTab
 00895298,,reference,__First_FPE_Indx
 0089529c,,reference,__Num_FPE
@@ -496,6 +498,8 @@ address,size,kind,symbol
 0089540c,,reference,_under
 00895418,,reference,?__DAZ_ENABLED@?1??__set_fpsr_sse2@@9@9
 008954d0,,reference,__locktable
+00895600,4,literal,local:libcmt:../build/intel/mt_obj/modf.obj!_newcw
+00895604,4,literal,local:libcmt:../build/intel/mt_obj/floor.obj!_newcw
 008957c8,,reference,___lc_time_c
 00895888,,reference,___lconv_c
 008958d0,,reference,__lpdays

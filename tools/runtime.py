@@ -6,8 +6,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
 
-from coff import CODE, COMDAT, SELECT_ANY, Object
-from compare import Definition, Entry
+from coff import CODE, COMDAT, DIR32, INITIALIZED, SELECT_ANY, UNINITIALIZED, Object, Symbol
+from compare import LOCAL_PREFIX, Definition, Entry
 from project import CONFIG, DEV
 
 
@@ -176,6 +176,57 @@ class SingleFunction(Definition):
             raise ValueError(f"{self.source} requires one complete runtime library entry")
 
 
+def local_key(library: Library, name: str, target: Symbol) -> str:
+    return f"{LOCAL_PREFIX}{library.path.stem}:{name}!{target.name}"
+
+
+@dataclass(frozen=True, init=False)
+class LocalDataUser(Definition):
+    """A pinned COMDAT referring to initial data in the same archive member."""
+
+    data: Mapping[str, Definition]
+
+    def __init__(self, library: Library, name: str, key: str, entries: dict[str, Entry]):
+        if type(library) is not Library:
+            raise ValueError("expected a pinned runtime library")
+        obj = Object.parse(library.objects[name])
+        source = [(s, z) for s, z in obj.definitions() if s.name == key]
+        if len(source) != 1 or entries[key].kind != "library" or entries[key].module != "runtime":
+            raise ValueError(f"expected one runtime function for {key}")
+        super().__init__(Path(library.path.name) / Path(name).name, *source[0])
+        self.check_code(entries[key])
+        data = {}
+        for rel in self.section.relocations:
+            target = rel.target
+            local = local_key(library, name, target)
+            if local not in entries:
+                continue
+            if (rel.kind != DIR32 or self.section.data[rel.offset:rel.offset + 4] != bytes(4)
+                    or target.name in entries or target.external or target.is_function
+                    or target.section <= 0 or target.offset or target.fallback):
+                raise ValueError(f"{local} needs a direct local data reference")
+            section = obj.sections[target.section]
+            symbols = [s for s in obj.symbols.values()
+                       if s.section == target.section and s.name != ".data"]
+            entry = entries[local]
+            if (entry.module != "runtime" or entry.kind != "literal" or entry.prefix or not entry.size
+                    or entry.size != len(section.data) or symbols != [target]
+                    or section.name != ".data" or not section.flags & INITIALIZED
+                    or section.flags & (CODE | COMDAT | UNINITIALIZED) or section.relocations):
+                raise ValueError(f"{local} must occupy its entire initialized data section")
+            data[local] = Definition(self.path, target, section)
+        if not data:
+            raise ValueError(f"no local data reference in {key}")
+        object.__setattr__(self, "data", MappingProxyType(data))
+
+    def target_name(self, target: Symbol) -> str:
+        name = super().target_name(target)
+        for local, definition in self.data.items():
+            if target == definition.symbol:
+                return local
+        return name
+
+
 def check_shared(entry: Entry, definition: Definition, copies: list[Definition]) -> None:
     """Require identical SELECT_ANY sections, including every relocation."""
     symbol, section = definition.symbol, definition.section
@@ -198,6 +249,9 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
                 index: dict[str, list[Definition]]) -> dict[str, str]:
     """Index only runtime-owned records, never replace a source-built definition."""
     records = {k: e for k, e in entries.items() if e.module == "runtime" and e.kind != "reference"}
+    for key, entry in entries.items():
+        if key.startswith(LOCAL_PREFIX) and (entry.module != "runtime" or entry.kind != "literal"):
+            raise ValueError(f"{key} is reserved for runtime literals")
     owners = {}
     found = {}
     for library in libraries:
@@ -212,12 +266,20 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
                 key = symbol.name
                 if key not in records:
                     continue
+                if key.startswith(LOCAL_PREFIX):
+                    raise ValueError(f"unexpected COFF definition for {key}")
                 group = library.shared.get(key)
                 if key in index or key in found or (key in selected and not group):
                     raise ValueError(f"multiple providers for runtime symbol {key}")
                 if records[key].kind == "function":
                     raise ValueError(f"runtime entry cannot count as game code: {key}")
-                if records[key].is_code and not section.flags & COMDAT:
+                if any(local_key(library, name, r.target) in records for r in section.relocations):
+                    definition = LocalDataUser(library, name, key, entries)
+                    for local, literal in definition.data.items():
+                        if (local in index or local in found
+                                or selected.setdefault(local, [literal]) != [literal]):
+                            raise ValueError(f"multiple providers for runtime symbol {local}")
+                elif records[key].is_code and not section.flags & COMDAT:
                     definition = SingleFunction(library, name)
                     definition.check_code(records[key])
                 else:

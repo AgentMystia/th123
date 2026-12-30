@@ -440,6 +440,7 @@ members = [
     "../build/intel/mt_obj/ehvecctr.obj",
     "../build/intel/mt_obj/ehvecdtr.obj",
     "../build/intel/mt_obj/fabs.obj",
+    "../build/intel/mt_obj/floor.obj",
     "../build/intel/mt_obj/fpctrl.obj",
     "../build/intel/mt_obj/fpexcept.obj",
     "../build/intel/mt_obj/fpinit.obj",
@@ -455,6 +456,7 @@ members = [
     "../build/intel/mt_obj/libm_error.obj",
     "../build/intel/mt_obj/mantold.obj",
     "../build/intel/mt_obj/matherr.obj",
+    "../build/intel/mt_obj/modf.obj",
     "../build/intel/mt_obj/powhlp.obj",
     "../build/intel/mt_obj/stdexcpt.obj",
     "../build/intel/mt_obj/strgtold.obj",
@@ -670,6 +672,8 @@ only = [
     "__d_inttype",  # 0082e797
     "__powhlp",  # 0082e7fb
     "___sbh_heap_init",  # 0082ed77
+    "__modf_default",  # 0082f9fa
+    "__floor_default",  # 0082fb04
     "__copysign",  # 008315df
     "__fpclass",  # 00831605
     "____lc_codepage_func",  # 00833bb0

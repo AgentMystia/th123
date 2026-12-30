@@ -12,10 +12,13 @@ import check_link
 import runtime
 from coff import (
     CODE, COMDAT, DIR32, EXTERNAL, FILE, RELOCATION, REL32, SECTION, SELECT_ANY, SELECT_NODUPLICATES,
-    STATIC, SYMBOL,
+    INITIALIZED, STATIC, SYMBOL,
 )
 from compare import Definition, Entry, compare, relocate
-from evidence import manifest
+from evidence import manifest, row
+from project import TARGET, catalogs
+from retail import ImportTable
+from verified import check_records, export_records
 
 MAGIC = b"!<arch>\n"
 MEMBER = "build/intel/mt_obj/tiny.obj"
@@ -371,3 +374,120 @@ def test_extra_shared_runtime_copy_needs_review(library):
     options["members"].append("third.obj")
     with pytest.raises(ValueError, match="unexpected provider"):
         runtime.add_runtime(runtime.load_libraries([CATALOG], "sp1"), entries, {})
+
+
+LOCAL = f"local:libcpmt:{MEMBER}!_word"
+
+
+def local_object(root=b"_tiny", word=b"abcd", storage=STATIC, kind=0, section=2, offset=0,
+                 flags=INITIALIZED, fixup=DIR32, addend=0, alias=False, extra_fixup=False):
+    start = FILE.size + 2 * SECTION.size
+    rel = start + 5 + len(word)
+    fixups = RELOCATION.pack(1, 4, fixup)
+    if extra_fixup:
+        fixups += RELOCATION.pack(0, 2, DIR32)
+    return b"".join([
+        FILE.pack(0x14C, 2, 0, rel + len(fixups), 5 + alias, 0, 0),
+        SECTION.pack(b".text", 0, 0, 5, start, rel, 0, 1, 0, CODE | COMDAT),
+        SECTION.pack(b".data", 0, 0, len(word), start + 5, rel + RELOCATION.size,
+                     0, int(extra_fixup), 0, flags),
+        b"!" + pack("<I", addend), word, fixups,
+        SYMBOL.pack(b".text", 0, 1, 0, STATIC, 1),
+        pack("<IHHIhBBh", 5, 1, 0, 0, 0, SELECT_NODUPLICATES, 0, 0),
+        SYMBOL.pack(root, 0, 1, 0x20, EXTERNAL, 0),
+        SYMBOL.pack(b".data", 0, 2, 0, STATIC, 0),
+        SYMBOL.pack(b"_word", offset, section, kind, storage, 0),
+        SYMBOL.pack(b"_alias", 0, 2, 0, STATIC, 0) if alias else b"",
+        pack("<I", 4),
+    ])
+
+
+def local_entries():
+    return {
+        "_tiny": Entry(0x401000, 5, "library", "_tiny", "runtime"),
+        LOCAL: Entry(0x408000, 4, "literal", LOCAL, "runtime"),
+    }
+
+
+def test_same_local_name_resolves_only_in_its_own_member(library):
+    path, options = library
+    second = "local:libcpmt:other.obj!_word"
+    path.write_bytes(archive(local_object()) + record("other.obj/", local_object(b"_other", b"efgh")))
+    options.update(sp1=hashlib.sha256(path.read_bytes()).hexdigest(), members=[MEMBER, "other.obj"])
+    entries = local_entries()
+    entries["_other"] = Entry(0x402000, 5, "library", "_other", "runtime")
+    entries[second] = Entry(0x409000, 4, "literal", second, "runtime")
+    index = {}
+    libs = runtime.load_libraries([CATALOG], "sp1")
+    assert runtime.add_runtime(libs, entries, index) == {
+        "_tiny": "libcpmt:tiny.obj", "_other": "libcpmt:other.obj"}
+    assert index[LOCAL][0].symbol.name == index[second][0].symbol.name == "_word"
+    assert "_word" not in index
+    data = {0x401000: b"!" + pack("<I", 0x408000), 0x408000: b"abcd",
+            0x402000: b"!" + pack("<I", 0x409000), 0x409000: b"efgh"}
+    image = SimpleNamespace(read=lambda address, size, **kw: data[address])
+    assert all(row.matches for row in compare(entries, index, image))
+    data[0x409000] = b"efgi"
+    results = {row.entry.symbol: row for row in compare(entries, index, image)}
+    assert results[LOCAL].matches and results["_tiny"].matches
+    assert not results[second].matches and not results["_other"].matches
+
+
+@pytest.mark.parametrize("change", [
+    dict(storage=EXTERNAL), dict(section=0), dict(kind=0x20), dict(offset=1), dict(alias=True),
+    dict(flags=CODE), dict(flags=COMDAT | INITIALIZED), dict(word=b"abc"), dict(extra_fixup=True),
+    dict(fixup=REL32), dict(addend=1),
+])
+def test_local_literal_needs_one_complete_definition_and_direct_reference(library, change):
+    lib = pin(library, local_object(**change))
+    with pytest.raises(ValueError, match="local data reference|initialized data section"):
+        runtime.add_runtime([lib], local_entries(), {})
+
+
+def test_local_literal_needs_the_selected_member_and_a_distinct_catalog_key(library):
+    lib = pin(library, local_object())
+    entries = local_entries()
+    for name in ("local:libcpmt:tiny.obj!_word", f"local:libcmt:{MEMBER}!_word", LOCAL + "2"):
+        bad = {"_tiny": entries["_tiny"], name: replace(entries[LOCAL], symbol=name)}
+        with pytest.raises(ValueError, match="missing runtime symbol"):
+            runtime.add_runtime([lib], bad, {})
+    for change in (dict(module="core"), dict(kind="reference")):
+        with pytest.raises(ValueError, match="reserved for runtime literals"):
+            runtime.add_runtime([lib], {**entries, LOCAL: replace(entries[LOCAL], **change)}, {})
+    entries["_word"] = Entry(0x408000, 0, "reference", "_word", "runtime")
+    with pytest.raises(ValueError, match="local data reference"):
+        runtime.add_runtime([lib], entries, {})
+
+
+def test_an_ordinary_object_cannot_use_an_archive_local_address():
+    entries = local_entries()
+    symbol, section = next(runtime.Object.parse(local_object()).definitions())
+    original, = section.relocations
+    image = SimpleNamespace(import_address=lambda name: None)
+    ordinary = Definition(Path("libcpmt.lib/tiny.obj"), symbol, section)
+    _, errors = relocate(ordinary, entries["_tiny"], entries, image)
+    assert errors == ["+0x1 unresolved _word"]
+    for change in (dict(name=LOCAL), dict(fallback=LOCAL)):
+        fixup = replace(original, target=replace(original.target, **change))
+        forged = replace(ordinary, section=replace(section, relocations=(fixup,)))
+        with pytest.raises(ValueError, match="archive-local address"):
+            relocate(forged, entries["_tiny"], entries, image)
+
+
+def test_local_data_and_its_caller_survive_snapshot_verification(library, tmp_path):
+    entries, index = local_entries(), {}
+    runtime.add_runtime([pin(library, local_object())], entries, index)
+    data = {0x401000: b"!" + pack("<I", 0x408000), 0x408000: b"abcd"}
+    image = SimpleNamespace(read=lambda address, size, **kw: data[address])
+    results = compare(entries, index, image)
+    report = {
+        "target": TARGET, "flags": dict.fromkeys(catalogs()[0]),
+        "summary": {"passed": True}, "results": [row(result) for result in results],
+    }
+    path = tmp_path / "snapshot.json"
+    path.write_text(export_records(report, ImportTable({})))
+    check_records(path, entries, index, {})
+    changed = {}
+    runtime.add_runtime([pin(library, local_object(word=b"abce"))], entries, changed)
+    with pytest.raises(ValueError, match="changed in runtime"):
+        check_records(path, entries, changed, {})

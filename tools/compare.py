@@ -12,6 +12,7 @@ from coff import (
 )
 from retail import ImportTable, Retail
 
+LOCAL_PREFIX = "local:"
 CODE_KINDS = {"function", "library", "compiler", "eh_code"}
 DATA_KINDS = {"literal", "rtti", "vtable", "eh_data"}
 EH_SECTIONS = {"eh_code": (".text$x", "__ehhandler$"), "eh_data": (".xdata$x", "__ehfuncinfo$")}
@@ -145,6 +146,11 @@ class Definition:
         if not self.section.flags & COMDAT or not self.symbol.is_function:
             raise ValueError(f"{self.symbol.name} must start its own function COMDAT (use /Gy)")
 
+    def target_name(self, target: Symbol) -> str:
+        if target.name.startswith(LOCAL_PREFIX) or (target.fallback or "").startswith(LOCAL_PREFIX):
+            raise ValueError("a COFF symbol cannot name an archive-local address directly")
+        return target.name
+
     @property
     def source(self) -> str:
         return f"{self.path.parent.name}/{self.path.name}"
@@ -237,7 +243,7 @@ def relocate(definition: Definition, entry: Entry, entries: dict[str, Entry],
         end = pos + 4
         if rel.kind not in (DIR32, REL32):
             raise ValueError(f"unsupported relocation type {rel.kind:#x} at {pos:#x}")
-        name = rel.target.name
+        name = definition.target_name(rel.target)
         if rel.target.section == symbol.section:
             base = entry.start + rel.target.offset
         elif entry.kind == "eh_data" and name.startswith(("__unwindfunclet$", "__catch$")):
@@ -327,7 +333,7 @@ def compare(entries: dict[str, Entry], index: dict[str, list[Definition]],
         for i, definition in enumerate(definitions):
             data, errors = relocate(definition, entry, entries, image, bases)
             for rel in definition.section.relocations:
-                target = entries.get(rel.target.name)
+                target = entries.get(definition.target_name(rel.target))
                 if target and target.kind == "literal":
                     dependencies[entry.symbol].add(target.symbol)
             if i == 0:
