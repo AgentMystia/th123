@@ -11,10 +11,10 @@ import pytest
 import check_link
 import runtime
 from coff import (
-    CODE, COMDAT, DIR32, EXTERNAL, FILE, RELOCATION, SECTION, SELECT_ANY, SELECT_NODUPLICATES,
+    CODE, COMDAT, DIR32, EXTERNAL, FILE, RELOCATION, REL32, SECTION, SELECT_ANY, SELECT_NODUPLICATES,
     STATIC, SYMBOL,
 )
-from compare import Definition, Entry, relocate
+from compare import Definition, Entry, compare, relocate
 from evidence import manifest
 
 MAGIC = b"!<arch>\n"
@@ -121,15 +121,21 @@ def test_runtime_never_supplies_game_code_or_overrides_the_build(library):
         runtime.add_runtime(libs, records, {})
 
 
-def test_diagnostic_link_searches_archive_without_forcing_members(library, monkeypatch, tmp_path):
+@pytest.mark.parametrize("shared", [False, True])
+def test_link_searches_archive_without_forcing_members(library, monkeypatch, tmp_path, shared):
     archive_path, _ = library
     root = tmp_path / "build/sp1/game/scene.obj"
     root.parent.mkdir(parents=True)
     root.write_bytes(object_bytes("_scene", SELECT_ANY))
-    entries = {
-        "_scene": Entry(0x401000, 3, "library", "_scene", "game"),
-        SYMBOL_NAME: Entry(0x402000, 3, "library", SYMBOL_NAME, "runtime"),
-    }
+    if shared:
+        entries = shared_archive(library)
+        symbol, provider = "_shared", "libcpmt:second.obj"
+        roots = ("0001:0010 _left 401000 f libcpmt:tiny.obj\n"
+                 "0001:0020 _right 402000 f libcpmt:second.obj\n")
+    else:
+        entries = {SYMBOL_NAME: Entry(0x403000, 3, "library", SYMBOL_NAME, "runtime")}
+        symbol, provider, roots = SYMBOL_NAME, "libcpmt:tiny.obj", ""
+    entries["_scene"] = Entry(0x400100, 3, "library", "_scene", "game")
     monkeypatch.setattr(check_link, "ROOT", tmp_path)
     monkeypatch.setattr(check_link, "catalogs", lambda: (["game"], [CATALOG]))
     monkeypatch.setattr(check_link, "read_original", lambda: b"")
@@ -137,19 +143,18 @@ def test_diagnostic_link_searches_archive_without_forcing_members(library, monke
     monkeypatch.setattr(check_link, "read_entries", lambda *args: entries)
     monkeypatch.setattr(check_link, "compile_objects", lambda *args: [root])
     monkeypatch.setattr(check_link, "library_owners", lambda: {"_scene": "game/scene.obj"})
-    provider = "libcpmt:tiny.obj"
 
     def link(*args, log):
         assert check_link.windows(archive_path) in args
         assert [arg for arg in args if arg.startswith("/INCLUDE:")] == ["/INCLUDE:_scene"]
         log.with_suffix(".map").write_text(
-            "0001:0000 _scene 401000 f input000.obj\n"
-            f"0001:0010 _tiny 402000 f {provider}\n")
+            f"0001:0000 _scene 400100 f input000.obj\n{roots}"
+            f"0001:0030 {symbol} 403000 f {provider}\n")
 
     monkeypatch.setattr(check_link, "run", link)
     check_link.verify("sp1")
-    provider = "other:tiny.obj"
-    with pytest.raises(ValueError, match="expected _tiny from libcpmt"):
+    provider = "libcpmt:tiny.obj" if shared else "other:tiny.obj"
+    with pytest.raises(ValueError, match=f"expected {symbol} from libcpmt"):
         check_link.verify("sp1")
 
 
@@ -258,3 +263,110 @@ def test_single_function_requires_pinned_origin_even_with_matching_path(library)
     library[0].write_bytes(archive(body + b"changed"))
     with pytest.raises(ValueError, match="pinned runtime"):
         runtime.load_libraries([CATALOG], "sp1")
+
+
+def shared_object(root, name=b"_shared", data=bytes(4) + b"!", code=True, flags=0, kind=DIR32,
+                  offset=0, target=b"_target", value=0, target_section=0,
+                  selection=SELECT_ANY, storage=EXTERNAL):
+    # Each member supplies one unique public function alongside its shared copy.
+    start = FILE.size + 2 * SECTION.size
+    fixup = start + 3 + len(data)
+    label = b".text" if code else b".rdata"
+    return b"".join([
+        FILE.pack(0x14C, 2, 0, fixup + RELOCATION.size, 7, 0, 0),
+        SECTION.pack(b".text", 0, 0, 3, start, 0, 0, 0, 0, CODE | COMDAT),
+        SECTION.pack(label, 0, 0, len(data), start + 3, fixup, 0, 1, 0,
+                     flags | COMDAT | (CODE if code else 0)),
+        b"xyz", data, RELOCATION.pack(offset, 6, kind),
+        SYMBOL.pack(b".text", 0, 1, 0, STATIC, 1),
+        pack("<IHHIhBBh", 3, 0, 0, 0, 0, SELECT_NODUPLICATES, 0, 0),
+        SYMBOL.pack(root, 0, 1, 0x20, EXTERNAL, 0),
+        SYMBOL.pack(label, 0, 2, 0, STATIC, 1),
+        pack("<IHHIhBBh", len(data), 1, 0, 0, 0, selection, 0, 0),
+        SYMBOL.pack(name, 0, 2, 0x20 if code else 0, storage, 0),
+        SYMBOL.pack(target, value, target_section, 0, EXTERNAL, 0),
+        pack("<I", 4),
+    ])
+
+
+def shared_archive(library, code=True, **changes):
+    path, options = library
+    second = shared_object(b"_right", code=code, **changes)
+    path.write_bytes(archive(shared_object(b"_left", code=code)) + record("second.obj/", second))
+    group = {"members": ["second.obj", MEMBER], "symbols": ["_shared"]}
+    options.update(sp1=hashlib.sha256(path.read_bytes()).hexdigest(),
+                   members=[MEMBER, "second.obj"], shared=[group])
+    return {
+        "_left": Entry(0x401000, 3, "library", "_left", "runtime"),
+        "_right": Entry(0x402000, 3, "library", "_right", "runtime"),
+        "_shared": Entry(0x403000, 5, "library" if code else "literal", "_shared", "runtime"),
+        "_target": Entry(0x405000, 0, "reference", "_target", "runtime"),
+        "_alias": Entry(0x405000, 0, "reference", "_alias", "runtime"),
+    }
+
+
+@pytest.mark.parametrize("code", [True, False])
+def test_shared_runtime_compares_every_copy_and_checks_the_named_owner(library, code):
+    entries = shared_archive(library, code)
+    lib, = runtime.load_libraries([CATALOG], "sp1")
+    assert lib.record()["shared"] == {"_shared": ["second.obj", MEMBER]}
+    index = {}
+    owners = runtime.add_runtime([lib], entries, index)
+    assert owners["_shared"] == "libcpmt:second.obj"
+    expected = pack("<I", 0x405000) + b"!"
+    image = SimpleNamespace(read=lambda address, size, **kwargs: expected if size == 5 else b"xyz")
+    result = compare(entries, index, image)[-1]
+    assert result.matches and result.compiled == expected
+    assert result.sources == ("libcpmt.lib/tiny.obj", "libcpmt.lib/second.obj")
+    assert not result.discarded
+    with pytest.raises(ValueError, match="multiple providers"):
+        runtime.add_runtime([lib], entries, {"_shared": index["_shared"]})
+
+
+@pytest.mark.parametrize("change", [
+    dict(data=bytes(4) + b"?"), dict(flags=0x100000), dict(selection=SELECT_NODUPLICATES),
+    dict(storage=STATIC), dict(offset=1), dict(kind=REL32), dict(value=1),
+    dict(target_section=2), dict(target=b"_alias"),  # Same VA as _target, but another symbol.
+])
+def test_shared_sections_require_identical_metadata_and_fixups(library, change):
+    entries = shared_archive(library, **change)
+    with pytest.raises(ValueError, match="SELECT_ANY|conflicting shared|non-external shared"):
+        runtime.add_runtime(runtime.load_libraries([CATALOG], "sp1"), entries, {})
+
+
+def test_sharing_cannot_ignore_missing_or_unlisted_copies(library):
+    entries = shared_archive(library, name=b"_other")
+    with pytest.raises(ValueError, match="missing shared"):
+        runtime.add_runtime(runtime.load_libraries([CATALOG], "sp1"), entries, {})
+    entries = shared_archive(library)
+    del library[1]["shared"]
+    with pytest.raises(ValueError, match="multiple providers"):
+        runtime.add_runtime(runtime.load_libraries([CATALOG], "sp1"), entries, {})
+    shared_archive(library)
+    runtime.CONFIG["link"]["select_any"] = {"libcpmt.lib/tiny.obj": ["_shared"]}
+    with pytest.raises(ValueError, match="single runtime copy"):
+        runtime.load_libraries([CATALOG], "sp1")
+
+
+@pytest.mark.parametrize("group", [
+    {}, {"members": [MEMBER], "symbols": ["_shared"]},
+    {"members": [MEMBER, MEMBER], "symbols": ["_shared"]},
+    {"members": [MEMBER, "other.obj"], "symbols": ["_shared"]},
+    {"members": [MEMBER, "second.obj"], "symbols": ["_shared", "_shared"]},
+    {"members": [MEMBER, "second.obj"], "symbols": []},
+])
+def test_invalid_shared_runtime_rules(library, group):
+    shared_archive(library)
+    library[1]["shared"] = [group]
+    with pytest.raises(ValueError, match="shared runtime"):
+        runtime.load_libraries([CATALOG], "sp1")
+
+
+def test_extra_shared_runtime_copy_needs_review(library):
+    entries = shared_archive(library)
+    path, options = library
+    path.write_bytes(path.read_bytes() + record("third.obj/", shared_object(b"_third")))
+    options["sp1"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    options["members"].append("third.obj")
+    with pytest.raises(ValueError, match="unexpected provider"):
+        runtime.add_runtime(runtime.load_libraries([CATALOG], "sp1"), entries, {})

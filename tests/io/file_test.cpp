@@ -127,6 +127,9 @@ static void TestCharacterConversions() {
     assert(_mbtowc_l(&value, "\x83\x5c", 2, japanese) == 2 && value == 0x30bd);
     assert(_wctomb_s_l(&count, bytes, sizeof(bytes), value, japanese) == 0);
     assert(count == 2 && !memcmp(bytes, "\x83\x5c", 2));
+    // CP932 full-width 'A' and 'a' use the two-byte classification path.
+    assert(_isupper_l(0x8260, japanese) && _islower_l(0x8281, japanese));
+    assert(_tolower_l(0x8260, japanese) == 0x8281);
     assert(_tolower_l('A', japanese) == 'a');
     assert(_isdigit_l('7', japanese) && !_isdigit_l('x', japanese));
     _free_locale(japanese);

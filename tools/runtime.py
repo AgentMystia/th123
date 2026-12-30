@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
 
-from coff import CODE, COMDAT, Object
+from coff import CODE, COMDAT, SELECT_ANY, Object
 from compare import Definition, Entry
 from project import CONFIG, DEV
 
@@ -52,6 +52,30 @@ def members(raw: bytes) -> Iterator[tuple[str, bytes]]:
         yield name.decode("ascii").replace("\\", "/"), raw[start:end]
 
 
+def shared_members(options: dict, requested: list[str]) -> dict[str, tuple[str, ...]]:
+    """Each group names the MAP provider first, then every other copy."""
+    groups = options.get("shared", [])
+    if not isinstance(groups, list):
+        raise ValueError("invalid shared runtime groups")
+    shared = {}
+    for group in groups:
+        if not isinstance(group, dict) or set(group) != {"members", "symbols"}:
+            raise ValueError("invalid shared runtime group")
+        names, symbols = group["members"], group["symbols"]
+        if (not isinstance(names, list) or len(names) < 2
+                or not all(name in requested for name in names) or len(set(names)) != len(names)):
+            raise ValueError("invalid shared runtime members")
+        if not isinstance(symbols, list) or not symbols:
+            raise ValueError("missing shared runtime symbols")
+        for symbol in symbols:
+            if not isinstance(symbol, str) or not symbol or symbol in shared:
+                raise ValueError("invalid or repeated shared runtime symbol")
+            if any(symbol in keys for keys in CONFIG["link"].get("select_any", {}).values()):
+                raise ValueError(f"cannot select a single runtime copy of {symbol}")
+            shared[symbol] = tuple(names)
+    return shared
+
+
 @dataclass(frozen=True, init=False)
 class Library:
     """Only retain immutable members from a pinned compiler archive."""
@@ -59,6 +83,7 @@ class Library:
     path: Path
     sha256: str
     objects: Mapping[str, bytes]
+    shared: Mapping[str, tuple[str, ...]]
 
     def __init__(self, lib: str, compiler: str):
         options = CONFIG["link"]["runtime"][lib]
@@ -90,17 +115,22 @@ class Library:
                 selected[name] = data
         if selected.keys() != set(requested):
             raise ValueError(f"missing archive member in {lib}")
+        shared = shared_members(options, requested)
+        object.__setattr__(self, "shared", MappingProxyType(shared))
         object.__setattr__(self, "path", path)
         object.__setattr__(self, "sha256", digest)
         object.__setattr__(self, "objects", MappingProxyType(selected))
 
     def record(self) -> dict:
-        return {
+        record = {
             "archive": self.path.name,
             "sha256": self.sha256,
             "members": {name: hashlib.sha256(data).hexdigest()
                         for name, data in self.objects.items()},
         }
+        if self.shared:
+            record["shared"] = {key: list(names) for key, names in self.shared.items()}
+        return record
 
 
 def load_libraries(catalogs: list[Path], compiler: str) -> list[Library]:
@@ -146,6 +176,24 @@ class SingleFunction(Definition):
             raise ValueError(f"{self.source} requires one complete runtime library entry")
 
 
+def check_shared(entry: Entry, definition: Definition, copies: list[Definition]) -> None:
+    """Require identical SELECT_ANY sections, including every relocation."""
+    symbol, section = definition.symbol, definition.section
+    if (entry.kind not in ("library", "literal") or entry.prefix or symbol.offset
+            or not symbol.external or symbol.is_function != entry.is_code
+            or not section.flags & COMDAT or section.selection != SELECT_ANY
+            or bool(section.flags & CODE) != entry.is_code or len(section.data) != entry.size):
+        raise ValueError(f"{entry.symbol} needs an external SELECT_ANY function or literal")
+    # A local definition could have different meanings in different objects.
+    for rel in section.relocations:
+        if not rel.target.external or rel.target.section or rel.target.fallback:
+            raise ValueError(f"non-external shared relocation target in {entry.symbol}")
+    if any(d.path == definition.path for d in copies):
+        raise ValueError(f"repeated {entry.symbol} in {definition.source}")
+    if copies and section != copies[0].section:
+        raise ValueError(f"conflicting shared runtime sections for {entry.symbol}")
+
+
 def add_runtime(libraries: list[Library], entries: dict[str, Entry],
                 index: dict[str, list[Definition]]) -> dict[str, str]:
     """Index only runtime-owned records, never replace a source-built definition."""
@@ -153,6 +201,9 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
     owners = {}
     found = {}
     for library in libraries:
+        if type(library) is not Library:
+            raise ValueError("expected a pinned runtime library")
+        selected = {}
         for name, data in library.objects.items():
             member = Path(name).name
             owner = f"{library.path.stem}:{member}"
@@ -161,7 +212,8 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
                 key = symbol.name
                 if key not in records:
                     continue
-                if key in index or key in found:
+                group = library.shared.get(key)
+                if key in index or key in found or (key in selected and not group):
                     raise ValueError(f"multiple providers for runtime symbol {key}")
                 if records[key].kind == "function":
                     raise ValueError(f"runtime entry cannot count as game code: {key}")
@@ -170,13 +222,24 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
                     definition.check_code(records[key])
                 else:
                     definition = Definition(Path(library.path.name) / member, symbol, section)
-                found[key] = [definition]
+                copies = selected.setdefault(key, [])
+                if group:
+                    if name not in group:
+                        raise ValueError(f"unexpected provider for {key} in {owner}")
+                    check_shared(records[key], definition, copies)
+                copies.append(definition)
+                if group and name != group[0]:
+                    continue  # Compare this copy too, but require the named owner in the MAP.
                 if symbol.external or records[key].is_code:
                     owners[key] = owner
                 if symbol.external and records[key].kind in ("library", "compiler"):
                     has_code = True
             if not has_code:
                 raise ValueError(f"no registered runtime function in {owner}")
+        for key, group in library.shared.items():
+            if len(selected.get(key, [])) != len(group):
+                raise ValueError(f"missing shared runtime copy of {key}")
+        found.update(selected)
     missing = records.keys() - found.keys()
     if missing:
         raise ValueError(f"missing runtime symbol {min(missing)}")

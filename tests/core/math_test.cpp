@@ -2,6 +2,7 @@
 #include "core/random.h"
 
 #include <assert.h>
+#include <errno.h>
 #include <float.h>
 #include <math.h>
 #include <stdio.h>
@@ -29,6 +30,9 @@ static void CheckDecimalConversions() {
     assert(sprintf_s(text, sizeof(text), "%.3e %.4f %.5g", wide.x, wide.x, wide.x) > 0);
     assert(!strcmp(text, "-1.250e-001 -0.1250 -0.125"));
     assert(ceil(wide.x) == 0.0 && ceil(-wide.x) == 1.0);
+    errno = 0;
+    assert(_isnan(sqrt(wide.x)));
+    assert(errno == EDOM);
 }
 
 static void CheckWideArithmetic() {

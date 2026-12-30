@@ -179,6 +179,7 @@ address,size,kind,symbol
 0082a04a,41,library,_strtol
 0082a118,182,library,__isctype_l
 0082a1ce,1728,library,___strgtold12_l
+0082a88e,688,library,___libm_error_support
 0082ab3e,209,library,__ceil_default
 0082c834,142,library,__hw_cw
 0082c8c2,160,library,___hw_cw_sse2
@@ -220,7 +221,7 @@ address,size,kind,symbol
 008305fd,9,library,__flushall
 0083069d,,reference,__close
 0083076a,44,library,__freebuf
-00830796,,reference,__freea
+00830796,27,library,__freea
 008307b1,930,library,?__crtLCMapStringA_stat@@YAHPAUlocaleinfo_struct@@KKPBDHPADHHH@Z
 00830b53,67,library,___crtLCMapStringA
 00830b96,54,library,__isleadbyte_l
@@ -250,7 +251,8 @@ address,size,kind,symbol
 00832946,351,library,__wctomb_s_l
 00832aa5,27,library,_wctomb_s
 008335a6,252,library,__87except
-00833917,,reference,___crtGetStringTypeA
+0083375f,440,library,?__crtGetStringTypeA_stat@@YAHPAUlocaleinfo_struct@@KPBDHPAGHHH@Z
+00833917,64,library,___crtGetStringTypeA
 00833957,400,library,___free_lc_time
 00833ae7,64,library,___free_lconv_num
 00833b27,137,library,___free_lconv_mon
@@ -298,6 +300,20 @@ address,size,kind,symbol
 00868048,8,literal,__real@4147ffff80000000
 00868050,26,literal,??_C@_0BK@NHEOCAHP@IsProcessorFeaturePresent?$AA@
 0086806c,9,literal,??_C@_08CPNIBGIE@KERNEL32?$AA@
+00868270,4,literal,??_C@_03IIINPABG@tan?$AA@
+00868274,4,literal,??_C@_03LALBNOCG@cos?$AA@
+00868278,4,literal,??_C@_03BLEJJJBH@sin?$AA@
+0086827c,5,literal,??_C@_04EHEDPDJG@modf?$AA@
+00868284,6,literal,??_C@_05PBJFFIGL@floor?$AA@
+0086828c,5,literal,??_C@_04GFPJNGEK@ceil?$AA@
+00868294,5,literal,??_C@_04MLLJIGOK@atan?$AA@
+0086829c,6,literal,??_C@_05EOHGHCHD@exp10?$AA@
+008682a4,5,literal,??_C@_04PDIFKINK@acos?$AA@
+008682ac,5,literal,??_C@_04FIHNOPOL@asin?$AA@
+008682b4,4,literal,??_C@_03MGHMBJCF@log?$AA@
+008682b8,6,literal,??_C@_05HGHHAHAP@log10?$AA@
+008682c0,4,literal,??_C@_03KHJOGHMM@exp?$AA@
+008682c4,4,literal,??_C@_03JGHBODFD@pow?$AA@
 0086d730,4,literal,??_C@_13NOLLCAOD@?$AA?$AA?$AA?$AA@
 0086da90,38,literal,??_C@_0CG@PKBDLMEO@InitializeCriticalSectionAndSpin@
 0086dab8,13,literal,??_C@_0N@MDJJJHMB@kernel32?4dll?$AA@
@@ -423,6 +439,7 @@ address,size,kind,symbol
 0089b210,,reference,___mblcid
 0089b214,,reference,___locale_changed
 0089b2f0,,reference,__maxwait
+0089b2f4,,reference,__pmatherr_set
 0089b404,,reference,__crtheap
 0089b408,,reference,__stdbuf
 0089b560,,reference,___sbh_pHeaderDefer
@@ -439,6 +456,7 @@ address,size,kind,symbol
 0089b5d0,,reference,?pfnGetProcessWindowStation@?1??__crtMessageBoxA@@9@9
 0089b5d4,,reference,?pfnGetUserObjectInformation@?1??__crtMessageBoxA@@9@9
 0089b5d8,,reference,__outputformat
+0089b5dc,,reference,?f_use@?1??__crtGetStringTypeA_stat@@YAHPAUlocaleinfo_struct@@KPBDHPAGHHH@Z@4HA
 008a1010,,reference,___sbh_cntHeaderList
 008a1014,,reference,___sbh_pHeaderList
 008a1018,,reference,___sbh_threshold
@@ -446,6 +464,7 @@ address,size,kind,symbol
 008a1020,,reference,___sbh_sizeHeaderList
 008a1024,,reference,___sbh_indGroupDefer
 008a1028,,reference,___active_heap
+008a1140,,reference,__pmatherr
 008a1148,,reference,___sse2_available
 008a1154,,reference,___onexitend
 008a1158,,reference,___onexitbegin
