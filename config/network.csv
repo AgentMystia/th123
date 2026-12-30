@@ -73,6 +73,7 @@ address,size,kind,symbol
 004165f0,125,library,?erase@?$vector@Usockaddr_in@@V?$allocator@Usockaddr_in@@@std@@@std@@QAE?AV?$_Vector_iterator@Usockaddr_in@@V?$allocator@Usockaddr_in@@@std@@@2@V32@0@Z
 00416670,,reference,?_Insert@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@2@ABU?$pair@$$CBKPAUSessionPeer@@@2@@Z
 004168c0,,reference,?_Insert_n@?$vector@Usockaddr_in@@V?$allocator@Usockaddr_in@@@std@@@std@@IAEXV?$_Vector_iterator@Usockaddr_in@@V?$allocator@Usockaddr_in@@@std@@@2@IABUsockaddr_in@@@Z
+00416b00,56,library,?_Buynode@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@IAEPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@2@PAU342@00ABU?$pair@$$CBKPAUSessionPeer@@@2@D@Z
 00416b40,34,library,??$_Umove@PAUsockaddr_in@@@?$vector@Usockaddr_in@@V?$allocator@Usockaddr_in@@@std@@@std@@IAEPAUsockaddr_in@@PAU2@00@Z
 00416b70,47,library,??$_Fill@PAUsockaddr_in@@U1@@std@@YAXPAUsockaddr_in@@0ABU1@@Z
 00416b70,47,library,??$fill@PAUsockaddr_in@@U1@@std@@YAXPAUsockaddr_in@@0ABU1@@Z

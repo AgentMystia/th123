@@ -2,6 +2,11 @@
 #include "network/session.h"
 #include "core/pool_lock.h"
 
+// The sentinel and value nodes both construct three links. Instantiate the
+// pointer copy at normal inline depth before the node allocation helpers.
+template void std::allocator<CNetworkUDP::PeerIndex::_Nodeptr>::construct(
+    CNetworkUDP::PeerIndex::_Nodeptr*, const CNetworkUDP::PeerIndex::_Nodeptr&);
+
 // The private increment and dereference paths are shared by the receive
 // loop. Keep this at the first instantiation of the address index.
 template __declspec(noinline) void CNetworkUDP::PeerIndex::const_iterator::_Inc();

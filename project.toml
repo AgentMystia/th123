@@ -248,7 +248,7 @@ partial = true
 
 [ltcg.network]
 sources = [
-    "session_stop.cpp", "session_open.cpp", "session_queue.cpp",
+    "session_stop.cpp", "session_nodes.cpp", "session_open.cpp", "session_queue.cpp",
     "session_request.cpp", "session_receive.cpp", "session_admission.cpp",
 ]
 partial = true
@@ -1442,6 +1442,7 @@ include = [
 
 [tests.session_stop_test.providers]
 "network_ltcg.obj" = [
+    "?_Buynode@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@IAEPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@2@PAU342@00ABU?$pair@$$CBKPAUSessionPeer@@@2@D@Z",  # 00416b00
     "?allocate@?$allocator@USessionPeer@@@std@@QAEPAUSessionPeer@@I@Z",
     "?erase@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@QAE?AViterator@12@V312@@Z",
     "?Open@CNetworkUDP@@QAE_NABUSessionVersion@@G@Z",
@@ -1929,6 +1930,8 @@ include = [
 
 [tests.application_test.providers]
 "startup_ltcg.obj" = [
+    "?_Buynode@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@IAEPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@2@XZ",  # 00414580
+    "?_Buynode@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@IAEPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@2@PAU342@00ABU?$pair@$$CBKPAUSessionPeer@@@2@D@Z",  # 00416b00
     "?Open@CNetworkUDP@@QAE_NABUSessionVersion@@G@Z",  # 00413090
     "?_Insert_n@?$vector@USessionPeer@@V?$allocator@USessionPeer@@@std@@@std@@IAEXV?$_Vector_iterator@USessionPeer@@V?$allocator@USessionPeer@@@std@@@2@IABUSessionPeer@@@Z",  # 00414060
     "?HandleJoin@CNetworkUDP@@QAEXABUsockaddr_in@@ABUSessionJoin@@@Z",  # 00415830
