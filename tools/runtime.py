@@ -7,11 +7,12 @@ from pathlib import Path
 from types import MappingProxyType
 
 from coff import (
-    CODE, COMDAT, DIR32, INITIALIZED, REL32, SELECT_ANY, SELECT_NODUPLICATES, UNINITIALIZED, Object, Symbol,
+    CODE, COMDAT, DIR32, INITIALIZED, REL32, SELECT_ANY, SELECT_NODUPLICATES, UNINITIALIZED,
+    Object, Relocation, Section, Symbol,
 )
 from compare import LOCAL_PREFIX, Definition, Entry
 from project import CONFIG, DEV
-from runtime_blocks import CodeBlock, block_members
+from runtime_blocks import CodeBlock, block_members, check_span, check_table
 
 
 def members(raw: bytes) -> Iterator[tuple[str, bytes]]:
@@ -88,6 +89,7 @@ class Library:
     objects: Mapping[str, bytes]
     shared: Mapping[str, tuple[str, ...]]
     blocks: Mapping[str, Mapping[str, int]]
+    tables: Mapping[str, Mapping[str, int]]
 
     def __init__(self, lib: str, compiler: str):
         options = CONFIG["link"]["runtime"][lib]
@@ -103,6 +105,9 @@ class Library:
         requested = options.get("members", [])
         if not isinstance(requested, list) or not all(isinstance(n, str) for n in requested):
             raise ValueError(f"invalid member selection for {lib}")
+        tables = block_members(options.get("tables", {}))
+        if not tables.keys() <= set(requested):
+            raise ValueError("runtime tables require selected archive members")
         blocks = block_members(options.get("blocks", {}))
         requested = requested + list(blocks)
         if not requested or len(set(requested)) != len(requested):
@@ -125,6 +130,7 @@ class Library:
         if any(name in blocks for group in shared.values() for name in group):
             raise ValueError("a complete runtime block cannot provide a shared COMDAT")
         object.__setattr__(self, "blocks", blocks)
+        object.__setattr__(self, "tables", tables)
         object.__setattr__(self, "shared", MappingProxyType(shared))
         object.__setattr__(self, "path", path)
         object.__setattr__(self, "sha256", digest)
@@ -139,6 +145,8 @@ class Library:
         }
         if self.blocks:
             record["blocks"] = {name: dict(group) for name, group in self.blocks.items()}
+        if self.tables:
+            record["tables"] = {name: dict(group) for name, group in self.tables.items()}
         if self.shared:
             record["shared"] = {key: list(names) for key, names in self.shared.items()}
         return record
@@ -292,7 +300,42 @@ def local_functions(library: Library, name: str, obj: Object,
     return MappingProxyType(functions)
 
 
-def check_shared(entry: Entry, definition: Definition, copies: list[Definition]) -> None:
+def check_shared_target(obj: Object, table: frozenset[Symbol], entries: dict[str, Entry],
+                        definition: Definition, rel: Relocation) -> None:
+    """Require a public declaration or a separately verified definition in this member."""
+    target = rel.target
+    if (not target.external or target.fallback or target.static or target.section < 0
+            or target.section == definition.symbol.section or (not target.section and target.offset)):
+        raise ValueError(f"non-external shared relocation target in {definition.symbol.name}")
+    if not target.section:
+        return
+    data = definition.section.data
+    if data[rel.offset:rel.offset + 4] != bytes(4):
+        raise ValueError(f"shared reference to {target.name} needs a zero addend")
+    if rel.kind == DIR32 and target in table:
+        return
+    # The function must have its own complete record and an unambiguous entry.
+    section = obj.sections[target.section]
+    symbols = [s for s in obj.symbols.values()
+               if s.section == target.section and (s.external or s.is_function)]
+    if (rel.kind != REL32 or rel.offset < 1 or data[rel.offset - 1] != 0xe8
+            or not target.is_function or target.offset or symbols != [target]
+            or not section.flags & CODE or not section.flags & COMDAT or section.name != ".text"
+            or section.selection != SELECT_NODUPLICATES):
+        raise ValueError(f"unverified shared relocation target {target.name}")
+    check_span(entries.get(target.name), target.name, "library", len(section.data))
+
+
+def shared_identity(section: Section) -> tuple:
+    # Public COFF declarations and definitions have different section numbers.
+    # check_shared_target has already checked the definition and its offset.
+    fixups = tuple((r.offset, r.kind, r.target.name, r.target.is_function)
+                   for r in section.relocations)
+    return section.name, section.flags, section.selection, section.associated, section.data, fixups
+
+
+def check_shared(entry: Entry, definition: Definition, copies: list[Definition],
+                 obj: Object, table: frozenset[Symbol], entries: dict[str, Entry]) -> None:
     """Require identical SELECT_ANY sections, including every relocation."""
     symbol, section = definition.symbol, definition.section
     if (entry.kind not in ("library", "literal") or entry.prefix or symbol.offset
@@ -300,13 +343,11 @@ def check_shared(entry: Entry, definition: Definition, copies: list[Definition])
             or not section.flags & COMDAT or section.selection != SELECT_ANY
             or bool(section.flags & CODE) != entry.is_code or len(section.data) != entry.size):
         raise ValueError(f"{entry.symbol} needs an external SELECT_ANY function or literal")
-    # A local definition could have different meanings in different objects.
     for rel in section.relocations:
-        if not rel.target.external or rel.target.section or rel.target.fallback:
-            raise ValueError(f"non-external shared relocation target in {entry.symbol}")
+        check_shared_target(obj, table, entries, definition, rel)
     if any(d.path == definition.path for d in copies):
         raise ValueError(f"repeated {entry.symbol} in {definition.source}")
-    if copies and section != copies[0].section:
+    if copies and shared_identity(section) != shared_identity(copies[0].section):
         raise ValueError(f"conflicting shared runtime sections for {entry.symbol}")
 
 
@@ -341,6 +382,14 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
                 continue
             has_code = False
             obj = Object.parse(data)
+            table = frozenset()
+            if name in library.tables:
+                labels = library.tables[name]
+                table = check_table(obj, labels, entries)
+                for key in labels:
+                    if key in index or key in prior_symbols or key in block_symbols:
+                        raise ValueError(f"multiple providers for runtime symbol {key}")
+                owners.update(dict.fromkeys(labels, owner))
             functions = local_functions(library, name, obj, entries)
             for symbol, section in obj.definitions():
                 key = functions.get(symbol, symbol.name)
@@ -376,14 +425,19 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
                 if group:
                     if name not in group:
                         raise ValueError(f"unexpected provider for {key} in {owner}")
-                    check_shared(records[key], definition, copies)
+                    check_shared(records[key], definition, copies, obj, table, entries)
                 copies.append(definition)
                 if group and name != group[0]:
-                    continue  # Compare this copy too, but require the named owner in the MAP.
+                    # A member may supply this symbol only in the WinMain link.
+                    alternate = CONFIG["link"].get("application", {}).get("shared", {})
+                    if records[key].is_code and alternate.get(key) == owner:
+                        has_code = True
+                    continue
                 if symbol.external or records[key].is_code:
                     owners[key] = owner
                 if symbol.external and records[key].kind in ("library", "compiler"):
                     has_code = True
+            block_symbols.update(s.name for s in table)
             if not has_code:
                 raise ValueError(f"no registered runtime function in {owner}")
         for key, group in library.shared.items():

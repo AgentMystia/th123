@@ -12,7 +12,7 @@ import check_link
 import runtime
 from coff import (
     CODE, COMDAT, DIR32, EXTERNAL, FILE, RELOCATION, REL32, SECTION, SELECT_ANY, SELECT_NODUPLICATES,
-    INITIALIZED, STATIC, SYMBOL,
+    INITIALIZED, STATIC, SYMBOL, Relocation, Section,
 )
 from compare import Definition, Entry, compare, relocate
 from evidence import manifest, row, summary
@@ -375,6 +375,111 @@ def test_extra_shared_runtime_copy_needs_review(library):
     options["members"].append("third.obj")
     with pytest.raises(ValueError, match="unexpected provider"):
         runtime.add_runtime(runtime.load_libraries([CATALOG], "sp1"), entries, {})
+
+
+def test_shared_only_member_must_supply_the_other_map(library):
+    entries = shared_archive(library)
+    del entries["_left"]
+    libs = runtime.load_libraries([CATALOG], "sp1")
+    with pytest.raises(ValueError, match="no registered runtime function"):
+        runtime.add_runtime(libs, entries, {})
+    runtime.CONFIG["link"]["application"] = {"shared": {"_shared": "libcpmt:tiny.obj"}}
+    index = {}
+    owners = runtime.add_runtime(libs, entries, index)
+    assert owners["_shared"] == "libcpmt:second.obj" and len(index["_shared"]) == 2
+
+
+@pytest.fixture
+def table(library, monkeypatch):
+    # Both copies load an interior data pointer and call _right. Only the
+    # second object defines them. Keep the original COFF identities distinct.
+    entries = shared_archive(library)
+    library[1]["tables"] = {"second.obj": {"_table": 0, "_target": 4}}
+    entries["_shared"] = replace(entries["_shared"], size=9)
+    entries["_table"] = Entry(0x404ffc, 12, "literal", "_table", "runtime")
+    entries["_inside"] = Entry(0x405004, 0, "reference", "_inside", "runtime")
+    lib, = runtime.load_libraries([CATALOG], "sp1")
+    objects = {data: runtime.Object.parse(data) for data in lib.objects.values()}
+    for name, data in lib.objects.items():
+        obj = objects[data]
+        resident = name == "second.obj"
+        if resident:
+            second = obj
+            obj.symbols[6] = replace(obj.symbols[6], section=3, offset=4)
+            obj.symbols[7] = replace(obj.symbols[6], name="_table", offset=0)
+            obj.symbols[8] = replace(obj.symbols[6], name="_inside", offset=8,
+                                     external=False, static=True)
+            pointer = Relocation(4, obj.symbols[7], DIR32)
+            obj.sections[3] = Section(".data", INITIALIZED, b"head" + bytes(4) + b"tail", (pointer,))
+        else:
+            obj.symbols[7] = replace(obj.symbols[2], name="_right", section=0)
+        target = obj.symbols[2 if resident else 7]
+        calls = (Relocation(0, obj.symbols[6], DIR32), Relocation(5, target, REL32))
+        obj.sections[2] = replace(obj.sections[2], data=bytes(4) + b"\xe8" + bytes(4), relocations=calls)
+    monkeypatch.setattr(runtime.Object, "parse", objects.__getitem__)
+    return lib, entries, second
+
+
+def test_shared_targets_use_their_own_verified_sections(table):
+    lib, entries, _ = table
+    index = {}
+    owners = runtime.add_runtime([lib], entries, index)
+    assert lib.record()["tables"] == {"second.obj": {"_table": 0, "_target": 4}}
+    assert owners["_table"] == owners["_target"] == "libcpmt:second.obj"
+    assert "_inside" not in owners and "_target" not in index
+    assert [d.section.relocations[0].target.offset for d in index["_shared"]] == [0, 4]
+    expected = {0x401000: b"xyz", 0x402000: b"xyz",
+                0x403000: pack("<I", 0x405000) + b"\xe8" + pack("<i", -0x1009),
+                0x404ffc: b"head" + pack("<I", 0x404ffc) + b"tail"}
+    image = SimpleNamespace(read=lambda address, size, **kwargs: expected[address])
+    assert all(r.matches for r in compare(entries, index, image))
+    expected[0x404ffc] = b"head" + pack("<I", 0x405000) + b"tail"
+    assert not next(r for r in compare(entries, index, image) if r.entry.symbol == "_table").matches
+
+
+@pytest.mark.parametrize("change", [
+    "offset", "private", "size", "flags", "pointer", "addend", "call", "function", "alias", "duplicate",
+])
+def test_shared_targets_reject_partial_definitions_and_wrong_offsets(table, change):
+    lib, entries, obj = table
+    data, shared = obj.sections[3], obj.sections[2]
+    if change == "offset":
+        obj.symbols[6] = replace(obj.symbols[6], offset=5)
+    elif change == "private":
+        entries["_inside"] = replace(entries["_inside"], address=0x405003)
+    elif change == "size":
+        entries["_table"] = replace(entries["_table"], size=11)
+    elif change == "flags":
+        obj.sections[3] = replace(data, flags=INITIALIZED | COMDAT)
+    elif change == "pointer":
+        obj.sections[3] = replace(data, relocations=(Relocation(4, obj.symbols[2], DIR32),))
+    elif change == "addend":
+        obj.sections[3] = replace(data, data=b"head" + pack("<I", 1) + b"tail")
+    elif change == "call":
+        obj.sections[2] = replace(shared, data=bytes(9))
+    elif change == "function":
+        entries["_right"] = replace(entries["_right"], size=2)
+    elif change == "duplicate":
+        obj.symbols[9] = replace(obj.symbols[6], section=1)
+    else:
+        obj.symbols[9] = replace(obj.symbols[2], name="_alias")
+    with pytest.raises(ValueError, match="runtime table|complete runtime|shared relocation"):
+        runtime.add_runtime([lib], entries, {})
+
+
+def test_table_map_requires_every_public_address_relative_to_the_base(table, tmp_path):
+    lib, entries, _ = table
+    owners = runtime.add_runtime([lib], entries, {})
+    path = tmp_path / "providers.map"
+    root = " 0003:00000010 _table 10002010 libcpmt:second.obj\n"
+    interior = " 0003:00000014 _target 10002014 libcpmt:second.obj\n"
+    path.write_text(root + interior)
+    check_block_map(path, [lib], owners)
+    for row in ("", interior.replace("10002014", "10002015"), interior.replace("00000014", "00000018"),
+                interior.replace("second.obj", "tiny.obj"), interior.replace("0003:", "0002:")):
+        path.write_text(root + row)
+        with pytest.raises(ValueError, match="runtime block label"):
+            check_block_map(path, [lib], owners)
 
 
 PRIVATE = f"local:libcpmt:{MEMBER}!_emit"

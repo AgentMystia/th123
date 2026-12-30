@@ -50,7 +50,7 @@ address,size,kind,symbol
 0082024c,,reference,__ftol2_sse_excpt
 00820266,,reference,__ftol2
 008202e0,173,library,_memchr
-0082038d,,reference,??0_LocaleUpdate@@QAE@PAUlocaleinfo_struct@@@Z
+0082038d,130,library,??0_LocaleUpdate@@QAE@PAUlocaleinfo_struct@@@Z
 0082040f,186,library,__mbschr_l
 008204c9,19,library,__mbschr
 008204dc,709,library,__localtime64_s
@@ -622,7 +622,7 @@ address,size,kind,symbol
 008949ac,,reference,___wnullstring
 008949b0,44,literal,__indefinite
 008949ba,,reference,__piby2
-008949e0,,reference,___initialmbcinfo
+008949e0,1312,literal,___initialmbcinfo
 00894c00,,reference,__mbctype
 00894d08,,reference,__mbcasemap
 00894e08,,reference,___ptmbcinfo

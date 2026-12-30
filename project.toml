@@ -582,6 +582,7 @@ members = [
     "build/intel/mt_obj/cpp_obj/strnicol.obj",
     "build/intel/mt_obj/cpp_obj/strtol.obj",
     "build/intel/mt_obj/cpp_obj/tolower.obj",
+    "build/intel/mt_obj/cpp_obj/toupper.obj",
     "build/intel/mt_obj/cpp_obj/w_loc.obj",
     "build/intel/mt_obj/cpp_obj/wctomb.obj",
     "build/intel/mt_obj/cpp_obj/woutput.obj",
@@ -809,6 +810,12 @@ __sin_pentium4 = 24
 __CIsqrt = 0
 _sqrt = 20
 
+[link.runtime.libcmt.tables."build/intel/mt_obj/cpp_obj/mbctype.obj"]
+___initialmbcinfo = 0
+__mbctype = 544
+__mbcasemap = 808
+___ptmbcinfo = 1064
+
 # First member supplies the symbol in LINK. Every copy is compared.
 [[link.runtime.libcmt.shared]]
 members = [
@@ -851,6 +858,37 @@ symbols = [
     "??_C@_05HGHHAHAP@log10?$AA@",
     "??_C@_03KHJOGHMM@exp?$AA@",
     "??_C@_03JGHBODFD@pow?$AA@",
+]
+
+[[link.runtime.libcmt.shared]]
+members = [
+    "build/intel/mt_obj/cpp_obj/stricmp.obj",
+    "../build/intel/mt_obj/cpp_obj/cvt.obj",
+    "build/intel/mt_obj/cpp_obj/_ctype.obj",
+    "build/intel/mt_obj/cpp_obj/_wctype.obj",
+    "build/intel/mt_obj/cpp_obj/a_cmp.obj",
+    "build/intel/mt_obj/cpp_obj/a_map.obj",
+    "build/intel/mt_obj/cpp_obj/a_str.obj",
+    "build/intel/mt_obj/cpp_obj/atodbl.obj",
+    "build/intel/mt_obj/cpp_obj/atof.obj",
+    "build/intel/mt_obj/cpp_obj/isctype.obj",
+    "build/intel/mt_obj/cpp_obj/ismbbyte.obj",
+    "build/intel/mt_obj/cpp_obj/mbctype.obj",
+    "build/intel/mt_obj/cpp_obj/mbschr.obj",
+    "build/intel/mt_obj/cpp_obj/mbsnbico.obj",
+    "build/intel/mt_obj/cpp_obj/mbsrchr.obj",
+    "build/intel/mt_obj/cpp_obj/mbtowc.obj",
+    "build/intel/mt_obj/cpp_obj/strnicmp.obj",
+    "build/intel/mt_obj/cpp_obj/strnicol.obj",
+    "build/intel/mt_obj/cpp_obj/strtol.obj",
+    "build/intel/mt_obj/cpp_obj/tolower.obj",
+    "build/intel/mt_obj/cpp_obj/toupper.obj",
+    "build/intel/mt_obj/cpp_obj/w_loc.obj",
+    "build/intel/mt_obj/cpp_obj/wctomb.obj",
+    "build/intel/mt_obj/cpp_obj/woutput.obj",
+]
+symbols = [
+    "??0_LocaleUpdate@@QAE@PAUlocaleinfo_struct@@@Z",
 ]
 
 [link.application]
@@ -969,7 +1007,9 @@ only = [
     "??_C@_02CLFPBFFP@TZ?$AA@",  # 008681c0
     "__half",  # 00894460
 ]
-shared = { "__freea" = "libcmt:a_map.obj" }
+[link.application.shared]
+"__freea" = "libcmt:a_map.obj"
+"??0_LocaleUpdate@@QAE@PAUlocaleinfo_struct@@@Z" = "libcmt:toupper.obj"
 
 [link.select_any]
 # VC8 selects a COMDAT by symbol name before folding identical bytes at one address.

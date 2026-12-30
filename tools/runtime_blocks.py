@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
 
 def block_members(groups: dict) -> Mapping[str, Mapping[str, int]]:
-    """Every public .text label has a reviewed member-relative offset."""
+    """Every public label has a reviewed section-relative offset."""
     if not isinstance(groups, dict):
         raise ValueError("invalid runtime block selection")
     selected, seen = {}, set()
@@ -46,6 +46,46 @@ def label_groups(obj: Object) -> dict[int, dict[str, int]]:
             raise ValueError(f"invalid or repeated public label {symbol.name}")
         group[symbol.name] = symbol.offset
     return groups
+
+
+def check_table(obj: Object, labels: Mapping[str, int],
+                entries: dict[str, Entry]) -> frozenset[Symbol]:
+    """Check one complete initialized table with public interior addresses."""
+    matches = [i for i, group in label_groups(obj).items() if group == labels]
+    if len(matches) != 1:
+        raise ValueError("expected one runtime table with the declared public offsets")
+    number, = matches
+    section = obj.sections[number]
+    if (section.name not in (".data", ".rdata") or not section.data
+            or not section.flags & INITIALIZED or section.flags & (CODE | COMDAT | UNINITIALIZED)):
+        raise ValueError("expected a complete initialized runtime table")
+    first = next(name for name, offset in labels.items() if not offset)
+    root = entries.get(first)
+    check_span(root, first, "literal", len(section.data))
+    symbols, offsets = {}, set()
+    for symbol in obj.symbols.values():
+        if symbol.section != number:
+            if symbol.section > 0 and symbol.name in labels:
+                raise ValueError(f"repeated runtime table label {symbol.name}")
+            continue
+        if symbol.name == section.name and symbol.static and not symbol.is_function and not symbol.offset:
+            continue
+        name = symbol.name
+        if (not (symbol.static or symbol.external) or symbol.is_function or symbol.fallback
+                or name in symbols or symbol.offset in offsets or symbol.offset >= root.size):
+            raise ValueError(f"invalid or repeated runtime table label {name}")
+        symbols[name] = symbol
+        offsets.add(symbol.offset)
+        if name != first:
+            check_span(entries.get(name), name, "reference", 0)
+            if entries[name].address != root.address + symbol.offset:
+                raise ValueError(f"wrong address for runtime table label {name}")
+    for rel in section.relocations:
+        if (rel.kind != DIR32 or rel.offset not in offsets
+                or section.data[rel.offset:rel.offset + 4] != bytes(4)
+                or symbols.get(rel.target.name) != rel.target):
+            raise ValueError(f"expected a direct internal pointer in runtime table {first}")
+    return frozenset(symbols[name] for name in labels)
 
 
 @dataclass(frozen=True)
@@ -169,9 +209,12 @@ def check_block_map(path: Path, libraries: list["Library"], providers: dict[str,
     """Check both section offsets and preferred addresses relative to the first public label."""
     selected = {}
     for lib in libraries:
-        for member in lib.blocks:
+        for member in (*lib.blocks, *lib.tables):
             owner = f"{lib.path.stem}:{Path(member).name}"
-            groups = label_groups(Object.parse(lib.objects[member])).values()
+            if member in lib.tables:
+                groups = [lib.tables[member]]
+            else:
+                groups = label_groups(Object.parse(lib.objects[member])).values()
             labels = {key for group in groups for key in group}
             if not labels.intersection(providers):
                 continue

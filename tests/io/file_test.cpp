@@ -102,7 +102,12 @@ static void TestText() {
 static void TestMultibytePath() {
     // In code page 932 the second byte of this character resembles a separator.
     const int previous = _getmbcp();
+    assert(_setmbcp(_MB_CP_SBCS) == 0);
+    assert(!_ismbblead(0x83) && !_ismbbtrail(0x5c));
+    assert(_mbcasemap['A'] == 'a' && _mbcasemap['a'] == 'A');
     assert(_setmbcp(932) == 0);
+    assert(_ismbblead(0x83) && _ismbbtrail(0x5c) && !_ismbblead(0x5c));
+    assert((_mbctype['A' + 1] & _SBUP) && (_mbctype['a' + 1] & _SBLOW));
     char directory[MAX_PATH];
     char filename[MAX_PATH];
     g_System.SplitPath("save/\x83\x5c.pf", directory, filename);
