@@ -49,14 +49,24 @@ TH123_SIZE(SessionPeer, 0x20);
 TH123_OFFSET(SessionPeer, id, 0x10);
 TH123_OFFSET(SessionPeer, state, 0x14);
 
-class SessionListener {
+struct SessionIdentity {
+    char names[2][32];
+    int standalone;
+};
+
+TH123_SIZE(SessionIdentity, 0x44);
+
+// The callback interface is a second base of both network roles. A listener is
+// borrowed for the duration of a callback and is never deleted via this pointer.
+class INetworkUDPEventProc {
 public:
-    virtual void Unknown00() = 0;
-    virtual void Unknown04() = 0;
-    virtual void Unknown08() = 0;
-    virtual void Unknown0C() = 0;
-    virtual void Unknown10() = 0;
-    virtual void PeerClosed(unsigned int index) = 0;
+    virtual void Accepted(int, const SessionIdentity*, unsigned int) {}
+    virtual void Rejected(int) {}
+    virtual void Receive(const unsigned char*, unsigned int) {}
+    virtual void PeerMessage(unsigned int, const unsigned char*, unsigned int) {}
+    virtual int Admission(unsigned int, int*, const SessionRequest*, unsigned int,
+                          const SessionIdentity**, unsigned short*) { return 9; }
+    virtual void PeerClosed(unsigned int) {}
 };
 
 // The connection menu reads the status while waiting for a reply.
@@ -68,12 +78,14 @@ struct SessionResources {
     bool Request(const char* address, unsigned short port, const SessionRequest& request,
                  unsigned short size);
     void Stop();
+    void QueueMessage(const unsigned char* data, unsigned int size, unsigned int interval,
+                      unsigned int* serial);
     int Status() const;
     void NotifyClose();
     PeerIndex::iterator FindPeer(const sockaddr_in& address);
     void ClosePeer(unsigned int index);
     bool PeerExpired(unsigned int index);
-    void SetListener(SessionListener* value);
+    void SetListener(INetworkUDPEventProc* value);
 
     unsigned char unknown_000[4];
     SessionVersion version;
@@ -89,7 +101,7 @@ struct SessionResources {
     unsigned char unknown_075[3];
     unsigned char* buffer;
     unsigned char unknown_07c[4];
-    SessionListener* listener;
+    INetworkUDPEventProc* listener;
     CCriticalSection listener_lock;
     unsigned char unknown_0a0[0xc0 - 0xa0];
     sockaddr_in remote;
@@ -106,7 +118,8 @@ struct SessionResources {
     std::deque<SessionPacket> packets;
     unsigned char unknown_17c[0x1e0 - 0x17c];
     HANDLE wake;
-    unsigned char unknown_1e4[0x300 - 0x1e4];
+    unsigned char unknown_1e4[0x200 - 0x1e4];
+    unsigned char message[0x100];
 };
 
 TH123_SIZE(SessionResources, 0x300);
@@ -131,3 +144,4 @@ TH123_OFFSET(SessionResources, request, 0x13c);
 TH123_OFFSET(SessionResources, status, 0x144);
 TH123_OFFSET(SessionResources, packets, 0x168);
 TH123_OFFSET(SessionResources, wake, 0x1e0);
+TH123_OFFSET(SessionResources, message, 0x200);

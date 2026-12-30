@@ -227,6 +227,13 @@ address,size,kind,symbol
 0084eb88,35,eh_code+8,__ehhandler$?RequestScene@@YA_NH@Z
 0084eb88,35,eh_code+8,__ehhandler$?UpdateResults@CBattleManagerStory@@UAEHXZ
 0084ebbb,57,eh_code+11,__ehhandler$?EnsureDefaultProfiles@@YAXXZ
+0084ec7e,169,eh_code+142,__ehhandler$??1CNetworkBase@@UAE@XZ
+0084eca8,35,eh_code+8,__ehhandler$??0CNetworkServer@@QAE@XZ
+0084eca8,35,eh_code+8,__ehhandler$??1CNetworkServer@@UAE@XZ
+0084eca8,35,eh_code+8,__ehhandler$??0CNetworkClient@@QAE@XZ
+0084eca8,35,eh_code+8,__ehhandler$??1CNetworkClient@@UAE@XZ
+0084ecdb,38,eh_code+11,__ehhandler$?CreateHost@@YAPAVCNetworkBase@@XZ
+0084ecdb,38,eh_code+11,__ehhandler$?CreateClient@@YAPAVCNetworkBase@@XZ
 0084ed11,44,eh_code+17,__ehhandler$?_Buynode@?$_Tree@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@std@@IAEPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@2@PAU342@00ABU?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@D@Z
 0084ed3b,41,eh_code+11,__ehhandler$?_Insert_n@?$vector@VCInputManagerEx@@V?$allocator@VCInputManagerEx@@@std@@@std@@IAEXV?$_Vector_iterator@VCInputManagerEx@@V?$allocator@VCInputManagerEx@@@std@@@2@IABVCInputManagerEx@@@Z
 0084ed73,46,eh_code+19,__ehhandler$??1GameConfig@@QAE@XZ
@@ -303,6 +310,7 @@ address,size,kind,symbol
 00850530,171,eh_code+144,__ehhandler$??0CProfileMenu@@QAE@XZ
 00850558,35,eh_code+8,__ehhandler$?PushInput@Replay@@QAEXG@Z
 00850558,35,eh_code+8,__ehhandler$?ClearInputs@Replay@@QAEXXZ
+0085062a,197,eh_code+170,__ehhandler$??0CNetworkBase@@QAE@XZ
 00850666,68,eh_code+22,__ehhandler$?CreateNameTextures@CNetworkBase@@QAEXXZ
 008506ab,57,eh_code+11,__ehhandler$?SaveWatchReplay@CNetworkBase@@QAEXXZ
 00850821,44,eh_code+17,__ehhandler$?_Buynode@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@@std@@@2@$0A@@std@@@std@@IAEPAU_Node@?$_Tree_nod@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@@std@@@2@$0A@@std@@@2@PAU342@00ABU?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@@2@D@Z
@@ -1022,6 +1030,13 @@ address,size,kind,symbol
 0087a34c,44,eh_data+8,__ehfuncinfo$?RequestScene@@YA_NH@Z
 0087a34c,44,eh_data+8,__ehfuncinfo$?UpdateResults@CBattleManagerStory@@UAEHXZ
 0087a378,44,eh_data+8,__ehfuncinfo$?EnsureDefaultProfiles@@YAXXZ
+0087a39c,100,eh_data+0,__ehfuncinfo$??1CNetworkBase@@UAE@XZ
+0087a408,44,eh_data+8,__ehfuncinfo$??0CNetworkServer@@QAE@XZ
+0087a408,44,eh_data+8,__ehfuncinfo$??1CNetworkServer@@UAE@XZ
+0087a408,44,eh_data+8,__ehfuncinfo$??0CNetworkClient@@QAE@XZ
+0087a408,44,eh_data+8,__ehfuncinfo$??1CNetworkClient@@UAE@XZ
+0087a434,44,eh_data+8,__ehfuncinfo$?CreateHost@@YAPAVCNetworkBase@@XZ
+0087a434,44,eh_data+8,__ehfuncinfo$?CreateClient@@YAPAVCNetworkBase@@XZ
 0087a494,96,eh_data+60,__ehfuncinfo$?_Buynode@?$_Tree@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@std@@IAEPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@H@2@V?$allocator@U?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$0A@@std@@@2@PAU342@00ABU?$pair@$$CBHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@D@Z
 0087a4d8,148,eh_data+32,__ehfuncinfo$?_Insert_n@?$vector@VCInputManagerEx@@V?$allocator@VCInputManagerEx@@@std@@@std@@IAEXV?$_Vector_iterator@VCInputManagerEx@@V?$allocator@VCInputManagerEx@@@std@@@2@IABVCInputManagerEx@@@Z
 0087a55c,52,eh_data+16,__ehfuncinfo$??1GameConfig@@QAE@XZ
@@ -1098,6 +1113,7 @@ address,size,kind,symbol
 0087b5f8,116,eh_data+0,__ehfuncinfo$??0CProfileMenu@@QAE@XZ
 0087b674,44,eh_data+8,__ehfuncinfo$?PushInput@Replay@@QAEXG@Z
 0087b674,44,eh_data+8,__ehfuncinfo$?ClearInputs@Replay@@QAEXXZ
+0087b698,116,eh_data+0,__ehfuncinfo$??0CNetworkBase@@QAE@XZ
 0087b71c,52,eh_data+16,__ehfuncinfo$?CreateNameTextures@CNetworkBase@@QAEXXZ
 0087b748,44,eh_data+8,__ehfuncinfo$?SaveWatchReplay@CNetworkBase@@QAEXXZ
 0087b8a4,96,eh_data+60,__ehfuncinfo$?_Buynode@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@@std@@@2@$0A@@std@@@std@@IAEPAU_Node@?$_Tree_nod@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@@std@@@2@$0A@@std@@@2@PAU342@00ABU?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@@2@D@Z

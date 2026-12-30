@@ -4,7 +4,7 @@
 
 static __forceinline void CreateName(CNetworkBase& session, int side, CFont& font,
                                      FontStyle& style, std::string& text) {
-    text = session.names[side];
+    text = session.identity.names[side];
     // Count encoded bytes. The right label starts shrinking one byte earlier.
     int shrink = max(0, (static_cast<int>(text.size()) - (side ? 15 : 16)) / 2);
     style.height = 14 - shrink;
@@ -42,13 +42,13 @@ void CNetworkBase::BindInputs(CInputManager* manager, PlayerProfile* profile) {
     local_player = &profile->controller;
     players[0].manager = &inputs[0].manager;
     players[1].manager = &inputs[1].manager;
-    unknown_080 = true;
-    unknown_081 = true;
-    unknown_078 = -1;
-    unknown_06c = -1;
-    unknown_09c = -1;
+    delay[0] = 1;
+    delay[1] = 1;
+    client_scene.scene = -1;
+    server_scene.scene = -1;
+    input_packet.scene = -1;
     unknown_6c0 = false;
-    Unknown04();
+    Reset();
     unknown_6c4 = -1;
     unknown_6cc = 0;
     replay_length = 0;

@@ -10,7 +10,7 @@ address,size,kind,symbol
 00413300,68,function,?Bind@SessionResources@@QAE_NG@Z
 00413350,149,function,?NotifyClose@SessionResources@@QAEXXZ
 004133f0,489,public,?ClosePeer@SessionResources@@QAEXI@Z
-004135e0,39,public,?SetListener@SessionResources@@QAEXPAVSessionListener@@@Z
+004135e0,39,public,?SetListener@SessionResources@@QAEXPAVINetworkUDPEventProc@@@Z
 00413610,143,public,?PeerExpired@SessionResources@@QAE_NI@Z
 004136a0,,reference,?erase@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@QAE?AViterator@12@V312@@Z
 00413960,90,library,?equal_range@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@QAE?AU?$pair@Viterator@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@V123@@2@ABK@Z

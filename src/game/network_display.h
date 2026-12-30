@@ -1,17 +1,25 @@
 #pragma once
 
+#include "battle/match_setup.h"
+#include "game/network_packets.h"
 #include "graphics/sprite.h"
 #include "input/input_manager.h"
 #include "network/session.h"
 
 struct PlayerProfile;
-struct MatchSetup;
 class Replay;
 
 // Each side owns a manager plus state used by the live session.
 struct NetworkPlayerInput {
+    NetworkPlayerInput();
+
+    void Reset() {
+        pending.clear();
+        manager.Clear();
+    }
+
     CInputManagerEx manager;
-    unsigned char unknown_068[0x7c - 0x68];
+    std::deque<unsigned short> pending;
 };
 
 TH123_SIZE(NetworkPlayerInput, 0x7c);
@@ -19,15 +27,16 @@ TH123_SIZE(NetworkPlayerInput, 0x7c);
 // Partial layout for match input, names and replay selection.
 class CNetworkBase {
 public:
+    CNetworkBase();
     virtual ~CNetworkBase();
-    virtual void Unknown04() = 0;
+    virtual void Reset();
     virtual void SubmitSetup(MatchSetup*) = 0;
     virtual bool ReadSetup(MatchSetup*) = 0;
     virtual void Unknown10() = 0;
     virtual void FinishSelection() = 0;
-    virtual void Unknown18() = 0;
+    virtual void Unknown18(const void*) = 0;
     virtual void PollInputs() = 0;
-    virtual void Unknown20() = 0;
+    virtual void Unknown20(const void*) = 0;
     virtual bool AdvanceFrame() = 0;
     virtual bool EnterScene(int scene) = 0;
     virtual void SetScene(int scene) = 0;
@@ -40,6 +49,11 @@ public:
     void SetName(const char* name, bool allow_spectators);
     void CreateNameTextures();
     void BindInputs(CInputManager* manager, PlayerProfile* profile);
+
+    __forceinline void Queue(IPacket& packet, unsigned int interval, bool track) {
+        session.QueueMessage(session.message, packet.Write(session.message), interval,
+                             track ? &packet.serial : 0);
+    }
 
     void PollWatch();
     void CopyReplayInputs();
@@ -57,29 +71,33 @@ public:
         g_TextureManager.Release(name_textures[1]);
     }
 
-    char names[2][32];
-    // The side flags and initial sentinels are set before the virtual call.
-    unsigned char unknown_044[0x6c - 0x44];
-    signed char unknown_06c;
-    unsigned char unknown_06d[0x78 - 0x6d];
-    signed char unknown_078;
-    unsigned char unknown_079[0x80 - 0x79];
-    bool unknown_080;
-    bool unknown_081;
-    unsigned char unknown_082[0x9c - 0x82];
-    signed char unknown_09c;
-    unsigned char unknown_09d[0xdc - 0x9d];
+    SessionIdentity identity;
+    CCriticalSection state_lock;
+    CDPP_SCENE server_scene;
+    CDPP_SCENE client_scene;
+    unsigned short unknown_07c[2];
+    signed char delay[2];
+    bool unknown_082;
+    bool unknown_083;
+    int unknown_084;
+    int unknown_088;
+    int unknown_08c;
+    CDPP_INPUT input_packet;
+    std::deque<unsigned short> queues[2];
     CCriticalSection replay_lock;
     NetworkPlayerInput inputs[2];
     BattleController players[2];
     BattleController* local_player;
     CInputManager* source_input;
     CInputManager* selected_input;
-    unsigned char unknown_20c[0x27c - 0x20c];
+    MatchSetup setup;
+    CCriticalSection setup_lock;
     TextureHandle name_textures[2];
     CSprite name_sprites[2];
     bool host_ready;
-    unsigned char unknown_3ad[0x3b0 - 0x3ad];
+    bool received_deck;
+    bool unknown_3ae;
+    bool setup_ready;
     bool allow_spectators;
     unsigned char unknown_3b1[0x3b4 - 0x3b1];
     int reply;
@@ -93,18 +111,22 @@ public:
     std::deque<unsigned short> recorded_inputs;
 };
 
-TH123_OFFSET(CNetworkBase, names, 0x04);
-TH123_OFFSET(CNetworkBase, unknown_06c, 0x6c);
-TH123_OFFSET(CNetworkBase, unknown_078, 0x78);
-TH123_OFFSET(CNetworkBase, unknown_080, 0x80);
-TH123_OFFSET(CNetworkBase, unknown_081, 0x81);
-TH123_OFFSET(CNetworkBase, unknown_09c, 0x9c);
+TH123_SIZE(CNetworkBase, 0x6e4);
+TH123_OFFSET(CNetworkBase, identity, 0x04);
+TH123_OFFSET(CNetworkBase, state_lock, 0x48);
+TH123_OFFSET(CNetworkBase, server_scene, 0x64);
+TH123_OFFSET(CNetworkBase, client_scene, 0x70);
+TH123_OFFSET(CNetworkBase, delay, 0x80);
+TH123_OFFSET(CNetworkBase, input_packet, 0x90);
+TH123_OFFSET(CNetworkBase, queues, 0xb4);
 TH123_OFFSET(CNetworkBase, replay_lock, 0xdc);
 TH123_OFFSET(CNetworkBase, inputs, 0xf8);
 TH123_OFFSET(CNetworkBase, players, 0x1f0);
 TH123_OFFSET(CNetworkBase, local_player, 0x200);
 TH123_OFFSET(CNetworkBase, source_input, 0x204);
 TH123_OFFSET(CNetworkBase, selected_input, 0x208);
+TH123_OFFSET(CNetworkBase, setup, 0x20c);
+TH123_OFFSET(CNetworkBase, setup_lock, 0x260);
 TH123_OFFSET(CNetworkBase, name_textures, 0x27c);
 TH123_OFFSET(CNetworkBase, name_sprites, 0x284);
 TH123_OFFSET(CNetworkBase, host_ready, 0x3ac);

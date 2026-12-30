@@ -40,8 +40,8 @@ inline size_t ProfileNameLength(int side) {
 __forceinline void DrawName(int side, float center, float offset) {
     if (!g_BattleManager->players[side]->control_mode) {
         if (CurrentNetwork()) {
-            double width = std::strlen(CurrentNetwork()->names[side]) * 7.0f > 112 ?
-                           112 : std::strlen(CurrentNetwork()->names[side]) * 7.0f;
+            double width = std::strlen(CurrentNetwork()->identity.names[side]) * 7.0f > 112 ?
+                           112 : std::strlen(CurrentNetwork()->identity.names[side]) * 7.0f;
             CurrentNetwork()->name_sprites[side].Draw(
                 center - static_cast<float>(width * 0.5), 8 - offset);
         } else if (side || ReplayMode() != kReplayPlayback) {

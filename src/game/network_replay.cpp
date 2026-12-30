@@ -21,7 +21,7 @@ void CNetworkBase::SaveWatchReplay() {
             replay->PushInput(*i);
         }
         char path[MAX_PATH];
-        replay->MakePath(path, names[0], names[1]);
+        replay->MakePath(path, identity.names[0], identity.names[1]);
         replay->Save(path);
         replay->ClearInputs();
     }

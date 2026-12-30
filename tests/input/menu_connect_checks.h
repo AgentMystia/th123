@@ -217,7 +217,7 @@ static void TestConnectDialogs(CMenuConnect& menu, SessionFixture& peer) {
     assert(menu.Update() && menu.config->host_port == 10800 && g_YesSelected->visible);
     assert(menu.Update() && menu.allow_spectators && session_requests == 1);
     g_MenuController->Clear();
-    assert(peer.allow_spectators && peer.names[0] == Profile(0)->display_name);
+    assert(peer.allow_spectators && peer.identity.names[0] == Profile(0)->display_name);
     assert(peer.session.alternate.words[0] == 20 && peer.session.unknown_11c == 1);
     peer.host_ready = true;
     assert(menu.Update() && menu.step == CMenuConnect::kLeaving);

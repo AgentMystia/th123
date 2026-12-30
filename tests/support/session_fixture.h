@@ -4,19 +4,17 @@
 
 #include <assert.h>
 
-CNetworkBase::~CNetworkBase() {}
-
 struct SessionFixture : public CNetworkBase {
     SessionFixture() : frame_value(0), frame_queries(0) {}
 
-    virtual void Unknown04() { assert(false); }
+    virtual void Reset() { assert(false); }
     virtual void SubmitSetup(MatchSetup*) { assert(false); }
     virtual bool ReadSetup(MatchSetup*) { assert(false); return false; }
     virtual void Unknown10() { assert(false); }
     virtual void FinishSelection() { assert(false); }
-    virtual void Unknown18() { assert(false); }
+    virtual void Unknown18(const void*) { assert(false); }
     virtual void PollInputs() { assert(false); }
-    virtual void Unknown20() { assert(false); }
+    virtual void Unknown20(const void*) { assert(false); }
     virtual bool AdvanceFrame() { assert(false); return false; }
     virtual bool EnterScene(int) { assert(false); return false; }
     virtual void SetScene(int) { assert(false); }

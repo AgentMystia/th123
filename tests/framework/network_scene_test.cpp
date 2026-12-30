@@ -86,8 +86,8 @@ struct Session : SessionFixture {
     Session()
         : disconnected(false), setup_ready(false), peer_scene(kSceneBattle),
           scene(-1), polls(0), frames(0), reads(0), entries(0) {
-        strcpy_s(names[0], sizeof names[0], "one");
-        strcpy_s(names[1], sizeof names[1], "two");
+        strcpy_s(identity.names[0], sizeof identity.names[0], "one");
+        strcpy_s(identity.names[1], sizeof identity.names[1], "two");
         replay = CurrentReplay();
         replay_length = 0;
     }

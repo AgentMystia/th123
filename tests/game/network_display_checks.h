@@ -16,26 +16,26 @@ static int expected_height[2];
 
 struct MatchSession : SessionFixture {
     void Prepare(const char* left, int h0, const char* right, int h1) {
-        strcpy_s(names[0], sizeof(names[0]), left);
-        strcpy_s(names[1], sizeof(names[1]), right);
+        strcpy_s(identity.names[0], sizeof(identity.names[0]), left);
+        strcpy_s(identity.names[1], sizeof(identity.names[1]), right);
         expected_height[0] = h0;
         expected_height[1] = h1;
         labels = 0;
-        unknown_080 = unknown_081 = false;
-        unknown_06c = unknown_078 = unknown_09c = 0;
+        delay[0] = delay[1] = 0;
+        server_scene.scene = client_scene.scene = input_packet.scene = 0;
         unknown_6c0 = true;
         unknown_6c4 = replay_length = unknown_6cc = 23;
     }
 
     // Observe the handoff without opening any network connections.
-    virtual void Unknown04() {
+    virtual void Reset() {
         assert(g_Network == this && !labels);
         assert(source_input == &g_KeyboardInput && selected_input == source_input);
         assert(local_player == &g_PlayerProfiles[0].controller);
         assert(players[0].manager == &inputs[0].manager);
         assert(players[1].manager == &inputs[1].manager);
-        assert(unknown_080 && unknown_081 && !unknown_6c0);
-        assert(unknown_06c == -1 && unknown_078 == -1 && unknown_09c == -1);
+        assert(delay[0] && delay[1] && !unknown_6c0);
+        assert(server_scene.scene == -1 && client_scene.scene == -1 && input_packet.scene == -1);
         assert(unknown_6c4 == 23 && replay_length == 23 && unknown_6cc == 23);
         ++bindings;
     }
@@ -55,7 +55,7 @@ TextureHandle CTextureManager::CreateText(const char* text, CFont* font, unsigne
                                           unsigned height, int* text_width, int* text_height) {
     assert(g_Network->unknown_6c4 == -1 && !g_Network->replay_length && !g_Network->unknown_6cc);
     assert(width == 128 && height == 32 && !text_width && !text_height);
-    assert(labels < 2 && !strcmp(text, g_Network->names[labels]));
+    assert(labels < 2 && !strcmp(text, g_Network->identity.names[labels]));
     const FontStyle& style = font->style;
     const char face[] = "\x82\x6c\x82\x72\x20\x83\x53\x83\x56\x83\x62\x83\x4e";
     assert(!strcmp(style.face, face) && style.weight == FW_LIGHT);

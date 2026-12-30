@@ -85,6 +85,7 @@ include = ["connection_tokens.obj"]
 [tests.profile_controls_test]
 modules = ["pattern", "io", "graphics", "core", "battle", "replay", "game", "script", "framework"]
 include = [
+    "game/network_base.obj", "game/network_packets.obj",
     "framework/network_select.obj",
     "battle/camera.obj",
     "battle/effect_manager.obj", "battle/effect_pool.obj", "battle/effect_object.obj",
@@ -771,6 +772,11 @@ shared = { "__freea" = "libcmt:a_map.obj" }
     "?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE?AV?$_String_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@2@V32@0@Z",  # 0040fd00
     "?end@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE?AV?$_String_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ",  # 0040fe10
 ]
+# Keep erase and its private allocator/tree helpers on the network side.
+"network/network_ltcg.obj" = [
+    "?_Max@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@KAPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@2@PAU342@@Z",  # 00413b50
+    "?allocate@?$allocator@USessionPeer@@@std@@QAEPAUSessionPeer@@I@Z",  # 00413e30
+]
 
 [ltcg.sound]
 shared_sources = ["io/resource_lifetime.cpp"]
@@ -893,6 +899,7 @@ include = [
 [tests.frame_rate_test]
 modules = ["core", "graphics", "texture", "io", "input"]
 include = [
+    "game/network_base.obj", "game/network_packets.obj",
     "input/input_manager.obj", "input/playback.obj", "input/direct_input.obj", "input_ltcg.obj",
     "game/frame_rate.obj", "game/mode.obj", "io/game_config.obj", "io/config_lifetime.obj",
     "io/file.obj", "io/version.obj", "core/core_ltcg.obj",
@@ -904,6 +911,7 @@ include = [
 [tests.startup_test]
 modules = ["io", "input", "core", "graphics", "text"]
 include = [
+    "game/network_base.obj", "game/network_packets.obj",
     "text/text_ltcg.obj",
     "game/initialize.obj", "game/shutdown.obj", "game/initial_tables.obj", "game/scene.obj",
     "game/mode.obj", "game/controls_state.obj", "io/string_ops.obj", "io/profile.obj",
@@ -923,22 +931,44 @@ include = [
 ]
 "input_manager.obj" = ["??_GCInputManager@@UAEPAXI@Z"]
 
+[tests.network_roles_test]
+modules = ["io", "input", "core", "graphics"]
+include = [
+    "game/mode.obj", "game/network_factory.obj", "game/network_base.obj",
+    "game/network_roles.obj", "game/network_client.obj", "game/network_server.obj",
+    "game/network_packets.obj", "game/network_status.obj", "game/network_watch.obj",
+    "io/version.obj", "input/input_manager.obj", "input/playback.obj", "input/direct_input.obj",
+    "input_ltcg.obj", "core/core_ltcg.obj", "core/critical_section.obj", "core/worker_thread.obj",
+    "core/math.obj", "graphics/renderer.obj", "graphics/render_state.obj",
+    "graphics/sprite.obj", "graphics/basic_sprite.obj",
+]
+
+[tests.network_roles_test.providers]
+"network_factory.obj" = [
+    "?CreateHost@@YAPAVCNetworkBase@@XZ", "?CreateClient@@YAPAVCNetworkBase@@XZ",
+]
+"network_base.obj" = ["??0CNetworkBase@@QAE@XZ", "??1CNetworkBase@@UAE@XZ", "?Reset@CNetworkBase@@UAEXXZ"]
+"network_watch.obj" = ["?PollWatch@CNetworkBase@@QAEXXZ"]
+
 [tests.session_stop_test]
 modules = ["core"]
 include = ["network/network_ltcg.obj", "network/version.obj", "core/critical_section.obj"]
 
 [tests.session_stop_test.providers]
 "network_ltcg.obj" = [
+    "?allocate@?$allocator@USessionPeer@@@std@@QAEPAUSessionPeer@@I@Z",
+    "?erase@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@QAE?AViterator@12@V312@@Z",
     "?Open@SessionResources@@QAE_NABUSessionVersion@@G@Z",
     "?Stop@SessionResources@@QAEXXZ", "?NotifyClose@SessionResources@@QAEXXZ",
     "?PeerExpired@SessionResources@@QAE_NI@Z",
-    "?ClosePeer@SessionResources@@QAEXI@Z", "?SetListener@SessionResources@@QAEXPAVSessionListener@@@Z",
+    "?ClosePeer@SessionResources@@QAEXI@Z", "?SetListener@SessionResources@@QAEXPAVINetworkUDPEventProc@@@Z",
 ]
 "version.obj" = ["?LinkedVersion@@YA?AUSessionVersion@@XZ", "?StandaloneVersion@@YA?AUSessionVersion@@XZ"]
 
 [tests.match_test]
 modules = ["io", "input", "core", "graphics", "replay"]
 include = [
+    "game/network_base.obj", "game/network_packets.obj",
     "game/mode.obj", "game/match.obj", "game/controls_state.obj", "game/story.obj",
     "game/match_versus.obj", "game/network_display.obj", "input/font.obj", "core/worker_thread.obj",
     "io/config_lifetime.obj", "io/game_config.obj", "io/system.obj", "io/version.obj", "io/file.obj",
@@ -950,8 +980,9 @@ include = [
 
 [tests.roster_test]
 group = "character"
-modules = ["script"]
+modules = ["script", "io"]
 include = [
+    "game/network_base.obj", "game/network_packets.obj", "io/version.obj",
     "script/script_ltcg.obj",
     "game/battle_tasks.obj", "game/character_lifetime.obj", "game/character_queue.obj",
     "game/character_render.obj", "game/character_slots.obj", "game/character_tick.obj",
@@ -1411,6 +1442,7 @@ include = [
 [tests.network_scene_test]
 modules = ["io", "core", "input", "game", "graphics", "replay", "battle"]
 include = [
+    "game/network_base.obj", "game/network_packets.obj",
     "framework/network_battle.obj", "framework/network_loading.obj",
     "framework/battle_scene.obj", "framework/loading.obj", "battle/screen_fade.obj",
     "game/mode.obj", "game/network_replay.obj",
@@ -1497,6 +1529,7 @@ include = [
 group = "character"
 modules = ["graphics", "script", "replay", "io", "fighters", "framework"]
 include = [
+    "game/network_base.obj", "game/network_packets.obj",
     "game/battle_factory.obj",
     "game/story_battle.obj", "game/story_input.obj", "game/story_setup.obj",
     "game/story_score.obj", "game/story_phase.obj", "game/story_results.obj",

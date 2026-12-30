@@ -111,13 +111,14 @@ extern "C" int WSAAPI sendto(SOCKET socket, const char* bytes, int count, int fl
     return SOCKET_ERROR;
 }
 
-class Listener : public SessionListener {
+class Listener : public INetworkUDPEventProc {
 public:
-    virtual void Unknown00() { assert(false); }
-    virtual void Unknown04() { assert(false); }
-    virtual void Unknown08() { assert(false); }
-    virtual void Unknown0C() { assert(false); }
-    virtual void Unknown10() { assert(false); }
+    virtual void Accepted(int, const SessionIdentity*, unsigned int) { assert(false); }
+    virtual void Rejected(int) { assert(false); }
+    virtual void Receive(const unsigned char*, unsigned int) { assert(false); }
+    virtual void PeerMessage(unsigned int, const unsigned char*, unsigned int) { assert(false); }
+    virtual int Admission(unsigned int, int*, const SessionRequest*, unsigned int,
+                          const SessionIdentity**, unsigned short*) { assert(false); return 0; }
     virtual void PeerClosed(unsigned int index) {
         assert(session->running && !session->send_lock.section.RecursionCount);
         assert(session->peer_lock.section.RecursionCount == 1);

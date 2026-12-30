@@ -45,7 +45,7 @@ void SessionResources::Stop() {
     }
 }
 
-void SessionResources::SetListener(SessionListener* value) {
+void SessionResources::SetListener(INetworkUDPEventProc* value) {
     NativeSectionGuard guard(listener_lock);
     listener = value;
 }
