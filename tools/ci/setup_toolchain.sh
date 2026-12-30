@@ -30,6 +30,20 @@ download() {
     curl -fSL --retry 5 --retry-delay 5 --retry-connrefused -o "$out" "$url"
 }
 
+find_wineserver() {
+    if command -v wineserver >/dev/null 2>&1; then
+        command -v wineserver
+        return
+    fi
+    local candidate
+    for candidate in /usr/lib/wine/wineserver /usr/lib/wine/wineserver64 /usr/lib/wine/wineserver32; do
+        if [[ -x "$candidate" ]]; then
+            echo "$candidate"
+            return
+        fi
+    done
+}
+
 provision_tools() {
     local tmp
     tmp="$(mktemp -d)"
@@ -122,7 +136,13 @@ export WINEARCH="${WINEARCH:-win32}"
 export WINEDEBUG="${WINEDEBUG:--all}"
 export WINEDLLOVERRIDES="${WINEDLLOVERRIDES:-mscoree,mshtml=}"
 if ! pgrep -u "$(id -u)" -f "wineserver" >/dev/null 2>&1; then
-    wineserver -p >/dev/null 2>&1 || true
+    _ws="$(command -v wineserver || true)"
+    if [[ -z "$_ws" ]]; then
+        for _c in /usr/lib/wine/wineserver /usr/lib/wine/wineserver64 /usr/lib/wine/wineserver32; do
+            [[ -x "$_c" ]] && _ws="$_c" && break
+        done
+    fi
+    [[ -n "$_ws" ]] && "$_ws" -p >/dev/null 2>&1 || true
 fi
 exec "$@"
 EOF
@@ -212,7 +232,10 @@ if [[ ! -f "$DEV/wineprefix/system.reg" ]]; then
     mkdir -p "$DEV/wineprefix"
     WINEPREFIX="$DEV/wineprefix" WINEARCH=win32 WINEDEBUG=-all \
         WINEDLLOVERRIDES="mscoree,mshtml=" wineboot --init
-    WINEPREFIX="$DEV/wineprefix" wineserver -w
+    WINESERVER="$(find_wineserver)"
+    if [[ -n "$WINESERVER" ]]; then
+        WINEPREFIX="$DEV/wineprefix" "$WINESERVER" -w
+    fi
 fi
 
 TH123_DEV="$DEV" "$PYTHON" - <<EOF
