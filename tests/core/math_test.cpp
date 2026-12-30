@@ -74,6 +74,7 @@ static void CheckMathEntries() {
     double (__cdecl* volatile remainder)(double, double) = fmod;
     double (__cdecl* volatile logarithm)(double) = log10;
     double (__cdecl* volatile angle)(double) = acos;
+    double (__cdecl* volatile direction)(double, double) = atan2;
     double (__cdecl* volatile root)(double) = sqrt;
     volatile double value = -3.5;
     assert(power(value, 3.0) == -42.875);
@@ -82,6 +83,11 @@ static void CheckMathEntries() {
     assert(remainder(-value, -2.0) == 1.5);
     assert(fabs(logarithm(1000.0) - 3.0) < 1e-14);
     assert(fabs(angle(0.0) - 1.5707963267948966) < 1e-14);
+    const double quarter_pi = 0.7853981633974483;
+    assert(fabs(direction(-value, -value) - quarter_pi) < 1e-14);
+    assert(fabs(direction(-value, value) - 3 * quarter_pi) < 1e-14);
+    assert(fabs(direction(value, value) + 3 * quarter_pi) < 1e-14);
+    assert(fabs(direction(value, -value) + quarter_pi) < 1e-14);
     assert(root(value * value) == -value);
     assert(static_cast<int>(value) == -3 && static_cast<int>(-value) == 3);
     errno = 0;

@@ -93,6 +93,8 @@ address,size,kind,symbol
 008219f8,175,library,_printf
 00821aa7,,reference,__get_printf_count_output
 00821abd,182,library,_fabs
+00821b80,20,library_block,_atan2
+00821b8a,,reference,__CIatan2
 00821ba0,297,library_block,_cos
 00821be0,,reference,__CIcos
 00821c1b,,reference,__CIcos_default
@@ -260,6 +262,7 @@ address,size,kind,symbol
 008278e9,,reference,__check_range_exit
 0082798c,87,library,_fastzero_I
 008279e3,143,library,__VEC_memzero
+00827a72,20,library,__sse2_mathfcns_init
 00827a86,47,library,?CPtoLCID@@YAHH@Z
 00827ab5,85,library,?setSBCS@@YAXPAUthreadmbcinfostruct@@@Z
 00827b0a,394,library,?setSBUpLow@@YAXPAUthreadmbcinfostruct@@@Z
@@ -439,6 +442,9 @@ address,size,kind,symbol
 00832ac0,149,library,__aulldvrm
 00832bf6,,reference,__output_s_l
 008335a6,252,library,__87except
+008336a2,80,library,local:libcmt:../build/intel/mt_obj/cpu_disp.obj!_has_osfxsr_set
+008336f2,96,library,__get_sse2_info
+00833752,13,library,___sse2_available_init
 0083375f,440,library,?__crtGetStringTypeA_stat@@YAHPAUlocaleinfo_struct@@KPBDHPAGHHH@Z
 00833917,64,library,___crtGetStringTypeA
 00833957,400,library,___free_lc_time
@@ -460,11 +466,14 @@ address,size,kind,symbol
 00834d3e,71,library,___ansicp
 00834d85,434,library,___convertcp
 00834f40,,reference,__alloca_probe_16
+00834f6c,194,library,__putwch_nolock
 0083502e,2246,library,_$I10_OUTPUT
 008358f4,240,library,__strnicmp_l
 008359e4,236,library,__mbsnbicoll_l
 00835ad0,23,library,__mbsnbicoll
 00835ae7,149,library,___wtomb_environ
+00835cec,31,library,___initconout
+00835d0b,45,library,___termcon
 00835d40,97,library,___ascii_strnicmp
 00835da1,905,library,?__crtCompareStringA_stat@@YAHPAUlocaleinfo_struct@@KKPBDH1HH@Z
 0083612a,64,library,___crtCompareStringA
@@ -547,6 +556,7 @@ address,size,kind,symbol
 0087040c,6,literal,??_C@_05DNEBIAHO@1?$CDINF?$AA@
 00870414,6,literal,??_C@_05PHHOCPM@1?$CDIND?$AA@
 0087041c,7,literal,??_C@_06PGGFOGJG@1?$CDSNAN?$AA@
+00870424,8,literal,??_C@_07GPDNMNG@CONOUT$?$AA@
 008774c0,20,rtti,??_R4type_info@@6B@
 008774d4,16,rtti,??_R3type_info@@8
 008774e4,5,rtti,??_R2type_info@@8
@@ -598,6 +608,7 @@ address,size,kind,symbol
 0087e638,,reference,__sehtable$_flsall
 0087e6e0,,reference,__sehtable$_raise
 0087e700,,reference,__sehtable$___crtInitCritSecAndSpinCount
+0087e740,,reference,__sehtable$_has_osfxsr_set
 008943a0,24,rtti,??_R0?AVtype_info@@@8
 008943c8,,reference,__bad_alloc_Message
 008943d0,8,literal,local:libcmt:../build/intel/mt_obj/sqrt.obj!_NAME_
@@ -653,6 +664,7 @@ address,size,kind,symbol
 00895400,,reference,_over
 0089540c,,reference,_under
 00895418,,reference,?__DAZ_ENABLED@?1??__set_fpsr_sse2@@9@9
+00895420,,reference,__OP_ATAN2jmptab
 00895470,,reference,__infinity
 0089547a,,reference,__minfinity
 008954d0,,reference,__locktable
@@ -667,6 +679,9 @@ address,size,kind,symbol
 00895968,,reference,__pow10pos
 00895ac8,,reference,__pow10neg
 00895c24,,reference,__matherr_flag
+00895c30,4,literal,local:libcmt:build/intel/mt_obj/putwch.obj!?use_w@?1??_putwch_nolock@@9@9
+00895c34,8,literal,__coninpfh
+00895c38,,reference,__confh
 0089ab14,,reference,___fastflag
 0089ab18,,reference,__adjust_fdiv
 0089ab1c,,reference,?nomem@?5???2@YAPAXI@Z@4Vbad_alloc@std@@B

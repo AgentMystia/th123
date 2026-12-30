@@ -518,6 +518,7 @@ members = [
     "../build/intel/mt_obj/cfout.obj",
     "../build/intel/mt_obj/contrlfp.obj",
     "../build/intel/mt_obj/cpp_obj/cvt.obj",
+    "../build/intel/mt_obj/cpu_disp.obj",
     "../build/intel/mt_obj/ehprolg3.obj",
     "../build/intel/mt_obj/ehvccctr.obj",
     "../build/intel/mt_obj/ehvecctr.obj",
@@ -539,6 +540,7 @@ members = [
     "../build/intel/mt_obj/libm_error.obj",
     "../build/intel/mt_obj/mantold.obj",
     "../build/intel/mt_obj/matherr.obj",
+    "../build/intel/mt_obj/mathfcns.obj",
     "../build/intel/mt_obj/modf.obj",
     "../build/intel/mt_obj/powhlp.obj",
     "../build/intel/mt_obj/stdexcpt.obj",
@@ -604,6 +606,7 @@ members = [
     "build/intel/mt_obj/gmtime64.obj",
     "build/intel/mt_obj/handler.obj",
     "build/intel/mt_obj/heapinit.obj",
+    "build/intel/mt_obj/initcon.obj",
     "build/intel/mt_obj/initcrit.obj",
     "build/intel/mt_obj/initctyp.obj",
     "build/intel/mt_obj/initmon.obj",
@@ -631,6 +634,7 @@ members = [
     "build/intel/mt_obj/p4_memset.obj",
     "build/intel/mt_obj/printf.obj",
     "build/intel/mt_obj/purevirt.obj",
+    "build/intel/mt_obj/putwch.obj",
     "build/intel/mt_obj/qsort.obj",
     "build/intel/mt_obj/realloc.obj",
     "build/intel/mt_obj/sbheap.obj",
@@ -673,6 +677,10 @@ __cintrindisp1 = 62
 __ctrandisp2 = 123
 __ctrandisp1 = 529
 __fload = 580
+
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/87ctriga.obj"]
+_atan2 = 0
+__CIatan2 = 10
 
 [link.runtime.libcmt.blocks."../build/intel/mt_obj/87disp.obj"]
 __trandisp1 = 0
@@ -815,6 +823,10 @@ ___initialmbcinfo = 0
 __mbctype = 544
 __mbcasemap = 808
 ___ptmbcinfo = 1064
+
+[link.runtime.libcmt.tables."build/intel/mt_obj/initcon.obj"]
+__coninpfh = 0
+__confh = 4
 
 # First member supplies the symbol in LINK. Every copy is compared.
 [[link.runtime.libcmt.shared]]
