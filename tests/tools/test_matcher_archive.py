@@ -12,7 +12,7 @@ import matcher_archive
 import runtime
 from build import windows
 from coff import CODE, COMDAT, FILE, SECTION, SELECT_ANY, SELECT_NODUPLICATES, SYMBOL, Section, Symbol
-from compare import Definition, Entry
+from compare import Definition, Entry, compare, select_definitions
 from matcher_archive import matcher_archive as prepare
 
 
@@ -202,3 +202,88 @@ def test_refuse_unreviewed_archive_inputs_or_a_competing_unverified_provider(sam
         index["_weak"] = [definition(objects[0], "_weak")]
     with pytest.raises(ValueError):
         prepare(*sample)
+
+
+@pytest.fixture
+def registered(sample):
+    options, _, entries, index, _, _ = sample
+    entries["_body"] = Entry(0x403000, 3, "library", "_body", "runtime")
+    runtime.CONFIG["link"].update(matcher=options, application={"only": ["_body"]})
+    # The compiler emitted a different inline body in the source archive.
+    source, = index["_body"]
+    index["_body"] = [replace(source, section=replace(source.section, data=b"xyz"))]
+    return sample
+
+
+@pytest.mark.parametrize("alias", [True, False])
+def test_registered_runtime_body_keeps_the_competing_matcher_objects(registered, alias):
+    options, objects, entries, index, _, libraries = registered
+    if not alias:
+        options["references"]["libcpmt:tiny.obj"] = ["_body"]
+        del entries["_weak"]
+    index["_body"].append(definition(objects[1], "_body", SELECT_ANY))
+    sources = index["_body"].copy()
+    assert runtime.add_runtime(libraries, entries, index) == {"_body": "libcpmt:tiny.obj"}
+    assert index["_body"][1:] == sources
+    plan = prepare(*registered)
+    assert plan.aliases == ({"_weak": "_body"} if alias else {})
+    image = SimpleNamespace(read=lambda address, size, code: b"abc")
+    results = compare(entries, index, image)
+    assert all(r.matches for r in results)
+    body = next(r for r in results if r.entry.symbol == "_body")
+    assert body.sources == ("libcpmt.lib/tiny.obj",)
+    assert body.discarded == ("pattern/one.obj", "input/two.obj")
+    # A second call must not turn the existing selection into a competing source.
+    with pytest.raises(ValueError, match="multiple providers"):
+        runtime.add_runtime(libraries, entries, index)
+
+
+@pytest.mark.parametrize("change", [
+    "address", "size", "kind", "module", "alias_body", "another_user",
+    "duplicate_user", "no_matcher", "not_application_only", "unlisted",
+])
+def test_competing_matcher_records_require_complete_application_evidence(registered, change):
+    options, objects, entries, index, _, libraries = registered
+    if change == "address":
+        entries["_weak"] = replace(entries["_weak"], address=0x404000)
+    elif change == "size":
+        entries["_body"] = replace(entries["_body"], size=2)
+    elif change == "kind":
+        entries["_body"] = replace(entries["_body"], kind="function")
+    elif change == "module":
+        entries["_body"] = replace(entries["_body"], module="pattern")
+        with pytest.raises(ValueError):
+            prepare(*registered)
+        return
+    elif change == "alias_body":
+        index["_weak"] = index["_body"].copy()
+    elif change == "another_user":
+        index["_body"].append(definition(objects[2], "_body", SELECT_ANY))
+    elif change == "duplicate_user":
+        index["_body"].append(index["_body"][0])
+    elif change == "no_matcher":
+        del runtime.CONFIG["link"]["matcher"]
+    elif change == "not_application_only":
+        runtime.CONFIG["link"]["application"]["only"] = []
+    elif change == "unlisted":
+        options["references"]["libcpmt:tiny.obj"] = ["_other"]
+    original = index.copy()
+    with pytest.raises(ValueError):
+        runtime.add_runtime(libraries, entries, index)
+    assert index == original
+
+
+def test_matcher_selection_cannot_change_after_indexing(registered):
+    _, objects, entries, index, _, libraries = registered
+    runtime.add_runtime(libraries, entries, index)
+    body = entries["_body"]
+    defs = index["_body"]
+    with pytest.raises(ValueError, match="conflicting matcher"):
+        select_definitions(body, defs, {"_body": "pattern/one.obj"})
+    defs.append(definition(objects[1], "_body", SELECT_ANY))
+    with pytest.raises(ValueError, match="conflicting matcher"):
+        select_definitions(body, defs, {})
+    defs.pop()
+    defs[0] = replace(defs[0], path=objects[0])
+    with pytest.raises(ValueError, match="changed matcher provider"):
+        prepare(*registered)

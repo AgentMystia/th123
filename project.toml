@@ -1215,6 +1215,9 @@ symbols = [
 [link.application]
 # Reachable from WinMain, absent from the smaller COMDAT provider link.
 only = [
+    "??1invalid_argument@std@@UAE@XZ",  # 007fb8ce
+    "??_Ginvalid_argument@std@@UAEPAXI@Z",  # 007fb8d9
+    "??0invalid_argument@std@@QAE@ABV01@@Z",  # 007fb979
     "_sprintf_s",  # 0081fe2a
     "__mbschr_l",  # 0082040f
     "__mbschr",  # 008204c9

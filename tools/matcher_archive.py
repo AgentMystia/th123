@@ -6,7 +6,7 @@ from pathlib import Path
 
 from build import run, windows
 from coff import CODE, COMDAT, SELECT_ANY, SELECT_NODUPLICATES, Object
-from compare import Definition, Entry
+from compare import Definition, Entry, MatcherProvider, select_definitions
 from project import DEV
 from runtime import Library, members
 from text_layout import START
@@ -93,14 +93,15 @@ def matcher_archive(options: dict, objects: list[Path], entries: dict[str, Entry
 
     aliases = {}
     for source, symbols in references.items():
-        copies = [data for lib in libraries for member, data in lib.objects.items()
+        copies = [(Path(lib.path.name) / Path(member).name, data)
+                  for lib in libraries for member, data in lib.objects.items()
                   if f"{lib.path.stem}:{Path(member).name}" == source]
         if len(copies) != 1 or not isinstance(symbols, list) or not symbols:
             raise ValueError(f"unknown or invalid matcher reference provider {source}")
-        libobj = Object.parse(copies[0])
+        path, data = copies[0]
+        libobj = Object.parse(data)
         for name in symbols:
-            if (not isinstance(name, str) or name in expected
-                    or name not in entries or entries[name].kind != "reference"):
+            if not isinstance(name, str) or name in expected or name not in entries:
                 raise ValueError(f"expected a unique runtime reference for {name}")
             weak = [s for s in libobj.symbols.values() if s.name == name and s.fallback]
             target = name
@@ -108,16 +109,37 @@ def matcher_archive(options: dict, objects: list[Path], entries: dict[str, Entry
                 if len(weak) != 1 or weak[0].section or weak[0].offset or not weak[0].is_function:
                     raise ValueError(f"invalid weak reference {name}")
                 target = weak[0].fallback
-                if target in expected or target in entries or name in index:
+                if (target in expected or entries[name].kind != "reference" or name in index
+                        or any(s.name == name and s.section for s in libobj.symbols.values())
+                        or (name.startswith("??_E") and target != "??_G" + name[4:])):
                     raise ValueError(f"conflicting matcher alias {name}")
+                if target in entries and (entries[target].kind == "reference"
+                                          or entries[target].address != entries[name].address):
+                    raise ValueError(f"conflicting matcher location for {name}")
                 aliases[name] = target
-            supplied = [Definition(Path(source), s, d) for s, d in libobj.definitions()
+            supplied = [Definition(path, s, d) for s, d in libobj.definitions()
                         if s.name == target]
             users = index.get(target, [])
+            if users and isinstance(users[0], MatcherProvider):
+                # Recheck the exact member selected during comparison before LINK.
+                if target not in entries:
+                    raise ValueError(f"missing matcher record for {target}")
+                primary, = select_definitions(entries[target], users, owners)
+                if supplied != [Definition(primary.path, primary.symbol, primary.section)]:
+                    raise ValueError(f"changed matcher provider for {target}")
+                users = users[1:]
             if (len(supplied) != 1 or not users or any(d.path not in inputs for d in users)
-                    or any(not d.symbol.external or not d.symbol.is_function or d.symbol.offset
+                    or len({d.path for d in users}) != len(users)
+                    or any(d.symbol.name != target or not d.symbol.external or d.symbol.offset
+                           or not d.symbol.is_function or d.symbol.fallback or not d.section.data
                            or not d.section.flags & CODE or not d.section.flags & COMDAT
                            or d.section.selection != SELECT_ANY for d in supplied + users)):
                 raise ValueError(f"{name}: expected competing matcher and runtime COMDATs")
+            record = entries.get(target)
+            if record and record.kind != "reference":
+                body = supplied[0].section
+                if (record.module != "runtime" or not record.selectable or record.prefix
+                        or body.name != ".text" or not body.data or len(body.data) != record.size):
+                    raise ValueError(f"{target}: expected a complete runtime COMDAT")
             expected[name] = expected[target] = source
     return MatcherArchive(inputs, expected, aliases)

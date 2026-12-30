@@ -11,8 +11,8 @@ from coff import (
     CODE, COMDAT, DIR32, INITIALIZED, REL32, SELECT_ANY, SELECT_NODUPLICATES, UNINITIALIZED,
     Object, Relocation, Section, Symbol,
 )
-from compare import LOCAL_PREFIX, Definition, Entry
-from project import CONFIG, DEV
+from compare import LOCAL_PREFIX, Definition, Entry, MatcherProvider
+from project import CONFIG, DEV, library_owners
 from runtime_blocks import CodeBlock, block_members, check_private_table, check_span, check_table
 from runtime_jumps import EXCEPT_LIST, PROVIDER, ROUTINES, absolute_source, jump_reference
 from setup_runtime import archive_path
@@ -481,10 +481,33 @@ def check_copies(entry: Entry, definition: Definition, copies: list[Definition])
         raise ValueError(f"conflicting shared runtime sections for {entry.symbol}")
 
 
+def matcher_providers(libraries: list[Library], entries: dict[str, Entry],
+                      index: dict[str, list[Definition]]) -> dict[str, str]:
+    """Allow competition only for the archived users verified in the WinMain link."""
+    from matcher_archive import matcher_archive
+
+    link = CONFIG["link"]
+    paths = list(dict.fromkeys(d.path for defs in index.values() for d in defs))
+    matcher = matcher_archive(link["matcher"], paths, entries, index, library_owners(), libraries)
+    only = link.get("application", {}).get("only", [])
+    selected = {}
+    for name, owner in matcher.providers.items():
+        if name in entries and entries[name].module == "runtime" and entries[name].selectable:
+            if any(isinstance(d, MatcherProvider) for d in index.get(name, [])):
+                raise ValueError(f"multiple providers for runtime symbol {name}")
+            if not isinstance(only, list) or only.count(name) != 1:
+                raise ValueError(f"{name}: expected an application-only runtime provider")
+            selected[name] = owner
+    return selected
+
+
 def add_runtime(libraries: list[Library], entries: dict[str, Entry],
                 index: dict[str, list[Definition]]) -> dict[str, str]:
-    """Index only runtime-owned records, never replace a source-built definition."""
+    """Index runtime records, retaining every competing source COMDAT."""
     records = {k: e for k, e in entries.items() if e.module == "runtime" and e.kind != "reference"}
+    matcher = {}
+    if records.keys() & index.keys() and CONFIG.get("link", {}).get("matcher"):
+        matcher = matcher_providers(libraries, entries, index)
     for key, entry in entries.items():
         if key.startswith(LOCAL_PREFIX) and (
                 entry.module != "runtime" or entry.kind not in ("literal", "library")):
@@ -540,7 +563,8 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
                 if symbol.name.startswith(LOCAL_PREFIX):
                     raise ValueError(f"unexpected COFF definition for {key}")
                 group = library.shared.get(key)
-                if key in index or key in found or (key in selected and not group):
+                if ((key in index and key not in matcher) or key in found
+                        or (key in selected and not group)):
                     raise ValueError(f"multiple providers for runtime symbol {key}")
                 if symbol.static and records[key].kind == "literal" and symbol not in table:
                     raise ValueError(f"unlisted private runtime table {key}")
@@ -594,5 +618,12 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
     missing = records.keys() - found.keys()
     if missing:
         raise ValueError(f"missing runtime symbol {min(missing)}")
+    for key, owner in matcher.items():
+        if owners.get(key) != owner or len(found[key]) != 1:
+            raise ValueError(f"unexpected or duplicate matcher provider for {key}")
+        primary, = found[key]
+        users = index[key]
+        found[key] = [MatcherProvider(primary.path, primary.symbol, primary.section, tuple(users)),
+                      *users]
     index.update(found)
     return owners

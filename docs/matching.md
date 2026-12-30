@@ -352,7 +352,9 @@ N 必须与 COFF 符号偏移一致。运行库成员仍使用其独立的整节
 
 原版在 `007fb8ce`、`007fb8d9` 和 `007fb979` 调用 `std::invalid_argument` 的析构、删除析构、复制构造。普通源对象也会生成这些名称，先链接它们会使两个析构入口折叠到 `00401740` 和 `004016f0`。
 
-为重建这段顺序，应用链接调用 VC8 的 `LINK /LIB` 将[匹配器](../src/input/connection_matcher.cpp)和[异常抛出](../src/pattern/throw_standard.cpp)两个源对象组成临时 `matcher.lib`，排在 `libcpmt.lib`、`libcmt.lib` 之后。[核验工具](../tools/matcher_archive.py)逐个读取归档，要求成员名和内容与编译输入完全一致。映射表须显示这两个成员的全部已登记独立函数都由该库提供，并核实三个异常引用与删除析构的弱别名来自已固定的 `libcpmt:string.obj`。库名和分组是重建时的选择。三个异常入口保留 `reference`，不计入函数或字节进度。源码对象仍由 `make match` 正常比较，第一份提供者映射表的校验方式不变。
+为重建这段顺序，应用链接调用 VC8 的 `LINK /LIB` 将[匹配器](../src/input/connection_matcher.cpp)和[异常抛出](../src/pattern/throw_standard.cpp)两个源对象组成临时 `matcher.lib`，排在 `libcpmt.lib`、`libcmt.lib` 之后。[核验工具](../tools/matcher_archive.py)逐个读取归档，要求成员名和内容与编译输入完全一致。映射表须显示这两个成员的全部已登记独立函数都由该库提供，并核实三个异常引用与删除析构的弱别名来自已固定的 `libcpmt:string.obj`。库名和分组是重建时的选择。
+
+`make match` 对 `string.obj` 的析构、标量删除析构和复制构造分别核对 11、34、24 字节，保留匹配器成员的同名 `SELECT_ANY` 定义作为未选副本。比较前先核对两边的函数节及来源成员，`make check-link` 再要求这三个入口仅出现在应用映射表中。删除析构的 `??_E` 必须是指向同址 `??_G` 的 COFF 弱别名，只计算一次。其它源对象与运行库的同名定义仍会报错。
 
 [配置](../project.toml)中的 `link.application.only` 逐项列出只在第二份映射表中保留的符号。如果任一项也出现在第一份表中，核验会报错，要求重新审阅。其余运行库入口与公开常量必须在两份表中均来自指定的成员，包含文件内的局部辅助函数。异常展开表由 COFF 关联节绑定到同一父函数。
 

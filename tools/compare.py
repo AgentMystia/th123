@@ -194,6 +194,13 @@ class Definition:
         return f"{self.path.parent.name}/{self.path.name}"
 
 
+@dataclass(frozen=True)
+class MatcherProvider(Definition):
+    """A runtime COMDAT linked before the reviewed members of matcher.lib."""
+
+    alternatives: tuple[Definition, ...]
+
+
 def check_unique_definitions(index: dict[str, list[Definition]]) -> None:
     """Reject conflicting linker inputs even if the bytes agree or have no VA yet."""
     for name, definitions in index.items():
@@ -319,11 +326,16 @@ def relocate(definition: Definition, entry: Entry, entries: dict[str, Entry],
 def select_definitions(entry: Entry, definitions: list[Definition],
                        owners: dict[str, str]) -> list[Definition]:
     """Model reviewed SELECT_ANY decisions, never search for a matching version."""
-    if not entry.selectable or entry.symbol not in owners or not definitions:
+    if definitions and isinstance(definitions[0], MatcherProvider):
+        selected = definitions[0]
+        if (entry.module != "runtime" or not entry.selectable or entry.symbol in owners
+                or entry.symbol != selected.symbol.name or not selected.alternatives
+                or tuple(definitions[1:]) != selected.alternatives):
+            raise ValueError(f"{entry.symbol}: conflicting matcher selection")
+    elif not entry.selectable or entry.symbol not in owners or not definitions:
         return definitions
-    owner = owners[entry.symbol]
-    if definitions[0].source != owner:
-        raise ValueError(f"{entry.symbol}: expected {owner} first in the link order")
+    elif definitions[0].source != owners[entry.symbol]:
+        raise ValueError(f"{entry.symbol}: expected {owners[entry.symbol]} first in the link order")
     if any(d.section.selection != SELECT_ANY or not d.section.flags & COMDAT for d in definitions):
         raise ValueError(f"{entry.symbol}: not an IMAGE_COMDAT_SELECT_ANY definition")
     return definitions[:1]
