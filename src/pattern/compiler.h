@@ -129,10 +129,12 @@ enum Syntax {
     kCloseBrace = 16,
     kDigit = 17,
     kBackspace = 18,
+    kNotBoundary = 19,
     kOpenAngle = 20,
     kCloseAngle = 21,
     kClass = 22,
     kNotClass = 23,
+    kBufferBegin = 24,
     kQuote = 25,
     kNewline = 26,
     kComma = 27,
@@ -148,8 +150,18 @@ enum Syntax {
     kEquals = 37,
     kEscapeChar = 38,
     kEndQuote = 47,
+    kBeginQuote = 48,
+    kCluster = 49,
+    kByte = 50,
+    kSoftBufferEnd = 51,
+    kSearchStart = 52,
     kBang = 53,
-    kNamedChar = 56
+    kProperty = 54,
+    kNotProperty = 55,
+    kNamedChar = 56,
+    kGroupReference = 57,
+    kResetStart = 58,
+    kLineBreak = 59
 };
 
 struct State {
@@ -280,6 +292,7 @@ struct Compiler : CompilerState {
     bool ParseBackReference();
     bool ParseEscape();
     bool ParseBasicEscape();
+    bool ParseEmacsClass(bool negate);
     bool ParseSet();
     bool ParseSetGroup(CharacterSet& set);
     void ParseRange(CharacterSet& set);

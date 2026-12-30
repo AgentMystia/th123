@@ -1,6 +1,7 @@
 #include "pattern/compiler.h"
 
 #include <algorithm>
+#include <string.h>
 
 namespace pattern {
 
@@ -158,6 +159,206 @@ bool Compiler::ParseBackReference() {
     }
     char value = EscapeChar();
     AppendLiteral(value);
+    return true;
+}
+static __forceinline unsigned ReadClassMask(const Traits& traits,
+                                            const char* first, const char* last) {
+    const CharacterTables* tables = traits.tables;
+    return tables->LookupClass(first, last);
+}
+
+bool Compiler::ParseEscape() {
+    ++current;
+    bool negate = false;
+    switch (traits->EscapeSyntax(*current)) {
+    case kNotClass:
+        negate = true;
+        // Fall through.
+    case kClass: {
+    read_class:
+        unsigned mask = ReadClassMask(*traits, current, current + 1);
+        if (mask) {
+            CharacterSet set;
+            if (negate) {
+                set.negated = true;
+            }
+            set.classes |= mask;
+            set.empty = false;
+            if (!AppendSet(set)) {
+                Fail(4, current - first);
+                return false;
+            }
+            ++current;
+            return true;
+        }
+        break;
+    }
+    case kDigit:
+        return ParseBackReference();
+    case kOpenAngle:
+        ++current;
+        Append(kWordStart, sizeof(State));
+        return true;
+    case kCloseAngle:
+        ++current;
+        Append(kWordEnd, sizeof(State));
+        return true;
+    case kBufferBegin:
+        ++current;
+        Append(kBufferStart, sizeof(State));
+        return true;
+    case kQuote:
+        ++current;
+        Append(kBufferEnd, sizeof(State));
+        return true;
+    case kBackspace:
+        ++current;
+        Append(kBoundary, sizeof(State));
+        return true;
+    case kNotBoundary:
+        ++current;
+        Append(kInsideWord, sizeof(State));
+        return true;
+    case kSoftBufferEnd:
+        ++current;
+        Append(kSoftEnd, sizeof(State));
+        return true;
+    case kBeginQuote:
+        return ParseQuoted();
+    case kByte:
+        return ParseDot();
+    case kCluster:
+        ++current;
+        Append(kGrapheme, sizeof(State));
+        return true;
+    case kSearchStart:
+        ++current;
+        Append(kRestart, sizeof(State));
+        return true;
+    case kNotProperty:
+        negate = true;
+        // Fall through.
+    case kProperty: {
+        if (++current == last) {
+            Fail(5, current - first);
+            return false;
+        }
+        unsigned mask;
+        if (traits->EscapeSyntax(*current) == kOpenBrace) {
+            const char* start = current;
+            while (current != last && traits->EscapeSyntax(*current) != kCloseBrace) {
+                ++current;
+            }
+            if (current == last) {
+                Fail(5, current - first);
+                return false;
+            }
+            mask = ReadClassMask(*traits, ++start, current++);
+        } else {
+            mask = ReadClassMask(*traits, current, current + 1);
+            ++current;
+        }
+        if (mask) {
+            CharacterSet set;
+            if (negate) {
+                set.negated = true;
+            }
+            set.classes |= mask;
+            set.empty = false;
+            if (!AppendSet(set)) {
+                Fail(4, current - first);
+                return false;
+            }
+            return true;
+        }
+        Fail(4, current - first);
+        return false;
+    }
+    case kResetStart:
+        if (!(program->flags & 0x203)) {
+            BackReference* state =
+                static_cast<BackReference*>(Append(kStart, sizeof(BackReference)));
+            state->index = -5;
+            state->ignore_case = (program->flags & 0x100000) != 0;
+            program->states.Align();
+            ++current;
+            return true;
+        }
+        goto read_class;
+    case kLineBreak:
+        if (!(program->flags & 0x203)) {
+            // Parse the non-backtracking CRLF alternative using the current grammar.
+            const char* saved = current;
+            const char* end = last;
+            const char* start = first;
+            first = current = "(?>\r\n?|[\n\v\f\x85])";
+            last = first + strlen(first);
+            bool ok = ParseSequence();
+            current = saved + 1;
+            last = end;
+            first = start;
+            return ok;
+        }
+        goto read_class;
+    case kGroupReference:
+        if (!(program->flags & 0x203)) {
+            bool braces = false;
+            if (++current == last) {
+                Fail(5, current - first);
+                return false;
+            }
+            if (SyntaxOf(*current) == kOpenBrace) {
+                if (++current == last) {
+                    Fail(5, current - first);
+                    return false;
+                }
+                braces = true;
+            }
+            bool relative = *current == '-';
+            if (relative && ++current == last) {
+                Fail(5, current - first);
+                return false;
+            }
+            const char* cursor = current;
+            int index = ReadInteger(cursor, last, 10, *traits);
+            if (index < 0) {
+                const char* start = current;
+                while (current != last && SyntaxOf(*current) != kCloseBrace) {
+                    ++current;
+                }
+                index = program->Resolve(start, current);
+                cursor = current;
+            }
+            if (relative) {
+                index = captures - index + 1;
+            }
+            if (index <= 0 || !(closed_groups & (1u << (index - 1)))) {
+                Fail(6, current - last);
+                return false;
+            }
+            current = cursor;
+            BackReference* state =
+                static_cast<BackReference*>(Append(kBackReference, sizeof(BackReference)));
+            state->index = index;
+            state->ignore_case = (program->flags & 0x100000) != 0;
+            current = cursor;
+            if (braces) {
+                if (current == last || SyntaxOf(*current) != kCloseBrace) {
+                    Fail(5, current - first);
+                    return false;
+                }
+                ++current;
+            }
+            return true;
+        }
+        goto read_class;
+    case kVerticalTab:
+        if (!(program->flags & 0x203)) {
+            goto read_class;
+        }
+        break;
+    }
+    AppendLiteral(EscapeChar());
     return true;
 }
 

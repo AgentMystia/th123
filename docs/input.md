@@ -452,6 +452,15 @@ already closed. The [quoted reader](../src/pattern/quoted.cpp) appends
 every character up to `\E` literally. A final unpaired backslash reports
 error 5.
 
+The [basic grammar](../src/pattern/basic_escape.cpp) treats backslash
+parentheses as group delimiters. Flag `0x1000` also enables word boundaries,
+word classes and [Emacs syntax classes](../src/pattern/set_reader.cpp).
+In Perl mode, `\p` and `\P` accept a single class letter or a braced name.
+The `\g` form checks absolute, relative and named references against the
+closed groups. The `\K` start marker uses index −5. For `\R` the parser
+reads a temporary atomic group so that CRLF forms a single line break,
+then restores all three input pointers.
+
 The [set reader](../src/pattern/set_reader.cpp) treats a leading caret as
 negation. A closing bracket immediately after the opening bracket or that
 caret counts as a literal member. [Ranges](../src/pattern/set_range.cpp)

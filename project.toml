@@ -57,7 +57,8 @@ include = [
 [tests.compiler_test]
 modules = ["input"]
 include = [
-    "input/connection_tokens.obj", "pattern/build_map.obj", "pattern/class_lookup.obj",
+    "input/connection_tokens.obj", "pattern/basic_escape.obj",
+    "pattern/build_map.obj", "pattern/class_lookup.obj",
     "pattern/class_names.obj", "pattern/classify.obj", "pattern/collate.obj",
     "pattern/collate_transform.obj", "pattern/collating_lookup.obj", "pattern/collating_names.obj",
     "pattern/compiler.obj", "pattern/diagnostics.obj", "pattern/dot.obj", "pattern/error.obj",

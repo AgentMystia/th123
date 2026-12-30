@@ -64,12 +64,30 @@ struct ParserInput {
         tables.syntax['v'] = kVerticalTab;
         tables.syntax['x'] = kHex;
         tables.syntax['E'] = kEndQuote;
+        tables.syntax['B'] = kNotBoundary;
+        tables.syntax['`'] = kBufferBegin;
+        tables.syntax['Q'] = kBeginQuote;
+        tables.syntax['X'] = kCluster;
+        tables.syntax['C'] = kByte;
+        tables.syntax['Z'] = kSoftBufferEnd;
+        tables.syntax['G'] = kSearchStart;
+        tables.syntax['p'] = kProperty;
+        tables.syntax['P'] = kNotProperty;
+        tables.syntax['g'] = kGroupReference;
+        tables.syntax['K'] = kResetStart;
+        tables.syntax['R'] = kLineBreak;
+        tables.syntax['s'] = kClass;
+        tables.syntax['S'] = kNotClass;
+        tables.syntax['w'] = kClass;
+        tables.syntax['W'] = kNotClass;
         tables.syntax['N'] = kNamedChar;
         for (char digit = '0'; digit <= '9'; ++digit) {
             tables.syntax[digit] = kDigit;
         }
         tables.lower['A'] = 'a';
         tables.lower['D'] = 'd';
+        tables.lower['W'] = 'w';
+        tables.lower['S'] = 's';
         tables.lower[0xff] = 'z';
     }
 };
@@ -83,16 +101,6 @@ struct Fixture : ParserInput, Compiler {
 };
 
 namespace pattern {
-
-// Check restoration of parser flags when a basic escape fails.
-bool Compiler::ParseBasicEscape() {
-    assert(*current == '\\');
-    program->flags = 0;
-    ignore_case = !ignore_case;
-    return false;
-}
-
-bool Compiler::ParseEscape() { assert(false); return false; }
 
 static CharacterSet parsed_set;
 
@@ -178,7 +186,7 @@ static void CheckParser() {
     BackReference* open = reinterpret_cast<BackReference*>(perl.output.states.data);
     assert(open->type == kStart && !open->index && open->ignore_case);
 
-    Fixture basic("\\");
+    Fixture basic("\\)");
     basic.Parse(basic.first, basic.last, 0x40001);
     assert(basic.output.flags == 0x40001 && basic.output.status == 8);
     assert(!basic.output.source && !basic.ignore_case);
@@ -344,6 +352,91 @@ static void CheckSetSyntax() {
         f.output.flags = 0x40000;
         f.ParseSet();
         assert(f.output.status == invalid[i].error && f.current == f.last);
+    }
+}
+
+static void CheckEscapeSyntax() {
+    const struct {
+        const char* text;
+        StateType type;
+    } states[] = {
+        { "\\<", kWordStart }, { "\\>", kWordEnd }, { "\\b", kBoundary },
+        { "\\B", kInsideWord }, { "\\'", kBufferEnd }, { "\\Z", kSoftEnd },
+        { "\\G", kRestart }, { "\\C", kDot }, { "\\X", kGrapheme }
+    };
+    for (unsigned i = 0; i != sizeof(states) / sizeof(states[0]); ++i) {
+        Fixture f(states[i].text);
+        assert(f.ParsePerl() && f.current == f.last && f.previous->type == states[i].type);
+    }
+
+    Fixture basic("\\b");
+    assert(basic.ParseBasic() && basic.previous->type == kLiteral);
+    assert(static_cast<Literal*>(basic.previous)->Text()[0] == 'b');
+    Fixture boundary("\\b");
+    boundary.output.flags = 0x1001;
+    assert(boundary.ParseBasic() && boundary.previous->type == kBoundary);
+    Fixture word("\\W");
+    word.output.flags = 0x1001;
+    assert(word.ParseBasic() && parsed_set.negated && parsed_set.classes == word.word_mask);
+    Fixture group("\\(x\\)\\+");
+    group.Parse(group.first, group.last, 0x401);
+    assert(group.current == group.last && group.output.capture_count == 2);
+
+    Fixture parens("\\s(");
+    parens.output.flags = 0x1001;
+    assert(parens.ParseBasic() && parens.current == parens.last);
+    assert(!parsed_set.negated && parsed_set.singles.size() == 3);
+    assert(parsed_set.singles[2].first == '{');
+    Fixture symbol("\\S_");
+    symbol.output.flags = 0x1001;
+    assert(symbol.ParseBasic() && parsed_set.negated && parsed_set.singles.size() == 8);
+    Fixture unknown("\\s?");
+    unknown.output.flags = 0x41001;
+    assert(!unknown.ParseBasic() && unknown.output.status == 4);
+
+    Fixture digits("\\D");
+    assert(digits.ParsePerl() && parsed_set.negated && parsed_set.classes == 4);
+    Fixture prop("\\p{alpha}!");
+    assert(prop.ParsePerl() && *prop.current == '!');
+    assert(!parsed_set.negated && parsed_set.classes == 0x100);
+    Fixture short_prop("\\Pd!");
+    assert(short_prop.ParsePerl() && *short_prop.current == '!');
+    assert(parsed_set.negated && parsed_set.classes == 4);
+    Fixture reset("\\K");
+    reset.output.flags = 0x100000;
+    assert(reset.ParsePerl() && reset.previous->type == kStart);
+    BackReference* open = static_cast<BackReference*>(reset.previous);
+    assert(open->index == -5 && open->ignore_case);
+
+    Fixture relative("\\g{-2}!");
+    relative.captures = 3;
+    relative.closed_groups = 2;
+    assert(relative.ParsePerl() && *relative.current == '!');
+    assert(static_cast<BackReference*>(relative.previous)->index == 2);
+    Fixture named("\\g{test}");
+    named.output.Register(named.first + 3, named.first + 7, 1);
+    named.closed_groups = 1;
+    assert(named.ParsePerl() && named.current == named.last);
+    assert(static_cast<BackReference*>(named.previous)->index == 1);
+
+    Fixture line("\\R!");
+    line.read_one = &Compiler::ParsePerl;
+    const char* original = line.first;
+    assert(line.ParsePerl() && line.previous->type == kClose);
+    assert(line.first == original && line.current == original + 2 && line.last == original + 3);
+
+    const struct {
+        const char* text;
+        int error;
+    } invalid[] = {
+        { "\\p", 5 }, { "\\p{alpha", 5 }, { "\\P{missing}", 4 },
+        { "\\g", 5 }, { "\\g{-", 5 }, { "\\g{2}", 6 }, { "\\g{1", 5 }
+    };
+    for (unsigned i = 0; i != sizeof(invalid) / sizeof(invalid[0]); ++i) {
+        Fixture f(invalid[i].text);
+        f.closed_groups = 1;
+        f.output.flags = 0x40000;
+        assert(!f.ParsePerl() && f.output.status == invalid[i].error && f.current == f.last);
     }
 }
 
@@ -1057,6 +1150,7 @@ int main() {
     CheckSortKeys();
     CheckSetSyntax();
     CheckEscapedCharacters();
+    CheckEscapeSyntax();
     CheckExtensions();
     CheckSyntax();
     CheckQuantifiers();

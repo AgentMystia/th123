@@ -796,9 +796,12 @@ address,size,kind,symbol
 008538e1,44,eh_code+17,__ehhandler$?PushReturn@Matcher@pattern@@QAEXHPBUStep@2@ABVMatches@2@@Z
 008538e1,44,eh_code+17,__ehhandler$?push_back@?$deque@V?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@V?$allocator@V?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@@2@@std@@QAEXABV?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@2@@Z
 00853921,60,eh_code+33,__ehhandler$??0Program@pattern@@QAE@ABUSharedTraits@1@@Z
+00853950,43,eh_code+16,__ehhandler$?ParseEscape@Compiler@pattern@@QAE_NXZ
 00853978,35,eh_code+8,__ehhandler$?ParseSet@Compiler@pattern@@QAE_NXZ
 008539b8,64,eh_code+24,__ehhandler$?Optimize@Compiler@pattern@@QAEXPAUState@2@@Z
+00853a48,35,eh_code+8,__ehhandler$?ParseEmacsClass@Compiler@pattern@@QAE_N_N@Z
 00853a70,27,eh_code+0,__ehhandler$??0SharedCount@pattern@@QAE@PAUCompiledProgram@1@@Z
+00853a98,35,eh_code+8,__ehhandler$?ParseBasicEscape@Compiler@pattern@@QAE_NXZ
 00853b68,35,eh_code+8,__ehhandler$?FindNext@Matcher@pattern@@QAE_NXZ
 00853b9b,38,eh_code+11,__ehhandler$?Parse@CompiledProgram@pattern@@QAEXPBD0I@Z
 00853d9c,71,eh_code+44,__ehhandler$??0Program@pattern@@QAE@XZ
@@ -1588,9 +1591,12 @@ address,size,kind,symbol
 0087f280,44,eh_data+8,__ehfuncinfo$?PushReturn@Matcher@pattern@@QAEXHPBUStep@2@ABVMatches@2@@Z
 0087f280,44,eh_data+8,__ehfuncinfo$?push_back@?$deque@V?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@V?$allocator@V?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@@2@@std@@QAEXABV?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@2@@Z
 0087f2bc,60,eh_data+24,__ehfuncinfo$??0Program@pattern@@QAE@ABUSharedTraits@1@@Z
+0087f2f0,52,eh_data+16,__ehfuncinfo$?ParseEscape@Compiler@pattern@@QAE_NXZ
 0087f31c,44,eh_data+8,__ehfuncinfo$?ParseSet@Compiler@pattern@@QAE_NXZ
 0087f358,60,eh_data+24,__ehfuncinfo$?Optimize@Compiler@pattern@@QAEXPAUState@2@@Z
+0087f3dc,44,eh_data+8,__ehfuncinfo$?ParseEmacsClass@Compiler@pattern@@QAE_N_N@Z
 0087f434,88,eh_data+52,__ehfuncinfo$??0SharedCount@pattern@@QAE@PAUCompiledProgram@1@@Z
+0087f460,44,eh_data+8,__ehfuncinfo$?ParseBasicEscape@Compiler@pattern@@QAE_NXZ
 0087f554,96,eh_data+60,__ehfuncinfo$?FindNext@Matcher@pattern@@QAE_NXZ
 0087f580,44,eh_data+8,__ehfuncinfo$?Parse@CompiledProgram@pattern@@QAEXPBD0I@Z
 0087f750,68,eh_data+32,__ehfuncinfo$??0Program@pattern@@QAE@XZ

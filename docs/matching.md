@@ -217,6 +217,14 @@ Rich Header 中的 50727 和链接器 8.0 支持使用 VC2005。SP1 的 14.00.50
 `ReadInteger` 与调用方在同一翻译单元，VC8 能在调用后继续使用原来的
 输入位置。临时指针接收试读后的地址，只有确认组已闭合才更新当前位置。
 
+[Perl 转义](../src/pattern/escape_char.cpp)复用 `ReadInteger` 的定义。
+`ReadClassMask` 在调用 `LookupClass` 前先取出字符表指针。若直接在
+解析器里通过 `traits->tables` 调用，`00845a6f` 附近的寄存器分配会变。
+带花括号的属性名在调用时同时跳过左右括号。把右括号留给下一次
+解析，或在读完属性名之前就推进起点，都会改变这一段的指令顺序。
+[基本语法](../src/pattern/basic_escape.cpp)中按开关处理的单词边界和
+字面量共用一个返回值，开关关闭时也会保留 `ParseLiteral` 的结果。
+
 [集合解析](../src/pattern/set_reader.cpp)在函数内部创建 `CharacterSet`。
 [析构函数](../src/input/connection_tokens.cpp)只释放三个字符向量的存储。
 给它声明 `throw()` 后，VC8 保留展开表，但在正常退出时不再给每条析构路径

@@ -172,6 +172,7 @@ address,size,kind,symbol
 0083f500,105,library,?push_back@?$vector@JV?$allocator@J@std@@@std@@QAEXABJ@Z
 0083f5e0,860,function,?EscapeChar@Compiler@pattern@@QAEDXZ
 0083f940,,reference,?TestLongSet@pattern@@YIPBDPBD0PBULongSet@1@PBUProgram@1@_N@Z
+0083fe60,,reference,?Add@CharacterSet@pattern@@QAEXABUCharacterPair@2@@Z
 0083fea0,,reference,?AddRange@CharacterSet@pattern@@QAEXABUCharacterPair@2@0@Z
 0083ff70,,reference,?AddEquivalent@CharacterSet@pattern@@QAEXABUCharacterPair@2@@Z
 008406f0,615,function,?ReadSetCharacter@Compiler@pattern@@QAE?AUCharacterPair@2@ABUCharacterSet@2@@Z
@@ -190,13 +191,14 @@ address,size,kind,symbol
 008439c0,775,function,?ParseSetGroup@Compiler@pattern@@QAE_NAAUCharacterSet@2@@Z
 00843cd0,29,function,?AppendSet@Compiler@pattern@@QAEPAUState@2@ABUCharacterSet@2@@Z
 00843cf0,134,function,?Register@NamedGroups@pattern@@QAEXPBD0H@Z
-00845570,,reference,?ParseEscape@Compiler@pattern@@QAE_NXZ
+00845570,1535,function,?ParseEscape@Compiler@pattern@@QAE_NXZ
 00845b70,516,function,?ParseSet@Compiler@pattern@@QAE_NXZ
 00845d80,632,function,?Optimize@Compiler@pattern@@QAEXPAUState@2@@Z
 008461d0,2585,function,?ParseExtension@Compiler@pattern@@QAE_NXZ
+00846bf0,896,function,?ParseEmacsClass@Compiler@pattern@@QAE_N_N@Z
 00847880,293,function,?Finalize@Compiler@pattern@@QAEXPBD0@Z
 008479d0,526,function,?ParseGroup@Compiler@pattern@@QAE_NXZ
-00847be0,,reference,?ParseBasicEscape@Compiler@pattern@@QAE_NXZ
+00847be0,1165,function,?ParseBasicEscape@Compiler@pattern@@QAE_NXZ
 00848450,392,function,?ParseBasic@Compiler@pattern@@QAE_NXZ
 008485e0,534,function,?ParsePerl@Compiler@pattern@@QAE_NXZ
 00848ed0,272,function,?Parse@Compiler@pattern@@QAEXPBD0I@Z
@@ -275,8 +277,11 @@ address,size,kind,symbol
 008536ab,,reference,__ehhandler$?ThrowRuntime@pattern@@YAXABVruntime_error@std@@@Z
 008537fb,,reference,__ehhandler$?ThrowInvalid@pattern@@YAXABVinvalid_argument@std@@@Z
 00853858,,reference,__ehhandler$?ParseSetGroup@Compiler@pattern@@QAE_NAAUCharacterSet@2@@Z
+00853950,,reference,__ehhandler$?ParseEscape@Compiler@pattern@@QAE_NXZ
 00853978,,reference,__ehhandler$?ParseSet@Compiler@pattern@@QAE_NXZ
 008539b8,,reference,__ehhandler$?Optimize@Compiler@pattern@@QAEXPAUState@2@@Z
+00853a48,,reference,__ehhandler$?ParseEmacsClass@Compiler@pattern@@QAE_N_N@Z
+00853a98,,reference,__ehhandler$?ParseBasicEscape@Compiler@pattern@@QAE_NXZ
 00853b9b,,reference,__ehhandler$?Parse@CompiledProgram@pattern@@QAEXPBD0I@Z
 00853e18,,reference,__ehhandler$?Take@StackPool@pattern@@QAEPAUStackBlock@2@XZ
 00853e48,,reference,__ehhandler$??0?$error_info_injector@Vlogic_error@std@@@exception_detail@boost@@QAE@ABU012@@Z
@@ -312,6 +317,7 @@ address,size,kind,symbol
 008681bc,2,literal,??_C@_01GFHCPBMG@C?$AA@
 0086d918,14,literal,??_C@_0O@NIPGCINC@Unknown?5error?$AA@
 00870430,16,vtable,??_7clone_base@exception_detail@boost@@6B@
+00870450,15,literal,??_C@_0P@GFHMGGNP@?$CI?$DP?$DO?$AN?6?$DP?$HM?$FL?6?$AL?$AM?$IF?$FN?$CJ?$AA@
 008704a0,8,vtable,??_7exception@boost@@6B@
 008704a8,12,vtable,??_7runtime_error@std@@6B@
 008704b4,8,vtable,??_7?$error_info_injector@Vinvalid_argument@std@@@exception_detail@boost@@6Bexception@2@@
@@ -333,6 +339,7 @@ address,size,kind,symbol
 00870685,1,literal,?space_class@pattern@@3QBDB
 00870686,1,literal,?word_class@pattern@@3QBDB
 008706b8,7,literal,??_C@_06ELOHELOA@DEFINE?$AA@
+008706c0,6,literal,??_C@_05KOBGHFJJ@punct?$AA@
 00870848,3,literal,??_C@_02HDKIPFMG@LJ?$AA@
 0087084c,3,literal,??_C@_02OGCMNBGE@Lj?$AA@
 00870850,3,literal,??_C@_02NOGBJHIE@lj?$AA@

@@ -72,4 +72,78 @@ bool Compiler::ParseSet() {
     return current != last;
 }
 
+bool Compiler::ParseEmacsClass(bool negate) {
+    if (++current == last) {
+        Fail(5, current - first);
+        return false;
+    }
+    CharacterSet set;
+    if (negate) {
+        set.negated = true;
+    }
+    switch (*current) {
+    case 's':
+    case ' ':
+        set.classes |= space_mask;
+        set.empty = false;
+        break;
+    case 'w':
+        set.classes |= word_mask;
+        set.empty = false;
+        break;
+    case '_':
+        set.Add('$');
+        set.Add('&');
+        set.Add('*');
+        set.Add('+');
+        set.Add('-');
+        set.Add('_');
+        set.Add('<');
+        set.Add('>');
+        break;
+    case '.': {
+        const char* punct = "punct";
+        set.classes |= traits->tables->LookupClass(punct, punct + 5);
+        set.empty = false;
+        break;
+    }
+    case '(':
+        set.Add('(');
+        set.Add('[');
+        set.Add('{');
+        break;
+    case ')':
+        set.Add(')');
+        set.Add(']');
+        set.Add('}');
+        break;
+    case '"':
+        set.Add('"');
+        set.Add('\'');
+        set.Add('`');
+        break;
+    case '\'':
+        set.Add('\'');
+        set.Add(',');
+        set.Add('#');
+        break;
+    case '<':
+        set.Add(';');
+        break;
+    case '>':
+        set.Add('\n');
+        set.Add('\f');
+        break;
+    default:
+        Fail(4, current - first);
+        return false;
+    }
+    if (!AppendSet(set)) {
+        Fail(4, current - first);
+        return false;
+    }
+    ++current;
+    return true;
+}
+
 }
