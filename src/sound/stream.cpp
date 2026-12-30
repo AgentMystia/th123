@@ -12,6 +12,18 @@ template <> struct SlotLock<BgmBuffer> {
     static void Leave(CCriticalSection& lock) { Guard::Leave(lock); }
 };
 
+// Keep VC8 from assuming that the worker's 8-byte stack alignment also
+// applies at these entries. Both helpers disappear into the queue operations.
+#pragma optimize("g", off)
+static __forceinline bool LoadStream(BgmBuffer& buffer) {
+    return buffer.Load();
+}
+
+static __forceinline bool UpdateStream(BgmBuffer& buffer) {
+    return buffer.Update();
+}
+#pragma optimize("", on)
+
 void UpdateStreams();
 void LoadStreams();
 
@@ -81,7 +93,7 @@ bool StreamManager::Open(ResourceHandle stream, const char* path, bool asynchron
             // The newest request is read first when several cues overlap.
             pending.push_front(stream);
             SetEvent(wake);
-        } else if (buffer->Load()) {
+        } else if (LoadStream(*buffer)) {
             EnterCriticalSection(&lock.section);
             active.push_back(stream);
             LeaveCriticalSection(&lock.section);
@@ -177,7 +189,7 @@ void UpdateStreams() {
         std::list<ResourceHandle>::iterator it = g_Streams.active.begin();
         while (it != g_Streams.active.end()) {
             BgmBuffer* buffer = g_Streams.buffers.Lookup(*it);
-            if (buffer && buffer->Update()) {
+            if (buffer && UpdateStream(*buffer)) {
                 g_Streams.retired.push_back(*it);
                 it = g_Streams.active.erase(it);
                 SetEvent(g_Streams.wake);
@@ -197,7 +209,7 @@ void LoadStreams() {
             WaitForSingleObject(streams.wake, 1);
             BgmBuffer* buffer = streams.buffers.Lookup(streams.pending.front());
             if (buffer) {
-                if (buffer->Load()) {
+                if (LoadStream(*buffer)) {
                     EnterCriticalSection(&streams.lock.section);
                     streams.active.push_back(streams.pending.front());
                     LeaveCriticalSection(&streams.lock.section);

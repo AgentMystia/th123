@@ -9,6 +9,8 @@
 #include <stdio.h>
 #include <string.h>
 
+void UpdateStreams();
+
 IDirectSound8* g_SoundDevice;
 IDirectSoundBuffer* g_Primary;
 IDirectSound3DListener8* g_Listener;
@@ -27,6 +29,7 @@ unsigned char output_data[BgmBuffer::kBufferSize];
 DWORD play_offset;
 DWORD write_offset;
 DWORD cursor_step;
+bool step_stream;
 DWORD last_position;
 DWORD status;
 LONG volume;
@@ -125,6 +128,10 @@ HRESULT WINAPI SetVolume(IDirectSoundBuffer8*, LONG value) {
 }
 
 HRESULT WINAPI GetPosition(IDirectSoundBuffer8*, DWORD* play, DWORD* write) {
+    if (step_stream) {
+        step_stream = false;
+        g_Streams.running = false;
+    }
     *play = play_offset;
     play_offset += cursor_step;
     *write = write_offset;
@@ -475,6 +482,76 @@ void TestStreamControls() {
     Expect("");
 }
 
+// Drive one pass on the calling thread. The position callback clears the
+// loop flag while the worker still owns the active queue's lock.
+void StepStream() {
+    assert(!g_Streams.running && g_Streams.active.size() == 1);
+    const ResourceHandle id = g_Streams.active.front();
+    assert(g_Streams.buffers.entries[id.parts.index]->loaded);
+    step_stream = g_Streams.running = true;
+    assert(SetEvent(g_Streams.tick));
+    UpdateStreams();
+    assert(!step_stream && !g_Streams.running);
+}
+
+void TestStreamUpdate() {
+    using namespace decoder_fixture;
+    const DWORD block = StreamSource::kBlockSize;
+    g_Streams.tick = CreateEventA(0, FALSE, FALSE, 0);
+    g_Streams.wake = CreateEventA(0, FALSE, FALSE, 0);
+    assert(g_Streams.tick && g_Streams.wake);
+    Begin(block + 17);
+    ResourceHandle id = g_Streams.Allocate();
+    assert(g_Streams.Open(id, "voice.wav", false, 1.0f));
+    BgmBuffer* buffer = g_Streams.buffers.entries[id.parts.index];
+    assert(buffer->end_offset == ~0u && reads == 8);
+    Expect("CQTCUV0GKU");
+
+    // The write window includes its lower edge and excludes the upper one.
+    write_offset = block;
+    StepStream();
+    Expect("G");
+    assert(reads == 8 && buffer->write_offset == block);
+    write_offset = 0;
+    StepStream();
+    Expect("GKU");
+    assert(reads == 10 && buffer->end_offset == 17);
+    assert(buffer->previous_offset == block && buffer->write_offset == 2 * block);
+    assert(output_data[block + 16] == 0x5a && output_data[block + 17] == 0);
+
+    // The stop interval is open at both ends. A pending successor keeps
+    // the old buffer alive even when playback has passed the last sample.
+    play_offset = buffer->end_offset;
+    StepStream();
+    play_offset = buffer->write_offset;
+    StepStream();
+    Expect("GG");
+    ResourceHandle to = g_Streams.Allocate();
+    assert(g_Streams.Open(to, "voice.wav", true, 1.0f));
+    assert(WaitForSingleObject(g_Streams.wake, 0) == WAIT_OBJECT_0);
+    g_Streams.Sync(to, id);
+    assert(buffer->next && buffer->next->previous == buffer);
+    status = DSBSTATUS_PLAYING;
+    play_offset = buffer->end_offset + 1;
+    StepStream();
+    Expect("GGS");
+    assert(g_Streams.retired.empty() && g_Streams.active.front() == id);
+    assert(WaitForSingleObject(g_Streams.wake, 0) == WAIT_TIMEOUT);
+
+    buffer->next->previous = 0;
+    buffer->next = 0;
+    StepStream();
+    Expect("GGS");
+    assert(g_Streams.active.empty() && g_Streams.retired.size() == 1);
+    assert(g_Streams.retired.front() == id);
+    assert(WaitForSingleObject(g_Streams.wake, 0) == WAIT_OBJECT_0);
+    assert(reads == 10 && !seeks);
+    status = play_offset = 0;
+    g_Streams.Shutdown();
+    CheckStopped();
+    Expect("R");
+}
+
 void TestSync() {
     using namespace decoder_fixture;
     const DWORD block = StreamSource::kBlockSize;
@@ -696,6 +773,7 @@ int main() {
     TestChannels();
     TestWorkers();
     TestStreamControls();
+    TestStreamUpdate();
     TestSync();
     TestPendingSync();
     TestStreamFormat();

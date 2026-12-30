@@ -43,7 +43,7 @@ public:
             IDirectSoundBuffer8_SetCurrentPosition(buffer, 0);
     }
 
-    void PlayLooping() {
+    __forceinline void PlayLooping() {
         if (buffer)
             IDirectSoundBuffer8_Play(buffer, 0, 0, DSBPLAY_LOOPING);
     }

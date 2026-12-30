@@ -102,6 +102,9 @@ __forceinline void BgmBuffer::WriteBlock() {
     write_offset = (write_offset + sizeof(block)) & (kBufferSize - 1);
 }
 
+// WriteBlock and PlayLooping stay inline. Stop and SetVolume use the
+// shared buffer operations.
+#pragma inline_depth(0)
 bool BgmBuffer::Update() {
     if (!loaded)
         return false;
@@ -113,7 +116,8 @@ bool BgmBuffer::Update() {
         if (playing > end_offset &&
             playing < write_offset + kBufferSize * (write_offset < previous_offset)) {
             output.Stop();
-            return next == 0;
+            // A pending successor still needs this stream for synchronization.
+            return next ? false : true;
         }
     } else if (writing >= previous_offset &&
                writing < write_offset + kBufferSize * (write_offset <= previous_offset)) {
@@ -128,7 +132,7 @@ bool BgmBuffer::Update() {
             if (!(status & DSBSTATUS_PLAYING))
                 output.PlayLooping();
             play_time = 0;
-            if (now > fade_start)
+            if (fade_start < now)
                 fade_start = now;
         } else if (release_after_fade && !next) {
             return true;
@@ -143,7 +147,7 @@ bool BgmBuffer::Update() {
                 float volume = result * master;
                 output.SetVolume(BufferVolume(volume));
                 if (release_after_fade)
-                    return next == 0;
+                    return next ? false : true;
                 fade_duration = 0;
             } else if (delta > 0.0f) {
                 float result = (target - initial) * delta + initial;
@@ -155,6 +159,7 @@ bool BgmBuffer::Update() {
     }
     return false;
 }
+#pragma inline_depth()
 
 void BgmBuffer::Sync(BgmBuffer* other) {
     state = kPlaying;

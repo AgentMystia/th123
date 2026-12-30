@@ -23,9 +23,9 @@ address,size,kind,symbol
 00402b00,89,function,??0BgmBuffer@@QAE@XZ
 00402b60,220,function,??1BgmBuffer@@QAE@XZ
 00402c40,159,function,?Prepare@BgmBuffer@@QAEXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MM@Z
-00402ce0,,reference,?Load@BgmBuffer@@QAE_NXZ
+00402ce0,358,function,?Load@BgmBuffer@@QAE_NXZ
 00402e50,153,function,?Fade@BgmBuffer@@QAEXHHM_N@Z
-00402ef0,,reference,?Update@BgmBuffer@@QAE_NXZ
+00402ef0,943,function,?Update@BgmBuffer@@QAE_NXZ
 004032a0,806,function,?Sync@BgmBuffer@@QAEXPAV1@@Z
 00403740,133,public,?Initialize@StreamManager@@QAEXXZ
 004037d0,449,public,?Shutdown@StreamManager@@QAEXXZ
@@ -171,6 +171,7 @@ address,size,kind,symbol
 00871544,4,literal,__real@42c80000
 00871548,4,literal,__real@4204e148
 00871550,4,literal,_kSilenceThreshold
+00871554,4,literal,__real@4f800000
 0087fc00,,reference,__TI3?AVlength_error@std@@
 0087fc38,,reference,__TI2?AVbad_alloc@std@@
 00882920,,reference,?g_TrackPath@@3V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@A
