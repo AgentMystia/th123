@@ -4,15 +4,18 @@
 
 ## 可执行文件入口
 
-原版 PE32 的首选基址为 `00400000`，入口 RVA 为 `004218b2`。[运行库清单](../config/metadata/runtime.csv)核验 VC8 SP1 静态库 `libcmt.lib` 的 `wincrt0.obj`，三个完整函数合计 555 字节、49 个重定位。
+原版 PE32 的首选基址为 `00400000`，入口 RVA 为 `004218b2`。[运行库清单](../config/metadata/runtime.csv)核验 VC8 SP1 静态库 `libcmt.lib` 的 `wincrt0.obj`，四个完整函数合计 591 字节、53 个重定位。
 
 | 原版 VA | 函数 | 字节 | 重定位 |
 | --- | --- | ---: | ---: |
+| `0082166d` | `_fast_error_exit` | 36 | 4 |
 | `00821691` | `_check_managed_app` | 65 | 6 |
 | `008216d2` | `___tmainCRTStartup` | 480 | 41 |
 | `008218b2` | `_WinMainCRTStartup` | 10 | 2 |
 
-`___ImageBase` 指向 PE 头，只允许在运行库清单中作为零长度引用。比较器核实它等于原版首选基址，启动函数的地址也必须与 PE 头的入口一致。COFF 对象不能定义这个符号或将它作为弱别名。`make check-link` 在应用映射表中逐项检查基址、`<linker-defined>` 来源、默认入口及三个函数的提供者。诊断链接的入口地址仍受先前各代码节的大小和顺序影响，整份文件由 `make check-exe` 核对。
+`___ImageBase` 指向 PE 头，只允许在运行库清单中作为零长度引用。比较器核实它等于原版首选基址，启动函数的地址也必须与 PE 头的入口一致。COFF 对象不能定义这个符号或将它作为弱别名。`make check-link` 在应用映射表中逐项检查基址、`<linker-defined>` 来源、默认入口及四个函数的提供者。诊断链接的入口地址仍受先前各代码节的大小和顺序影响，整份文件由 `make check-exe` 核对。
+
+公开入口 `_WinMainCRTStartup` 的最后一条指令跳转到同一成员中的 `___tmainCRTStartup`。后者有三处直接调用 `_fast_error_exit`，另有一处直接调用 `_check_managed_app`。这三个私有函数都以 `local:libcmt:build/intel/mt_obj/wincrt0.obj!` 为前缀登记，应用 MAP 必须在静态符号区给出各自的函数行和正确的成员名。`link.runtime.libcmt.private_tails` 只声明公开入口和跳转目标，校验工具从完整的 COFF 节核对这次跳转及后续的每处直接调用。
 
 [独立窗口程序测试](../tests/core/entry_test.cpp)使用默认 CRT 入口。它在全局构造阶段取得模块句柄，进入 `WinMain` 后核实该句柄、实例参数和链接器给出的映像基址一致。测试不创建窗口。
 

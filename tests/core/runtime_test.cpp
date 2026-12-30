@@ -17,6 +17,30 @@ extern "C" char* __cdecl _wincmdln();
 extern "C" char* _acmdln;
 
 static int initialized;
+static int depth;
+
+// Startup runs the two dynamic initializers in definition order. The nested
+// object checks destruction through a C++ exception before normal exit.
+struct Lifetime {
+    explicit Lifetime(int order) : position(order) {
+        ++depth;
+        assert(depth == position);
+    }
+
+    ~Lifetime() {
+        assert(depth == position);
+        --depth;
+    }
+
+    int position;
+};
+
+static Lifetime first(1);
+static Lifetime second(2);
+
+static void __cdecl BeforeGlobalDestruction() {
+    assert(depth == 2);
+}
 
 static int __cdecl ContinueInitialization() {
     ++initialized;
@@ -28,6 +52,15 @@ static int __cdecl StopInitialization() {
 }
 
 static void TestStartup() {
+    assert(depth == 2);
+    assert(atexit(BeforeGlobalDestruction) == 0);
+    try {
+        Lifetime nested(3);
+        throw 27;
+    } catch (int code) {
+        assert(code == 27 && depth == 2);
+    }
+
     Initializer group[] = {ContinueInitialization, NULL, StopInitialization, ContinueInitialization};
     assert(_initterm_e(group, group + 2) == 0 && initialized == 1);
     assert(_initterm_e(group, group + 4) == 7 && initialized == 2);

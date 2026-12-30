@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
 
+import runtime_initializers
 from coff import (
     CODE, COMDAT, DIR32, INITIALIZED, REL32, SELECT_ANY, SELECT_NODUPLICATES, UNINITIALIZED,
     Object, Relocation, Section, Symbol,
@@ -92,6 +93,8 @@ class Library:
     objects: Mapping[str, bytes]
     shared: Mapping[str, tuple[str, ...]]
     private: Mapping[tuple[str, str], str]
+    private_tails: Mapping[str, tuple[str, str]]
+    initializers: Mapping[str, str]
     blocks: Mapping[str, Mapping[str, int]]
     tables: Mapping[str, Mapping[str, int]]
     private_tables: Mapping[str, Mapping[str, int]]
@@ -126,6 +129,14 @@ class Library:
             raise ValueError("runtime tables require selected archive members")
         blocks = block_members(options.get("blocks", {}), options.get("block_prefixes"))
         requested = requested + list(blocks)
+        initializers = options.get("initializers", {})
+        if "initializers" in options:
+            if (lib != "libcmt" or not isinstance(initializers, dict)
+                    or set(initializers) != {"member", "initialize", "terminate"}
+                    or not all(isinstance(v, str) and v for v in initializers.values())
+                    or initializers["initialize"] == initializers["terminate"]):
+                raise ValueError("invalid CRT initializer member")
+            requested.append(initializers["member"])
         if not requested or len(set(requested)) != len(requested):
             raise ValueError(f"empty or repeated member selection for {lib}")
         jump_source = absolute_source(lib, requested, members(raw))
@@ -143,7 +154,7 @@ class Library:
                 selected[name] = data
         if selected.keys() != set(requested):
             raise ValueError(f"missing archive member in {lib}")
-        shared = shared_members(options, requested)
+        shared = shared_members(options, [k for k in requested if k != initializers.get("member")])
         if any(name in blocks for group in shared.values() for name in group):
             raise ValueError("a complete runtime block cannot provide a shared COMDAT")
         # A qualified local name is the canonical record for an explicitly
@@ -160,6 +171,17 @@ class Library:
                 if (member, label) in private:
                     raise ValueError(f"repeated shared private function in {member}")
                 private[member, label] = key
+        tails = options.get("private_tails", {})
+        if (not isinstance(tails, dict) or not tails.keys() <= set(requested)
+                or tails.keys() & blocks.keys() or initializers.get("member") in tails
+                or any(member in tails for group in shared.values() for member in group)
+                or not all(isinstance(pair, list) and len(pair) == 2 and pair[0] != pair[1]
+                           and all(isinstance(k, str) and k and not k.startswith(LOCAL_PREFIX)
+                                   for k in pair) for pair in tails.values())):
+            raise ValueError("invalid private tail call selection")
+        tails = {member: tuple(pair) for member, pair in tails.items()}
+        object.__setattr__(self, "private_tails", MappingProxyType(tails))
+        object.__setattr__(self, "initializers", MappingProxyType(dict(initializers)))
         object.__setattr__(self, "private", MappingProxyType(private))
         object.__setattr__(self, "blocks", blocks)
         object.__setattr__(self, "tables", tables)
@@ -179,6 +201,10 @@ class Library:
             "members": {name: hashlib.sha256(data).hexdigest()
                         for name, data in self.objects.items()},
         }
+        if self.initializers:
+            record["initializers"] = dict(self.initializers)
+        if self.private_tails:
+            record["private_tails"] = {k: list(v) for k, v in self.private_tails.items()}
         if self.jump_source:
             record["absolute"] = {EXCEPT_LIST: {
                 "member": PROVIDER, "sha256": self.jump_source, "value": 0,
@@ -308,7 +334,7 @@ class LocalFunctionUser(Definition):
 
 def local_functions(library: Library, name: str, obj: Object,
                     entries: dict[str, Entry]) -> Mapping[Symbol, str]:
-    """A private COMDAT must be called directly by a registered public function."""
+    """Require direct calls or an explicit public tail transfer in the same member."""
     functions = {}
     for symbol, section in obj.definitions():
         local = local_key(library, name, symbol)
@@ -331,23 +357,53 @@ def local_functions(library: Library, name: str, obj: Object,
         if any(other != key and e.size and e.start == entry.start for other, e in entries.items()):
             raise ValueError(f"duplicate runtime function address for {key}")
         functions[symbol] = key
-    if not functions:
+    tail = library.private_tails.get(name)
+    if not functions and not tail:
         return {}
     called = set()
+    jumps = []
+    children = {s: set() for s in functions}
     for symbol, section in obj.definitions():
         entry = entries.get(functions.get(symbol, symbol.name))
         if not entry or entry.kind != "library" or entry.module != "runtime":
             continue
+        public = (symbol.external and symbol.is_function and not symbol.offset and not entry.prefix
+                  and section.name == ".text" and section.flags & CODE and section.flags & COMDAT
+                  and len(section.data) == entry.size)
+        if tail and symbol.name == tail[0]:
+            labels = [s for s in obj.symbols.values()
+                      if s.section == symbol.section and (s.external or s.is_function)]
+            if (not public or symbol.fallback or section.selection != SELECT_NODUPLICATES
+                    or labels != [symbol]):
+                raise ValueError(f"{name} needs one public entry for the private tail call")
         for rel in section.relocations:
             if rel.target not in functions:
+                if tail and rel.target.static and rel.target.is_function:
+                    raise ValueError(f"undeclared private target in {name}")
+                continue
+            if (tail == (symbol.name, rel.target.name) and public and rel.kind == REL32
+                    and rel.offset >= 1 and rel.offset + 4 == len(section.data)
+                    and section.data[-5:] == b"\xe9" + bytes(4)):
+                jumps.append(rel.target)
                 continue
             if (rel.kind != REL32 or rel.offset < 1
                     or section.data[rel.offset - 1:rel.offset + 4] != b"\xe8" + bytes(4)):
                 raise ValueError(f"{functions[rel.target]} needs a direct local call")
-            if (symbol.external and symbol.is_function and not symbol.offset and not entry.prefix
-                    and section.name == ".text" and section.flags & CODE and section.flags & COMDAT
-                    and len(section.data) == entry.size):
+            if public:
                 called.add(rel.target)
+            elif symbol in functions:
+                children[symbol].add(rel.target)
+    if tail:
+        # Every private helper in this member must be reachable from the
+        # separately registered public entry's final transfer.
+        if len(jumps) != 1:
+            raise ValueError(f"{name} needs one declared private tail call")
+        called.clear()
+        while jumps:
+            target = jumps.pop()
+            if target not in called:
+                called.add(target)
+                jumps.extend(children[target])
     if called != functions.keys():
         raise ValueError(f"{name} needs a public caller for each private function")
     return MappingProxyType(functions)
@@ -456,6 +512,9 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
                 continue
             has_code = False
             obj = Object.parse(data)
+            endpoints = name == library.initializers.get("member")
+            if endpoints:
+                runtime_initializers.check_sections(obj, records)
             if name in ROUTINES and ROUTINES[name] not in records:
                 raise ValueError(f"missing C jump record in {owner}")
             table = frozenset()
@@ -524,8 +583,10 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
                 if symbol.external and records[key].kind in ("library", "compiler"):
                     has_code = True
             block_symbols.update(s.name for s in table)
-            if not has_code:
+            if not has_code and not endpoints:
                 raise ValueError(f"no registered runtime function in {owner}")
+        if library.initializers:
+            runtime_initializers.check_users(library.initializers, selected, records)
         for key, group in library.shared.items():
             if len(selected.get(key, [])) != len(group):
                 raise ValueError(f"missing shared runtime copy of {key}")

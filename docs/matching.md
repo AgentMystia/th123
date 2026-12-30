@@ -340,7 +340,7 @@ N 必须与 COFF 符号偏移一致。运行库成员仍使用其独立的整节
 
 默认编译器仍为 VC8 SP1。静态 C 运行库使用 [Microsoft KB971090](https://www.microsoft.com/en-ca/download/details.aspx?id=25287) 中的 x86 `libcmt.lib`。`libcpmt.lib`、头文件与其余 SP1 库保持原版。运行 [准备脚本](../tools/setup_runtime.py) 时依次核验 261,194,672 字节的更新包和 7,705,590 字节的库。前者的 SHA-256 为 `38494dccecaa3fec1fd7b1cd9b93df5f77bee7305971513364e8fcf9339d3618`，后者为 `cbc9a9f5f706aa63deda800a01386dd0b46c121f60bb7ea28bd74e5d9399c581`。脚本只从包内读取 MSP、`PCW_CAB_VS_10837` 和指定的 x86 库，不执行安装器。结果单独保存到 `$TH123_DEV/tools/msvc8-sp1-kb971090/`，原 SP1 库目录保持不变。x86 行为测试显式链接同一份静态库。
 
-全仓核验从 [`link.runtime`](../project.toml) 读取当前 VC8 版本的库文件摘要和成员全名。[归档读取器](../tools/runtime.py)在内存中解析微软 COFF 库，将[运行库地址表](../config/metadata/runtime.csv)登记的符号交给同一比较器。已有源码对象提供同名定义、同一库里有多个同名成员、成员没有登记的函数时，核验均会失败。库函数计入 `library`。报告的 `runtime` 字段按链接顺序记录每个库和每个选中成员的 SHA-256，生成进度表时重新读取并核对。
+全仓核验从 [`link.runtime`](../project.toml) 读取当前 VC8 版本的库文件摘要和成员全名。[归档读取器](../tools/runtime.py)在内存中解析微软 COFF 库，将[运行库地址表](../config/metadata/runtime.csv)登记的符号交给同一比较器。已有源码对象提供同名定义、同一库里有多个同名成员、普通成员没有登记的函数时，核验均会失败。库函数计入 `library`。报告的 `runtime` 字段按链接顺序记录每个库和每个选中成员的 SHA-256，生成进度表时重新读取并核对。
 
 `make check-link` 生成两份独立的 VC8 LINK 映射表。第一份 `providers.map` 延续原有的可合并定义核验，只链接参加选择的对象。第二份 [`application.map`](../tools/application_link.py) 按项目顺序链接全部对象和两个已固定的运行库，使用 Windows 子系统、默认入口、`/OPT:REF` 和 `/OPT:ICF`。检查确认入口地址属于 `libcmt:wincrt0.obj` 的 `_WinMainCRTStartup`，且 `_WinMain@16` 来自 `win_main.obj`。两次链接都禁止用 `/INCLUDE` 强制引入运行库函数。诊断链接允许存在未解析的引用，不运行或保留临时映像。最终可执行文件仍由 `make check-exe` 比较全部字节。
 
@@ -360,6 +360,12 @@ N 必须与 COFF 符号偏移一致。运行库成员仍使用其独立的整节
 
 运行库还核验分配、释放、重分配及数组异常清理等 16 个函数，共 1,648 字节，包含分配失败时使用的静态异常对象的退出清理入口。测试让字符串缓冲区先扩容再缩小，检查保留的前缀，另在数组第四个元素构造时抛出异常，检查前三个元素按逆序析构。这里的 `__sehtable` 是结构化异常处理数据，目前只登记引用地址，未计入 C++ 展开表。
 
+[初始化表校验](../tools/runtime_initializers.py)单独处理只含表边界的 `crt0init.obj`。从 `008572d4` 至 `00857404` 之前依次是 C++ 全局构造、C 初始化、退出前回调、终止回调四组指针。只为各组两端的 8 个空指针登记 32 字节。每个空指针占据独立的只读 `.CRT$X..` 节，不能带重定位。前两组的边界分别由 `__cinit` 直接引用，后两组由 `crt0dat.obj` 的私有函数 `_doexit` 直接引用。应用链接和子集链接各自核对节名、大小、位置、提供者及相邻边界顺序。两份映射表中的构造函数数量可以不同。
+
+启动时的 `__cinit`、`__RTC_Initialize`、`__RTC_Terminate` 和 `__fpclear` 四个入口共 219 字节。`lowhelpr.obj` 的 `__CallSettingFrame@12` 从 `00825ab0` 起占 76 字节，内部的 `__NLG_Return` 位于偏移 39，两份链接 MAP 都要保留这个标签。[运行库测试](../tests/core/runtime_test.cpp)检查两个全局对象的构造和逆序销毁，并用异常验证局部对象在进入捕获分支前已经析构。
+
+同批核验两个运行时检查表的四个首尾指针 `008786d8` 至 `008786e8` 之前、`008943c0` 起的浮点标记 `__fltused` 和 `__ldused`，以及 `00894870` 处指向 `__exit` 的初始退出函数指针，合计 28 字节。浮点标记共享同一个数据节，两个符号的间距必须是 4 字节。
+
 [PNG 读取库](../src/png/libpng/pngread.c)使用 `setjmp` 保存返回位置。完整应用从 VC8 的 `libcmt.lib` 取用 `008225f4` 的 `_longjmp` 和 `008226a8` 的 `__setjmp3`，各自核对完整的 177 和 123 字节。[运行库测试](../tests/core/runtime_test.cpp)验证返回值 17 和传入零时返回 1，[图像测试](../tests/png/png_decode_test.cpp)用合成 PNG 覆盖正常读取。
 
 这两个成员各有一处指向 `__except_list` 的 `DIR32` 重定位。[校验工具](../tools/runtime_jumps.py)在摘要固定的归档中确认 `__except_list` 唯一的绝对定义来自 `exsup.obj`，记录成员摘要并要求两个链接 MAP 的公开符号表各有一行 `0000:00000000 __except_list 00000000 <absolute>`。零是常量值，地址表不为它登记映像范围。`exsup.obj` 的代码不计入这两个成员的比对结果。
@@ -370,7 +376,7 @@ N 必须与 COFF 符号偏移一致。运行库成员仍使用其独立的整节
 
 连接菜单的[地址格式化](../src/game/connect_choices.cpp)调用 `00821041` 的 `_vswprintf_c_l`。这个 40 字节的包装函数向 `_vswprintf_helper` 传入 `0082950f` 的 `_woutput_l`。宽字符格式化函数占 2,320 字节，三个局部写入函数从 `00829476` 起连续占 153 字节，五段共 2,513 字节。运行库测试覆盖窄字符串转宽字符串、数字补零、字段宽度、精度、刚好装满缓冲区和截断时的终止符。
 
-窄字符与宽字符版本都定义了 `_write_char`、`_write_multi_char` 和 `_write_string`。地址表使用 `local:库名:完整成员路径!符号名` 指明所属归档成员。局部函数必须是独占完整 `.text` COMDAT 的 `STATIC` 函数，且本成员内已登记的公开函数必须通过零加数的 `REL32` 直接调用它。比较器按成员内的 COFF 符号解析每处调用，拒绝重复地址或额外别名。链接核验在 MAP 的 `Static symbols` 区同时核对符号名与归档成员，防止同名的窄字符函数被算入宽字符结果。
+窄字符与宽字符版本都定义了 `_write_char`、`_write_multi_char` 和 `_write_string`。地址表使用 `local:库名:完整成员路径!符号名` 指明所属归档成员。局部函数必须是独占完整 `.text` COMDAT 的 `STATIC` 函数，默认要求本成员内已登记的公开函数通过零加数的 `REL32` 直接调用它。对明确声明 `private_tails` 的成员，[公开入口](startup.md#可执行文件入口)必须以零加数的 `REL32` 无条件跳转结束，所有私有函数都必须是跳转目标或从该目标沿同成员的直接调用可达。比较器按成员内的 COFF 符号解析每处调用，拒绝重复地址或额外别名。链接核验在 MAP 的 `Static symbols` 区同时核对符号名与归档成员，防止同名的窄字符函数被算入宽字符结果。
 
 窄字符的 `_output_l` 和 `_output_s_l` 分别位于 `008268e7` 和 `00832bf6`，长度为 2,452 和 2,480 字节。`output.obj` 和 `outputs.obj` 各有三个完整的私有写入函数。VC8 折叠了它们的相同副本，原版从 `00832b55` 起只有 161 字节。三个地址各登记一次，合计核验 5,093 字节的代码和两份各 89 字节的字符查表数据。[运行库测试](../tests/core/runtime_test.cpp)检查带前缀的十六进制数、动态精度和宽度、带符号的补零、宽字符串、恰好写满和截断。
 

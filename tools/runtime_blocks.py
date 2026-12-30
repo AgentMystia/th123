@@ -6,6 +6,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
+import runtime_initializers
 from coff import (
     CODE, COMDAT, DIR32, INITIALIZED, REL32, SELECT_NODUPLICATES, UNINITIALIZED, Object, Symbol,
 )
@@ -284,6 +285,9 @@ def check_block_map(path: Path, libraries: list["Library"], providers: dict[str,
     """Check both section offsets and preferred addresses relative to the first public label."""
     selected = {}
     for lib in libraries:
+        if lib.initializers:
+            owner = f"{lib.path.stem}:{Path(lib.initializers['member']).name}"
+            runtime_initializers.check_map(path, owner, providers)
         for member in (*lib.blocks, *lib.tables):
             owner = f"{lib.path.stem}:{Path(member).name}"
             if member in lib.tables:

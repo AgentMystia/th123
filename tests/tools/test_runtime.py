@@ -689,6 +689,85 @@ def test_private_function_needs_one_name_address_and_public_caller(library):
         runtime.add_runtime([lib], {**entries, "_alias": replace(entries[PRIVATE], symbol="_alias")}, {})
 
 
+# A separately declared public entry can end by transferring control to a
+# member-local helper. That helper in turn calls another local COMDAT.
+LOCAL_BODY = f"local:libcpmt:{MEMBER}!_body"
+TAIL = {MEMBER: [SYMBOL_NAME, "_body"]}
+
+
+def private_chain(opcode=b"\xe9", tail=REL32, addend=0, padding=b"", dest=8, child=b"\xe8",
+                  root_storage=EXTERNAL, root_selection=SELECT_NODUPLICATES):
+    codes = [opcode + pack("<I", addend) + padding, child + bytes(4), b"abc"]
+    labels = [(b"_tiny", root_storage), (b"_body", STATIC), (b"_emit", STATIC)]
+    begin = FILE.size + 3 * SECTION.size
+    fixups = [RELOCATION.pack(1, 5, tail), RELOCATION.pack(1, dest, REL32)]
+    rel = begin + sum(map(len, codes))
+    sections, symbols = [], []
+    for i, code in enumerate(codes):
+        target, storage = labels[i]
+        count = int(i < len(fixups))
+        sections.append(SECTION.pack(b".text", 0, 0, len(code), begin,
+                                     rel + i * RELOCATION.size if count else 0, 0, count, 0,
+                                     CODE | COMDAT))
+        selection = root_selection if not i else SELECT_NODUPLICATES
+        symbols += [SYMBOL.pack(b".text", 0, i + 1, 0, STATIC, 1),
+                    pack("<IHHIhBBh", len(code), count, 0, 0, 0, selection, 0, 0),
+                    SYMBOL.pack(target, 0, i + 1, 0x20, storage, 0)]
+        begin += len(code)
+    header = FILE.pack(0x14C, 3, 0, rel + len(fixups) * RELOCATION.size, len(symbols), 0, 0)
+    return b"".join([header, *sections, *codes, *fixups, *symbols, pack("<I", 4)])
+
+
+def chain_entries():
+    return {**private_entries(), LOCAL_BODY: Entry(0x401100, 5, "library", LOCAL_BODY, "runtime")}
+
+
+def test_explicit_tail_transfer_binds_both_private_helpers(library):
+    library[1]["private_tails"] = TAIL
+    lib = pin(library, private_chain())
+    assert lib.record()["private_tails"] == TAIL
+    entries = chain_entries()
+    index = {}
+    owners = runtime.add_runtime([lib], entries, index)
+    assert owners == dict.fromkeys(entries, "libcpmt:tiny.obj")
+    expected = {0x401000: b"\xe9" + pack("<I", 0xfb), 0x401100: b"\xe8" + pack("<I", 0x1e),
+                0x401123: b"abc"}
+    image = SimpleNamespace(read=lambda address, size, **kw: expected[address])
+    assert all(r.matches for r in compare(entries, index, image))
+    with pytest.raises(ValueError, match="undeclared private target"):
+        runtime.add_runtime([lib], {k: v for k, v in entries.items() if k != PRIVATE}, {})
+
+
+@pytest.mark.parametrize("choice", [
+    None, {"other.obj": ["_tiny", "_body"]}, {MEMBER: "_tiny"}, {MEMBER: ["_tiny", "_tiny"]},
+    {MEMBER: ["_tiny", LOCAL_BODY]}, {MEMBER: ["_tiny"]}, {MEMBER: ["", "_body"]},
+])
+def test_private_tail_requires_explicit_member_and_pair(library, choice):
+    library[1]["private_tails"] = choice
+    with pytest.raises(ValueError, match="private tail call selection"):
+        pin(library, private_chain())
+
+
+@pytest.mark.parametrize("change", [
+    dict(opcode=b"\xe8"), dict(addend=1), dict(tail=DIR32), dict(padding=b"x"),
+    dict(child=b"\xe9"), dict(dest=5), dict(root_storage=STATIC), dict(root_selection=SELECT_ANY),
+])
+def test_private_tail_rejects_wrong_transfers_and_unreachable_helpers(library, change):
+    library[1]["private_tails"] = TAIL
+    entries = chain_entries()
+    if "padding" in change:
+        entries[SYMBOL_NAME] = replace(entries[SYMBOL_NAME], size=6)
+    with pytest.raises(ValueError, match="direct local call|private tail call|public caller"):
+        runtime.add_runtime([pin(library, private_chain(**change))], entries, {})
+
+
+def test_other_members_still_require_direct_public_calls(library):
+    with pytest.raises(ValueError, match="direct local call"):
+        runtime.add_runtime([pin(library, private_chain())], chain_entries(), {})
+    with pytest.raises(ValueError, match="public caller"):
+        runtime.add_runtime([pin(library, private_chain(opcode=b"\xe8"))], chain_entries(), {})
+
+
 def test_private_map_uses_only_static_functions_with_the_exact_provider(tmp_path):
     path = tmp_path / "providers.map"
     other = "local:libcpmt:other.obj!_emit"

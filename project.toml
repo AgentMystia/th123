@@ -750,6 +750,7 @@ members = [
     "../build/intel/mt_obj/hooks.obj",
     "../build/intel/mt_obj/ieee87.obj",
     "../build/intel/mt_obj/ieeemisc.obj",
+    "../build/intel/mt_obj/initsect.obj",
     "../build/intel/mt_obj/intrncvt.obj",
     "../build/intel/mt_obj/ldexp.obj",
     "../build/intel/mt_obj/libm_error.obj",
@@ -1023,6 +1024,10 @@ __log10_default = 143
 __CIlog10_pentium4 = 0
 __log10_pentium4 = 24
 
+[link.runtime.libcmt.blocks."../build/intel/mt_obj/lowhelpr.obj"]
+"__CallSettingFrame@12" = 0
+__NLG_Return = 39
+
 [link.runtime.libcmt.blocks."../build/intel/mt_obj/modf_pentium4.obj"]
 _modf = 0
 __modf_pentium4 = 64
@@ -1056,6 +1061,14 @@ _strchr = 16
 ___from_strstr_to_strchr = 22
 
 # This member includes all 16 bytes before its first public entry.
+[link.runtime.libcmt.initializers]
+member = "build/intel/mt_obj/crt0init.obj"
+initialize = "__cinit"
+terminate = "local:libcmt:build/intel/mt_obj/crt0dat.obj!_doexit"
+
+[link.runtime.libcmt.private_tails]
+"build/intel/mt_obj/wincrt0.obj" = ["_WinMainCRTStartup", "___tmainCRTStartup"]
+
 [link.runtime.libcmt.block_prefixes]
 "build/intel/mt_obj/strchr.obj" = 16
 
@@ -1064,6 +1077,10 @@ ___initialmbcinfo = 0
 __mbctype = 544
 __mbcasemap = 808
 ___ptmbcinfo = 1064
+
+[link.runtime.libcmt.tables."../build/intel/mt_obj/fpinit.obj"]
+__fltused = 0
+__ldused = 4
 
 [link.runtime.libcmt.tables."build/intel/mt_obj/initcon.obj"]
 __coninpfh = 0
@@ -1216,8 +1233,9 @@ only = [
     "_atof",  # 008212c7
     "__mbsrchr_l",  # 008212d5
     "__mbsrchr",  # 00821395
-    "_check_managed_app",  # 00821691
-    "___tmainCRTStartup",  # 008216d2
+    "local:libcmt:build/intel/mt_obj/wincrt0.obj!_fast_error_exit",  # 0082166d
+    "local:libcmt:build/intel/mt_obj/wincrt0.obj!_check_managed_app",  # 00821691
+    "local:libcmt:build/intel/mt_obj/wincrt0.obj!___tmainCRTStartup",  # 008216d2
     "_WinMainCRTStartup",  # 008218b2
     "_cos",  # 00821ba0
     "__CIcos",  # 00821be0
@@ -1252,6 +1270,7 @@ only = [
     "_qsort",  # 00823b10
     "_ldexp",  # 00823db7
     "__initterm_e",  # 00823fee
+    "__cinit",  # 00824081
     "_exit",  # 008241f5
     "__cexit",  # 00824217
     "__c_exit",  # 00824226
@@ -1286,6 +1305,8 @@ only = [
     "__setargv",  # 0082c261
     "___crtGetEnvironmentStringsA",  # 0082c31a
     "__ioinit",  # 0082c44f
+    "__RTC_Initialize",  # 0082c6a3
+    "__RTC_Terminate",  # 0082c6c7
     "___heap_select",  # 0082c6eb
     "__heap_init",  # 0082c746
     "__handle_qnan2",  # 0082d34c
