@@ -84,6 +84,7 @@ address,size,kind,symbol
 00438fc0,,reference,?SetRect@AnimationObject@@QAEXMMMM@Z
 00439020,,reference,?SetUV@AnimationObject@@QAEXMM@Z
 00439040,,reference,?Draw@AnimationObject@@UAEXXZ
+00439360,,reference,?GroundHeight@AnimationObject@@QAEMM@Z
 004393b0,,reference,?WallDirection@AnimationObject@@QAEDXZ
 00439470,,reference,?ShakeCamera@AnimationObject@@QAEXM@Z
 00439490,,reference,?PlayCommonSound@AnimationObject@@QAEXI@Z
@@ -2151,6 +2152,7 @@ address,size,kind,symbol
 0085c704,,reference,??_7Sakuya@@6B@
 0085c7ac,4,literal,__real@44af0000
 0085c7b8,4,literal,__real@44340000
+0085c7d0,4,literal,__real@c3b40000
 0085c808,8,literal,__real@3ffb333340000000
 0085c850,4,literal,__real@44110000
 0085c858,8,literal,__real@4092700000000000
@@ -2362,6 +2364,7 @@ address,size,kind,symbol
 0085df74,,reference,??_7?$CharacterObjectManager@VKomachi@@VKomachiObject@@@@6B?$TObjectManagerBase@VKomachiObject@@VCharacterObject@@@@@
 0085df7c,,reference,??_7?$CharacterObjectManager@VKomachi@@VKomachiObject@@@@6BICharacterObjectManager@@@
 0085dfac,,reference,??_7Komachi@@6B@
+0085e068,8,literal,__real@bfe0000000000000
 0085e090,4,literal,__real@3fc66666
 0085e0d8,8,literal,__real@c055400000000000
 0085e0e0,8,literal,__real@405e400000000000
@@ -2410,7 +2413,9 @@ address,size,kind,symbol
 0085e6e4,,reference,??_7?$CharacterObjectManager@VTenshi@@VTenshiObject@@@@6B?$TObjectManagerBase@VTenshiObject@@VCharacterObject@@@@@
 0085e6ec,,reference,??_7?$CharacterObjectManager@VTenshi@@VTenshiObject@@@@6BICharacterObjectManager@@@
 0085e71c,,reference,??_7Tenshi@@6B@
+0085e970,8,literal,__real@405f000000000000
 0085e978,8,literal,__real@4026000000000000
+0085e980,8,literal,__real@4069a00000000000
 0085e9cc,,reference,??_7?$CharacterObjectEx@VChirno@@VChirnoObject@@@@6B@
 0085ea1c,,reference,??_7?$CHandleManagerEx@VChirnoObject@@@@6B@
 0085ea24,,reference,??_7ChirnoObject@@6B@
