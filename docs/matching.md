@@ -363,7 +363,7 @@ D3DX 的 FX9 名称记录包含长度、以零结尾的名称及四字节对齐�
 
 窄字符的 `_output_l` 和 `_output_s_l` 分别位于 `008268e7` 和 `00832bf6`，长度为 2,452 和 2,480 字节。`output.obj` 和 `outputs.obj` 各有三个完整的私有写入函数。VC8 折叠了它们的相同副本，原版从 `00832b55` 起只有 161 字节。三个地址各登记一次，合计核验 5,093 字节的代码和两份各 89 字节的字符查表数据。[运行库测试](../tests/core/runtime_test.cpp)检查带前缀的十六进制数、动态精度和宽度、带符号的补零、宽字符串、恰好写满和截断。
 
-归档中的私有副本在 `link.runtime.libcmt.shared` 下按成员列出，用首个成员的限定名登记。各份原始节和重定位必须相同，并分别对照原版。私有函数内的调用只能直接指向已核验的外部函数或同组的私有函数。未启用相同代码折叠的子集链接只引用 `output.obj`，每个私有符号须有一行。启用折叠的应用链接为每个私有符号列出两行，节偏移、虚拟地址和提供者必须逐项相同。前两个符号来自 `output.obj`，`_write_string` 的提供者改为 `outputs.obj`，在 `link.application.shared` 中明确指定。
+归档中的私有副本在 `link.runtime.libcmt.shared` 下按成员列出，用首个成员的限定名登记。各份原始节和重定位必须相同，并分别对照原版。私有函数内的调用只能直接指向已核验的外部函数或同组的私有函数。未启用相同代码折叠的子集链接只引用 `output.obj`，每个私有符号须有一行。启用折叠的应用链接为每个私有符号列出两行，节偏移、虚拟地址和提供者必须逐项相同。合并框架优化组后，应用链接对这三个窄字符入口均选择 `outputs.obj`，对应的提供者逐项列在 `link.application.shared` 中。
 
 参数和环境变量处理共核验九个入口、2,157 字节。启动时 `_setargv` 调用两次 `0082c0c9` 的 `parse_cmdline`，先计算所需空间，再填充参数表。环境变量由 `0082c31a` 的 `__crtGetEnvironmentStringsA` 读取，`_setenvp` 建立字符串表。另核验窄字符查询、由宽字符表转换以及更新时的查找和复制。运行库测试检查参数个数和末尾空指针，并在测试进程内创建、查询、替换和移除一个专用变量，覆盖大小写和包含等号的值。
 
@@ -436,6 +436,8 @@ VC8 的少数运行库成员将整个函数放在一个普通 `.text` 节内。[
 暂停菜单的命令、资源槽位的代号和[手柄按键数](../src/framework/gamepad_enumeration.cpp)都使用 `std::vector<unsigned>`。完整构建从[句柄组](../config/handles.csv)的 `handles/handles_ltcg.obj` 取用十个同名模板实例。追加 `0040dfc0` 为 110 字节，单项插入 `0040e1b0` 为 143 字节，批量插入 `0040e330` 为 475 字节。批量插入直接调用双参数的 `004106e0`，同时须保留独立的 86 字节分配器 `00406080`。字符分配器 `004028f0` 仍由 `io/string_ops.obj` 提供。
 
 VC8 先按默认深度实例化[双参数分配函数](../src/handles/allocate.cpp)，再在[独立编译单元](../src/handles/allocator.cpp)中把 `allocator<unsigned>::allocate` 的内联深度限制为 1。编译器在文件末尾才处理这个模板，提前恢复默认深度会把分配检查也展开到批量插入中。最后实例化[代号向量](../src/handles/generations.cpp)的三个插入入口。由同一个大优化组生成全部路径时，VC8 会把 86 字节入口缩短为 12 字节。
+
+单独比对 `framework`、`input` 或 `sound` 时仍核对各自生成的模板。联合选择框架和其他模块时，`[link.module_providers]` 自动补入 `handles`，例如 `make match MODULES="framework input"` 和 `make match MODULES="framework sound"`。显式列出提供者时保持原顺序。测试驱动仍按各自的对象清单链接。
 
 [槽位测试](../tests/handles/generations_test.cpp)检查扩容时原有槽位的地址、释放后的逆序复用以及代号从 65535 回到 1。[应用测试](../tests/framework/application_test.cpp)还覆盖零个元素、两种原地插入、从原数组取值扩容及长度溢出后的内容。两个驱动都核对九个实际使用的入口来自句柄组。链接器可移除测试中未调用的 `00406080`，全局 `make check-link` 仍会核验其提供者。
 

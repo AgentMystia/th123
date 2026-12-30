@@ -23,6 +23,20 @@ def catalogs(selected: list[str] | None = None) -> tuple[list[str], list[Path]]:
     for module in modules:
         if not re.fullmatch(r"[a-z][a-z0-9_]*", module) or module not in available:
             raise ValueError(f"unknown module {module!r}")
+    # Standalone checks retain every local definition. A joint build can
+    # require a separate provider for an otherwise ambiguous SELECT_ANY.
+    if len(modules) > 1:
+        providers = CONFIG.get("link", {}).get("module_providers", {})
+        modules = list(modules)
+        for module in modules:
+            required = providers.get(module, [])
+            if not isinstance(required, list):
+                raise ValueError(f"expected a list of provider modules for {module}")
+            for name in required:
+                if name not in available or name == module or required.count(name) != 1:
+                    raise ValueError(f"invalid provider module {name!r} for {module}")
+                if name not in modules:
+                    modules.append(name)
     paths = [config / f"{module}.csv" for module in modules]
     if (config / "common.csv").is_file():
         paths.append(config / "common.csv")

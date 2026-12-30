@@ -1076,9 +1076,16 @@ only = [
     "__lookuptrailbytes",  # 00895608
 ]
 [link.application.shared]
+"local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_char" = "libcmt:outputs.obj"
+"local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_multi_char" = "libcmt:outputs.obj"
 "local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_string" = "libcmt:outputs.obj"
 "__freea" = "libcmt:a_map.obj"
 "??0_LocaleUpdate@@QAE@PAUlocaleinfo_struct@@@Z" = "libcmt:toupper.obj"
+
+# When matching framework alongside other modules, resolve shared
+# generation vectors from the same provider as the complete application.
+[link.module_providers]
+framework = ["handles"]
 
 [link.select_any]
 # VC8 selects a COMDAT by symbol name before folding identical bytes at one address.

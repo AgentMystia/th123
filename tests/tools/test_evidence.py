@@ -32,6 +32,33 @@ def test_catalogs_include_metadata_only_with_the_whole_program(tmp_path, monkeyp
             project.catalogs(names)
 
 
+def test_joint_catalogs_include_the_selected_provider_once(tmp_path, monkeypatch):
+    monkeypatch.setattr(project, "ROOT", tmp_path)
+    config = tmp_path / "config"
+    config.mkdir()
+    for name in ("game", "sound", "handles", "menu"):
+        (config / (name + ".csv")).touch()
+    providers = {"game": ["handles"]}
+    monkeypatch.setattr(project, "CONFIG", {"link": {"module_providers": providers}})
+    selected = ["game", "sound"]
+    modules, paths = project.catalogs(selected)
+    assert selected == ["game", "sound"]
+    assert modules == ["game", "sound", "handles"]
+    assert paths == [config / (name + ".csv") for name in modules]
+    assert project.catalogs(["game"])[0] == ["game"]
+    assert project.catalogs(["menu", "sound"])[0] == ["menu", "sound"]
+    explicit = ["handles", "game", "sound"]
+    assert project.catalogs(explicit)[0] == explicit
+    assert project.catalogs()[0] == ["game", "handles", "menu", "sound"]
+    for names in (["game", "missing"], ["game", "handles", "handles"]):
+        with pytest.raises(ValueError):
+            project.catalogs(names)
+    for invalid in ("handles", ["missing"], ["game"], ["handles", "handles"]):
+        providers["game"] = invalid
+        with pytest.raises(ValueError, match="provider module"):
+            project.catalogs(selected)
+
+
 @pytest.fixture
 def sample(tmp_path, monkeypatch):
     monkeypatch.setattr(build, "DEV", tmp_path)
