@@ -1,0 +1,6 @@
+address,size,kind,symbol
+00882a94,12,literal+4,?g_RequestedMenu@@3HA
+00882a98,12,literal+8,?g_ActiveMenu@@3HA
+00883cc8,6,literal+4,_m_LeftWallPlayer
+00883cc9,6,literal+5,_m_RightWallPlayer
+0088526c,8,literal+4,?g_StageWeather@@3HA

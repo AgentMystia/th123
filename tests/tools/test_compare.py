@@ -1,12 +1,15 @@
 """Comparator tests use synthetic bytes, including every relocation field."""
 
+from copy import copy
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
-from coff import CODE, COMDAT, DIR32, REL32, SELECT_ANY, Relocation, Section, Symbol
+from coff import (
+    CODE, COMDAT, DIR32, INITIALIZED, REL32, SELECT_ANY, UNINITIALIZED, Relocation, Section, Symbol,
+)
 from compare import Definition, Entry, Result, compare, read_entries, relocate
 from match import summary
 from retail import Retail
@@ -108,6 +111,53 @@ def test_local_vtable_prefix_is_compared(image):
     image.data = image.data[:128] + bytes(4) + image.data[132:]
     result = compare(entries, index, image)[1]
     assert not result.matches and result.first_difference() == 0
+
+
+def test_initialized_section_compares_the_prefix_and_every_alias(tmp_path, image):
+    # Two one-byte values follow a pointer. The code references the second
+    # value, but both data symbols describe the same six-byte section.
+    path = csv_file(tmp_path, "00401000,4,function,run\n"
+                              "00402004,6,literal+4,left\n"
+                              "00402005,6,literal+5,right\n"
+                              "00402028,,reference,message\n")
+    entries = read_entries([path], image)
+    assert entries["left"].start == entries["right"].start == 0x402000
+    data = Section(".data", INITIALIZED, bytes(4) + b"ab",
+                   (Relocation(0, symbol("message"), DIR32),))
+    index = {
+        "run": [function(rels=[Relocation(0, symbol("right"), DIR32)])],
+        "left": [Definition(Path("state.obj"), symbol("left", 4, 2), data)],
+        "right": [Definition(Path("state.obj"), symbol("right", 5, 2), data)],
+    }
+    image.data = word(0x402005) + bytes(124) + word(0x402028) + b"ab" + bytes(122)
+    totals = summary(compare(entries, index, image))
+    assert totals["passed"] and totals["registered_literals"] == 1
+    assert totals["literal_bytes"] == 6 and totals["relocations"] == 2
+    for offset in range(6):
+        modified = bytearray(image.data)
+        modified[128 + offset] ^= 1
+        damaged = copy(image)
+        damaged.data = bytes(modified)
+        rows = compare(entries, index, damaged)
+        assert not any(r.matches for r in rows)
+        assert "right" in rows[0].errors[0]
+        assert all(r.first_difference() == offset for r in rows[1:])
+
+
+def test_initialized_section_requires_the_real_data_symbol(tmp_path, image):
+    entries = read_entries([csv_file(tmp_path, "00402004,6,literal+4,left\n")], image)
+    item = entries["left"]
+    data = Section(".data", INITIALIZED, bytes(6), ())
+    source = Definition(Path("state.obj"), symbol("left", 4, 2), data)
+    with pytest.raises(ValueError, match="section offset"):
+        relocate(replace(source, symbol=symbol("left", 5, 2)), item, entries, image)
+    with pytest.raises(ValueError, match="initialized data"):
+        relocate(replace(source, symbol=replace(source.symbol, is_function=True)), item, entries, image)
+    for flags in (0, UNINITIALIZED, INITIALIZED | UNINITIALIZED, INITIALIZED | CODE):
+        with pytest.raises(ValueError):
+            relocate(replace(source, section=replace(data, flags=flags)), item, entries, image)
+    with pytest.raises(ValueError, match="source data section prefix"):
+        read_entries([csv_file(tmp_path, "00402004,6,literal+4,left\n", "runtime.csv")], image)
 
 
 def test_corrupt_constant_invalidates_its_user(image):
@@ -228,6 +278,13 @@ def test_folded_methods_count_once_and_failure_dominates():
     "00401000,4,function,run\n00401002,6,function,overlap\n",
     "00401000,4,function,run\n00401000,4,library,alias\n",
     "00401000,4,literal,run\n",
+    "00402004,6,literal+0,left\n",
+    "00402004,6,literal+-1,left\n",
+    "00402004,6,literal+04,left\n",
+    "00402004,6,literal+6,left\n",
+    "00402004,6,literal+7,left\n",
+    "00402004,6,literal+5,left\n",
+    "00402004,6,literal+4,left\n00402001,2,literal,partial\n",
     "00402000,4,function,data\n",
     "00401080,4,function,in_zero_tail\n",
     "0040107f,2,function,crossing\n",

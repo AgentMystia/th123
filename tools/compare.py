@@ -7,7 +7,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from coff import (
-    CODE, COMDAT, DIR32, IMAGE_BASE_SYMBOL, REL32, SELECT_ANY, SELECT_ASSOCIATIVE, SELECT_NODUPLICATES,
+    CODE, COMDAT, DIR32, IMAGE_BASE_SYMBOL, INITIALIZED, REL32, SELECT_ANY, SELECT_ASSOCIATIVE,
+    SELECT_NODUPLICATES, UNINITIALIZED,
     Object, Section, Symbol,
 )
 from project import TARGET
@@ -31,8 +32,8 @@ class Entry:
     @property
     def start(self) -> int:
         # MSVC places the complete-object locator pointer before the first slot.
-        # Exception labels can follow cleanup functions or tables. A CRT
-        # block may also have bytes before the first public entry.
+        # Data symbols, exception labels and CRT entries can also follow
+        # other initializers, tables or functions in their COFF section.
         return self.address - (4 if self.kind == "vtable" else self.prefix)
 
     @property
@@ -96,6 +97,11 @@ def read_catalogs(paths: list[Path]) -> dict[str, Entry]:
                 if name.startswith("__imp__"):
                     raise ValueError(f"{where}: use the import table for {name}")
                 prefix = 0
+                if kind.startswith("literal+"):
+                    match = re.fullmatch(r"literal\+([1-9][0-9]*)", kind)
+                    if not match or int(match[1]) >= size or path.stem == "runtime":
+                        raise ValueError(f"{where}: invalid source data section prefix")
+                    kind, prefix = "literal", int(match[1])
                 if kind.startswith("library_block+"):
                     match = re.fullmatch(r"library_block\+([1-9][0-9]*)", kind)
                     if not match or int(match[1]) >= size:
@@ -253,6 +259,10 @@ def relocate(definition: Definition, entry: Entry, entries: dict[str, Entry],
     section = definition.section
     if symbol.offset != entry.address - entry.start:
         raise ValueError(f"unexpected section offset for {symbol.name}")
+    if entry.kind == "literal" and entry.prefix:
+        if (symbol.is_function or symbol.offset >= len(section.data)
+                or not section.flags & INITIALIZED or section.flags & UNINITIALIZED):
+            raise ValueError(f"{symbol.name} must identify initialized data inside its section")
     if entry.kind in EH_SECTIONS:
         if (section.name != EH_SECTIONS[entry.kind][0] or not section.flags & COMDAT
                 or section.selection != SELECT_ASSOCIATIVE):
