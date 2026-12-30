@@ -197,7 +197,7 @@ sources = ["connect_choices.cpp"]
 partial = true
 
 [ltcg.network]
-sources = ["session_stop.cpp"]
+sources = ["session_stop.cpp", "session_open.cpp"]
 partial = true
 
 [ltcg.input]
@@ -691,6 +691,7 @@ include = ["file.obj", "csv_read.obj", "io_ltcg.obj"]
 
 [tests.csv_test.providers]
 "io_ltcg.obj" = [
+    "?Load@Csv@@QAE_NPBD@Z",  # 0040f370
     "?pop_back@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXXZ",  # 004103d0
     "?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE?AV?$_String_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@2@V32@0@Z",  # 0040fd00
     "?end@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE?AV?$_String_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ",  # 0040fe10
@@ -792,6 +793,7 @@ include = ["network/network_ltcg.obj", "network/version.obj", "core/critical_sec
 
 [tests.session_stop_test.providers]
 "network_ltcg.obj" = [
+    "?Open@SessionResources@@QAE_NABUSessionVersion@@G@Z",
     "?Stop@SessionResources@@QAEXXZ", "?NotifyClose@SessionResources@@QAEXXZ",
     "?PeerExpired@SessionResources@@QAE_NI@Z",
     "?ClosePeer@SessionResources@@QAEXI@Z", "?SetListener@SessionResources@@QAEXPAVSessionListener@@@Z",

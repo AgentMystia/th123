@@ -3,6 +3,7 @@
 #include "core/critical_section.h"
 #include "core/worker_thread.h"
 
+#include <deque>
 #include <map>
 #include <vector>
 
@@ -27,6 +28,15 @@ SessionVersion StandaloneVersion();
 extern CCriticalSection g_SocketLock;
 extern unsigned int g_SocketUsers;
 void ReleaseSockets();
+
+// Receive queue entries hold one datagram and the sender information.
+struct SessionPacket {
+    unsigned __int64 unknown_000;
+    unsigned char unknown_008[0x14];
+    char data[0x400];
+};
+
+TH123_SIZE(SessionPacket, 0x420);
 
 struct SessionPeer {
     sockaddr_in address;
@@ -53,6 +63,7 @@ public:
 struct SessionResources {
     typedef std::multimap<unsigned long, SessionPeer*> PeerIndex;
 
+    bool Bind(unsigned short port);
     bool Open(const SessionVersion& version, unsigned short port);
     bool Request(const char* address, unsigned short port, const SessionRequest& request,
                  unsigned short size);
@@ -91,7 +102,9 @@ struct SessionResources {
     CCriticalSection peer_lock;
     WorkerThread request;
     int status;
-    unsigned char unknown_148[0x1e0 - 0x148];
+    unsigned char unknown_148[0x168 - 0x148];
+    std::deque<SessionPacket> packets;
+    unsigned char unknown_17c[0x1e0 - 0x17c];
     HANDLE wake;
     unsigned char unknown_1e4[0x300 - 0x1e4];
 };
@@ -116,4 +129,5 @@ TH123_OFFSET(SessionResources, unknown_11c, 0x11c);
 TH123_OFFSET(SessionResources, peer_lock, 0x120);
 TH123_OFFSET(SessionResources, request, 0x13c);
 TH123_OFFSET(SessionResources, status, 0x144);
+TH123_OFFSET(SessionResources, packets, 0x168);
 TH123_OFFSET(SessionResources, wake, 0x1e0);

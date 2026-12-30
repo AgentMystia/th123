@@ -5,6 +5,10 @@
 #include <assert.h>
 #include <string.h>
 
+enum ReadResult { ReadNormally, FailAfterRead, ThrowAfterRead };
+static ReadResult result;
+struct ReadError {};
+
 // Only the resource provider is substituted. Open ordinary files in the
 // test's temporary directory and use the real table and field cursors.
 bool __fastcall TextResource::Open(const char* path) {
@@ -14,7 +18,11 @@ bool __fastcall TextResource::Open(const char* path) {
     size = file.GetSize();
     text = new char[size + 1];
     text[size] = 0;
-    return file.Read(text, size) && file.GetReadSize() == size;
+    if (!file.Read(text, size) || file.GetReadSize() != size)
+        return false;
+    if (result == ThrowAfterRead)
+        throw ReadError();
+    return result != FailAfterRead;
 }
 
 static void WriteTable(const char* contents) {
@@ -50,6 +58,27 @@ static void TestFields() {
     assert(text.empty() && csv.row == csv.rows.begin());
     assert(csv.NextRow() && csv.ReadInt() == 99);
     assert(!csv.NextRow() && !csv.NextRow() && csv.ReadInt() == 0);
+}
+
+// A provider can fail after it has supplied a temporary buffer. Neither
+// path should start parsing or disturb the cursor of the previous table.
+static void TestFailedReload() {
+    Csv csv;
+    WriteTable("1,2,3\n");
+    assert(csv.Load("table.csv") && csv.ReadInt() == 1);
+    WriteTable("91,92\n");
+    result = FailAfterRead;
+    assert(!csv.Load("table.csv") && csv.ReadInt() == 2);
+    result = ThrowAfterRead;
+    bool caught = false;
+    try {
+        csv.Load("table.csv");
+    } catch (const ReadError&) {
+        caught = true;
+    }
+    assert(caught && csv.ReadInt() == 3);
+    result = ReadNormally;
+    assert(csv.Load("table.csv") && csv.ReadInt() == 91 && csv.ReadInt() == 92);
 }
 
 static void TestSeparators() {
@@ -125,6 +154,7 @@ static void TestGrowth() {
 
 int main() {
     TestFields();
+    TestFailedReload();
     TestSeparators();
     TestGrowth();
     return 0;

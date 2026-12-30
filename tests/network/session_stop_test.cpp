@@ -18,6 +18,63 @@ static void Record(char tag) {
     calls[used] = 0;
 }
 
+static bool fail_startup;
+static unsigned attempts;
+static bool workers[3];
+
+extern "C" int WSAAPI WSAStartup(WORD version, WSADATA* output) {
+    assert(g_SocketLock.section.RecursionCount == 1 && !g_SocketUsers);
+    assert(version == MAKEWORD(2, 0) && output);
+    Record('A');
+    ++attempts;
+    // The second result decides success. Use an unlisted error to avoid a dialog.
+    return fail_startup || attempts == 1 ? WSAEINVAL : 0;
+}
+
+extern "C" int WSAAPI WSAGetLastError() {
+    assert(false);
+    return 0;
+}
+
+extern "C" SOCKET WSAAPI socket(int family, int type, int protocol) {
+    assert(family == AF_INET && type == SOCK_DGRAM && !protocol);
+    assert(g_SocketUsers == 1 && !g_SocketLock.section.RecursionCount);
+    Record('D');
+    return 73;
+}
+
+extern "C" unsigned short WSAAPI htons(unsigned short port) {
+    assert(port == 12000);
+    return 0xe02e;
+}
+
+extern "C" int WSAAPI bind(SOCKET socket, const sockaddr* address, int length) {
+    assert(socket == 73 && address == reinterpret_cast<sockaddr*>(&session->local));
+    assert(length == sizeof(sockaddr_in) && session->local.sin_family == AF_INET);
+    assert(session->local.sin_port == 0xe02e && session->local.sin_addr.s_addr == INADDR_ANY);
+    Record('B');
+    return 0;
+}
+
+// Launch exercises the native thread handles, but all three callbacks are local.
+DWORD WINAPI MonitorSession(void* owner) {
+    assert(owner == session);
+    workers[0] = true;
+    return 0;
+}
+
+DWORD WINAPI ReceivePackets(void* owner) {
+    assert(owner == session);
+    workers[1] = true;
+    return 0;
+}
+
+DWORD WINAPI SendPackets(void* owner) {
+    assert(owner == session);
+    workers[2] = true;
+    return 0;
+}
+
 static bool Indexed(SessionPeer& peer) {
     typedef SessionResources::PeerIndex Peers;
     const Peers& entries = session->by_address;
@@ -96,7 +153,17 @@ WorkerThread::WorkerThread() : handle(0), id(0) {}
 WorkerThread::~WorkerThread() { assert(!handle); }
 
 void WorkerThread::Join() {
-    assert(!session->running && session->status == 1);
+    assert(session->status == 1);
+    if (session->running) {
+        assert(!handle);
+        Record(this == &session->monitor ? 'M' : this == &session->receiver ? 'R' : 'T');
+        return;
+    }
+    if (handle) {
+        assert(WaitForSingleObject(handle, 5000) == WAIT_OBJECT_0);
+        assert(CloseHandle(handle));
+        handle = 0;
+    }
     assert(WaitForSingleObject(session->wake, 0) == WAIT_OBJECT_0);
     if (this == &session->request)
         Record('q');
@@ -111,8 +178,18 @@ void WorkerThread::Join() {
 }
 
 static void AddPeers(SessionResources& current, unsigned int count) {
+    // Open initializes all sixteen slots before consulting Winsock. Use that
+    // path to exercise the same private LTCG allocation helpers as the game.
+    if (count) {
+        current.running = false;
+        g_SocketUsers = 0;
+        fail_startup = true;
+        assert(!current.Open(LinkedVersion(), 12000));
+        assert(current.peers.size() == 16 && !g_SocketUsers && !current.running);
+        assert(count <= current.peers.size());
+        used = 0;
+    }
     current.peer_count = count;
-    current.peers.resize(count);
     for (unsigned int i = 0; i < count; ++i) {
         SessionPeer& peer = current.peers[i];
         peer.id = i;
@@ -127,10 +204,10 @@ static void CheckPeerIndex() {
     SessionResources current;
     session = &current;
     used = 0;
+    AddPeers(current, 3);
     current.running = true;
     current.socket = 98;
     current.SetListener(0);
-    AddPeers(current, 3);
     current.peers[1].state = 10;
     assert(!current.PeerExpired(1));
     current.peers[1].state = 11;
@@ -152,6 +229,7 @@ static void Stop(unsigned int users, unsigned int count, const char* expected) {
     SessionResources current;
     session = &current;
     used = 0;
+    AddPeers(current, count);
     current.running = false;
     current.status = 7;
     current.socket = 73;
@@ -162,7 +240,6 @@ static void Stop(unsigned int users, unsigned int count, const char* expected) {
     Listener listener;
     current.SetListener(&listener);
     assert(current.listener == &listener);
-    AddPeers(current, count);
 
     current.Stop();
     assert(!used && current.status == 7 && g_SocketUsers == users);
@@ -184,7 +261,46 @@ static void Stop(unsigned int users, unsigned int count, const char* expected) {
     assert(CloseHandle(current.wake));
 }
 
+static void CheckOpen() {
+    SessionResources current;
+    session = &current;
+    used = 0;
+    current.running = false;
+    current.wake = CreateEventA(0, TRUE, FALSE, 0);
+    assert(current.wake);
+    current.buffer = new unsigned char[12];
+    current.listener = 0;
+    current.peer_count = 9;
+    SessionVersion version = LinkedVersion();
+    fail_startup = true;
+    attempts = 0;
+    assert(!current.Open(version, 12000));
+    assert(!strcmp(calls, "AA") && !g_SocketUsers && current.buffer && !current.running);
+    assert(!g_SocketLock.section.RecursionCount && current.status == 1);
+    assert(!current.peer_count && current.peers.size() == 16 && current.unknown_11c == 16);
+    for (unsigned i = 0; i < current.peers.size(); ++i)
+        assert(current.peers[i].id == -1);
+    assert(!memcmp(&current.version, &version, sizeof(version)));
+    assert(!memcmp(&current.alternate, &version, sizeof(version)));
+
+    current.peers[5].id = 5;
+    current.packets.push_back(SessionPacket());
+    version = StandaloneVersion();
+    fail_startup = false;
+    attempts = 0;
+    assert(current.Open(version, 12000));
+    assert(!strcmp(calls, "AAAADBMRT") && current.running && g_SocketUsers == 1);
+    assert(current.packets.empty() && !current.buffer && current.peers[5].id == -1);
+    assert(!memcmp(&current.version, &version, sizeof(version)));
+    assert(!memcmp(&current.alternate, &version, sizeof(version)));
+    current.Stop();
+    assert(!strcmp(calls, "AAAADBMRTNqsSRCmrW"));
+    assert(!current.running && !g_SocketUsers && workers[0] && workers[1] && workers[2]);
+    assert(CloseHandle(current.wake));
+}
+
 int main() {
+    CheckOpen();
     SessionVersion linked = LinkedVersion();
     SessionVersion standalone = StandaloneVersion();
     assert(linked.words[0] == 0xd965736e && linked.words[3] == 0x95723431);

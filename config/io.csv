@@ -32,6 +32,7 @@ address,size,kind,symbol
 00408620,237,library,?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z
 004087b0,251,library,?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z
 004088b0,186,library,??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z
+00408ab0,,public_reference,?Open@TextResource@@QAI_NPBD@Z
 0040b170,,public_reference,??3@YAXPAX0@Z
 0040d120,21,function,??1CFileReader@@UAE@XZ
 0040d140,35,function,?Read@CFileReader@@UAE_NPAXK@Z
@@ -46,7 +47,7 @@ address,size,kind,symbol
 0040f2d0,77,function,?Open@IniFile@@QAE_NPBD@Z
 0040f320,22,function,?ReadInt@IniFile@@QBEHPBD0@Z
 0040f340,35,function,?ReadString@IniFile@@QBEKPBD0PADK@Z
-0040f370,,public_reference,?Load@Csv@@QAE_NPBD@Z
+0040f370,170,public,?Load@Csv@@QAE_NPBD@Z
 0040f420,635,function,?Parse@Csv@@AAEXPBD@Z
 0040f6a0,249,function,?ReadInt@Csv@@QAEHXZ
 0040f7a0,245,function,?ReadString@Csv@@QAEXAAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
@@ -151,6 +152,7 @@ address,size,kind,symbol
 00854918,,reference,__ehhandler$??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z
 00854db0,,reference,__ehhandler$??0?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAE@ABV01@@Z
 00854de0,,reference,__ehhandler$?Parse@Csv@@AAEXPBD@Z
+00854e18,,reference,__ehhandler$?Load@Csv@@QAE_NPBD@Z
 008556a0,22,compiler,??__Eg_Config@@YAXXZ
 00855d10,10,compiler,??__Fg_Config@@YAXXZ
 008575d0,,reference,??_7bad_alloc@std@@6B@

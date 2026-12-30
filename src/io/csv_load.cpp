@@ -7,8 +7,14 @@ bool Csv::Load(const char* path) {
     __declspec(align(8)) TextResource file;
     if (!file.Open(path))
         return false;
-    Parse(file.text);
+    // Take one snapshot of the supplied buffer. The file keeps owning it
+    // during parsing, including if Parse throws while growing a row.
+    char* const text = static_cast<char* const volatile&>(file.text);
+    Parse(text);
     Reset();
+    if (text)
+        delete[] text;
+    file.text = 0;
     return true;
 }
 
