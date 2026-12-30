@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 from application_link import verify_application
 from build import compile_objects, run, windows
 from compare import LOCAL_PREFIX, index_objects, read_catalogs, read_entries, select_definitions
+from cpp_initializers import Initializers
 from linked_sdk import link_sdk
 from matcher_archive import matcher_archive
 from project import CONFIG, DEV, ROOT, catalogs, library_owners, link_order, read_original
@@ -103,6 +104,9 @@ def verify(version: str, snapshot: Path | None = None, *, sdk: bool = False) -> 
     index = index_objects(objects)
     libraries = load_libraries(configs, version)
     runtime = add_runtime(libraries, entries, index)
+    initializers = None
+    if any(lib.callbacks for lib in libraries):
+        initializers = Initializers.collect(objects, entries, original)
     if snapshot is not None:
         progress = (ROOT / "docs" / "progress.md").read_text(encoding="utf-8")
         check_records(snapshot, entries, index, owners, progress)
@@ -165,11 +169,12 @@ def verify(version: str, snapshot: Path | None = None, *, sdk: bool = False) -> 
             extra = link_sdk(work, entries, snapshot, original) if sdk else None
             runtime = verify_application(version, folder, objects, libraries, runtime,
                                          actual, CONFIG["link"]["application"], read_application, layout,
-                                         matcher, original, extra)
+                                         matcher, original, extra, initializers)
             check_text_folds(folder / "application.map", CONFIG["link"].get("text_folds", {}),
                              layout.ordered.end, objects, entries, index, owners)
         check_jump_map(map_path, libraries)
-        check_block_map(map_path, libraries, runtime, work / "providers.dll")
+        check_block_map(map_path, libraries, runtime, work / "providers.dll",
+                        initializers.subset(copies) if initializers else None)
         for symbol, owner in runtime.items():
             if actual.get(symbol) != owner:
                 raise ValueError(f"expected {symbol} from {owner} in {map_path}")

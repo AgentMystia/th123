@@ -12,6 +12,7 @@ import pefile
 
 from coff import CODE, COMDAT, DIR32, SELECT_NODUPLICATES, Object, Section, Symbol
 from compare import LOCAL_PREFIX, Definition, Entry
+from cpp_initializers import Initializers
 from runtime_initializers import READONLY_DWORD
 
 # Both startup variants contribute an XIY pointer. Only wincrt0 belongs
@@ -113,7 +114,7 @@ class Callbacks:
         return result
 
     def check_link(self, path: Path, image: Path | None, providers: dict[str, str],
-                   boundaries: dict[str, int]) -> None:
+                   boundaries: dict[str, int], initializers: Initializers | None = None) -> None:
         """Check the actual pointers before LINK's temporary PE is removed."""
         if image is None:
             raise ValueError("runtime callback validation requires the diagnostic image")
@@ -192,3 +193,5 @@ class Callbacks:
                 cursor += 4 * len(targets)
             if cursor != boundaries[f"___x{key}_z"]:
                 raise ValueError(f"incomplete linked runtime callback range {key}")
+        if initializers is not None:
+            initializers.check_link(path, data, boundaries, locate)

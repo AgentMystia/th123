@@ -9,6 +9,7 @@ import pytest
 
 from coff import CODE, COMDAT, DIR32, REL32, Object, Relocation, Section, Symbol
 from compare import Definition, Entry, relocate
+from cpp_initializers import Initializer, Initializers
 from runtime_callbacks import CONSOLE, WINDOWS, Callbacks, pointer
 
 GROUPS = {
@@ -206,3 +207,75 @@ def test_pe_has_to_contain_every_pointer_in_read_only_data(callbacks, tmp_path, 
     image.write_bytes(data)
     with pytest.raises(ValueError):
         callbacks[0].check_link(path, image, providers, ranges)
+
+
+def linked_cpp_initializers(tmp_path, dll):
+    path, image, providers, ranges = link_fixture(tmp_path, dll)
+    base = ranges["___xi_a"] - 0x2040
+    ranges.update({"___xc_a": base + 0x2030, "___xc_z": base + 0x203c})
+    text = path.read_text().replace("Address Publics", "0002:00000034 00000008H .CRT$XCU DATA\nAddress Publics")
+    targets = ["??__EOne@@YAXXZ", "??__ETwo@@YAXXZ"]
+    owner = "input002.obj" if dll else "table.obj"
+    text += "Static symbols\n"
+    data = bytearray(image.read_bytes())
+    items = []
+    for i, name in enumerate(targets):
+        offset = 0x100 + 16 * i
+        address = base + 0x1000 + offset
+        text += f"0001:{offset:08x} {name} {address:08x} f {owner}\n"
+        pack_into("<I", data, 0x434 + 4 * i, address)
+        items.append(Initializer(Path(owner), f"_item{i}$initializer$", name, None))
+    image.write_bytes(data)
+    path.write_text(text)
+    return path, image, providers, ranges, Initializers(tuple(items))
+
+
+@pytest.mark.parametrize("dll", [True, False])
+def test_local_cpp_initializer_order(callbacks, tmp_path, dll):
+    callbacks[0].check_link(*linked_cpp_initializers(tmp_path, dll))
+
+
+@pytest.mark.parametrize("error", [
+    "order", "other", "end", "start", "length", "offset", "duplicate", "public", "name", "owner",
+    "code", "missing", "extra", "segment", "address",
+])
+def test_wrong_cpp_pointer_or_map_location(callbacks, tmp_path, error):
+    path, image, providers, ranges, plan = linked_cpp_initializers(tmp_path, False)
+    text = path.read_text()
+    if error == "order":
+        data = bytearray(image.read_bytes())
+        data[0x434:0x43c] = data[0x438:0x43c] + data[0x434:0x438]
+        image.write_bytes(data)
+    if error == "other":
+        data = bytearray(image.read_bytes())
+        data[0x438] ^= 0x01
+        image.write_bytes(data)
+    if error == "end":
+        ranges["___xc_z"] += 4
+    if error == "start":
+        ranges["___xc_a"] -= 4
+    if error == "length":
+        text = text.replace("00000008H .CRT$XCU", "00000004H .CRT$XCU")
+    if error == "offset":
+        text = text.replace("0002:00000034", "0002:00000030")
+    if error == "duplicate":
+        text += text.splitlines()[-1] + "\n"
+    if error == "public":
+        text = text.replace("Static symbols", "")
+    if error == "name":
+        text = text.replace("??__EOne", "??__EOther")
+    if error == "owner":
+        text = text.replace("table.obj", "other.obj")
+    if error == "code":
+        text = text.replace(" f table.obj", " table.obj")
+    if error == "missing":
+        text = text.replace(".CRT$XCU", ".rdata")
+    if error == "extra":
+        text = text.replace("Address Publics", "0002:00000034 00000008H .CRT$XCU DATA\nAddress Publics")
+    if error == "segment":
+        text = text.replace("0001:00000110", "0002:00000110")
+    if error == "address":
+        text = text.replace("00401110", "00401100")
+    path.write_text(text)
+    with pytest.raises(ValueError):
+        callbacks[0].check_link(path, image, providers, ranges, plan)

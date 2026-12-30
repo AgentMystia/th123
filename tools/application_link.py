@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 
 from build import run, windows
 from coff import IMAGE_BASE_SYMBOL
+from cpp_initializers import Initializers
 from linked_sdk import LinkSDK
 from matcher_archive import MatcherArchive
 from project import DEV, TARGET
@@ -69,7 +70,8 @@ def verify_application(version: str, folder: Path, objects: list[Path], librarie
                        runtime: dict[str, str], actual: dict[str, str], options: dict,
                        read_map: Callable[[Path, set[str]], dict[str, str]],
                        layout: TextLayout, matcher: MatcherArchive | None = None,
-                       original: Retail | None = None, sdk: LinkSDK | None = None) -> dict[str, str]:
+                       original: Retail | None = None, sdk: LinkSDK | None = None,
+                       initializers: Initializers | None = None) -> dict[str, str]:
     """Verify every application provider and return the original subset for its own check."""
     subset, application = providers(options, libraries, runtime)
     stale = (runtime.keys() - subset.keys()) & actual.keys()
@@ -113,7 +115,7 @@ def verify_application(version: str, folder: Path, objects: list[Path], librarie
             if linked.get(symbol) != owner:
                 raise ValueError(f"expected {symbol} from {owner} in the application")
         check_jump_map(path, libraries)
-        check_block_map(path, libraries, application, work / "diagnostic.exe")
+        check_block_map(path, libraries, application, work / "diagnostic.exe", initializers)
         if sdk:
             sdk.verify(work / "diagnostic.exe", path, folder / "application.log", layout.ordered.end)
         path.replace(folder / path.name)

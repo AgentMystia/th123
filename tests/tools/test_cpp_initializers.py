@@ -1,0 +1,151 @@
+"""Whole VC8 C++ initializer contributions and their original placements."""
+
+from dataclasses import replace
+from pathlib import Path
+from struct import pack
+
+import pytest
+
+from coff import DIR32, REL32, Object, Relocation, Section, Symbol
+from compare import Entry
+from cpp_initializers import Initializers, contribution
+
+
+def make_object(names, address, entries):
+    marker = Symbol(".CRT$XCU", 0, 1, False, external=False, static=True)
+    symbols, sections, rels = {0: marker}, {}, []
+    for i, name in enumerate(names):
+        label = f"_{name}$initializer$"
+        target = f"??__E{name}@@YAXXZ"
+        function = Symbol(target, 0, i + 2, True, external=False, static=True)
+        symbols[2 * i + 1] = Symbol(label, 4 * i, 1, False, external=False, static=True)
+        symbols[2 * i + 2] = function
+        sections[i + 2] = Section(".text$yc", 0x60501020, b"abc", (), 2)
+        rels.append(Relocation(i * 4, function, DIR32))
+        entries[target] = Entry(0x401000 + 16 * len(entries), 3, "compiler", target, "game")
+        if address:
+            entries[label] = Entry(address + 4 * i, len(names) * 4, "literal", label, "initializers", 4 * i)
+    sections[1] = Section(".CRT$XCU", 0x40300040, bytes(len(names) * 4), tuple(rels))
+    return Object(symbols, sections)
+
+
+@pytest.fixture
+def inputs(monkeypatch, tmp_path):
+    entries = {s: Entry(addr, 4, "literal", s, "runtime") for s, addr in (
+        ("___xc_a", 0x402000), ("___xc_z", 0x402014))}
+    objects = {
+        b"a.CRT$XCU": make_object(["One", "Two"], 0x402004, entries),
+        b"b.CRT$XCU": make_object(["Three"], 0x402010, entries),
+        b"c.CRT$XCU": make_object(["Pending"], None, entries),
+    }
+    monkeypatch.setattr(Object, "parse", staticmethod(objects.__getitem__))
+    paths = [tmp_path / f"{name}.obj" for name in "abc"]
+    for path, data in zip(paths, objects):
+        path.write_bytes(data)
+    return paths, entries
+
+
+def test_input_order_and_renumbered_subset(inputs):
+    (a, b, c), entries = inputs
+    plan = Initializers.collect([b, c, a], entries)
+    assert [s.original for s in plan.items] == [0x402010, None, 0x402004, 0x402008]
+    copies = {a: Path("input002.obj"), c: Path("input001.obj")}
+    items = plan.subset(copies).items
+    assert [s.owner for s in items] == [copies[c], copies[a], copies[a]]
+    assert [s.target for s in items] == [f"??__E{k}@@YAXXZ" for k in ("Pending", "One", "Two")]
+
+
+def test_wrong_original_initializer(inputs):
+    paths, entries = inputs
+    original = {0x402004: "One", 0x402008: "Two", 0x402010: "Three"}
+
+    class Image:
+        def read(self, address, length):
+            assert length == 4
+            return pack("<I", entries[f"??__E{original[address]}@@YAXXZ"].address)
+
+    assert len(Initializers.collect(paths, entries, Image()).items) == 4
+    original[0x402008] = "One"
+    with pytest.raises(ValueError, match="incorrect original"):
+        Initializers.collect(paths, entries, Image())
+
+
+@pytest.mark.parametrize("error", [
+    "incomplete", "overlap", "outside", "misaligned", "duplicate", "ambiguous", "extra",
+])
+def test_invalid_source_placement(inputs, error):
+    paths, entries = inputs
+    if error == "incomplete":
+        paths.pop(1)
+    if error in ("overlap", "outside", "misaligned"):
+        address = {"overlap": 0x402008, "outside": 0x402014, "misaligned": 0x40200d}[error]
+        key = "_Three$initializer$"
+        entries[key] = replace(entries[key], address=address)
+    if error == "duplicate":
+        paths.append(paths[0].with_name("other.obj"))
+        paths[-1].write_bytes(paths[0].read_bytes())
+    if error == "ambiguous":
+        paths.append(paths[-1])
+    if error == "extra":
+        entries["_extra"] = Entry(0x40200c, 4, "literal", "_extra", "initializers")
+    with pytest.raises(ValueError):
+        Initializers.collect(paths, entries)
+
+
+@pytest.mark.parametrize("error", [
+    "section", "empty", "marker", "public", "offset", "storage", "alias", "addend", "flags",
+    "select", "missing", "out of bounds", "relative", "foreign", "wrong target", "wrong code",
+    "first", "second", "prefix", "size", "no function",
+])
+def test_reject_partial_or_ambiguous_contributions(error):
+    entries = {}
+    obj = make_object(["One", "Two"], 0x402004, entries)
+    section = obj.sections[1]
+    first, second = section.relocations
+    if error == "section":
+        obj.sections[4] = section
+    if error == "empty":
+        obj.sections[1] = replace(section, data=b"", relocations=())
+    if error == "marker":
+        del obj.symbols[0]
+    if error == "public":
+        obj.symbols[1] = replace(obj.symbols[1], external=True)
+    if error == "offset":
+        obj.symbols[3] = replace(obj.symbols[3], offset=3)
+    if error == "storage":
+        obj.symbols[3] = replace(obj.symbols[3], static=False)
+    if error == "alias":
+        obj.symbols[5] = first.target
+    if error == "addend":
+        obj.sections[1] = replace(section, data=bytes(7) + b"x")
+    if error == "flags":
+        obj.sections[1] = replace(section, flags=0xc0300040)
+    if error == "select":
+        obj.sections[1] = replace(section, selection=2)
+    if error == "missing":
+        obj.sections[1] = replace(section, relocations=(first,))
+    if error == "out of bounds":
+        obj.sections[1] = replace(section, relocations=(first, replace(second, offset=8)))
+    if error == "relative":
+        obj.sections[1] = replace(section, relocations=(replace(first, kind=REL32), second))
+    if error == "foreign":
+        obj.symbols[2] = replace(first.target, section=0)
+        obj.sections[1] = replace(section, relocations=(replace(first, target=obj.symbols[2]), second))
+    if error == "wrong target":
+        obj.sections[1] = replace(section, relocations=(replace(first, target=second.target), second))
+    if error == "wrong code":
+        obj.sections[2] = replace(obj.sections[2], name=".text")
+    if error == "first":
+        del entries["_One$initializer$"]
+    if error == "second":
+        del entries["_Two$initializer$"]
+    if error == "prefix":
+        key = "_Two$initializer$"
+        entries[key] = replace(entries[key], prefix=0)
+    if error == "size":
+        key = "_One$initializer$"
+        entries[key] = replace(entries[key], size=4)
+    if error == "no function":
+        del entries[first.target.name]
+    with pytest.raises(ValueError):
+        contribution(Path("wrong.obj"), obj, entries)

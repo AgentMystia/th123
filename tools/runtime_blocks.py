@@ -11,6 +11,7 @@ from coff import (
     CODE, COMDAT, DIR32, INITIALIZED, REL32, SELECT_NODUPLICATES, UNINITIALIZED, Object, Symbol,
 )
 from compare import LOCAL_PREFIX, Definition, Entry
+from cpp_initializers import Initializers
 
 if TYPE_CHECKING:
     from runtime import Library
@@ -337,7 +338,7 @@ class CodeBlock(Definition):
 
 
 def check_block_map(path: Path, libraries: list["Library"], providers: dict[str, str],
-                    image: Path | None = None) -> None:
+                    image: Path | None = None, initializers: Initializers | None = None) -> None:
     """Check both section offsets and preferred addresses relative to the first public label."""
     selected = {}
     for lib in libraries:
@@ -345,7 +346,7 @@ def check_block_map(path: Path, libraries: list["Library"], providers: dict[str,
             owner = f"{lib.path.stem}:{Path(lib.initializers['member']).name}"
             addresses = runtime_initializers.check_map(path, owner, providers)
             if lib.callbacks:
-                lib.callbacks.check_link(path, image, providers, addresses)
+                lib.callbacks.check_link(path, image, providers, addresses, initializers)
         for member in dict.fromkeys((*lib.blocks, *lib.tables, *lib.function_tables)):
             owner = f"{lib.path.stem}:{Path(member).name}"
             if member in lib.blocks:
