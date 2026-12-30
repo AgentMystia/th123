@@ -64,3 +64,4 @@ address,size,kind,symbol
 00896b4c,56,literal+4,?g_Renderer@@3VCRenderer@@A
 00896b80,8,literal,?g_MipLevels@@3HA
 00896b84,8,literal+4,?g_BaseMip@@3HA
+00896b88,8,literal,?g_Palette@@3UPalette@@A
