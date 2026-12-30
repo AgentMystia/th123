@@ -85,14 +85,6 @@ void Compiler::Parse(const char* first, const char* last, unsigned flags) {
     program->start_map['1'] = 1;
 }
 
-// The POSIX fixture below only compares "x" and "xx" at one position.
-void __fastcall Matches::KeepBest(Matches& other) {
-    assert(other.Text() == "x" || other.Text() == "xx");
-    if (other.Length() > Length()) {
-        Restore(other);
-    }
-}
-
 static void CheckRanges(Expression& expression) {
     std::string text("host=192.0.2.1:12000!");
     Cursor first = text.begin();
@@ -677,6 +669,57 @@ static void CheckGroups(Expression& expression) {
     program.first_state = &single;
 }
 
+static void CheckBest(Expression& expression) {
+    std::string text("abcd");
+    Matches best;
+    Matcher m(text.begin(), text.end(), best, expression, kPosix | kAnyMatch, text.begin());
+    Matches& candidate = *m.active;
+    best.Reset(3, m.first, m.last);
+    candidate.Reset(3, m.first, m.last);
+
+    // Leftmost takes priority over longest. A later candidate loses even
+    // when its end is further to the right.
+    candidate.Start(m.first + 1);
+    m.position = m.last;
+    assert(m.StepAccept() && best.Text() == "bcd" && best.Text(-1) == "a");
+    candidate.Start(m.first);
+    m.position = m.first + 1;
+    assert(m.StepAccept() && best.Text() == "a" && best[-2].Text() == "bcd");
+    candidate.Start(m.first + 1);
+    m.position = m.last;
+    assert(m.StepAccept() && best.Text() == "a");
+
+    // With equal starts the longer match wins. Numbered groups only
+    // decide the order once the full match is tied.
+    candidate.Start(m.first);
+    assert(m.StepAccept() && best.Text() == text);
+    m.position = m.first + 3;
+    assert(m.StepAccept() && best.Text() == text);
+    m.position = m.last;
+    candidate.Start(1, m.first + 1, false);
+    candidate.End(1, m.last, true, false);
+    assert(m.StepAccept() && best.Text(1) == "bcd");
+    candidate.Start(1, m.first, false);
+    candidate.End(1, m.first + 1, true, false);
+    assert(m.StepAccept() && best.Text(1) == "a");
+    candidate.End(1, m.first + 2, true, false);
+    assert(m.StepAccept() && best.Text(1) == "ab");
+
+    candidate.End(1, m.first + 2, false, false);
+    assert(m.StepAccept() && best[1].matched);
+    candidate.End(1, m.first + 2, true, false);
+    assert(candidate.LastClosed() == 1 && !best.LastClosed());
+
+    // An empty participating group at the end beats a missing group,
+    // even though both ranges are [last, last).
+    candidate.End(2, m.last, true, false);
+    assert(m.StepAccept() && best[2].matched && best.Text(2).empty());
+    candidate.End(2, m.last, false, false);
+    assert(m.StepAccept() && best[2].matched);
+    candidate.End(2, m.last, true, false);
+    assert(m.StepAccept() && best[2].matched && best.Text(1) == "ab");
+}
+
 static void CheckRepeatStates(Expression& expression) {
     std::string text("xxz");
     Matches result;
@@ -844,6 +887,7 @@ static void TestMatcher() {
     CheckTextSteps(expression);
     CheckBacktracking(expression);
     CheckGroups(expression);
+    CheckBest(expression);
     CheckRepeatStates(expression);
 }
 

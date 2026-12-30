@@ -914,6 +914,7 @@ address,size,kind,symbol
 00838660,44,function,?UnwindBlock@Matcher@pattern@@QAE_N_N@Z
 00838690,53,function,?UnwindLazy@Matcher@pattern@@QAE_N_N@Z
 008386d0,34,function,?UnwindSave@Matcher@pattern@@QAE_N_N@Z
+00838740,37,library,??C?$_Vector_iterator@UCapture@pattern@@V?$allocator@UCapture@pattern@@@std@@@std@@QBEPAUCapture@pattern@@XZ
 00838740,37,library,??D?$_Vector_iterator@UCapture@pattern@@V?$allocator@UCapture@pattern@@@std@@@std@@QBEAAUCapture@pattern@@XZ
 00838770,54,library,??$_Fill@PAUCapture@pattern@@U12@@std@@YAXPAUCapture@pattern@@0ABU12@@Z
 008387f0,61,library,??$_Uninit_copy@PAUCapture@pattern@@PAU12@V?$allocator@UCapture@pattern@@@std@@@std@@YAPAUCapture@pattern@@PAU12@00AAV?$allocator@UCapture@pattern@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
@@ -990,7 +991,7 @@ address,size,kind,symbol
 0083fea0,196,function,?AddRange@CharacterSet@pattern@@QAEXABUCharacterPair@2@0@Z
 0083ff70,110,function,?AddEquivalent@CharacterSet@pattern@@QAEXABUCharacterPair@2@@Z
 00841e50,393,function,?Reset@Matches@pattern@@QAIXIV?$_String_const_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@0@Z
-00841fe0,,reference,?KeepBest@Matches@pattern@@AAIXAAV12@@Z
+00841fe0,1166,function,?KeepBest@Matches@pattern@@AAIXAAV12@@Z
 00842470,93,function,?ExtendStack@Matcher@pattern@@QAEXXZ
 008424d0,140,function,?UnwindRestore@Matcher@pattern@@QAE_N_N@Z
 00842560,94,function,?PushCapture@Matcher@pattern@@QAEXIABUCapture@2@@Z

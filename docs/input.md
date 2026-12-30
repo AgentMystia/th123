@@ -341,6 +341,13 @@ state checks the empty-match and whole-buffer flags before it publishes
 the completed range. In POSIX mode it asks the result to compare candidates
 and keeps searching unless the caller accepts the first match.
 
+[Candidate selection](../src/input/connection_best.cpp) at `00841fe0`
+compares the full match first, then numbered captures in order. An earlier
+start wins. When the starts agree, the longer of two participating ranges
+wins. An empty capture at the end of the input has the same bounds as a
+missing capture, so the participation flag breaks that tie. Copying the
+winning ranges also updates the prefix and suffix.
+
 The [character set builder](../src/input/connection_tokens.cpp) stores
 individual entries, range endpoints and equivalents in separate vectors.
 An entry with a nonzero second byte also goes into the individual list
