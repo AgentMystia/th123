@@ -24,17 +24,19 @@ struct Shared {
     void* object;
     ControlBlock* control;
     Shared() : object(NULL), control(NULL) {}
-    ~Shared();
-
-private:
     Shared(const Shared&);
     Shared& operator=(const Shared&);
+    ~Shared();
 };
+
+struct Program;
 
 class Expression {
 public:
     Expression(const char* text, unsigned flags = 0);
     ~Expression();
+    Shared Storage() const;
+    const Program* Data() const { return static_cast<const Program*>(storage.object); }
 
 private:
     Shared storage;
@@ -47,6 +49,17 @@ struct Capture {
     bool matched;
 
     Capture() : matched(false) {}
+    explicit Capture(std::string::const_iterator end)
+        : first(end), last(end), matched(false) {}
+    // Copy the range and flag individually. The last three bytes are padding.
+    Capture(const Capture& other)
+        : first(other.first), last(other.last), matched(other.matched) {}
+    Capture& operator=(const Capture& other) {
+        first = other.first;
+        last = other.last;
+        matched = other.matched;
+        return *this;
+    }
     std::string Text() const;
 };
 
@@ -56,11 +69,13 @@ public:
     explicit Matches(const Allocator& allocator = Allocator());
     ~Matches();
     std::string Text(int index = 0) const;
+    int Length(int index = 0) const;
+    void __fastcall Reset(unsigned count, std::string::const_iterator first,
+                          std::string::const_iterator last);
+    void SetNames(Shared names);
 
 private:
-    friend bool SearchRange(std::string::const_iterator first, std::string::const_iterator last,
-                            Matches& result, const Expression& expression, unsigned flags,
-                            std::string::const_iterator base);
+    friend struct Matcher;
 
     // The suffix and prefix precede the full match and its numbered groups.
     std::vector<Capture> captures;

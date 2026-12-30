@@ -259,10 +259,39 @@ movement before confirmation. Clipboard input searches for four decimal
 groups of up to three digits followed by a colon and a port of up to five
 digits. This step checks the format only. The [capture adapter](../src/input/connection_capture.cpp)
 reads the whole match from slot two, after the suffix and prefix.
+
+[SearchRange](../src/input/connection_matcher.cpp) at `00448670` rejects
+expressions marked as failed before creating a matcher. Its stack frame
+holds 50 saved matches. Initialization at `00844110` chooses Perl or POSIX
+matching from the caller's flags and the compiled expression. POSIX mode
+keeps a separate result while trying alternatives.
+
+[Resetting the capture array](../src/input/connection_ranges.cpp) at
+`00841e50` reserves two slots for the suffix and prefix. Each range starts
+at the end of the input, except the prefix which starts at the beginning.
+`Length` measures the range even before a match has succeeded. `Text`
+checks its match flag. Copying a capture leaves the three padding bytes
+after the flag untouched.
+
+The [character set builder](../src/input/connection_tokens.cpp) stores
+individual entries, range endpoints and equivalents in separate vectors.
+An entry with a nonzero second byte also goes into the individual list
+when used in a range or equivalence class. The compiler records the start
+and end offsets of captures in a vector of unsigned pairs at program
+offset `0x14c`. [Token tests](../tests/input/connection_tokens_test.cpp)
+cover single and paired entries, endpoint order and capture vector growth.
+
+The [step limit](../src/input/connection_match_limit.cpp) at `00839d50`
+uses at least one character for both input length `n` and expression
+length `m`. It takes the greater of `100000 + n*m*m` and
+`min(100000 + n*n, 100000000)`. Overflow sets the limit to `2^64 - 3`.
+
 [Command tests](../tests/input/connect_command_checks.h) supply text and
-fixed capture ranges in memory. The library routines that compile and
-execute the expression, and the host and client startup routines, remain
-external references.
+fixed captures in memory. They exercise matcher construction, invalid
+expressions, both modes, empty input, capture storage, shared ownership
+and the step limit. Compiling the
+expression, searching for the next match and starting a host or client
+still call external routines.
 
 ## Music room
 

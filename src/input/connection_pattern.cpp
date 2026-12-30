@@ -1,4 +1,4 @@
-#include "input/connection_pattern.h"
+#include "input/connection_matcher.h"
 
 #include <cstring>
 #include <intrin.h>
@@ -20,14 +20,41 @@ Shared::~Shared() {
     }
 }
 
+static inline void Acquire(ControlBlock*& target, ControlBlock* const& source) {
+    target = source;
+    if (target) {
+        _InterlockedIncrement(&target->references);
+    }
+}
+
+Shared::Shared(const Shared& other) : object(other.object) {
+    Acquire(control, other.control);
+}
+
+Shared& Shared::operator=(const Shared& other) {
+    Shared next(other);
+    std::swap(next.object, object);
+    std::swap(next.control, control);
+    return *this;
+}
+
+Shared Expression::Storage() const {
+    return storage;
+}
+
+void Matches::SetNames(Shared names) {
+    this->names = names;
+}
+
 Expression::Expression(const char* text, unsigned flags) {
     Compile(text, text + std::strlen(text), flags);
 }
 
 Expression::~Expression() {}
 
-Matches::Matches(const Allocator& allocator)
-    : captures(allocator), last_closed(0) {}
+bool Matcher::Find() {
+    return FindNext();
+}
 
 Matches::~Matches() {}
 

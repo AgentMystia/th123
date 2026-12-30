@@ -15,6 +15,15 @@ std::string Capture::Text() const {
     return text;
 }
 
+int Matches::Length(int index) const {
+    index += 2;
+    if (index < int(captures.size()) && index > 0) {
+        const Capture& capture = captures[index];
+        return std::distance(capture.first, capture.last);
+    }
+    return 0;
+}
+
 std::string Matches::Text(int index) const {
     // The full match is capture zero. Index -1 denotes the prefix.
     index += 2;
@@ -29,3 +38,8 @@ std::string Matches::Text(int index) const {
 }
 
 }
+
+typedef std::vector<pattern::Capture> Captures;
+template Captures::size_type Captures::size() const;
+template bool Captures::_Buy(Captures::size_type);
+template pattern::Capture& Captures::iterator::operator*() const;
