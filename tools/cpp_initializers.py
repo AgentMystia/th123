@@ -11,7 +11,9 @@ from compare import Definition, Entry
 from retail import Retail
 from runtime_initializers import READONLY_DWORD
 
-GROUP = ".CRT$XCU"
+PREFIX = ".CRT$XC"
+DEFAULT_GROUP = PREFIX + "U"
+GROUPS = (DEFAULT_GROUP, PREFIX + "V", PREFIX + "W", PREFIX + "X")
 DYNAMIC_CODE = 0x60501020  # read, execute, align 16, COMDAT, code
 
 
@@ -21,27 +23,39 @@ class Initializer:
     label: str
     target: str
     original: int | None
+    group: str = DEFAULT_GROUP
 
 
 def contribution(path: Path, obj: Object, entries: dict[str, Entry]) -> list[Initializer]:
     """Accept whole compiler-emitted contributions, including unplaced ones."""
-    parts = [(n, s) for n, s in obj.sections.items() if s.name == GROUP]
-    if not parts:
-        return []
-    if len(parts) != 1:
-        raise ValueError(f"{path}: ambiguous {GROUP} contribution")
-    (number, section), = parts
-    marker = Symbol(GROUP, 0, number, False, external=False, static=True)
+    seen = set()
+    result = []
+    for number, section in obj.sections.items():
+        if not section.name.startswith(PREFIX):
+            continue
+        if section.name not in GROUPS or section.name in seen:
+            raise ValueError(f"{path}: unexpected or repeated {section.name} contribution")
+        seen.add(section.name)
+        result.extend(checked_section(path, obj, number, entries))
+    return result
+
+
+def checked_section(path: Path, obj: Object, number: int, entries: dict[str, Entry]) -> list[Initializer]:
+    section = obj.sections[number]
+    group = section.name
+    marker = Symbol(group, 0, number, False, external=False, static=True)
     labels = [s for s in obj.symbols.values() if s.section == number]
     count = len(section.relocations)
     if (not count or section.flags != READONLY_DWORD or section.selection or section.associated
             or section.data != bytes(count * 4) or labels.count(marker) != 1 or len(labels) != count + 1):
-        raise ValueError(f"{path}: invalid {GROUP} contribution")
+        raise ValueError(f"{path}: invalid {group} contribution")
     labels.remove(marker)
     labels.sort(key=lambda s: s.offset)
     names = Counter(s.name for s in obj.symbols.values())
     symbols = {s.name: s for s in obj.symbols.values()}
     first = entries.get(labels[0].name)
+    if group != DEFAULT_GROUP and not first:
+        raise ValueError(f"{path}: missing placement for {group}")
     result = []
     for i, (label, rel) in enumerate(zip(labels, section.relocations)):
         pos = 4 * i
@@ -65,8 +79,8 @@ def contribution(path: Path, obj: Object, entries: dict[str, Entry]) -> list[Ini
         if (entries.get(label.name) != expected
                 or first and (not function or function.kind != "compiler" or function.prefix
                               or function.symbol != target.name or function.size != len(code.data))):
-            raise ValueError(f"{path}: incomplete {GROUP} record for {label.name}")
-        result.append(Initializer(path, label.name, target.name, address))
+            raise ValueError(f"{path}: incomplete {group} record for {label.name}")
+        result.append(Initializer(path, label.name, target.name, address, group))
     return result
 
 
@@ -83,7 +97,7 @@ class Initializers:
         result = []
         for path in objects:
             data = path.read_bytes()
-            if GROUP.encode() not in data:
+            if PREFIX.encode() not in data:
                 continue
             items = contribution(path, Object.parse(data), entries)
             if items and names[path.name] != 1:
@@ -106,6 +120,8 @@ class Initializers:
                 if (item.original is not None
                         and original.read(item.original, 4) != pack("<I", entries[item.target].address)):
                     raise ValueError(f"incorrect original initializer for {item.label}")
+        # LINK sorts subsection suffixes first, preserving input order within each.
+        result.sort(key=lambda item: item.group)
         return cls(tuple(result), start)
 
     def arrange(self, objects: list[Path], index: dict[str, list[Definition]],
@@ -138,7 +154,10 @@ class Initializers:
             copies = index.get(name, [])
             if copies and min(copies, key=lambda d: ranks[d.path]) != copies[0]:
                 raise ValueError(f"initializer order would change the selected provider of {name}")
-        items = sorted(self.items, key=lambda item: ranks[item.owner])
+        items = sorted(self.items, key=lambda item: (item.group, ranks[item.owner]))
+        positions = [item.original for item in items if item.original is not None]
+        if positions != sorted(positions):
+            raise ValueError("inconsistent C++ initializer order across sections")
         return result, Initializers(tuple(items), self.first)
 
     def subset(self, copies: dict[Path, Path]) -> "Initializers":
@@ -148,7 +167,10 @@ class Initializers:
                    locate: Callable[[str, bytes, int], tuple[int, int]]) -> None:
         """Read the table and require the exact local symbol and provider at each position."""
         owners = {s.target: s.owner.name for s in self.items}
-        size = 4 * len(owners)
+        groups = Counter(s.group for s in self.items)
+        expected = sorted(groups)
+        table = boundaries["___xc_a"] + 4
+        position = 0
         start = None
         addresses = {}
         static = public = False
@@ -158,12 +180,20 @@ class Initializers:
                 public = True
             elif fields == ["Static", "symbols"]:
                 static = True
-            elif len(fields) >= 3 and fields[2] == GROUP:
-                if (start is not None or public or static or fields[1:] != [f"{size:08x}H", GROUP, "DATA"]):
-                    raise ValueError(f"invalid {GROUP} subsection in {path}")
-                address, start = locate(fields[0], b".rdata", size)
-                if address != boundaries["___xc_a"] + 4 or address + size != boundaries["___xc_z"]:
-                    raise ValueError(f"incorrect {GROUP} boundaries in {path}")
+            elif (len(fields) >= 3 and fields[2].startswith(PREFIX)
+                  and fields[2] not in (".CRT$XCA", ".CRT$XCZ")):
+                group = fields[2]
+                size = 4 * groups[group]
+                if (not expected or group != expected[0] or public or static
+                        or fields[1:] != [f"{size:08x}H", group, "DATA"]):
+                    raise ValueError(f"invalid {group} subsection in {path}")
+                expected.pop(0)
+                address, offset = locate(fields[0], b".rdata", size)
+                if start is None:
+                    start = offset
+                if address != table + position or offset != start + position:
+                    raise ValueError(f"incorrect {group} boundaries in {path}")
+                position += size
             elif len(fields) >= 2 and fields[1] in owners:
                 name = fields[1]
                 address, _ = locate(fields[0], b".text", 1)
@@ -171,12 +201,13 @@ class Initializers:
                         or fields[2:] != [f"{address:08x}", "f", owners[name]]):
                     raise ValueError(f"invalid local initializer {name} in {path}")
                 addresses[name] = address
-        if start is None or addresses.keys() != owners.keys() or len(set(addresses.values())) != len(owners):
+        if (start is None or expected or table + position != boundaries["___xc_z"]
+                or addresses.keys() != owners.keys() or len(set(addresses.values())) != len(owners)):
             raise ValueError(f"missing C++ initializer in {path}")
         for i, item in enumerate(self.items):
             pointer, = unpack_from("<I", data, start + i * 4)
             if pointer != addresses[item.target]:
-                raise ValueError(f"wrong {GROUP} pointer {i} for {item.target} in {path}")
+                raise ValueError(f"wrong {item.group} pointer {i} for {item.target} in {path}")
         if self.first is not None:
             length = 0
             for item in self.items:

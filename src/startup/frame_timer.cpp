@@ -1,3 +1,6 @@
+// Start the timer after both device lifetime objects have been registered.
+#pragma init_seg(".CRT$XCX")
+
 #include "framework/frame_timer.h"
 
 #include <mmsystem.h>

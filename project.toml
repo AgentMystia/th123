@@ -1447,13 +1447,13 @@ only = [
     "__lookuptrailbytes",  # 00895608
 ]
 [link.application.shared]
-"local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_char" = "libcmt:outputs.obj"
-"local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_multi_char" = "libcmt:outputs.obj"
+"local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_string" = "libcmt:outputs.obj"
 "__freea" = "libcmt:a_map.obj"
 "??0_LocaleUpdate@@QAE@PAUlocaleinfo_struct@@@Z" = "libcmt:toupper.obj"
 
 [link.application.without_sdk]
-"local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_string" = "libcmt:outputs.obj"
+"local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_char" = "libcmt:outputs.obj"
+"local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_multi_char" = "libcmt:outputs.obj"
 
 # Joint checks use the same generation-vector and allocator provider as the game.
 [link.module_providers]
@@ -2313,8 +2313,8 @@ include = [
 
 [ltcg.startup]
 sources = [
-    "application.cpp", "frame_timer.cpp", "graphics.cpp", "palette.cpp", "textures.cpp",
-    "audio_state.cpp", "network_state.cpp", "session_head.cpp",
+    "audio_state.cpp", "textures.cpp", "application.cpp", "palette.cpp",
+    "graphics.cpp", "frame_timer.cpp", "network_state.cpp", "session_head.cpp",
 ]
 shared_sources = [
     "framework/settings.cpp", "core/worker_thread.cpp", "core/critical_section.cpp",

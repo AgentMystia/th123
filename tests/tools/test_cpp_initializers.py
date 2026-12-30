@@ -11,22 +11,25 @@ from compare import Definition, Entry
 from cpp_initializers import Initializers, contribution
 
 
-def make_object(names, address, entries):
-    marker = Symbol(".CRT$XCU", 0, 1, False, external=False, static=True)
-    symbols, sections, rels = {0: marker}, {}, []
+def make_object(names, address, entries, group=".CRT$XCU", obj=None):
+    if obj is None:
+        obj = Object({}, {})
+    symbols, sections, rels = obj.symbols, obj.sections, []
+    number = len(sections) + 1
+    symbols[len(symbols)] = Symbol(group, 0, number, False, external=False, static=True)
     for i, name in enumerate(names):
         label = f"_{name}$initializer$"
         target = f"??__E{name}@@YAXXZ"
-        function = Symbol(target, 0, i + 2, True, external=False, static=True)
-        symbols[2 * i + 1] = Symbol(label, 4 * i, 1, False, external=False, static=True)
-        symbols[2 * i + 2] = function
-        sections[i + 2] = Section(".text$yc", 0x60501020, b"abc", (), 2)
+        function = Symbol(target, 0, number + i + 1, True, external=False, static=True)
+        symbols[len(symbols)] = Symbol(label, 4 * i, number, False, external=False, static=True)
+        symbols[len(symbols)] = function
+        sections[function.section] = Section(".text$yc", 0x60501020, b"abc", (), 2)
         rels.append(Relocation(i * 4, function, DIR32))
         entries[target] = Entry(0x401000 + 16 * len(entries), 3, "compiler", target, "game")
         if address:
             entries[label] = Entry(address + 4 * i, len(names) * 4, "literal", label, "initializers", 4 * i)
-    sections[1] = Section(".CRT$XCU", 0x40300040, bytes(len(names) * 4), tuple(rels))
-    return Object(symbols, sections)
+    sections[number] = Section(group, 0x40300040, bytes(len(names) * 4), tuple(rels))
+    return obj
 
 
 @pytest.fixture
@@ -191,3 +194,42 @@ def test_arrange_leaves_unplaced_initializers_unchanged(inputs):
     unplaced = {k: e for k, e in entries.items() if not k.endswith("$initializer$")}
     plan = Initializers.collect([pending], unplaced)
     assert plan.arrange([pending], {}, {}) == ([pending], plan)
+
+
+def test_staged_initializers_interleave_distinct_objects(monkeypatch, tmp_path):
+    entries = {s: Entry(addr, 4, "literal", s, "runtime") for s, addr in (
+        ("___xc_a", 0x402000), ("___xc_z", 0x40201c))}
+    startup, sound, system = (tmp_path / f"{name}.obj" for name in ("startup", "sound", "system"))
+    obj = make_object(["First"], 0x402004, entries)
+    make_object(["Timer", "Lock"], 0x402014, entries, ".CRT$XCX", obj)
+    make_object(["Device"], 0x40200c, entries, ".CRT$XCV", obj)
+    objects = {
+        b"a.CRT$XCU": obj,
+        b"b.CRT$XCW": make_object(["Sound"], 0x402010, entries, ".CRT$XCW"),
+        b"c.CRT$XCU": make_object(["System"], 0x402008, entries),
+    }
+    monkeypatch.setattr(Object, "parse", staticmethod(objects.__getitem__))
+    for path, data in zip((startup, sound, system), objects):
+        path.write_bytes(data)
+    inputs = [sound, system, startup]
+    plan = Initializers.collect(inputs, entries)
+    ordered, linked = plan.arrange(inputs, {}, {})
+    assert ordered == [startup, system, sound]
+    assert [s.owner for s in linked.items] == [startup, system, startup, sound, startup, startup]
+    assert [s.original for s in linked.items] == list(range(0x402004, 0x40201c, 4))
+    subset = plan.subset({sound: Path("b.obj"), startup: Path("a.obj")})
+    assert [s.owner.name for s in subset.items] == ["a.obj", "a.obj", "b.obj", "a.obj", "a.obj"]
+    assert [s.original for s in plan.items] == [0x402008, 0x402004, 0x40200c, 0x402010, 0x402014, 0x402018]
+    entries["_Sound$initializer$"] = replace(entries["_Sound$initializer$"], address=0x40200c)
+    entries["_Device$initializer$"] = replace(entries["_Device$initializer$"], address=0x402010)
+    with pytest.raises(ValueError, match="order across sections"):
+        Initializers.collect(inputs, entries).arrange(inputs, {}, {})
+
+
+@pytest.mark.parametrize("group", [".CRT$XCA", ".CRT$XCZ", ".CRT$XCY", ".CRT$XCU", ".CRT$XCV"])
+def test_unknown_repeated_or_unplaced_initializer_stage(group):
+    entries = {}
+    obj = make_object(["First"], 0x402004, entries)
+    make_object(["Other"], None if group == ".CRT$XCV" else 0x402008, entries, group, obj)
+    with pytest.raises(ValueError):
+        contribution(Path("wrong.obj"), obj, entries)

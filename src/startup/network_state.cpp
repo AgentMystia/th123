@@ -1,3 +1,6 @@
+// Construct the socket lock last, after the timer in the same startup group.
+#pragma init_seg(".CRT$XCX")
+
 #include <winsock2.h>
 #include "network/session.h"
 #include "core/critical_section.h"

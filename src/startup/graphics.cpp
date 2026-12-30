@@ -1,3 +1,6 @@
+// Construct the graphics device after the system, input and INI globals.
+#pragma init_seg(".CRT$XCV")
+
 #include "graphics/device.h"
 
 // The device, application and frame timer use the same list cleanup routine.

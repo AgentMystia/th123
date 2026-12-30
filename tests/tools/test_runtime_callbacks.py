@@ -237,6 +237,36 @@ def test_local_cpp_initializer_order(callbacks, tmp_path, dll):
     callbacks[0].check_link(*linked_cpp_initializers(tmp_path, dll))
 
 
+@pytest.mark.parametrize("dll", [True, False])
+@pytest.mark.parametrize("error", [None, "order", "reverse", "gap", "overlap", "size", "duplicate", "unknown", "missing"])
+def test_staged_cpp_table(callbacks, tmp_path, dll, error):
+    path, image, providers, ranges, plan = linked_cpp_initializers(tmp_path, dll)
+    first, second = plan.items
+    plan = Initializers((first, replace(second, group=".CRT$XCX")))
+    rows = ["0002:00000034 00000004H .CRT$XCU DATA", "0002:00000038 00000004H .CRT$XCX DATA"]
+    if error == "order":
+        rows.reverse()
+    if error == "reverse":
+        rows[0] = rows[0].replace("34 ", "38 ")
+        rows[1] = rows[1].replace("38 ", "34 ")
+    if error in ("gap", "overlap"):
+        rows[1] = rows[1].replace("38 ", "3c " if error == "gap" else "34 ")
+    if error == "size":
+        rows[1] = rows[1].replace("04H", "08H")
+    if error == "duplicate":
+        rows.append(rows[-1])
+    if error == "unknown":
+        rows.append("0002:0000003c 00000004H .CRT$XCY DATA")
+    if error == "missing":
+        rows.pop()
+    path.write_text(path.read_text().replace("0002:00000034 00000008H .CRT$XCU DATA", "\n".join(rows)))
+    if error is None:
+        callbacks[0].check_link(path, image, providers, ranges, plan)
+    else:
+        with pytest.raises(ValueError):
+            callbacks[0].check_link(path, image, providers, ranges, plan)
+
+
 def test_contiguous_cpp_table_prefix(callbacks, tmp_path, capsys):
     path, image, providers, ranges, plan = linked_cpp_initializers(tmp_path, False)
     first = ranges["___xc_a"] + 4
