@@ -381,6 +381,23 @@ are offsets so they survive reallocation. [Compiler tests](../tests/pattern/comp
 exercise growth during both operations, case translation, empty branches
 and numeric input in bases 8, 10 and 16.
 
+The [class lookup](../src/pattern/class_lookup.cpp) first tries
+locale-specific names and then searches the 21 [built-in names](../src/pattern/class_names.cpp).
+When neither matches, it translates each byte through the locale's
+lowercase table and repeats both lookups. Short names such as `d`, `w`
+and `s` share their masks with `digit`, `word` and `space`. The compiler
+tests cover every name, partial matches, custom aliases and non-ASCII input.
+
+The [parser entry](../src/pattern/parser_entry.cpp) resets the state
+buffer and [loads five character classes](../src/pattern/parser_state.cpp)
+from the active locale. The [parser](../src/pattern/parser.cpp) selects
+a token reader from the low two syntax bits. Only the default syntax
+emits a start marker for group zero. At the end of a branch the parser
+resolves pending jumps in reverse order, stopping at the enclosing
+branch's offset. It restores the original flags and case mode before
+reporting a failed token or finalizing a valid program. The tests use
+synthetic basic and Perl tokens and run the actual literal reader.
+
 The [diagnostic path](../src/pattern/diagnostics.cpp) records the
 first error code and moves the cursor to the end of the expression.
 It checks the traits' message map before consulting the

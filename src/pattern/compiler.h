@@ -13,7 +13,10 @@ struct CharacterTables {
     char lower[256];
     unsigned short classes[256];
     std::map<int, std::string> messages;
+    std::map<std::string, unsigned> aliases;
 
+    unsigned LookupClassExact(const char* first, const char* last) const;
+    unsigned LookupClass(const char* first, const char* last) const;
     std::string Message(int code) const;
 };
 
@@ -86,14 +89,33 @@ struct Case : State {
     bool ignore_case;
 };
 
-struct Compiler {
+struct CompilerState {
+    explicit CompilerState(Program& output);
+
     Program* program;
     const Traits* traits;
     State* previous;
     bool ignore_case;
-    unsigned char unknown_0d[7];
+    unsigned unknown_10;
     bool has_back_reference;
-    unsigned char unknown_15[0x2f];
+    unsigned unknown_18;
+    unsigned unknown_1c;
+    unsigned unknown_20;
+    unsigned unknown_24;
+    bool unknown_28;
+    unsigned word_mask;
+    unsigned space_mask;
+    unsigned lower_mask;
+    unsigned upper_mask;
+    unsigned alpha_mask;
+};
+
+struct Compiler : CompilerState {
+    explicit Compiler(Program& output)
+        : CompilerState(output), captures(0), capture_base(-1), max_captures(0),
+          unknown_5c(0), branch(0), restore_case(false) {}
+
+    bool (Compiler::*read_one)();
     const char* first;
     const char* last;
     const char* current;
@@ -111,6 +133,12 @@ struct Compiler {
     State* Insert(unsigned offset, StateType type, unsigned size);
     void AppendLiteral(char ch);
     bool AddAlternate();
+    bool CloseAlternates(long offset);
+    bool ParseLiteral();
+    bool ParsePerl();
+    bool ParseBasic();
+    void Parse(const char* start, const char* end, unsigned flags);
+    void Finalize(const char* start, const char* end);
 
     void Link() {
         program->states.Align();
@@ -125,12 +153,15 @@ TH123_SIZE(SharedTables, 8);
 TH123_SIZE(Traits, 8);
 TH123_OFFSET(CharacterTables, lower, 0x104);
 TH123_OFFSET(CharacterTables, messages, 0x404);
+TH123_OFFSET(CharacterTables, aliases, 0x410);
 TH123_SIZE(State, 8);
 TH123_SIZE(Literal, 12);
 TH123_SIZE(BackReference, 16);
 TH123_SIZE(Alternate, 0x110);
 TH123_SIZE(Case, 12);
-TH123_OFFSET(Compiler, has_back_reference, 0x14);
+TH123_SIZE(CompilerState, 0x40);
+TH123_OFFSET(CompilerState, has_back_reference, 0x14);
+TH123_OFFSET(Compiler, read_one, 0x40);
 TH123_OFFSET(Compiler, first, 0x44);
 TH123_OFFSET(Compiler, jumps, 0x68);
 

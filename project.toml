@@ -76,6 +76,8 @@ include = [
     "pattern/validation.obj", "pattern/diagnostics.obj", "pattern/error.obj", "pattern/names.obj",
     "connect_commands.obj", "connection_pattern.obj", "connection_capture.obj",
     "connection_owner.obj", "connection_program.obj",
+    "pattern/parser_entry.obj", "pattern/parser_state.obj",
+    "pattern/class_names.obj", "pattern/class_lookup.obj",
     "connection_matcher.obj", "connection_match_limit.obj", "connection_ranges.obj",
     "connection_result.obj", "connection_search.obj", "connection_unwind.obj",
     "connection_reference.obj", "connection_text.obj", "connection_grapheme.obj",

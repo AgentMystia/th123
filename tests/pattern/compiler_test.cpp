@@ -8,28 +8,158 @@
 
 using namespace pattern;
 
-struct Fixture : Compiler {
+struct ParserInput {
     Program output;
     CharacterTables tables;
     Traits alphabet;
 
-    explicit Fixture(const char* text = "") : output(SharedTraits()) {
-        program = &output;
-        program->flags = 0;
-        program->status = 0;
-        program->characters.object = &alphabet;
-        traits = &alphabet;
+    ParserInput() : output(SharedTraits()) {
+        output.flags = 0;
+        output.characters.object = &alphabet;
         alphabet.tables = &tables;
         tables.lower['A'] = 'a';
         tables.lower[0xff] = 'z';
-        previous = NULL;
-        ignore_case = has_back_reference = restore_case = false;
-        current = first = text;
-        last = first + strlen(text);
-        captures = max_captures = branch = 0;
-        capture_base = -1;
     }
 };
+
+struct Fixture : ParserInput, Compiler {
+    explicit Fixture(const char* text = "") : Compiler(output) {
+        ignore_case = false;
+        current = first = text;
+        last = first + strlen(text);
+    }
+};
+
+namespace pattern {
+
+bool Traits::IsClass(char ch, unsigned mask) const {
+    assert(mask == 8);
+    return ch == ' ';
+}
+
+// Simulate one token from each syntax. Both paths must restore the
+// expression flags before the caller receives an error or a program.
+bool Compiler::ParseBasic() {
+    assert(*current == ')');
+    program->flags = 0;
+    ignore_case = !ignore_case;
+    return false;
+}
+
+bool Compiler::ParsePerl() {
+    assert(*current == '(');
+    ++current;
+    ++captures;
+    program->flags = 2;
+    ignore_case = !ignore_case;
+    return true;
+}
+
+void Compiler::Finalize(const char* start, const char* end) {
+    assert(start == first && end == last && current == last);
+    assert(ignore_case == ((program->flags & 0x100000) != 0));
+    program->source = start;
+    program->length = end - start;
+}
+
+}
+
+static void CheckCharacterClasses() {
+    CharacterTables tables;
+    for (unsigned i = 0; i != 256; ++i) {
+        tables.lower[i] = static_cast<char>(i >= 'A' && i <= 'Z' ? i + 32 : i);
+    }
+    const struct {
+        const char* name;
+        unsigned mask;
+    } cases[] = {
+        { "alnum", 0x104 }, { "alpha", 0x100 }, { "blank", 0x40 },
+        { "cntrl", 0x20 }, { "d", 4 }, { "digit", 4 }, { "graph", 0x597 },
+        { "h", 0x1000 }, { "l", 2 }, { "lower", 2 }, { "print", 0x5df },
+        { "punct", 0x10 }, { "s", 8 }, { "space", 8 }, { "u", 1 },
+        { "unicode", 0x800 }, { "upper", 1 }, { "v", 0x2000 },
+        { "w", 0x504 }, { "word", 0x504 }, { "xdigit", 0x80 },
+        { "WORD", 0x504 }, { "XDigit", 0x80 }, { "unknown", 0 },
+        { "a", 0 }, { "z", 0 }, { "wor", 0 }, { "wordx", 0 }
+    };
+    for (unsigned i = 0; i != sizeof(cases) / sizeof(cases[0]); ++i) {
+        const char* first = cases[i].name;
+        assert(tables.LookupClass(first, first + strlen(first)) == cases[i].mask);
+    }
+
+    const char word[] = "WORD";
+    tables.aliases["word"] = 9;
+    assert(tables.LookupClass(word, word + 4) == 9);
+    tables.aliases["WORD"] = 42;
+    assert(tables.LookupClass(word, word + 4) == 42);
+    const char extended[] = { static_cast<char>(0xff) };
+    tables.lower[0xff] = 's';
+    assert(tables.LookupClass(extended, extended + 1) == 8);
+
+    // Exercise the heap-backed string path as well as small names.
+    const char custom[] = "LocalCharacterClass";
+    tables.aliases["localcharacterclass"] = 123;
+    assert(tables.LookupClass(custom, custom + strlen(custom)) == 123);
+}
+
+static void CheckParser() {
+    Fixture literal("AA");
+    assert(literal.word_mask == 0x504 && literal.output.word_class == 0x504);
+    assert(literal.space_mask == 8 && literal.lower_mask == 2);
+    assert(literal.upper_mask == 1 && literal.alpha_mask == 0x100);
+    literal.Parse(literal.first, literal.last, 0x100002);
+    assert(!literal.output.status && literal.output.capture_count == 1);
+    assert(literal.output.source == literal.first && literal.output.length == 2);
+    Literal* text = static_cast<Literal*>(literal.previous);
+    assert(text->length == 2 && memcmp(text->Text(), "aa", 2) == 0);
+
+    Fixture space(" A");
+    space.output.flags = 0x800;
+    assert(space.ParseLiteral() && !space.previous);
+    assert(space.ParseLiteral() && space.previous->type == kLiteral);
+
+    Fixture perl("(");
+    perl.Parse(perl.first, perl.last, 0x100000);
+    assert(perl.output.flags == 0x100000 && perl.output.capture_count == 2);
+    BackReference* open = static_cast<BackReference*>(perl.previous);
+    assert(open->type == kStart && !open->index && open->ignore_case);
+
+    Fixture basic(")");
+    basic.Parse(basic.first, basic.last, 0x40001);
+    assert(basic.output.flags == 0x40001 && basic.output.status == 8);
+    assert(!basic.output.source && !basic.ignore_case);
+
+    Fixture empty;
+    empty.Parse(empty.first, empty.last, 0x1040000);
+    assert(empty.output.status == 17 && !empty.output.source);
+    assert(!empty.previous);
+}
+
+static void CheckClosingAlternates() {
+    Fixture compiler("a|b|c");
+    compiler.AppendLiteral(*compiler.current++);
+    assert(compiler.AddAlternate());
+    long outer = compiler.jumps.back();
+    compiler.AppendLiteral(*compiler.current++);
+    assert(compiler.AddAlternate());
+    long inner = compiler.jumps.back();
+    compiler.AppendLiteral(*compiler.current++);
+    assert(compiler.CloseAlternates(outer));
+    assert(compiler.jumps.size() == 1 && compiler.jumps.back() == outer);
+
+    StateBuffer& states = compiler.output.states;
+    assert(!(states.Size() & 3));
+    assert(reinterpret_cast<Jump*>(states.data + inner)->target == states.Size() - inner);
+    assert(compiler.CloseAlternates(-1) && compiler.jumps.empty());
+    assert(reinterpret_cast<Jump*>(states.data + outer)->target == states.Size() - outer);
+
+    Fixture missing("a|");
+    missing.output.flags = 0x40001;
+    missing.AppendLiteral(*missing.current++);
+    assert(missing.AddAlternate());
+    assert(!missing.CloseAlternates(-1));
+    assert(missing.output.status == 17 && missing.jumps.size() == 1);
+}
 
 static void CheckDigits() {
     Traits traits;
@@ -303,6 +433,9 @@ static void CheckGroupNames() {
 }
 
 int main() {
+    CheckCharacterClasses();
+    CheckParser();
+    CheckClosingAlternates();
     CheckGroupNames();
     CheckDigits();
     CheckLiterals();

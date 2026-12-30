@@ -58,32 +58,30 @@ Cursor __fastcall TestLongSet(const Step* set, Cursor first, Cursor last,
     return first != last && *first == 'x' ? first + 1 : first;
 }
 
-void CompiledProgram::Parse(const char* first, const char* last, unsigned flags) {
-    assert(!flags && !length && !source && !states.data && !states.position && !states.end);
-    assert(characters.object->tables == &tables);
+void Compiler::Parse(const char* first, const char* last, unsigned flags) {
+    assert(!flags && !program->length && !program->source);
+    assert(!program->states.data && !program->states.position && !program->states.end);
+    assert(traits->tables == &tables && program->word_class == 0x504);
     if (first != last && *first == '!') {
         throw 9;
     }
     assert(std::string(first, last) ==
            "(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\:(\\d{1,5})");
-    active_program = this;
-    Program& program = *this;
-    program.flags = flags;
-    program.status = 0;
-    program.length = last - first;
-    program.word_class = 24;
-    program.capture_count = 4;
-    program.restart = 0;
+    active_program = program;
+    program->flags = flags;
+    program->length = last - first;
+    program->capture_count = 4;
+    program->restart = 0;
     // Feed a synthetic compiled literal to the real search and dispatch
     // loops. The menu still consumes the resulting prefix and match.
     endpoint.step.type = kLiteral;
     endpoint.step.length = 15;
     endpoint.step.next = &accept;
     strcpy_s(endpoint.text, "192.0.2.1:12000");
-    program.first_state = &endpoint.step;
-    program.nullable = 0;
-    memset(program.start_map, 0, sizeof program.start_map);
-    program.start_map['1'] = 1;
+    program->first_state = &endpoint.step;
+    program->nullable = 0;
+    memset(program->start_map, 0, sizeof program->start_map);
+    program->start_map['1'] = 1;
 }
 
 // The POSIX fixture below only compares "x" and "xx" at one position.
