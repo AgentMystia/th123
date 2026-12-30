@@ -23,7 +23,6 @@ UNFINISHED = {
     "?OpenPackageFile@@YGPAXPBDPAK1@Z",
     "?Read@CPackageFileReader@@UAE_NPAXK@Z",
     "?ReadConverted@TextResource@@AAE_NPBD@Z",
-    "?Update@AliceObject@@UAEXXZ",
 }
 
 

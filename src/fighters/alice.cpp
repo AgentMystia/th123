@@ -14,7 +14,7 @@ void Alice::ResetRound() {
         doll_counts[i] = 0;
         doll_x[i] = 0.0f;
         doll_y[i] = 0.0f;
-        unknown_8bd[i] = false;
+        advance_doll[i] = false;
     }
     wave_doll_count = 0;
     orbit_angle = 0;

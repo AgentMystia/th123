@@ -341,6 +341,10 @@ void AliceObject::InitializeAction() {
         }
         break;
     case 805:
+#ifndef TH123_MATCH_RETAIL_LAYOUT
+        // Pooled objects can retain an earlier doll's slot until placement.
+        doll_slot = -1;
+#endif
         if (parameters[2] >= 2) {
             ObjectSetup::SelectSequence(*this);
         }
