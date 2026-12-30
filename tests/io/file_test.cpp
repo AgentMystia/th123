@@ -3,6 +3,9 @@
 
 #include <assert.h>
 #include <errno.h>
+#include <mbctype.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static void TestFile() {
@@ -94,9 +97,43 @@ static void TestText() {
     assert(unchanged == 'x');
 }
 
+static void TestMultibytePath() {
+    // In code page 932 the second byte of this character resembles a separator.
+    const int previous = _getmbcp();
+    assert(_setmbcp(932) == 0);
+    char directory[MAX_PATH];
+    char filename[MAX_PATH];
+    g_System.SplitPath("save/\x83\x5c.pf", directory, filename);
+    assert(!strcmp(directory, "save/"));
+    assert(!strcmp(filename, "\x83\x5c.pf"));
+    assert(_setmbcp(previous) == 0);
+}
+
+static void TestBufferedFile() {
+    char path[MAX_PATH];
+    assert(GetTempFileNameA(".", "io", 0, path));
+    FILE* file;
+    assert(fopen_s(&file, path, "w+b") == 0);
+    assert(fprintf(file, "row %02d", 7) == 6);
+    assert(fflush(file) == 0);
+    rewind(file);
+    char buffer[16];
+    assert(fgets(buffer, sizeof(buffer), file) && !strcmp(buffer, "row 07"));
+    assert(fclose(file) == 0);
+    assert(DeleteFileA(path));
+}
+
+static int exits;
+static void FinalCleanup() { assert(exits == 1); }
+static void FirstCleanup() { assert(exits++ == 0); }
+
 int main() {
     TestFile();
     TestText();
     TestPathBuffers();
+    TestMultibytePath();
+    TestBufferedFile();
+    assert(atexit(FinalCleanup) == 0);
+    assert(atexit(FirstCleanup) == 0);
     return 0;
 }

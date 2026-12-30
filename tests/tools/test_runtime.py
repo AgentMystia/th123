@@ -1,16 +1,20 @@
-"""Static runtime checks use synthetic archives and function COMDATs."""
+"""Static runtime checks use synthetic archives and code sections."""
 
 import hashlib
 from dataclasses import replace
 from pathlib import Path
 from struct import pack
+from types import SimpleNamespace
 
 import pytest
 
 import check_link
 import runtime
-from coff import CODE, COMDAT, FILE, SECTION, SELECT_ANY, SELECT_NODUPLICATES, SYMBOL
-from compare import Entry
+from coff import (
+    CODE, COMDAT, DIR32, EXTERNAL, FILE, RELOCATION, SECTION, SELECT_ANY, SELECT_NODUPLICATES,
+    STATIC, SYMBOL,
+)
+from compare import Definition, Entry, relocate
 from evidence import manifest
 
 MAGIC = b"!<arch>\n"
@@ -164,3 +168,93 @@ def test_local_helpers_are_verified_with_their_archive_member(library, monkeypat
     assert runtime.add_runtime(libs, records, {}) == {
         SYMBOL_NAME: "libcpmt:tiny.obj", "_helper": "libcpmt:tiny.obj"
     }
+
+
+PUBLIC = (b"_tiny", 0, 0x20, EXTERNAL)
+PLAIN_ENTRY = Entry(0x402000, 8, "library", SYMBOL_NAME, "runtime")
+
+
+def plain_object(symbols=(PUBLIC,), relocation=None, sections=1):
+    data = b"demo" + bytes(4)
+    data_at = FILE.size + SECTION.size * sections
+    rel_at = data_at + len(data)
+    fixup = b"" if relocation is None else RELOCATION.pack(*relocation, DIR32)
+    return b"".join([
+        FILE.pack(0x14C, sections, 0, rel_at + len(fixup), len(symbols), 0, 0),
+        SECTION.pack(b".text", 0, 0, len(data), data_at, rel_at, 0, bool(fixup), 0, CODE)
+        * sections,
+        data, fixup,
+        *(SYMBOL.pack(name, offset, 1, kind, storage, 0) for name, offset, kind, storage in symbols),
+        pack("<I", 4),
+    ])
+
+
+def pin(library, body):
+    path, options = library
+    path.write_bytes(archive(body))
+    options["sp1"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return runtime.load_libraries([CATALOG], "sp1")[0]
+
+
+def test_complete_text_and_local_label_are_relocated(library):
+    lib = pin(library, plain_object([PUBLIC, (b"$local", 2, 0, STATIC)], (4, 1)))
+    index = {}
+    owners = runtime.add_runtime([lib], {SYMBOL_NAME: PLAIN_ENTRY}, index)
+    assert owners == {SYMBOL_NAME: "libcpmt:tiny.obj"}
+    definition, = index[SYMBOL_NAME]
+    assert not definition.section.flags & COMDAT
+    assert relocate(definition, PLAIN_ENTRY, {}, None) == (b"demo" + pack("<I", 0x402002), [])
+
+
+@pytest.mark.parametrize("symbols", [
+    [],
+    [(b"_tiny", 1, 0x20, EXTERNAL)],
+    [(b"_tiny", 0, 0x20, STATIC)],
+    [(b"_tiny", 0, 0, EXTERNAL)],
+    [PUBLIC, (b"_other", 4, 0x20, EXTERNAL)],
+    [PUBLIC, (b"$local", 4, 0x20, STATIC)],
+    [PUBLIC, (b"_alias", 0, 0, EXTERNAL)],
+])
+def test_single_function_rejects_ambiguous_or_missing_entry(library, symbols):
+    lib = pin(library, plain_object(symbols))
+    with pytest.raises(ValueError, match="entry offset|external function"):
+        runtime.SingleFunction(lib, MEMBER)
+    with pytest.raises(ValueError):
+        runtime.add_runtime([lib], {SYMBOL_NAME: PLAIN_ENTRY}, {})
+
+
+def test_single_function_requires_one_whole_section(library):
+    lib = pin(library, plain_object(sections=2))
+    with pytest.raises(ValueError, match="one code section"):
+        runtime.add_runtime([lib], {SYMBOL_NAME: PLAIN_ENTRY}, {})
+    definition = runtime.SingleFunction(pin(library, plain_object()), MEMBER)
+    for change in (dict(size=7), dict(size=9), dict(symbol="_other"),
+                   dict(kind="compiler"), dict(kind="function"), dict(module="game")):
+        with pytest.raises(ValueError, match="complete runtime library entry"):
+            relocate(definition, replace(PLAIN_ENTRY, **change), {}, None)
+
+
+def test_single_function_rejects_bad_relocations(library):
+    lib = pin(library, plain_object([PUBLIC, (b"$local", 8, 0, STATIC)], (4, 1)))
+    with pytest.raises(ValueError, match="out-of-range local relocation target"):
+        runtime.SingleFunction(lib, MEMBER)
+    lib = pin(library, plain_object(relocation=(5, 0)))
+    with pytest.raises(ValueError, match="out-of-range relocation"):
+        relocate(runtime.SingleFunction(lib, MEMBER), PLAIN_ENTRY, {}, None)
+
+
+def test_single_function_requires_pinned_origin_even_with_matching_path(library):
+    body = plain_object()
+    forged = SimpleNamespace(path=library[0], objects={MEMBER: body})
+    with pytest.raises(ValueError, match="pinned runtime"):
+        runtime.add_runtime([forged], {SYMBOL_NAME: PLAIN_ENTRY}, {})
+    symbol, section = next(runtime.Object.parse(body).definitions())
+    ordinary = Definition(Path("libcpmt.lib/tiny.obj"), symbol, section)
+    with pytest.raises(ValueError, match="own function COMDAT"):
+        relocate(ordinary, PLAIN_ENTRY, {}, None)
+    lib = pin(library, body)
+    with pytest.raises(TypeError):
+        lib.objects[MEMBER] = object_bytes()
+    library[0].write_bytes(archive(body + b"changed"))
+    with pytest.raises(ValueError, match="pinned runtime"):
+        runtime.load_libraries([CATALOG], "sp1")

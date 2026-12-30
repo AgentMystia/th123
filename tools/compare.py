@@ -141,6 +141,10 @@ class Definition:
     symbol: Symbol
     section: Section
 
+    def check_code(self, entry: Entry) -> None:
+        if not self.section.flags & COMDAT or not self.symbol.is_function:
+            raise ValueError(f"{self.symbol.name} must start its own function COMDAT (use /Gy)")
+
     @property
     def source(self) -> str:
         return f"{self.path.parent.name}/{self.path.name}"
@@ -209,7 +213,7 @@ def placed_code(entries: dict[str, Entry], index: dict[str, list[Definition]]) -
 
 def relocate(definition: Definition, entry: Entry, entries: dict[str, Entry],
              image: ImportTable, bases: dict | None = None) -> tuple[bytes, list[str]]:
-    """Apply every fixup in a complete COMDAT, including in-section switch tables."""
+    """Apply every fixup in a complete section, including in-section switch tables."""
     symbol = definition.symbol
     section = definition.section
     if symbol.offset != entry.address - entry.start:
@@ -218,8 +222,8 @@ def relocate(definition: Definition, entry: Entry, entries: dict[str, Entry],
         if (section.name != EH_SECTIONS[entry.kind][0] or not section.flags & COMDAT
                 or section.selection != SELECT_ASSOCIATIVE):
             raise ValueError(f"{symbol.name} must identify an associative exception section")
-    if entry.is_code and (not section.flags & COMDAT or not symbol.is_function):
-        raise ValueError(f"{symbol.name} must start its own function COMDAT (use /Gy)")
+    if entry.is_code:
+        definition.check_code(entry)
     if entry.is_code != bool(section.flags & CODE):
         raise ValueError(f"{symbol.name} has the wrong COFF section type")
 
