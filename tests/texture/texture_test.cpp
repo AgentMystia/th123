@@ -1,6 +1,7 @@
 // Inspect the level-zero request and the lifetime of its temporary surface.
 #define CINTERFACE
 #include "graphics/texture.h"
+#include "core/pool_lock.h"
 #include "../graphics/device_log.h"
 
 #include <assert.h>
@@ -30,6 +31,24 @@ static bool Available(CCriticalSection& lock) {
     CloseHandle(thread);
     return result != 0;
 }
+
+// Call the public guard entry points emitted by the texture object.
+#pragma inline_depth(0)
+static void CheckGuard(CCriticalSection& lock) {
+    {
+        NativeSectionGuard guard(lock);
+        assert(!Available(lock));
+    }
+    assert(Available(lock));
+    try {
+        NativeSectionGuard guard(lock);
+        assert(!Available(lock));
+        throw 1;
+    } catch (int) {
+        assert(Available(lock));
+    }
+}
+#pragma inline_depth()
 
 static HRESULT WINAPI GetSurface(IDirect3DTexture9* texture, UINT level,
                                  IDirect3DSurface9** result) {
@@ -64,6 +83,7 @@ int main() {
     image.lpVtbl = &texture_api;
 
     CTextureManager& textures = g_TextureManager;
+    CheckGuard(textures.handles.lock);
     unsigned int width = 0, height = 0;
     textures.GetSize(0, &width, &height);
     assert(width == 256 && height == 256 && !queries);

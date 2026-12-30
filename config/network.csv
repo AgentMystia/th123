@@ -1,5 +1,6 @@
 address,size,kind,symbol
 00401670,,public_reference,??0logic_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z
+00401850,25,public,??0NativeSectionGuard@@QAE@AAVCCriticalSection@@@Z
 00401870,13,public,??1NativeSectionGuard@@QAE@XZ
 00401e00,,public_reference,??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ
 004020d0,,public_reference,?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z

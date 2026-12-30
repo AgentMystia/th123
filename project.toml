@@ -1800,6 +1800,12 @@ include = [
     "core/critical_section.obj", "core/math.obj", "core/core_ltcg.obj",
 ]
 
+[tests.texture_test.providers]
+"texture_ltcg.obj" = [
+    "??0NativeSectionGuard@@QAE@AAVCCriticalSection@@@Z",
+    "??1NativeSectionGuard@@QAE@XZ",
+]
+
 [tests.bitmap_test]
 include = ["texture/bitmap.obj"]
 
