@@ -13,7 +13,8 @@ void PrepareVersusMatch(int argument) {
     if (GameMode() == kArcadeMode) {
         ++arcade_starts;
     } else {
-        assert(GameMode() == kVersusCpuMode || GameMode() == kVersusPlayerMode);
+        assert(GameMode() == kVersusCpuMode || GameMode() == kVersusPlayerMode ||
+               GameMode() == kHostMode || GameMode() == kClientMode);
         ++versus_starts;
     }
 }

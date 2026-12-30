@@ -144,6 +144,13 @@ address,size,kind,symbol
 0084d81d,104,eh_code+77,__ehhandler$?Update@CTitle@@UAEHXZ
 0084d8b4,143,eh_code+116,__ehhandler$??1CTitle@@UAE@XZ
 0084d95c,186,eh_code+140,__ehhandler$??0CTitle@@QAE@XZ
+0084d998,35,eh_code+8,__ehhandler$?Enter@CBattleCL@@UAEXH@Z
+0084d998,35,eh_code+8,__ehhandler$?Enter@CBattleSV@@UAEXH@Z
+0084d998,35,eh_code+8,__ehhandler$?Enter@CSelectCL@@UAEXH@Z
+0084d998,35,eh_code+8,__ehhandler$?Enter@CSelectSV@@UAEXH@Z
+0084d9c8,35,eh_code+8,__ehhandler$?Enter@CBattleWatch@@UAEXH@Z
+0084da1f,74,eh_code+47,__ehhandler$??1CLoadingWatch@@UAE@XZ
+0084da6f,74,eh_code+47,__ehhandler$??0CLoadingWatch@@QAE@XZ
 0084da98,35,eh_code+8,__ehhandler$?Save@GameConfig@@QAEXXZ
 0084daf1,76,eh_code+49,__ehhandler$??0GameConfig@@QAE@XZ
 0084db3d,91,eh_code+45,__ehhandler$?Load@GameConfig@@QAE_NXZ
@@ -295,7 +302,9 @@ address,size,kind,symbol
 00850480,171,eh_code+144,__ehhandler$??1CProfileMenu@@UAE@XZ
 00850530,171,eh_code+144,__ehhandler$??0CProfileMenu@@QAE@XZ
 00850558,35,eh_code+8,__ehhandler$?PushInput@Replay@@QAEXG@Z
+00850558,35,eh_code+8,__ehhandler$?ClearInputs@Replay@@QAEXXZ
 00850666,68,eh_code+22,__ehhandler$?CreateNameTextures@CNetworkBase@@QAEXXZ
+008506ab,57,eh_code+11,__ehhandler$?SaveWatchReplay@CNetworkBase@@QAEXXZ
 00850821,44,eh_code+17,__ehhandler$?_Buynode@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@@std@@@2@$0A@@std@@@std@@IAEPAU_Node@?$_Tree_nod@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@@std@@@2@$0A@@std@@@2@PAU342@00ABU?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@@2@D@Z
 00850840,27,eh_code+0,__ehhandler$??$_Insert@V?$_Deque_const_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@$00@std@@@?$deque@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@QAEXV?$_Deque_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@$00@1@V?$_Deque_const_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@$00@1@1Ubidirectional_iterator_tag@1@@Z
 00850860,27,eh_code+0,__ehhandler$??$_Insert@V?$_Deque_const_iterator@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@$00@std@@@?$deque@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@@std@@QAEXV?$_Deque_iterator@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@$00@1@V?$_Deque_const_iterator@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@$00@1@1Ubidirectional_iterator_tag@1@@Z
@@ -904,6 +913,13 @@ address,size,kind,symbol
 0087913c,92,eh_data+0,__ehfuncinfo$?Update@CTitle@@UAEHXZ
 00879198,100,eh_data+0,__ehfuncinfo$??1CTitle@@UAE@XZ
 008791fc,100,eh_data+0,__ehfuncinfo$??0CTitle@@QAE@XZ
+00879268,44,eh_data+8,__ehfuncinfo$?Enter@CBattleCL@@UAEXH@Z
+00879268,44,eh_data+8,__ehfuncinfo$?Enter@CBattleSV@@UAEXH@Z
+00879268,44,eh_data+8,__ehfuncinfo$?Enter@CSelectCL@@UAEXH@Z
+00879268,44,eh_data+8,__ehfuncinfo$?Enter@CSelectSV@@UAEXH@Z
+00879294,44,eh_data+8,__ehfuncinfo$?Enter@CBattleWatch@@UAEXH@Z
+008792d8,68,eh_data+32,__ehfuncinfo$??1CLoadingWatch@@UAE@XZ
+0087931c,68,eh_data+32,__ehfuncinfo$??0CLoadingWatch@@QAE@XZ
 00879348,44,eh_data+8,__ehfuncinfo$?Save@GameConfig@@QAEXXZ
 0087938c,68,eh_data+32,__ehfuncinfo$??0GameConfig@@QAE@XZ
 008793c8,60,eh_data+24,__ehfuncinfo$?Load@GameConfig@@QAE_NXZ
@@ -1055,7 +1071,9 @@ address,size,kind,symbol
 0087b584,116,eh_data+0,__ehfuncinfo$??1CProfileMenu@@UAE@XZ
 0087b5f8,116,eh_data+0,__ehfuncinfo$??0CProfileMenu@@QAE@XZ
 0087b674,44,eh_data+8,__ehfuncinfo$?PushInput@Replay@@QAEXG@Z
+0087b674,44,eh_data+8,__ehfuncinfo$?ClearInputs@Replay@@QAEXXZ
 0087b71c,52,eh_data+16,__ehfuncinfo$?CreateNameTextures@CNetworkBase@@QAEXXZ
+0087b748,44,eh_data+8,__ehfuncinfo$?SaveWatchReplay@CNetworkBase@@QAEXXZ
 0087b8a4,96,eh_data+60,__ehfuncinfo$?_Buynode@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@@std@@@2@$0A@@std@@@std@@IAEPAU_Node@?$_Tree_nod@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@@std@@@2@$0A@@std@@@2@PAU342@00ABU?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@@2@D@Z
 0087b908,140,eh_data+64,__ehfuncinfo$??$_Insert@V?$_Deque_const_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@$00@std@@@?$deque@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@QAEXV?$_Deque_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@$00@1@V?$_Deque_const_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@$00@1@1Ubidirectional_iterator_tag@1@@Z
 0087b994,140,eh_data+64,__ehfuncinfo$??$_Insert@V?$_Deque_const_iterator@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@$00@std@@@?$deque@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@@std@@QAEXV?$_Deque_iterator@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@$00@1@V?$_Deque_const_iterator@VCSpriteEx@@V?$allocator@VCSpriteEx@@@std@@$00@1@1Ubidirectional_iterator_tag@1@@Z

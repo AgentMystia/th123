@@ -395,11 +395,13 @@ class CSelectSV : public CSelect {
 public:
     CSelectSV();
     virtual int Update();
+    virtual void Enter(int previous_id);
 
-    unsigned char unknown_50c0[0x4];
+    bool submitted;
 };
 
 TH123_SIZE(CSelectSV, 0x50c4);
+TH123_OFFSET(CSelectSV, submitted, 0x50c0);
 
 class CLoadingSV : public CLoading {
 public:
@@ -413,21 +415,25 @@ class CBattleSV : public CBattle {
 public:
     CBattleSV();
     virtual int Update();
+    virtual void Enter(int previous_id);
 
-    unsigned char unknown_08[0x4];
+    CInputManagerEx* local_input;
 };
 
 TH123_SIZE(CBattleSV, 0xc);
+TH123_OFFSET(CBattleSV, local_input, 0x08);
 
 class CSelectCL : public CSelect {
 public:
     CSelectCL();
     virtual int Update();
+    virtual void Enter(int previous_id);
 
-    unsigned char unknown_50c0[0x4];
+    bool submitted;
 };
 
 TH123_SIZE(CSelectCL, 0x50c4);
+TH123_OFFSET(CSelectCL, submitted, 0x50c0);
 
 class CLoadingCL : public CLoading {
 public:
@@ -441,11 +447,13 @@ class CBattleCL : public CBattle {
 public:
     CBattleCL();
     virtual int Update();
+    virtual void Enter(int previous_id);
 
-    unsigned char unknown_08[0x4];
+    CInputManagerEx* local_input;
 };
 
 TH123_SIZE(CBattleCL, 0xc);
+TH123_OFFSET(CBattleCL, local_input, 0x08);
 
 class CLoadingWatch : public IScene {
 public:
@@ -453,16 +461,30 @@ public:
     virtual ~CLoadingWatch();
     virtual int Update();
     virtual bool Draw();
+    virtual void Enter(int previous_id);
 
-    unsigned char unknown_04[0x1e0];
+    TextureHandle backdrop_texture;
+    CSprite backdrop;
+    TextureHandle gear_texture;
+    CSprite gear;
+    MenuGuide guide;
+    int frame;
+    enum State { kWaiting, kLoading } state;
 };
 
 TH123_SIZE(CLoadingWatch, 0x1e4);
+TH123_OFFSET(CLoadingWatch, backdrop, 0x08);
+TH123_OFFSET(CLoadingWatch, gear, 0xa0);
+TH123_OFFSET(CLoadingWatch, guide, 0x134);
+TH123_OFFSET(CLoadingWatch, frame, 0x1dc);
+TH123_OFFSET(CLoadingWatch, state, 0x1e0);
 
 class CBattleWatch : public CBattle {
 public:
     CBattleWatch();
     virtual int Update();
+    virtual void Enter(int previous_id);
+    virtual void Leave(int next_id);
 };
 
 TH123_SIZE(CBattleWatch, 0x8);

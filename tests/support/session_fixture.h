@@ -10,23 +10,26 @@ struct SessionFixture : public CNetworkBase {
     SessionFixture() : frame_value(0), frame_queries(0) {}
 
     virtual void Unknown04() { assert(false); }
-    virtual void Unknown08() { assert(false); }
-    virtual void Unknown0c() { assert(false); }
+    virtual void SubmitSetup(MatchSetup*) { assert(false); }
+    virtual bool ReadSetup(MatchSetup*) { assert(false); return false; }
     virtual void Unknown10() { assert(false); }
-    virtual void Unknown14() { assert(false); }
+    virtual void FinishSelection() { assert(false); }
     virtual void Unknown18() { assert(false); }
-    virtual void Unknown1c() { assert(false); }
+    virtual void PollInputs() { assert(false); }
     virtual void Unknown20() { assert(false); }
-    virtual void Unknown24() { assert(false); }
-    virtual void Unknown28() { assert(false); }
-    virtual void Unknown2c() { assert(false); }
-    virtual void Unknown30() { assert(false); }
-    virtual void Unknown34() { assert(false); }
+    virtual bool AdvanceFrame() { assert(false); return false; }
+    virtual bool EnterScene(int) { assert(false); return false; }
+    virtual void SetScene(int) { assert(false); }
+    virtual int PeerScene() { assert(false); return 0; }
+    virtual void SetDelay(int) { assert(false); }
 
     virtual signed char FrameValue() {
         ++frame_queries;
         return frame_value;
     }
+
+    virtual bool Disconnected() { assert(false); return true; }
+    virtual bool SetupReady() { assert(false); return false; }
 
     signed char frame_value;
     int frame_queries;

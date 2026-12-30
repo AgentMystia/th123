@@ -571,6 +571,7 @@ static const DrawCall& FindDraw(TextureHandle texture) {
 #include "opening_checks.h"
 #include "scenario_checks.h"
 #include "versus_checks.h"
+#include "network_select_checks.h"
 #include "profile_menu_checks.h"
 #include "menu_config_checks.h"
 
@@ -606,6 +607,8 @@ int main() {
     TestStoryClears();
     TestScenarioSelect();
     TestVersusSelect();
+    TestNetworkSelection<CSelectSV>(kHostMode, kSceneSelectSV, kSceneLoadingSV);
+    TestNetworkSelection<CSelectCL>(kClientMode, kSceneSelectCL, kSceneLoadingCL);
     Profile(1)->ReleaseNameTexture();
     profile.ReleaseNameTexture();
     profile.ReleaseNameTexture();

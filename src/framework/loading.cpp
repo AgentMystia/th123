@@ -1,5 +1,6 @@
 #include "framework/scenes.h"
 
+#include "framework/loading_view.h"
 #include "game/scene.h"
 #include "graphics/renderer.h"
 #include "input/controls.h"
@@ -35,20 +36,8 @@ bool CLogo::Draw() {
     return false;
 }
 
-// Place both gear axes on the same pixel-center convention as the sprite quad.
-// The unsigned dimensions convert to float before the double-precision half.
-static inline void CenterGear(CSprite& sprite, unsigned int width, unsigned int height) {
-    sprite.transform.origin.x = static_cast<float>(float(width) * 0.5 - 0.5);
-    sprite.transform.origin.y = static_cast<float>(float(height) * 0.5 - 0.5);
-}
-
 CLoading::CLoading() {
-    backdrop_texture = g_TextureManager.Load("data/scene/logo/kitou.bmp", 0, 0);
-    backdrop.SetTexture(backdrop_texture, 0, 0, 640, 480);
-    unsigned int width, height;
-    gear_texture = g_TextureManager.Load("data/scene/logo/gear.bmp", &width, &height);
-    gear.SetTexture(gear_texture, 0, 0, width, height);
-    CenterGear(gear, width, height);
+    LoadBackdrop(*this);
     frame = 0;
     RequestScene(kLoadBattle);
 }
@@ -65,14 +54,7 @@ int CLoading::Update() {
 
 bool CLoading::Draw() {
     if (g_Renderer.BeginScene()) {
-        g_Renderer.Clear();
-        backdrop.Draw(0, 0);
-        g_Renderer.SetFilterMode(kFilterLinear);
-        gear.transform.rotation = static_cast<float>(frame);
-        gear.Draw(582, 446);
-        gear.transform.rotation = -static_cast<float>(frame);
-        gear.Draw(605, 428);
-        g_Renderer.SetFilterMode(kFilterPoint);
+        DrawBackdrop(*this);
         g_Renderer.EndScene();
         return true;
     }

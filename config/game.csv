@@ -103,6 +103,7 @@ address,size,kind,symbol
 0042cf90,,reference,?push_back@?$deque@GV?$allocator@G@std@@@std@@QAEXABG@Z
 0042d770,,reference,?PushInput@Replay@@QAEXG@Z
 0042d960,,reference,?RecordFrame@Replay@@QAEXXZ
+0042da40,,reference,?CopyInputs@Replay@@QAEXAAV?$deque@GV?$allocator@G@std@@@std@@@Z
 0042deb0,,reference,?CaptureRound@Replay@@QAEXCPAUMatchSetup@@@Z
 0042dff0,,reference,?RestoreRound@Replay@@QAEXCPAUMatchSetup@@@Z
 0042e9d0,,reference,?Initialize@Replay@@QAEXCC@Z
@@ -277,8 +278,11 @@ address,size,kind,symbol
 0044dc00,91,library,??$_Allocate@PAVCharacter@@@std@@YAPAPAVCharacter@@IPAPAV1@@Z
 0044dc00,91,library,??$_Allocate@PAW4CharacterId@@@std@@YAPAPAW4CharacterId@@IPAPAW41@@Z
 0044e2b0,,reference,?Find@CDesignBase@@QAEXAAPAVCDesignSprite@@H@Z
+004535a0,,reference,?ClearInputs@Replay@@QAEXXZ
 00453660,36,function,?SetName@CNetworkBase@@QAEXPBD_N@Z
+00453690,55,function,?CopyReplayInputs@CNetworkBase@@QAEXXZ
 00453b50,811,function,?CreateNameTextures@CNetworkBase@@QAEXXZ
+00454240,385,function,?SaveWatchReplay@CNetworkBase@@QAEXXZ
 004565e0,36,library,??Citerator@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UScenarioPortrait@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UScenarioPortrait@@@std@@@2@$0A@@std@@@std@@QBEPAU?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UScenarioPortrait@@@2@XZ
 00456840,190,library,??$_Copy_opt@V?$_Deque_iterator@W4CharacterId@@V?$allocator@W4CharacterId@@@std@@$0A@@std@@V12@Uforward_iterator_tag@2@@std@@YA?AV?$_Deque_iterator@W4CharacterId@@V?$allocator@W4CharacterId@@@std@@$0A@@0@V10@00Uforward_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 00456a90,38,library,??1?$pair@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAUICommandFactory@CScript@@@std@@QAE@XZ
@@ -691,6 +695,7 @@ address,size,kind,symbol
 0084ed98,,reference,__ehhandler$?_Assign_n@?$vector@VCInputManagerEx@@V?$allocator@VCInputManagerEx@@@std@@@std@@IAEXIABVCInputManagerEx@@@Z
 0084ef4d,,reference,__ehhandler$?InitializeGame@@YAXXZ
 00850666,,reference,__ehhandler$?CreateNameTextures@CNetworkBase@@QAEXXZ
+008506ab,,reference,__ehhandler$?SaveWatchReplay@CNetworkBase@@QAEXXZ
 0085096b,,reference,__ehhandler$?clear@?$list@UDialogueLine@@V?$allocator@UDialogueLine@@@std@@@std@@QAEXXZ
 0085096b,,reference,__ehhandler$?clear@?$list@UScenarioImage@@V?$allocator@UScenarioImage@@@std@@@std@@QAEXXZ
 0085099b,,reference,__ehhandler$?Say@DialogueWindow@@QAEXPBDPAVCFont@@HHMM@Z

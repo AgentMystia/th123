@@ -105,6 +105,7 @@ address,size,kind,symbol
 00442f80,161,function,??0Replay@@QAE@XZ
 00443030,208,compiler,??1Replay@@QAE@XZ
 0044dc00,91,library,??$_Allocate@PAG@std@@YAPAPAGIPAPAG@Z
+004535a0,106,function,?ClearInputs@Replay@@QAEXXZ
 0045cc50,92,function,?PeekInput@Replay@@QAEGPAG@Z
 00479090,118,library,?_Xlen@?$deque@GV?$allocator@G@std@@@std@@KAXXZ
 00480860,129,function,?Finished@Replay@@QAE_NXZ
@@ -142,6 +143,7 @@ address,size,kind,symbol
 0084efb2,,reference,__ehhandler$??0Replay@@QAE@XZ
 0084f002,,reference,__ehhandler$??1Replay@@QAE@XZ
 00850558,,reference,__ehhandler$?PushInput@Replay@@QAEXG@Z
+00850558,,reference,__ehhandler$?ClearInputs@Replay@@QAEXXZ
 00851cc8,,reference,__ehhandler$?_Xlen@?$deque@GV?$allocator@G@std@@@std@@KAXXZ
 00851cc8,,reference,__ehhandler$?_Xlen@?$vector@UReplayRound@@V?$allocator@UReplayRound@@@std@@@std@@KAXXZ
 008549a8,,reference,__ehhandler$?Finished@Replay@@QAE_NXZ

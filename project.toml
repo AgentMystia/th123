@@ -56,8 +56,9 @@ include = ["connection_tokens.obj"]
 ]
 
 [tests.profile_controls_test]
-modules = ["pattern", "io", "graphics", "core", "battle", "replay", "game", "script"]
+modules = ["pattern", "io", "graphics", "core", "battle", "replay", "game", "script", "framework"]
 include = [
+    "framework/network_select.obj",
     "battle/camera.obj",
     "battle/effect_manager.obj", "battle/effect_pool.obj", "battle/effect_object.obj",
     "battle/animation.obj", "battle/playback.obj", "battle/pose.obj", "battle/render.obj",
@@ -1040,6 +1041,23 @@ modules = ["io", "game", "battle"]
 include = [
     "framework/battle_scene.obj", "game/mode.obj", "battle/screen_fade.obj",
     "io/config_lifetime.obj", "io/game_config.obj", "io/version.obj", "io/file.obj",
+]
+
+[tests.network_scene_test]
+modules = ["io", "core", "input", "game", "graphics", "replay", "battle"]
+include = [
+    "framework/network_battle.obj", "framework/network_loading.obj",
+    "framework/battle_scene.obj", "framework/loading.obj", "battle/screen_fade.obj",
+    "game/mode.obj", "game/network_replay.obj",
+    "input/profile_lifetime.obj", "input/profile_setup.obj", "input/menu_guide.obj",
+    "input/controls.obj", "input/input_lifetime.obj", "input_ltcg.obj",
+    "input/input_manager.obj", "input/playback.obj", "direct_input.obj",
+    "graphics/renderer.obj", "graphics/render_state.obj", "graphics/sprite.obj",
+    "graphics/basic_sprite.obj", "core/math.obj", "core_ltcg.obj", "critical_section.obj",
+    "core/worker_thread.obj", "io/file.obj", "io/system.obj", "io/version.obj",
+    "io/config_lifetime.obj", "io/game_config.obj",
+    "replay/frame.obj", "replay_lifetime.obj", "replay_version.obj", "replay/round.obj",
+    "replay/setup.obj", "replay/load.obj", "replay/save.obj",
 ]
 
 [tests.loading_test]

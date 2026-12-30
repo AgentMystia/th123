@@ -24,7 +24,7 @@ struct MatchSession : SessionFixture {
         unknown_080 = unknown_081 = false;
         unknown_06c = unknown_078 = unknown_09c = 0;
         unknown_6c0 = true;
-        unknown_6c4 = unknown_6c8 = unknown_6cc = 23;
+        unknown_6c4 = replay_length = unknown_6cc = 23;
     }
 
     // Observe the handoff without opening any network connections.
@@ -36,7 +36,7 @@ struct MatchSession : SessionFixture {
         assert(players[1].manager == &inputs[1].manager);
         assert(unknown_080 && unknown_081 && !unknown_6c0);
         assert(unknown_06c == -1 && unknown_078 == -1 && unknown_09c == -1);
-        assert(unknown_6c4 == 23 && unknown_6c8 == 23 && unknown_6cc == 23);
+        assert(unknown_6c4 == 23 && replay_length == 23 && unknown_6cc == 23);
         ++bindings;
     }
 
@@ -53,7 +53,7 @@ struct MatchSession : SessionFixture {
 
 TextureHandle CTextureManager::CreateText(const char* text, CFont* font, unsigned width,
                                           unsigned height, int* text_width, int* text_height) {
-    assert(g_Network->unknown_6c4 == -1 && !g_Network->unknown_6c8 && !g_Network->unknown_6cc);
+    assert(g_Network->unknown_6c4 == -1 && !g_Network->replay_length && !g_Network->unknown_6cc);
     assert(width == 128 && height == 32 && !text_width && !text_height);
     assert(labels < 2 && !strcmp(text, g_Network->names[labels]));
     const FontStyle& style = font->style;

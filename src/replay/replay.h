@@ -43,6 +43,14 @@ public:
     // Scenario playback looks ahead without consuming the stored frame number.
     unsigned short PeekInput(unsigned short* value);
     void CopyInputs(ReplayRound::Inputs& dest);
+    void ClearInputs();
+
+    unsigned int InputCount() {
+        lock.Enter();
+        const unsigned int count = current->inputs.size();
+        lock.Leave();
+        return count;
+    }
     void RecordFrame();
     void PlayFrame();
     bool Finished();

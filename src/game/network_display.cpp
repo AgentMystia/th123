@@ -51,6 +51,6 @@ void CNetworkBase::BindInputs(CInputManager* manager, PlayerProfile* profile) {
     Unknown04();
     unknown_6c4 = -1;
     unknown_6cc = 0;
-    unknown_6c8 = 0;
+    replay_length = 0;
     CreateNameTextures();
 }

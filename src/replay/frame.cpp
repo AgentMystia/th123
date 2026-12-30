@@ -20,6 +20,11 @@ void Replay::CopyInputs(ReplayRound::Inputs& dest) {
     }
 }
 
+void Replay::ClearInputs() {
+    SectionGuard guard(lock);
+    current->ClearInputs();
+}
+
 void Replay::RecordFrame() {
     // Only the first input word carries the six local function keys.
     unsigned short keys = 0;
