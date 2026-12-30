@@ -1124,6 +1124,7 @@ address,size,kind,symbol
 006d1d80,10898,function,?InitializeAction@TenshiObject@@UAEXXZ
 006d4820,1655,function,?HandleCustomEvent@Tenshi@@UAE_NH@Z
 006e3100,153,function,?ControlDescent@Chirno@@QAEXXZ
+006e31a0,75875,function,?Update@Chirno@@UAEXXZ
 006f5a10,16907,function,?CpuInput@Chirno@@UAEXXZ
 006f5a10,16907,function,?CpuInput@Marisa@@UAEXXZ
 006f5a10,16907,function,?CpuInput@Meirin@@UAEXXZ

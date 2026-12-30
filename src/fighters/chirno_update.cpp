@@ -164,7 +164,7 @@ void Chirno::Update() {
         CheckLedge();
         BrakeOnGround(*this);
         if (Advance() && !frame) {
-            SetAction(0);
+            SetAction(kIdle);
         }
         return;
 
@@ -267,7 +267,7 @@ void Chirno::Update() {
         Stop();
         if (Advance()) {
             if (!input.vertical) {
-                SetAction(0);
+                SetAction(kIdle);
             } else {
                 SetAction(2);
             }
@@ -379,7 +379,7 @@ void Chirno::Update() {
             return;
         }
         if (Advance()) {
-            SetAction(0);
+            SetAction(kIdle);
             Stop();
             return;
         }
@@ -439,7 +439,7 @@ void Chirno::Update() {
         CheckLedge();
         BrakeSlide(*this, 0.5f);
         if (Advance()) {
-            SetAction(0);
+            SetAction(kIdle);
             preserve_speed = false;
         }
         return;
@@ -560,7 +560,15 @@ void Chirno::Update() {
         return;
 
     case 214:
-        if (!AdvanceFlight(*this)) {
+        if (Advance()) {
+            SetAction(kFalling);
+            return;
+        }
+        if (EnteredSequence(*this, 1)) {
+            PlayCommonSound(31);
+        }
+        if (EnteredSequence(*this, 6)) {
+            SetAction(kFalling);
             return;
         }
         ReadDirection(*this);
@@ -605,7 +613,15 @@ void Chirno::Update() {
         return;
 
     case 217:
-        if (!AdvanceFlight(*this)) {
+        if (Advance()) {
+            SetAction(kFalling);
+            return;
+        }
+        if (EnteredSequence(*this, 1)) {
+            PlayCommonSound(31);
+        }
+        if (EnteredSequence(*this, 6)) {
+            SetAction(kFalling);
             return;
         }
         action_data[1] = static_cast<short>(
@@ -709,7 +725,7 @@ void Chirno::Update() {
             }
         }
         if (Advance()) {
-            SetAction(0);
+            SetAction(kIdle);
             speed.x = 0;
             gravity.y = 0;
             return;
@@ -823,11 +839,11 @@ void Chirno::Update() {
             BrakeForward(*this, 0.75f);
         }
         if (Advance()) {
-            SetAction(0);
+            SetAction(kIdle);
             return;
         }
         if (EnteredSequence(*this, 1)) {
-            SetAction(0);
+            SetAction(kIdle);
             return;
         }
         if (!sequence) {
@@ -882,14 +898,16 @@ void Chirno::Update() {
             charging = 0;
         }
         AdvanceOrIdle(*this);
-        if (!sequence && !frame_time && frame == 3) {
-            float params[3] = {0, 0, 7.0f};
-            Spawn(848, position.x + direction * attack_frame->effect_x,
-                  position.y - attack_frame->effect_y, direction, 1, params, 3);
-        }
-        if (!frame_time && frame == 5) {
-            speed.x = 13.0f;
-            PlayCommonSound(29);
+        if (!sequence) {
+            if (!frame_time && frame == 3) {
+                float params[3] = {0, 0, 7.0f};
+                Spawn(848, position.x + direction * attack_frame->effect_x,
+                      position.y - attack_frame->effect_y, direction, 1, params, 3);
+            }
+            if (!frame_time && frame == 5) {
+                speed.x = 13.0f;
+                PlayCommonSound(29);
+            }
         }
         return;
 
@@ -907,7 +925,9 @@ void Chirno::Update() {
         return;
 
     case 306:
-        if (EndAirDash(*this)) {
+        speed.y -= gravity.y;
+        if (IsLanding()) {
+            Land(*this);
             return;
         }
         AdvanceOrFall(*this);
@@ -917,12 +937,14 @@ void Chirno::Update() {
         return;
 
     case 307:
-        if (EndAirDash(*this)) {
+        speed.y -= gravity.y;
+        if (IsLanding()) {
+            Land(*this);
             return;
         }
         AdvanceOrFall(*this);
         if (EnteredSequence(*this, 1)) {
-            SetAction(9);
+            SetAction(kFalling);
             return;
         }
         if (!frame_time && frame == 6) {
@@ -940,7 +962,9 @@ void Chirno::Update() {
         if (!input.buttons[0]) {
             charging = 0;
         }
-        if (EndAirDash(*this)) {
+        speed.y -= gravity.y;
+        if (IsLanding()) {
+            Land(*this);
             return;
         }
         AdvanceOrFall(*this);
@@ -970,7 +994,9 @@ void Chirno::Update() {
         return;
 
     case 309:
-        if (EndAirDash(*this)) {
+        speed.y -= gravity.y;
+        if (IsLanding()) {
+            Land(*this);
             return;
         }
         AdvanceOrFall(*this);
@@ -1120,14 +1146,60 @@ void Chirno::Update() {
             charging = 0;
         }
         AdvanceOrIdle(*this);
-        if (EnteredSequence(*this, 1) || EnteredSequence(*this, 2)) {
-            SetAction(9);
+        if (EnteredSequence(*this, 1)) {
+            SetAction(kFalling);
+            return;
+        }
+        if (EnteredSequence(*this, 2)) {
+            SetAction(kFalling);
             return;
         }
         Shot414Body(*this);
         return;
     case 415:
-        Shot415(*this);
+        if (sequence == 2) {
+            CheckLedge();
+        }
+        speed.y -= gravity.y;
+        if (IsLanding() && sequence < 2) {
+            SetSequence(2);
+            air_moves = 0;
+            position.y = GroundHeight();
+            Stop();
+            return;
+        }
+        if (!input.buttons[2]) {
+            charging = 0;
+        }
+        AdvanceOrIdle(*this);
+        if (EnteredSequence(*this, 1)) {
+            SetAction(kFalling);
+            return;
+        }
+        if (EnteredSequence(*this, 2)) {
+            SetAction(kFalling);
+            return;
+        }
+        if (sequence == 0) {
+            if (!frame_time && frame == 3) {
+                GainCardGauge(50);
+                PlayCharacterSound(2);
+                collision = kHitContact;
+                SpendSpirit(200, 60);
+                float params[3] = {0, 40.0f, 0};
+                Spawn(806, position.x + 68 * direction, position.y + 108, direction, 1, params, 3);
+                for (float i = 0; i < 12; ++i) {
+                    params[0] = i * 30.0;
+                    params[1] = Sin(-params[0]) * 20.0 + 7.0;
+                    params[2] = 4.0f;
+                    Spawn(806, position.x + 68 * direction, position.y + 108, direction, 1, params,
+                          3);
+                }
+            }
+            if (!frame_time && frame == 13) {
+                gravity.y = 0.5f;
+            }
+        }
         return;
     case 416:
         if (!input.buttons[2]) {
@@ -1146,26 +1218,70 @@ void Chirno::Update() {
         }
         AdvanceOrIdle(*this);
         if (EnteredSequence(*this, 3)) {
-            SetAction(9);
+            SetAction(kFalling);
             return;
         }
-        Shot416Body(*this);
+        if (sequence == 0 && !frame_time && frame == 1) {
+            float params[3] = {0, 0, 0};
+            Spawn(808, position.x + direction * attack_frame->effect_x,
+                  position.y - attack_frame->effect_y, direction, 1, params, 3);
+        }
+        if (sequence == 1 && (!charging || sequence_time >= 40)) {
+            NextSequence();
+            return;
+        }
+        if (sequence == 2) {
+            if (!frame_time && frame == 1) {
+                collision = kHitContact;
+                SpendSpirit(200, 60);
+                GainCardGauge(50);
+            }
+            if (!frame_time && frame == 6) {
+                gravity.y = 0.5f;
+            }
+        }
         return;
     case 418:
         Shot418(*this);
         return;
 
+    // Keep the sequence changes in the dispatch. VC8 shares the exits
+    // between the ground and air variants and later story actions.
     case 500:
-        Skill500(*this);
+        CheckLedge();
+        AdvanceIceShot(*this, false, false);
+        if (!ChargeIcicles(*this, false, false)) {
+            return;
+        }
+        FireIcicles(*this, false);
         return;
     case 501:
-        Skill501(*this);
+        CheckLedge();
+        AdvanceIceShot(*this, true, false);
+        if (!ChargeIcicles(*this, true, false)) {
+            return;
+        }
+        FireIcicles(*this, false);
         return;
     case 502:
-        Skill502(*this);
+        if (LandIceShot(*this)) {
+            return;
+        }
+        AdvanceIceShot(*this, false, true);
+        if (!ChargeIcicles(*this, false, true)) {
+            return;
+        }
+        FireIcicles(*this, true);
         return;
     case 503:
-        Skill503(*this);
+        if (LandIceShot(*this)) {
+            return;
+        }
+        AdvanceIceShot(*this, true, true);
+        if (!ChargeIcicles(*this, true, true)) {
+            return;
+        }
+        FireIcicles(*this, true);
         return;
     case 505:
         Skill505(*this, 12, 0.0f);
@@ -1177,13 +1293,85 @@ void Chirno::Update() {
         Skill510(*this);
         return;
     case 512:
-        Skill512(*this);
+        if (sequence == 5) {
+            CheckLedge();
+        } else {
+            speed.y -= gravity.y;
+            if (IsLanding()) {
+                Stop();
+                SetSequence(5);
+                position.y = GroundHeight();
+                return;
+            }
+        }
+        skill_index = 8;
+        if (!input.buttons[1]) {
+            charging = 0;
+        }
+        AdvanceOrIdle(*this);
+        if (EnteredSequence(*this, 5)) {
+            SetAction(kFalling);
+            return;
+        }
+        if (sequence == 2 && !frame_time && frame == 2) {
+            PlayCharacterSound(8);
+            SpendSpirit(200, 120);
+            GainCardGauge(50);
+            collision = kHitContact;
+            float params[3] = {0, 15.0f, 0};
+            Spawn(812, position.x + 86 * direction, position.y + 117, direction, 1, params, 3);
+            params[0] = -30.0f;
+            Spawn(812, position.x + 86 * direction, position.y + 117, direction, 1, params, 3);
+            params[0] = 30.0f;
+            Spawn(812, position.x + 86 * direction, position.y + 117, direction, 1, params, 3);
+        }
+        if (sequence == 3 && sequence_time >= 8) {
+            NextSequence();
+            return;
+        }
+        if (sequence == 4 && !frame_time && frame == 2) {
+            gravity.y = 0.5f;
+        }
         return;
     case 520:
-        Skill520(*this, false);
+        CheckIceDashInput(*this, false);
+        if (sequence == 1) {
+            speed.x += 0.2f;
+            if (speed.x > 12.5) {
+                speed.x = 12.5f;
+            }
+            if (action_data[0] == 1) {
+                speed.x *= -0.5;
+                NextSequence();
+                ShakeCamera(5.0f);
+                return;
+            }
+            if (sequence_time >= 120 || (!charging && sequence_time >= 30)) {
+                SetSequence(3);
+                return;
+            }
+        }
+        AdvanceIceDash(*this, false);
         return;
     case 521:
-        Skill520(*this, true);
+        CheckIceDashInput(*this, true);
+        if (sequence == 1) {
+            speed.x += 0.05f;
+            if (speed.x > 12.5) {
+                speed.x = 12.5f;
+            }
+            if (action_data[0] == 1) {
+                speed.x *= -0.5;
+                NextSequence();
+                ShakeCamera(5.0f);
+                return;
+            }
+            if (sequence_time >= 120 || (!charging && sequence_time >= 30)) {
+                SetSequence(3);
+                return;
+            }
+        }
+        AdvanceIceDash(*this, true);
         return;
     case 525:
         Skill525(*this, false);
@@ -1204,19 +1392,97 @@ void Chirno::Update() {
         Skill530(*this, true);
         return;
     case 532:
-        Skill532(*this, false);
+        if (MoveAirDive(*this)) {
+            Stop();
+            position.y = GroundHeight();
+            SetSequence(2);
+            return;
+        }
+        UpdateAirDive(*this, false);
         return;
     case 533:
-        Skill532(*this, true);
+        if (MoveAirDive(*this)) {
+            Stop();
+            position.y = GroundHeight();
+            SetSequence(2);
+            return;
+        }
+        UpdateAirDive(*this, true);
         return;
+    // Test release on entry separately from the minimum and maximum holds.
     case 540:
-        Skill540(*this, false);
+        PrepareIceStrike(*this, false);
+        if (sequence == 1) {
+            if (!frame_time && !frame && !charging) {
+                NextSequence();
+                return;
+            }
+            if (!charging) {
+                if (sequence_time >= 7) {
+                    NextSequence();
+                    return;
+                }
+            } else if (sequence_time >= 60) {
+                NextSequence();
+                return;
+            }
+        }
+        CommitIceStrike(*this);
         return;
     case 541:
-        Skill540(*this, true);
+        PrepareIceStrike(*this, true);
+        if (sequence == 1) {
+            if (!frame_time && !frame && !charging) {
+                NextSequence();
+                return;
+            }
+            if (!charging) {
+                if (sequence_time >= 7) {
+                    NextSequence();
+                    return;
+                }
+            } else if (sequence_time >= 60) {
+                NextSequence();
+                return;
+            }
+        }
+        CommitIceStrike(*this);
         return;
     case 542:
-        Skill542(*this);
+        if (sequence == 2) {
+            CheckLedge();
+        }
+        skill_index = 2;
+        if (sequence < 2) {
+            speed.y -= gravity.y;
+            if (IsLanding()) {
+                Stop();
+                SetSequence(2);
+                position.y = GroundHeight();
+                return;
+            }
+        }
+        if (sequence <= 1 && !input.buttons[1]) {
+            charging = 0;
+        }
+        if (Advance()) {
+            SetAction(kFalling);
+        }
+        if (EnteredSequence(*this, 1)) {
+            SetAction(kFalling);
+            return;
+        }
+        if (sequence == 0 && !frame_time && frame == 6) {
+            PlayCharacterSound(7);
+            speed.x = -4.0f;
+            speed.y = 8.0f;
+            gravity.y = 0.5f;
+            collision = kHitContact;
+            float params[3] = {0, 0, 1.0f};
+            Spawn(820, position.x + 30 * direction, position.y + 62, direction, 1, params, 3);
+            SpendSpirit(200, 120);
+            GainCardGauge(50);
+        }
         return;
     case 545:
         Skill545(*this, false);
@@ -1262,24 +1528,68 @@ void Chirno::Update() {
         return;
     case 570:
     case 572:
-        Skill570(*this, false);
+        if (MoveIceLeap(*this)) {
+            FinishIceLeap(*this);
+            return;
+        }
+        AdvanceIceLeap(*this, false);
         return;
     case 571:
     case 573:
-        Skill570(*this, true);
+        if (MoveIceLeap(*this)) {
+            FinishIceLeap(*this);
+            return;
+        }
+        AdvanceIceLeap(*this, true);
         return;
     case 599:
         Skill599(*this);
         return;
 
     case 600:
-        Spell600(*this);
+        CheckLedge();
+        if (sequence <= 3) {
+            SetSpellBackground(0, 2);
+        }
+        AdvanceOrIdle(*this);
+        UpdateIcicleSpell(*this, false);
         return;
     case 650:
-        Spell650(*this);
+        if (sequence == 5) {
+            CheckLedge();
+        }
+        if (sequence <= 3) {
+            SetSpellBackground(0, 2);
+        }
+        if (sequence == 4) {
+            speed.y -= gravity.y;
+            if (IsLanding()) {
+                Stop();
+                position.y = GroundHeight();
+                SetSequence(5);
+                return;
+            }
+        }
+        AdvanceOrIdle(*this);
+        if (EnteredSequence(*this, 5)) {
+            SetAction(kFalling);
+            return;
+        }
+        UpdateIcicleSpell(*this, true);
         return;
     case 601:
-        Spell601(*this);
+        CheckLedge();
+        SetSpellBackground(0, 2);
+        AdvanceOrIdle(*this);
+        if (EnteredSequence(*this, 1)) {
+            CastWithTimeStop(*this, 0, 195);
+        }
+        if (sequence == 2 && !frame_time && frame == 2) {
+            PlayCharacterSound(100);
+            float params[3] = {0, 0, 10.0f};
+            Spawn(851, position.x + 100 * direction, GroundHeight(), direction, 1, params, 3);
+            Spawn(851, position.x + 100 * direction, GroundHeight(), -direction, 1, params, 3);
+        }
         return;
     case 602:
         Spell602(*this);
@@ -1330,11 +1640,65 @@ void Chirno::Update() {
         Spell696(*this);
         return;
 
+    // Story movement and attacks
     case 707:
-        Story707(*this);
+        CheckLedge();
+        if (speed.x > 12.0f) {
+            speed.x -= 0.5;
+            if (speed.x < 12.0f) {
+                speed.x = 12.0f;
+            }
+        }
+        if (Advance()) {
+            SetAction(kStoryIdle);
+            return;
+        }
+        if (sequence == 0 && !frame_time && frame == 3) {
+            speed.x = 15.0f;
+            DashBurst(*this, 80, 80);
+        }
+        if (sequence == 1) {
+            DashDust(*this, false);
+            if (sequence_time > 30) {
+                NextSequence();
+                return;
+            }
+        }
+        if (sequence == 2) {
+            BrakeForward(*this, 0.5f);
+        }
         return;
     case 708:
-        Story708(*this);
+        if (sequence == 0 || sequence == 2) {
+            CheckLedge();
+        }
+        if (sequence == 2) {
+            speed.x += 2.0;
+            if (speed.x > 0) {
+                speed.x = 0;
+            }
+        }
+        if (!IsGrounded()) {
+            DashDust(*this, true);
+            speed.y -= 0.5;
+            if (position.y + speed.y <= GroundHeight()) {
+                if (speed.y < 0) {
+                    speed.y = 0;
+                    position.y = GroundHeight();
+                    SetSequence(2);
+                    return;
+                }
+            }
+        }
+        if (Advance()) {
+            SetAction(kStoryIdle);
+            return;
+        }
+        if (EnteredSequence(*this, 1)) {
+            speed.x = -14.0f;
+            speed.y = 4.0f;
+            BackDashBurst(*this, 80);
+        }
         return;
     case 710:
         Story710(*this);
@@ -1343,7 +1707,117 @@ void Chirno::Update() {
         Story711(*this);
         return;
     case 712:
-        Story712(*this);
+        if (sequence <= 1) {
+            speed.x *= 0.98f;
+            speed.y *= 0.98f;
+        }
+        if (sequence == 1) {
+            if (sequence_time % 2 == 0 && sequence_time <= action_data[1] - 60) {
+                float params[3];
+                params[0] = static_cast<float>(RandomRange(360));
+                params[1] = static_cast<float>(static_cast<float>(RandomRange(400)) + 200.0);
+                params[2] = static_cast<float>(12.0 + (RandomRange(100) < 50 ? 0 : 1));
+                Spawn(900, position.x + Cos(-params[0]) * params[1] * direction,
+                      position.y + 100.0 + Sin(-params[0]) * params[1], direction, 1, params, 3);
+            }
+            if (sequence_time >= action_data[1]) {
+                NextSequence();
+                return;
+            }
+        }
+        if (sequence == 3) {
+#ifdef TH123_MATCH_RETAIL_LAYOUT
+            int interval;
+            int spread;
+#else
+            int interval = 2;
+            int spread = 60;
+#endif
+            switch (g_Difficulty) {
+            case 3:
+                interval = 2;
+                spread = 60;
+                break;
+            case 2:
+                interval = 3;
+                spread = 50;
+                break;
+            case 1:
+                interval = 4;
+                spread = 30;
+                break;
+            case 0:
+                interval = 5;
+                spread = 20;
+                break;
+            }
+            if (sequence_time % interval == 0 && sequence_time < action_data[1]) {
+                PlayCharacterSound(5);
+                float params[3] = {
+                    static_cast<float>(static_cast<float>(RandomRange(spread)) - 120.0),
+                    static_cast<float>(RandomRange(75) * 0.1f + 12.5), 7.0f};
+                Spawn(900, position.x + 50.0 - static_cast<float>(RandomRange(100)),
+                      position.y + 170.0 + static_cast<float>(RandomRange(100)), direction, 1,
+                      params, 3);
+                Spawn(900, position.x + 50.0 - static_cast<float>(RandomRange(100)),
+                      position.y + 170.0 + static_cast<float>(RandomRange(100)), -direction, 1,
+                      params, 3);
+                params[2] = 4.0f;
+                Spawn(900, position.x, position.y + 220.0, direction, 1, params, 3);
+            }
+            if (sequence_time >= 150) {
+                NextSequence();
+                return;
+            }
+        }
+        if (sequence == 4 && sequence_time >= 120) {
+            NextSequence();
+            return;
+        }
+        if (Advance()) {
+            // Retail tests for a KO even though both paths resume the same fall.
+            if (opponent->hp <= 0) {
+                gravity.y = 0.5f;
+                SetAction(kFalling);
+            } else {
+                gravity.y = 0.5f;
+                SetAction(kFalling);
+            }
+        }
+        if (EnteredSequence(*this, 1)) {
+            float params[3] = {0, 0, 14.0f};
+            Spawn(900, position.x, position.y + 100.0, direction, 1, params, 3);
+            switch (g_Difficulty) {
+            case 3:
+                action_data[1] = 120;
+                break;
+            case 2:
+                action_data[1] = 180;
+                break;
+            case 1:
+                action_data[1] = 210;
+                break;
+            case 0:
+                action_data[1] = 240;
+                break;
+            }
+        }
+        if (EnteredSequence(*this, 3)) {
+            switch (g_Difficulty) {
+            case 3:
+                action_data[1] = 120;
+                break;
+            case 2:
+                action_data[1] = 120;
+                break;
+            case 1:
+                action_data[1] = 120;
+                break;
+            case 0:
+                action_data[1] = 120;
+                break;
+            }
+        }
         return;
     case 715:
         Story715(*this);
@@ -1364,10 +1838,74 @@ void Chirno::Update() {
         Story780(*this);
         return;
     case 788:
-        Story788(*this);
+        if (sequence == 15) {
+            speed.y -= gravity.y;
+            if (IsLanding()) {
+                Stop();
+                position.y = GroundHeight();
+                SetSequence(16);
+                ShakeCamera(2.0f);
+                PlayCommonSound(22);
+                return;
+            }
+        }
+        if (sequence == 17 || sequence == 18) {
+            speed.y -= gravity.y;
+            if (IsLanding()) {
+                position.y = GroundHeight();
+                Stop();
+                SetSequence(19);
+                return;
+            }
+        }
+        if (sequence == 20 && sequence_time >= 60) {
+            NextSequence();
+            return;
+        }
+        if (sequence >= 22 && sequence <= 25) {
+            speed.y -= gravity.y;
+            if (IsLanding()) {
+                Stop();
+                position.y = GroundHeight();
+                SetAction(Character::kLand);
+                return;
+            }
+        }
+        if (Advance()) {
+            SetAction(kStoryIdle);
+            return;
+        }
+        if (EnteredSequence(*this, 17)) {
+            speed.x = 0;
+            speed.y = 12.0f;
+            gravity.y = 2.0f;
+        }
+        if (EnteredSequence(*this, 22)) {
+            SetSequence(6);
+            return;
+        }
+        if (EnteredSequence(*this, 23)) {
+            speed.y = 20.0f;
+            gravity.y = 0.75f;
+            CreateEffect(63, position.x, position.y, direction, 1);
+        }
         return;
     case 791:
-        Story791(*this);
+        speed.y -= gravity.y;
+        if (speed.y < 0) {
+            speed.y = 0;
+        }
+        if (Advance()) {
+            SetAction(kStoryIdle);
+            return;
+        }
+        if (EnteredSequence(*this, 1)) {
+            CreateEffect(63, position.x, position.y, direction, 1);
+            clamp_horizontal = false;
+            speed.x = 10.0f;
+            speed.y = 25.0f;
+            gravity.y = 0.2f;
+        }
         return;
     case 795:
         Story795(*this);

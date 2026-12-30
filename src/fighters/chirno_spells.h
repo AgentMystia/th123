@@ -10,58 +10,7 @@ namespace chirno_update {
 
 using namespace action_update;
 
-__forceinline void Spell600(Chirno& fighter) {
-    fighter.CheckLedge();
-    if (fighter.sequence <= 3) {
-        fighter.SetSpellBackground(0, 2);
-    }
-    AdvanceOrIdle(fighter);
-    if (fighter.sequence == 0 && !fighter.frame_time && fighter.frame == 1) {
-        float params[3] = {0, 0, 0};
-        fighter.Spawn(850, fighter.position.x, fighter.position.y + 220,
-                      fighter.direction, 1, params, 3);
-    }
-    if (EnteredSequence(fighter, 1)) {
-        CastSpell(fighter, 0, 220);
-    }
-    if (fighter.sequence == 3) {
-        if (fighter.sequence_time > 90) {
-            fighter.NextSequence();
-            return;
-        }
-        if (fighter.sequence_time < 60 && fighter.sequence_time % 3 == 0) {
-            fighter.PlayCharacterSound(5);
-            float params[3] = {static_cast<float>(RandomRange(30)) - 15.0, 40.0f, 5.0f};
-            fighter.Spawn(850, fighter.position.x + 65 * fighter.direction,
-                          fighter.position.y + 117, fighter.direction, 1, params, 3);
-            params[2] = 4.0f;
-            fighter.Spawn(850, fighter.position.x + 65 * fighter.direction,
-                          fighter.position.y + 117, fighter.direction, 1, params, 3);
-        }
-    }
-}
-
-__forceinline void Spell650(Chirno& fighter) {
-    if (fighter.sequence == 5) {
-        fighter.CheckLedge();
-    }
-    if (fighter.sequence <= 3) {
-        fighter.SetSpellBackground(0, 2);
-    }
-    if (fighter.sequence == 4) {
-        fighter.speed.y -= fighter.gravity.y;
-        if (fighter.IsLanding()) {
-            fighter.Stop();
-            fighter.position.y = fighter.GroundHeight();
-            fighter.SetSequence(5);
-            return;
-        }
-    }
-    AdvanceOrIdle(fighter);
-    if (EnteredSequence(fighter, 5)) {
-        fighter.SetAction(9);
-        return;
-    }
+__forceinline void UpdateIcicleSpell(Chirno& fighter, bool airborne) {
     if (fighter.sequence == 0 && !fighter.frame_time && fighter.frame == 1) {
         float params[3] = {0, 0, 0};
         fighter.Spawn(850, fighter.position.x, fighter.position.y + 220,
@@ -82,27 +31,12 @@ __forceinline void Spell650(Chirno& fighter) {
                               fighter.position.y + 117, fighter.direction, 1, params, 3);
             }
         } else {
-            fighter.gravity.y = 0.5f;
+            if (airborne) {
+                fighter.gravity.y = 0.5f;
+            }
             fighter.NextSequence();
             return;
         }
-    }
-}
-
-__forceinline void Spell601(Chirno& fighter) {
-    fighter.CheckLedge();
-    fighter.SetSpellBackground(0, 2);
-    AdvanceOrIdle(fighter);
-    if (EnteredSequence(fighter, 1)) {
-        CastWithTimeStop(fighter, 0, 195);
-    }
-    if (fighter.sequence == 2 && !fighter.frame_time && fighter.frame == 2) {
-        fighter.PlayCharacterSound(100);
-        float params[3] = {0, 0, 10.0f};
-        fighter.Spawn(851, fighter.position.x + 100 * fighter.direction,
-                      fighter.GroundHeight(), fighter.direction, 1, params, 3);
-        fighter.Spawn(851, fighter.position.x + 100 * fighter.direction,
-                      fighter.GroundHeight(), -fighter.direction, 1, params, 3);
     }
 }
 
@@ -481,12 +415,12 @@ __forceinline void Spell607(Chirno& fighter) {
                       fighter.position.x + fighter.direction * fighter.attack_frame->effect_x + 40.0 - static_cast<float>(RandomRange(80)),
                       fighter.position.y - fighter.attack_frame->effect_y + 40.0 - static_cast<float>(RandomRange(80)),
                       fighter.direction, 1, params, 3);
-        params[1] = 3.0f;
+        params[2] = 3.0f;
         fighter.Spawn(857,
                       fighter.position.x + fighter.direction * fighter.attack_frame->effect_x + 40.0 - static_cast<float>(RandomRange(80)),
                       fighter.position.y - fighter.attack_frame->effect_y + 40.0 - static_cast<float>(RandomRange(80)),
                       fighter.direction, 1, params, 3);
-        params[1] = 4.0f;
+        params[2] = 4.0f;
         fighter.Spawn(857,
                       fighter.position.x + fighter.direction * fighter.attack_frame->effect_x + 20.0 - static_cast<float>(RandomRange(40)),
                       fighter.position.y - fighter.attack_frame->effect_y + 20.0 - static_cast<float>(RandomRange(40)),
@@ -537,7 +471,7 @@ __forceinline void Spell608(Chirno& fighter) {
                       fighter.position.x + fighter.direction * fighter.attack_frame->effect_x + 40.0 - static_cast<float>(RandomRange(80)),
                       fighter.position.y - fighter.attack_frame->effect_y + 40.0 - static_cast<float>(RandomRange(80)),
                       fighter.direction, 1, params, 3);
-        params[1] = 3.0f;
+        params[2] = 3.0f;
         fighter.Spawn(858,
                       fighter.position.x + fighter.direction * fighter.attack_frame->effect_x + 40.0 - static_cast<float>(RandomRange(80)),
                       fighter.position.y - fighter.attack_frame->effect_y + 40.0 - static_cast<float>(RandomRange(80)),
@@ -558,7 +492,7 @@ __forceinline void Spell610(Chirno& fighter, bool airborne) {
         fighter.effect_timer = 180;
     }
     if (fighter.Advance()) {
-        fighter.SetAction(airborne ? 9 : 0);
+        fighter.SetAction(airborne ? Character::kFalling : Character::kIdle);
         if (airborne) {
             fighter.gravity.y = 0.5f;
         }
@@ -581,7 +515,7 @@ __forceinline void Spell613(Chirno& fighter, bool airborne) {
         fighter.CheckLedge();
     }
     if (fighter.Advance()) {
-        fighter.SetAction(airborne ? 9 : 0);
+        fighter.SetAction(airborne ? Character::kFalling : Character::kIdle);
         if (airborne) {
             fighter.gravity.y = 0.5f;
         }

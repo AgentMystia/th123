@@ -11,67 +11,6 @@ namespace chirno_update {
 
 using namespace action_update;
 
-__forceinline void Story707(Chirno& fighter) {
-    fighter.CheckLedge();
-    if (fighter.speed.x > 12.0f) {
-        fighter.speed.x -= 0.5;
-        if (fighter.speed.x < 12.0f) {
-            fighter.speed.x = 12.0f;
-        }
-    }
-    if (fighter.Advance()) {
-        fighter.SetAction(Character::kStoryIdle);
-        return;
-    }
-    if (fighter.sequence == 0 && !fighter.frame_time && fighter.frame == 3) {
-        fighter.speed.x = 15.0f;
-        DashBurst(fighter, 80, 80);
-    }
-    if (fighter.sequence == 1) {
-        DashDust(fighter, false);
-        if (fighter.sequence_time > 30) {
-            fighter.NextSequence();
-            return;
-        }
-    }
-    if (fighter.sequence == 2) {
-        BrakeForward(fighter, 0.5f);
-    }
-}
-
-__forceinline void Story708(Chirno& fighter) {
-    if (fighter.sequence == 0 || fighter.sequence == 2) {
-        fighter.CheckLedge();
-    }
-    if (fighter.sequence == 2) {
-        fighter.speed.x += 2.0;
-        if (fighter.speed.x > 0) {
-            fighter.speed.x = 0;
-        }
-    }
-    if (!fighter.IsGrounded()) {
-        DashDust(fighter, true);
-        fighter.speed.y -= 0.5;
-        if (fighter.position.y + fighter.speed.y <= fighter.GroundHeight()) {
-            if (fighter.speed.y < 0) {
-                fighter.speed.y = 0;
-                fighter.position.y = fighter.GroundHeight();
-                fighter.SetSequence(2);
-                return;
-            }
-        }
-    }
-    if (fighter.Advance()) {
-        fighter.SetAction(Character::kStoryIdle);
-        return;
-    }
-    if (EnteredSequence(fighter, 1)) {
-        fighter.speed.x = -14.0f;
-        fighter.speed.y = 4.0f;
-        BackDashBurst(fighter, 80);
-    }
-}
-
 __forceinline void Story710(Chirno& fighter) {
     fighter.CheckLedge();
     if (fighter.sequence <= 1) {
@@ -363,123 +302,6 @@ __forceinline void Story711(Chirno& fighter) {
     }
 }
 
-__forceinline void Story712(Chirno& fighter) {
-    if (fighter.sequence <= 1) {
-        fighter.speed.x *= 0.98f;
-        fighter.speed.y *= 0.98f;
-    }
-    if (fighter.sequence == 1) {
-        if (fighter.sequence_time % 2 == 0 && fighter.sequence_time <= fighter.action_data[1] - 60) {
-            float params[3];
-            params[0] = static_cast<float>(RandomRange(360));
-            params[1] = static_cast<float>(static_cast<float>(RandomRange(400)) + 200.0);
-            params[2] = static_cast<float>(12.0 + (RandomRange(100) < 50 ? 0 : 1));
-            fighter.Spawn(900,
-                          fighter.position.x + Cos(-params[0]) * params[1] * fighter.direction,
-                          fighter.position.y + 100.0 + Sin(-params[0]) * params[1],
-                          fighter.direction, 1, params, 3);
-        }
-        if (fighter.sequence_time >= fighter.action_data[1]) {
-            fighter.NextSequence();
-            return;
-        }
-    }
-    if (fighter.sequence == 3) {
-#ifdef TH123_MATCH_RETAIL_LAYOUT
-        int interval;
-        int spread;
-#else
-        int interval = 2;
-        int spread = 60;
-#endif
-        switch (g_Difficulty) {
-        case 3:
-            interval = 2;
-            spread = 60;
-            break;
-        case 2:
-            interval = 3;
-            spread = 50;
-            break;
-        case 1:
-            interval = 4;
-            spread = 30;
-            break;
-        case 0:
-            interval = 5;
-            spread = 20;
-            break;
-        }
-        if (fighter.sequence_time % interval == 0 && fighter.sequence_time < fighter.action_data[1]) {
-            fighter.PlayCharacterSound(5);
-            float params[3] = {static_cast<float>(static_cast<float>(RandomRange(spread)) - 120.0),
-                               static_cast<float>(RandomRange(75) * 0.1f + 12.5),
-                               7.0f};
-            fighter.Spawn(900, fighter.position.x + 50.0 - static_cast<float>(RandomRange(100)),
-                          fighter.position.y + 170.0 + static_cast<float>(RandomRange(100)),
-                          fighter.direction, 1, params, 3);
-            fighter.Spawn(900, fighter.position.x + 50.0 - static_cast<float>(RandomRange(100)),
-                          fighter.position.y + 170.0 + static_cast<float>(RandomRange(100)),
-                          -fighter.direction, 1, params, 3);
-            params[2] = 4.0f;
-            fighter.Spawn(900, fighter.position.x, fighter.position.y + 220.0,
-                          fighter.direction, 1, params, 3);
-        }
-        if (fighter.sequence_time >= 150) {
-            fighter.NextSequence();
-            return;
-        }
-    }
-    if (fighter.sequence == 4 && fighter.sequence_time >= 120) {
-        fighter.NextSequence();
-        return;
-    }
-    if (fighter.Advance()) {
-        if (fighter.opponent->hp <= 0) {
-            fighter.gravity.y = 0.5f;
-            fighter.SetAction(Character::kFalling);
-        } else {
-            fighter.gravity.y = 0.5f;
-            fighter.SetAction(Character::kFalling);
-        }
-    }
-    if (EnteredSequence(fighter, 1)) {
-        float params[3] = {0, 0, 14.0f};
-        fighter.Spawn(900, fighter.position.x, fighter.position.y + 100.0,
-                      fighter.direction, 1, params, 3);
-        switch (g_Difficulty) {
-        case 3:
-            fighter.action_data[1] = 120;
-            break;
-        case 2:
-            fighter.action_data[1] = 180;
-            break;
-        case 1:
-            fighter.action_data[1] = 210;
-            break;
-        case 0:
-            fighter.action_data[1] = 240;
-            break;
-        }
-    }
-    if (EnteredSequence(fighter, 3)) {
-        switch (g_Difficulty) {
-        case 3:
-            fighter.action_data[1] = 120;
-            break;
-        case 2:
-            fighter.action_data[1] = 120;
-            break;
-        case 1:
-            fighter.action_data[1] = 120;
-            break;
-        case 0:
-            fighter.action_data[1] = 120;
-            break;
-        }
-    }
-}
-
 __forceinline void Story715(Chirno& fighter) {
     if (fighter.Advance()) {
         if (fighter.action_data[0] == 1) {
@@ -569,19 +391,31 @@ __forceinline void StoryIceSpiralVolley(Chirno& fighter, float speed_tag) {
     }
 }
 
+// The animation normally sets the interval when it enters sequence 1.
+// Synthetic or incomplete patterns may have no interval to divide by.
+__forceinline bool SpiralDue(const Chirno& fighter) {
+#ifndef TH123_MATCH_RETAIL_LAYOUT
+    if (fighter.action_data[0] <= 0) {
+        return false;
+    }
+#endif
+    return fighter.sequence_time % fighter.action_data[0] == 0;
+}
+
 __forceinline void Story720(Chirno& fighter) {
     fighter.CheckLedge();
     if (fighter.sequence <= 1) {
         fighter.speed.x *= 0.98f;
         fighter.speed.y *= 0.98f;
     }
-    if (fighter.sequence == 1 && fighter.sequence_time % fighter.action_data[0] == 0 &&
-        fighter.action_data[1] > 0) {
-        --fighter.action_data[1];
-        StoryIceSpiralVolley(fighter, 5.0f);
-        if (fighter.action_data[1] <= 0) {
-            fighter.NextSequence();
-            return;
+    if (fighter.sequence == 1) {
+        if (SpiralDue(fighter) && fighter.action_data[1] > 0) {
+            --fighter.action_data[1];
+            StoryIceSpiralVolley(fighter, 5.0f);
+            if (fighter.action_data[1] <= 0) {
+                fighter.NextSequence();
+                return;
+            }
         }
     }
     if (fighter.sequence == 2 && fighter.sequence_time >= 120) {
@@ -664,8 +498,7 @@ __forceinline void DriftStoryCenter(Chirno& fighter) {
 
 __forceinline void Story721(Chirno& fighter) {
     DriftStoryCenter(fighter);
-    if (fighter.sequence == 1 && fighter.sequence_time % fighter.action_data[0] == 0 &&
-        fighter.action_data[1] > 0) {
+    if (fighter.sequence == 1 && SpiralDue(fighter) && fighter.action_data[1] > 0) {
         --fighter.action_data[1];
         StoryIceSpiralVolley(fighter, 6.0f);
         if (fighter.action_data[1] <= 0) {
@@ -746,7 +579,7 @@ __forceinline void Story770(Chirno& fighter) {
         fighter.story_armor_icon = 1;
         float params[3] = {0, 0, 0};
         fighter.Spawn(1201, 180.0f, 130.0f, 1, 2, params, 3);
-        params[1] = 1.0f;
+        params[2] = 1.0f;
         fighter.Spawn(1202, fighter.position.x, fighter.position.y + 100.0,
                       fighter.direction, -1, params, 3);
     }
@@ -763,80 +596,6 @@ __forceinline void Story780(Chirno& fighter) {
     }
     if (fighter.Advance()) {
         fighter.SetAction(780);
-    }
-}
-
-__forceinline void Story788(Chirno& fighter) {
-    if (fighter.sequence == 15) {
-        fighter.speed.y -= fighter.gravity.y;
-        if (fighter.IsLanding()) {
-            fighter.Stop();
-            fighter.position.y = fighter.GroundHeight();
-            fighter.SetSequence(16);
-            fighter.ShakeCamera(2.0f);
-            fighter.PlayCommonSound(22);
-            return;
-        }
-    }
-    if (fighter.sequence == 17 || fighter.sequence == 18) {
-        fighter.speed.y -= fighter.gravity.y;
-        if (fighter.IsLanding()) {
-            fighter.position.y = fighter.GroundHeight();
-            fighter.Stop();
-            fighter.SetSequence(19);
-            return;
-        }
-    }
-    if (fighter.sequence == 20 && fighter.sequence_time >= 60) {
-        fighter.NextSequence();
-        return;
-    }
-    if (fighter.sequence >= 22 && fighter.sequence <= 25) {
-        fighter.speed.y -= fighter.gravity.y;
-        if (fighter.IsLanding()) {
-            fighter.Stop();
-            fighter.position.y = fighter.GroundHeight();
-            fighter.SetAction(Character::kLand);
-            return;
-        }
-    }
-    if (fighter.Advance()) {
-        fighter.SetAction(Character::kStoryIdle);
-        return;
-    }
-    if (EnteredSequence(fighter, 17)) {
-        fighter.speed.x = 0;
-        fighter.speed.y = 12.0f;
-        fighter.gravity.y = 2.0f;
-    }
-    if (EnteredSequence(fighter, 22)) {
-        fighter.SetSequence(6);
-        return;
-    }
-    if (EnteredSequence(fighter, 23)) {
-        fighter.speed.y = 20.0f;
-        fighter.gravity.y = 0.75f;
-        fighter.CreateEffect(63, fighter.position.x, fighter.position.y,
-                             fighter.direction, 1);
-    }
-}
-
-__forceinline void Story791(Chirno& fighter) {
-    fighter.speed.y -= fighter.gravity.y;
-    if (fighter.speed.y < 0) {
-        fighter.speed.y = 0;
-    }
-    if (fighter.Advance()) {
-        fighter.SetAction(Character::kStoryIdle);
-        return;
-    }
-    if (EnteredSequence(fighter, 1)) {
-        fighter.CreateEffect(63, fighter.position.x, fighter.position.y,
-                             fighter.direction, 1);
-        fighter.clamp_horizontal = false;
-        fighter.speed.x = 10.0f;
-        fighter.speed.y = 25.0f;
-        fighter.gravity.y = 0.2f;
     }
 }
 

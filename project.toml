@@ -572,6 +572,7 @@ include = [
     "fighters/udonge.obj", "fighters/udonge_actions.obj", "fighters/udonge_update.obj",
     "fighters/iku.obj", "fighters/iku_actions.obj", "fighters/iku_update.obj",
     "fighters/tenshi.obj", "fighters/tenshi_actions.obj", "fighters/tenshi_update.obj",
+    "fighters/chirno.obj", "fighters/chirno_actions.obj", "fighters/chirno_update.obj",
     "fighters/remilia.obj", "fighters/remilia_actions.obj", "fighters/remilia_update.obj",
     "fighters/marisa.obj", "fighters/marisa_actions.obj", "fighters/marisa_update.obj",
     "fighters/meirin.obj", "fighters/meirin_actions.obj", "fighters/meirin_update.obj",

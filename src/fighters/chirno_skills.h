@@ -38,182 +38,56 @@ __forceinline void SpawnIcicleVolley(Chirno& fighter) {
                   fighter.position.y + 117, fighter.direction, 1, params, 3);
 }
 
-__forceinline void Skill500(Chirno& fighter) {
-    fighter.CheckLedge();
-    fighter.skill_index = 0;
-    if (!fighter.input.buttons[1]) {
-        fighter.charging = 0;
+__forceinline void GrowIcicles(Chirno& fighter, int capacity) {
+    if (fighter.sequence_time == 0) {
+        fighter.PlayCharacterSound(18);
+        float params[3] = {0, 0, 0};
+        fighter.Spawn(810, fighter.position.x, fighter.position.y + 220, fighter.direction, 1,
+                      params, 3);
     }
-    AdvanceOrIdle(fighter);
-    if (EnteredSequence(fighter, 5)) {
-        fighter.SetAction(0);
-    }
-    if (fighter.sequence == 1) {
-        if (!fighter.charging || fighter.sequence_time > 180) {
-            fighter.NextSequence();
-            return;
-        }
-        if (fighter.sequence_time == 0) {
-            fighter.PlayCharacterSound(18);
-            float params[3] = {0, 0, 0};
+    const int interval = IceChargeInterval(fighter);
+    ++fighter.action_data[1];
+    if (fighter.action_data[1] % interval == 0) {
+        ++fighter.action_data[0];
+        if (fighter.action_data[0] == capacity) {
+            float params[3] = {7.0f, 0.4f, 10.0f};
             fighter.Spawn(810, fighter.position.x, fighter.position.y + 220,
                           fighter.direction, 1, params, 3);
-        }
-        const int interval = IceChargeInterval(fighter);
-        ++fighter.action_data[1];
-        if (fighter.action_data[1] % interval == 0) {
-            ++fighter.action_data[0];
-            if (fighter.action_data[0] == 10) {
-                float params[3] = {7.0f, 0.4f, 10.0f};
-                fighter.Spawn(810, fighter.position.x, fighter.position.y + 220,
-                              fighter.direction, 1, params, 3);
-                fighter.PlayCharacterSound(15);
-            }
-        }
-        if (fighter.action_data[0] > 10) {
-            fighter.action_data[0] = 10;
-        }
-        if (fighter.skill_levels[0] >= 1 && fighter.input.buttons[2] >= 1) {
-            fighter.SpendSpirit(200, 120);
-            fighter.GainCardGauge(20);
-            fighter.SetSequence(5);
-            return;
+            fighter.PlayCharacterSound(15);
         }
     }
-    if (fighter.sequence == 2 && !fighter.frame_time && fighter.frame == 2) {
-        fighter.SpendSpirit(200, 120);
-        fighter.GainCardGauge(50);
-        fighter.collision = AttackObject::kHitContact;
-        fighter.action_data[2] = 1;
-    }
-    if (fighter.sequence == 3 && fighter.action_data[0] <= 0) {
-        fighter.NextSequence();
-        return;
-    }
-    if (fighter.action_data[2] == 1 && fighter.action_data[0] > 0) {
-        if (fighter.action_data[3] % 5 == 0) {
-            SpawnIcicleVolley(fighter);
-        }
-        ++fighter.action_data[3];
+    if (fighter.action_data[0] > capacity) {
+        fighter.action_data[0] = capacity;
     }
 }
 
-__forceinline void Skill501(Chirno& fighter) {
-    fighter.CheckLedge();
-    fighter.skill_index = 0;
-    if (!fighter.input.buttons[2]) {
-        fighter.charging = 0;
+// A release or cancel has already changed the sequence. The firing checks
+// must wait for the next update in either case.
+__forceinline bool ChargeIcicles(Chirno& fighter, bool heavy, bool airborne) {
+    if (fighter.sequence != 1) {
+        return true;
     }
-    AdvanceOrIdle(fighter);
-    if (EnteredSequence(fighter, 5)) {
-        fighter.SetAction(0);
-    }
-    if (fighter.sequence == 1) {
-        if ((!fighter.charging && fighter.sequence_time > 10) || fighter.sequence_time > 180) {
-            fighter.NextSequence();
-            return;
-        }
-        if (fighter.sequence_time == 0) {
-            fighter.PlayCharacterSound(18);
-            float params[3] = {0, 0, 0};
-            fighter.Spawn(810, fighter.position.x, fighter.position.y + 220,
-                          fighter.direction, 1, params, 3);
-        }
-        const int interval = IceChargeInterval(fighter);
-        ++fighter.action_data[1];
-        if (fighter.action_data[1] % interval == 0) {
-            ++fighter.action_data[0];
-            if (fighter.action_data[0] == 15) {
-                float params[3] = {7.0f, 0.4f, 10.0f};
-                fighter.Spawn(810, fighter.position.x, fighter.position.y + 220,
-                              fighter.direction, 1, params, 3);
-                fighter.PlayCharacterSound(15);
-            }
-        }
-        if (fighter.action_data[0] > 15) {
-            fighter.action_data[0] = 15;
-        }
-        if (fighter.skill_levels[0] >= 1 && fighter.input.buttons[1] >= 1) {
+    if ((fighter.charging || (heavy && fighter.sequence_time <= 10)) &&
+        fighter.sequence_time <= 180) {
+        const int capacity = heavy ? 15 : 10;
+        GrowIcicles(fighter, capacity);
+        if (fighter.skill_levels[0] >= 1 && fighter.input.buttons[heavy ? 1 : 2] >= 1) {
             fighter.SpendSpirit(200, 120);
             fighter.GainCardGauge(20);
+            if (airborne) {
+                fighter.gravity.y = 0.5f;
+            }
             fighter.SetSequence(5);
-            return;
+            return false;
         }
-    }
-    if (fighter.sequence == 2 && !fighter.frame_time && fighter.frame == 2) {
-        fighter.SpendSpirit(200, 120);
-        fighter.GainCardGauge(50);
-        fighter.collision = AttackObject::kHitContact;
-        fighter.action_data[2] = 1;
-    }
-    if (fighter.sequence == 3 && fighter.action_data[0] <= 0) {
-        fighter.NextSequence();
-        return;
-    }
-    if (fighter.action_data[2] == 1 && fighter.action_data[0] > 0) {
-        if (fighter.action_data[3] % 5 == 0) {
-            SpawnIcicleVolley(fighter);
-        }
-        ++fighter.action_data[3];
-    }
-}
-
-__forceinline void Skill502(Chirno& fighter) {
-    if (fighter.sequence == 6) {
-        fighter.CheckLedge();
     } else {
-        fighter.speed.y -= fighter.gravity.y;
-        if (fighter.IsLanding()) {
-            fighter.position.y = fighter.GroundHeight();
-            fighter.SetSequence(6);
-            fighter.Stop();
-            return;
-        }
+        fighter.NextSequence();
+        return false;
     }
-    fighter.skill_index = 0;
-    if (!fighter.input.buttons[1]) {
-        fighter.charging = 0;
-    }
-    AdvanceOrIdle(fighter);
-    if (EnteredSequence(fighter, 5)) {
-        fighter.SetAction(9);
-    }
-    if (EnteredSequence(fighter, 6)) {
-        fighter.SetAction(9);
-    }
-    if (fighter.sequence == 1) {
-        if (!fighter.charging || fighter.sequence_time > 180) {
-            fighter.NextSequence();
-            return;
-        }
-        if (fighter.sequence_time == 0) {
-            fighter.PlayCharacterSound(18);
-            float params[3] = {0, 0, 0};
-            fighter.Spawn(810, fighter.position.x, fighter.position.y + 220,
-                          fighter.direction, 1, params, 3);
-        }
-        const int interval = IceChargeInterval(fighter);
-        ++fighter.action_data[1];
-        if (fighter.action_data[1] % interval == 0) {
-            ++fighter.action_data[0];
-            if (fighter.action_data[0] == 10) {
-                float params[3] = {7.0f, 0.4f, 10.0f};
-                fighter.Spawn(810, fighter.position.x, fighter.position.y + 220,
-                              fighter.direction, 1, params, 3);
-                fighter.PlayCharacterSound(15);
-            }
-        }
-        if (fighter.action_data[0] > 10) {
-            fighter.action_data[0] = 10;
-        }
-        if (fighter.skill_levels[0] >= 1 && fighter.input.buttons[2] >= 1) {
-            fighter.SpendSpirit(200, 120);
-            fighter.GainCardGauge(20);
-            fighter.gravity.y = 0.5f;
-            fighter.SetSequence(5);
-            return;
-        }
-    }
+    return true;
+}
+
+__forceinline void FireIcicles(Chirno& fighter, bool airborne) {
     if (fighter.sequence == 2 && !fighter.frame_time && fighter.frame == 2) {
         fighter.SpendSpirit(200, 120);
         fighter.GainCardGauge(50);
@@ -225,19 +99,33 @@ __forceinline void Skill502(Chirno& fighter) {
         return;
     }
     if (fighter.action_data[2] == 1 &&
-        (fighter.sequence == 2 || fighter.sequence == 3 || fighter.sequence == 4) &&
+        (!airborne || fighter.sequence == 2 || fighter.sequence == 3 || fighter.sequence == 4) &&
         fighter.action_data[0] > 0) {
         if (fighter.action_data[3] % 5 == 0) {
             SpawnIcicleVolley(fighter);
         }
         ++fighter.action_data[3];
     }
-    if (fighter.sequence == 4 && !fighter.frame_time && fighter.frame == 3) {
+    if (airborne && fighter.sequence == 4 && !fighter.frame_time && fighter.frame == 3) {
         fighter.gravity.y = 0.5f;
     }
 }
 
-__forceinline void Skill503(Chirno& fighter) {
+__forceinline void AdvanceIceShot(Chirno& fighter, bool heavy, bool airborne) {
+    fighter.skill_index = 0;
+    if (!fighter.input.buttons[heavy ? 2 : 1]) {
+        fighter.charging = 0;
+    }
+    AdvanceOrIdle(fighter);
+    if (EnteredSequence(fighter, 5)) {
+        fighter.SetAction(airborne ? Character::kFalling : Character::kIdle);
+    }
+    if (airborne && EnteredSequence(fighter, 6)) {
+        fighter.SetAction(Character::kFalling);
+    }
+}
+
+__forceinline bool LandIceShot(Chirno& fighter) {
     if (fighter.sequence == 6) {
         fighter.CheckLedge();
     } else {
@@ -246,74 +134,10 @@ __forceinline void Skill503(Chirno& fighter) {
             fighter.position.y = fighter.GroundHeight();
             fighter.SetSequence(6);
             fighter.Stop();
-            return;
+            return true;
         }
     }
-    fighter.skill_index = 0;
-    if (!fighter.input.buttons[2]) {
-        fighter.charging = 0;
-    }
-    AdvanceOrIdle(fighter);
-    if (EnteredSequence(fighter, 5)) {
-        fighter.SetAction(9);
-    }
-    if (EnteredSequence(fighter, 6)) {
-        fighter.SetAction(9);
-    }
-    if (fighter.sequence == 1) {
-        if ((!fighter.charging && fighter.sequence_time > 10) || fighter.sequence_time > 180) {
-            fighter.NextSequence();
-            return;
-        }
-        if (fighter.sequence_time == 0) {
-            fighter.PlayCharacterSound(18);
-            float params[3] = {0, 0, 0};
-            fighter.Spawn(810, fighter.position.x, fighter.position.y + 220,
-                          fighter.direction, 1, params, 3);
-        }
-        const int interval = IceChargeInterval(fighter);
-        ++fighter.action_data[1];
-        if (fighter.action_data[1] % interval == 0) {
-            ++fighter.action_data[0];
-            if (fighter.action_data[0] == 15) {
-                float params[3] = {7.0f, 0.4f, 10.0f};
-                fighter.Spawn(810, fighter.position.x, fighter.position.y + 220,
-                              fighter.direction, 1, params, 3);
-                fighter.PlayCharacterSound(15);
-            }
-        }
-        if (fighter.action_data[0] > 15) {
-            fighter.action_data[0] = 15;
-        }
-        if (fighter.skill_levels[0] >= 1 && fighter.input.buttons[1] >= 1) {
-            fighter.SpendSpirit(200, 120);
-            fighter.GainCardGauge(20);
-            fighter.gravity.y = 0.5f;
-            fighter.SetSequence(5);
-            return;
-        }
-    }
-    if (fighter.sequence == 2 && !fighter.frame_time && fighter.frame == 2) {
-        fighter.SpendSpirit(200, 120);
-        fighter.GainCardGauge(50);
-        fighter.collision = AttackObject::kHitContact;
-        fighter.action_data[2] = 1;
-    }
-    if (fighter.sequence == 3 && fighter.action_data[0] <= 0) {
-        fighter.NextSequence();
-        return;
-    }
-    if (fighter.action_data[2] == 1 &&
-        (fighter.sequence == 2 || fighter.sequence == 3 || fighter.sequence == 4) &&
-        fighter.action_data[0] > 0) {
-        if (fighter.action_data[3] % 5 == 0) {
-            SpawnIcicleVolley(fighter);
-        }
-        ++fighter.action_data[3];
-    }
-    if (fighter.sequence == 4 && !fighter.frame_time && fighter.frame == 3) {
-        fighter.gravity.y = 0.5f;
-    }
+    return false;
 }
 
 __forceinline void Skill505(Chirno& fighter, int wait_frames, float offset) {
@@ -367,73 +191,15 @@ __forceinline void Skill510(Chirno& fighter) {
     }
 }
 
-__forceinline void Skill512(Chirno& fighter) {
-    if (fighter.sequence == 5) {
-        fighter.CheckLedge();
-    } else {
-        fighter.speed.y -= fighter.gravity.y;
-        if (fighter.IsLanding()) {
-            fighter.Stop();
-            fighter.SetSequence(5);
-            fighter.position.y = fighter.GroundHeight();
-            return;
-        }
-    }
-    fighter.skill_index = 8;
-    if (!fighter.input.buttons[1]) {
-        fighter.charging = 0;
-    }
-    AdvanceOrIdle(fighter);
-    if (EnteredSequence(fighter, 5)) {
-        fighter.SetAction(9);
-        return;
-    }
-    if (fighter.sequence == 2 && !fighter.frame_time && fighter.frame == 2) {
-        fighter.PlayCharacterSound(8);
-        fighter.SpendSpirit(200, 120);
-        fighter.GainCardGauge(50);
-        fighter.collision = AttackObject::kHitContact;
-        float params[3] = {0, 15.0f, 0};
-        fighter.Spawn(812, fighter.position.x + 86 * fighter.direction,
-                      fighter.position.y + 117, fighter.direction, 1, params, 3);
-        params[0] = -30.0f;
-        fighter.Spawn(812, fighter.position.x + 86 * fighter.direction,
-                      fighter.position.y + 117, fighter.direction, 1, params, 3);
-        params[0] = 30.0f;
-        fighter.Spawn(812, fighter.position.x + 86 * fighter.direction,
-                      fighter.position.y + 117, fighter.direction, 1, params, 3);
-    }
-    if (fighter.sequence == 3 && fighter.sequence_time >= 8) {
-        fighter.NextSequence();
-        return;
-    }
-    if (fighter.sequence == 4 && !fighter.frame_time && fighter.frame == 2) {
-        fighter.gravity.y = 0.5f;
-    }
-}
-
-__forceinline void Skill520(Chirno& fighter, bool heavy) {
+__forceinline void CheckIceDashInput(Chirno& fighter, bool heavy) {
     fighter.CheckLedge();
     fighter.skill_index = 1;
     if (!(heavy ? fighter.input.buttons[2] : fighter.input.buttons[1])) {
         fighter.charging = 0;
     }
-    if (fighter.sequence == 1) {
-        fighter.speed.x += heavy ? 0.05f : 0.2f;
-        if (fighter.speed.x > 12.5) {
-            fighter.speed.x = 12.5f;
-        }
-        if (fighter.action_data[0] == 1) {
-            fighter.speed.x *= -0.5;
-            fighter.NextSequence();
-            fighter.ShakeCamera(5.0f);
-            return;
-        }
-        if (fighter.sequence_time >= 120 || (!fighter.charging && fighter.sequence_time >= 30)) {
-            fighter.SetSequence(3);
-            return;
-        }
-    }
+}
+
+__forceinline void AdvanceIceDash(Chirno& fighter, bool heavy) {
     if (fighter.sequence == 2) {
         fighter.speed.x += 0.25;
         if (fighter.skill_levels[1] >= 3) {
@@ -484,7 +250,7 @@ __forceinline void Skill520(Chirno& fighter, bool heavy) {
         fighter.speed.x = 3.0f;
     }
     if (EnteredSequence(fighter, 3)) {
-        fighter.SetAction(0);
+        fighter.SetAction(Character::kIdle);
     }
 }
 
@@ -528,7 +294,7 @@ __forceinline void Skill525(Chirno& fighter, bool heavy) {
                       fighter.direction, 1, params, 3);
     }
     if (EnteredSequence(fighter, 3)) {
-        fighter.SetAction(0);
+        fighter.SetAction(Character::kIdle);
     }
 }
 
@@ -584,11 +350,11 @@ __forceinline void Skill527(Chirno& fighter, bool heavy) {
                       fighter.direction, 1, params, 3);
     }
     if (EnteredSequence(fighter, 3)) {
-        fighter.SetAction(9);
+        fighter.SetAction(Character::kFalling);
         return;
     }
     if (EnteredSequence(fighter, 4)) {
-        fighter.SetAction(9);
+        fighter.SetAction(Character::kFalling);
         return;
     }
 }
@@ -648,18 +414,16 @@ __forceinline void Skill530(Chirno& fighter, bool heavy) {
     }
 }
 
-__forceinline void Skill532(Chirno& fighter, bool heavy) {
+__forceinline bool MoveAirDive(Chirno& fighter) {
     if (fighter.sequence == 2) {
         fighter.CheckLedge();
-    } else {
-        fighter.speed.y -= fighter.gravity.y;
-        if (fighter.IsLanding()) {
-            fighter.Stop();
-            fighter.position.y = fighter.GroundHeight();
-            fighter.SetSequence(2);
-            return;
-        }
+        return false;
     }
+    fighter.speed.y -= fighter.gravity.y;
+    return fighter.IsLanding();
+}
+
+__forceinline void UpdateAirDive(Chirno& fighter, bool heavy) {
     fighter.skill_index = 9;
     if (fighter.action_data[0] % 2 == 0 && fighter.sequence <= 1) {
         float params[3] = {static_cast<float>(RandomRange(360)),
@@ -710,7 +474,7 @@ __forceinline void Skill532(Chirno& fighter, bool heavy) {
     }
 }
 
-__forceinline void Skill540(Chirno& fighter, bool heavy) {
+__forceinline void PrepareIceStrike(Chirno& fighter, bool heavy) {
     fighter.CheckLedge();
     fighter.skill_index = 2;
     if (!(heavy ? fighter.input.buttons[2] : fighter.input.buttons[1])) {
@@ -725,63 +489,14 @@ __forceinline void Skill540(Chirno& fighter, bool heavy) {
                       fighter.position.y - fighter.attack_frame->effect_y, fighter.direction, 1,
                       params, 3);
     }
-    if (fighter.sequence == 1) {
-        if (!fighter.frame_time && !fighter.frame && !fighter.charging) {
-            fighter.NextSequence();
-            return;
-        }
-        if (!fighter.charging && fighter.sequence_time >= 7) {
-            fighter.NextSequence();
-            return;
-        }
-        if (fighter.sequence_time >= 60) {
-            fighter.NextSequence();
-            return;
-        }
-    }
+}
+
+__forceinline void CommitIceStrike(Chirno& fighter) {
     if (fighter.sequence == 2 && !fighter.frame_time && fighter.frame == 1) {
         fighter.PlayCharacterSound(13);
         fighter.SpendSpirit(200, 120);
         fighter.GainCardGauge(50);
         fighter.collision = AttackObject::kHitContact;
-    }
-}
-
-__forceinline void Skill542(Chirno& fighter) {
-    if (fighter.sequence == 2) {
-        fighter.CheckLedge();
-    }
-    fighter.skill_index = 2;
-    if (fighter.sequence < 2) {
-        fighter.speed.y -= fighter.gravity.y;
-        if (fighter.IsLanding()) {
-            fighter.Stop();
-            fighter.SetSequence(2);
-            fighter.position.y = fighter.GroundHeight();
-            return;
-        }
-    }
-    if (fighter.sequence <= 1 && !fighter.input.buttons[1]) {
-        fighter.charging = 0;
-    }
-    if (fighter.Advance()) {
-        fighter.SetAction(9);
-    }
-    if (EnteredSequence(fighter, 1)) {
-        fighter.SetAction(9);
-        return;
-    }
-    if (fighter.sequence == 0 && !fighter.frame_time && fighter.frame == 6) {
-        fighter.PlayCharacterSound(7);
-        fighter.speed.x = -4.0f;
-        fighter.speed.y = 8.0f;
-        fighter.gravity.y = 0.5f;
-        fighter.collision = AttackObject::kHitContact;
-        float params[3] = {0, 0, 1.0f};
-        fighter.Spawn(820, fighter.position.x + 30 * fighter.direction,
-                      fighter.position.y + 62, fighter.direction, 1, params, 3);
-        fighter.SpendSpirit(200, 120);
-        fighter.GainCardGauge(50);
     }
 }
 
@@ -794,7 +509,7 @@ __forceinline void Skill545(Chirno& fighter, bool heavy) {
     }
     AdvanceOrIdle(fighter);
     if (EnteredSequence(fighter, 1)) {
-        fighter.SetAction(0);
+        fighter.SetAction(Character::kIdle);
         return;
     }
     if (fighter.sequence == 0 && !fighter.frame_time && fighter.frame == 3) {
@@ -833,7 +548,7 @@ __forceinline void Skill547(Chirno& fighter, bool heavy) {
     }
     AdvanceOrIdle(fighter);
     if (EnteredSequence(fighter, 1) || EnteredSequence(fighter, 2)) {
-        fighter.SetAction(9);
+        fighter.SetAction(Character::kFalling);
         return;
     }
     if (fighter.sequence == 0) {
@@ -916,7 +631,7 @@ __forceinline void Skill551(Chirno& fighter) {
     fighter.CheckLedge();
     fighter.skill_index = 10;
     if (fighter.Advance()) {
-        fighter.SetAction(9);
+        fighter.SetAction(Character::kFalling);
     }
     if (!fighter.frame_time && fighter.frame == 5) {
         float params[3] = {180.0f, 20.0f, static_cast<float>(RandomRange(6))};
@@ -958,16 +673,18 @@ __forceinline void Skill560(Chirno& fighter, bool heavy) {
         return;
     }
     AdvanceOrIdle(fighter);
-    if (fighter.sequence == 0 && fighter.frame <= 2) {
-        if (fighter.skill_levels[3] >= 4 && fighter.frame_time >= fighter.duration - 2) {
-            fighter.NextFrame();
+    if (fighter.sequence == 0) {
+        if (fighter.frame <= 2) {
+            if (fighter.skill_levels[3] >= 4 && fighter.frame_time >= fighter.duration - 2) {
+                fighter.NextFrame();
+            }
+            if (fighter.skill_levels[3] >= 2 && fighter.frame_time >= fighter.duration - 1) {
+                fighter.NextFrame();
+            }
         }
-        if (fighter.skill_levels[3] >= 2 && fighter.frame_time >= fighter.duration - 1) {
-            fighter.NextFrame();
+        if (!fighter.frame_time && fighter.frame == 3) {
+            SpawnFrostRing(fighter, heavy ? 25.0f : 18.0f, false);
         }
-    }
-    if (!fighter.frame_time && fighter.frame == 3) {
-        SpawnFrostRing(fighter, heavy ? 25.0f : 18.0f, false);
     }
 }
 
@@ -991,7 +708,7 @@ __forceinline void Skill562(Chirno& fighter, bool heavy) {
     }
     AdvanceOrIdle(fighter);
     if (EnteredSequence(fighter, 3)) {
-        fighter.SetAction(9);
+        fighter.SetAction(Character::kFalling);
     }
     if (fighter.sequence == 0 && !fighter.frame_time && fighter.frame == 3) {
         SpawnFrostRing(fighter, heavy ? 25.0f : 18.0f, true);
@@ -1094,7 +811,7 @@ __forceinline void Skill567(Chirno& fighter, bool heavy) {
                       fighter.position.y + 104, fighter.direction, 1, params, 3);
     }
     if (EnteredSequence(fighter, 5)) {
-        fighter.SetAction(9);
+        fighter.SetAction(Character::kFalling);
         return;
     }
     if (fighter.sequence == 1 && fighter.sequence_time > 10 &&
@@ -1109,7 +826,7 @@ __forceinline void Skill567(Chirno& fighter, bool heavy) {
     }
 }
 
-__forceinline void Skill570(Chirno& fighter, bool heavy) {
+__forceinline bool MoveIceLeap(Chirno& fighter) {
     fighter.skill_index = 11;
     if (fighter.sequence == 2) {
         fighter.CheckLedge();
@@ -1120,30 +837,37 @@ __forceinline void Skill570(Chirno& fighter, bool heavy) {
             fighter.collision = AttackObject::kNoContact;
             fighter.collision_limit = 1;
         }
-        if (fighter.IsLanding()) {
-            fighter.position.y = fighter.GroundHeight();
-            fighter.Stop();
-            fighter.SetSequence(2);
-            float params[3];
-            params[0] = 0;
-            params[1] = 0;
-            if (fighter.skill_levels[11] >= 3) {
-                params[2] = 12.0f;
-                fighter.Spawn(827, fighter.position.x, fighter.position.y,
-                              fighter.direction, 1, params, 3);
-            } else {
-                params[2] = 9.0f;
-                fighter.Spawn(827, fighter.position.x, fighter.position.y,
-                              fighter.direction, 1, params, 3);
-            }
-            fighter.collision = AttackObject::kNoContact;
-            fighter.collision_limit = 1;
-            return;
+        return fighter.IsLanding();
         }
+        return false;
+}
+
+// Both landing effects share a single argument array. Each level branch
+// initializes it after selecting the effect.
+__forceinline void FinishIceLeap(Chirno& fighter) {
+    fighter.position.y = fighter.GroundHeight();
+    fighter.Stop();
+    fighter.SetSequence(2);
+    float params[3];
+    if (fighter.skill_levels[11] >= 3) {
+        params[0] = 0;
+        params[1] = 0;
+        params[2] = 12.0f;
+        fighter.Spawn(827, fighter.position.x, fighter.position.y, fighter.direction, 1, params, 3);
+    } else {
+        params[0] = 0;
+        params[1] = 0;
+        params[2] = 9.0f;
+        fighter.Spawn(827, fighter.position.x, fighter.position.y, fighter.direction, 1, params, 3);
     }
+    fighter.collision = AttackObject::kNoContact;
+    fighter.collision_limit = 1;
+}
+
+__forceinline void AdvanceIceLeap(Chirno& fighter, bool heavy) {
     AdvanceOrIdle(fighter);
     if (EnteredSequence(fighter, 3)) {
-        fighter.SetAction(0);
+        fighter.SetAction(Character::kIdle);
         return;
     }
     if (EnteredSequence(fighter, 1)) {
