@@ -332,8 +332,9 @@ D3DX 的 FX9 名称记录包含长度、以零结尾的名称及四字节对齐�
 同样包含这项 VC8 初始值。三节共 26 字节。`literal+N` 只适用于源码对象中的已初始化数据，
 N 必须与 COFF 符号偏移一致。运行库成员仍使用其独立的整节校验规则。
 
-启动时的六个数据节共 765 字节。`m_Standalone` 的初值为真，`WinMain` 随后按旧作资源是否可用设置它。
-它与 `g_Renderer` 各自所在的节均包含前置消息指针。`g_MipLevels` 独占 4 字节的 `.data$mip` 节。
+启动时的六个数据节共 769 字节。`m_Standalone` 的初值为真，`WinMain` 随后按旧作资源是否可用设置它。
+它与 `g_Renderer` 各自所在的节均包含前置消息指针。`g_MipLevels` 和 `g_BaseMip`
+在同一个 8 字节的 `.data$mip` 节中，分别初始为 1 和 0。
 [VC8 头文件](../src/core/vc8_new.h)将其他三个编译单元中 `<new>` 定义的消息指针放在单独的
 `.data$vc` 节中，这三份指针不计入核验结果。普通 `.data` 分别保存空字符串 `g_TrackPath`
 （内联容量为 15）、带内嵌 `CTile` 的 `g_FrameRateNumber` 和三个菜单对象。菜单节中

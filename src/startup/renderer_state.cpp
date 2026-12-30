@@ -2,10 +2,9 @@
 
 CRenderer g_Renderer;
 
-// Keep the one-level default after the renderer. Otherwise VC8 groups
-// this integer with its own message pointer before the renderer's vtable.
+// These two mipmap defaults follow the renderer in the original data.
+// Keep them together so VC8 emits the zero base level in the file too.
 #pragma data_seg(push, ".data$mip")
 int g_MipLevels = 1;
+int g_BaseMip = 0;
 #pragma data_seg(pop)
-
-int g_BaseMip;
