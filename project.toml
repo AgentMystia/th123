@@ -248,7 +248,7 @@ partial = true
 [ltcg.network]
 sources = [
     "session_stop.cpp", "session_open.cpp", "session_queue.cpp",
-    "session_receive.cpp", "session_admission.cpp",
+    "session_request.cpp", "session_receive.cpp", "session_admission.cpp",
 ]
 partial = true
 
@@ -1233,6 +1233,17 @@ include = [
     "?ReceiveReplay@CNetworkBase@@QAEXPAVCDPP_REPLAY@@@Z",
     "?SendReplay@CNetworkBase@@QAEXIPBVCDPP_REQ_REPLAY@@@Z",
 ]
+
+[tests.session_request_test]
+modules = ["core"]
+include = [
+    "network/network_ltcg.obj", "network/version.obj",
+    "core/critical_section.obj", "core/worker_thread.obj",
+]
+
+[tests.session_request_test.providers]
+"network_ltcg.obj" = ["?Request@SessionResources@@QAE_NPBDGPBUSessionRequest@@G@Z"]
+"worker_thread.obj" = ["?Start@WorkerThread@@QAE_NP6GKPAX@Z0@Z", "?Join@WorkerThread@@QAEXXZ"]
 
 [tests.session_stop_test]
 modules = ["core"]

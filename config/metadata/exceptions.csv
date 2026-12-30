@@ -927,6 +927,7 @@ address,size,kind,symbol
 00854a3b,70,eh_code+43,__ehhandler$??1SoundManager@@QAE@XZ
 00854b18,35,eh_code+8,__ehhandler$?LoadFile@CDSBuffer@@QAE_NPBD@Z
 00854b78,35,eh_code+8,__ehhandler$?HandleRedirect@SessionResources@@QAEXABUSessionRedirect@@@Z
+00854ba8,35,eh_code+8,__ehhandler$?Request@SessionResources@@QAE_NPBDGPBUSessionRequest@@G@Z
 00854c21,60,eh_code+33,__ehhandler$??0?$CHandleManager@PAVCDSBuffer@@@@QAE@XZ
 00854d38,102,eh_code+56,__ehhandler$?ParseTag@@YGHAAVCFont@@PBDPAH2@Z
 00854db0,27,eh_code+0,__ehhandler$??0?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAE@ABV01@@Z
@@ -1780,6 +1781,7 @@ address,size,kind,symbol
 008806d4,60,eh_data+24,__ehfuncinfo$??1SoundManager@@QAE@XZ
 008807fc,44,eh_data+8,__ehfuncinfo$?LoadFile@CDSBuffer@@QAE_NPBD@Z
 008808b4,44,eh_data+8,__ehfuncinfo$?HandleRedirect@SessionResources@@QAEXABUSessionRedirect@@@Z
+008808e0,44,eh_data+8,__ehfuncinfo$?Request@SessionResources@@QAE_NPBDGPBUSessionRequest@@G@Z
 008809a8,60,eh_data+24,__ehfuncinfo$??0?$CHandleManager@PAVCDSBuffer@@@@QAE@XZ
 00880a7c,68,eh_data+32,__ehfuncinfo$?ParseTag@@YGHAAVCFont@@PBDPAH2@Z
 00880b70,88,eh_data+52,__ehfuncinfo$??0?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAE@ABV01@@Z
