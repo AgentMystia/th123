@@ -3,6 +3,7 @@
 #include "../image/image_fixture.h"
 #include "core/compression.h"
 #include "core/zlib/zlib.h"
+#include "png/libpng/png.h"
 
 extern "C" HRESULT WINAPI D3DXCreateTexture(IDirect3DDevice9*, UINT, UINT, UINT, DWORD,
                                             D3DFORMAT, D3DPOOL, IDirect3DTexture9**) {
@@ -46,6 +47,20 @@ void WritePng(const char* path, unsigned char width, unsigned char height,
     Chunk(file, "IDAT", compressed, split);
     Chunk(file, "IDAT", compressed + split, count - split);
     Chunk(file, "IEND", 0, 0);
+}
+
+void CheckMonthNames() {
+    png_structp png = png_create_read_struct(PNG_LIBPNG_VER_STRING, 0, 0, 0);
+    assert(png);
+    png_time date = {2009, 1, 15, 8, 3, 5};
+    const char months[] = "JanFebMarAprMayJunJulAugSepOctNovDec";
+    for (; date.month <= 12; ++date.month) {
+        char expected[] = "15 Jan 2009 08:03:05 +0000";
+        memcpy(expected + 3, months + 3 * (date.month - 1), 3);
+        const char* actual = png_convert_to_rfc1123(png, &date);
+        assert(actual && !strcmp(actual, expected));
+    }
+    png_destroy_read_struct(&png, 0, 0);
 }
 
 void CheckRgb() {
@@ -97,6 +112,7 @@ void CheckInterlaced() {
 } // namespace
 
 int main() {
+    CheckMonthNames();
     CheckRgb();
     CheckRgba();
     CheckInterlaced();
