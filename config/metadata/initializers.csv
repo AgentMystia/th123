@@ -50,8 +50,16 @@ address,size,kind,symbol
 008573b0,8,literal+4,_g_Ime$initializer$
 008573b4,4,literal,_g_Ini$initializer$
 008573bc,4,literal,_g_SoundDeviceLifetime$initializer$
+0088291c,5,literal+4,_m_Standalone
+00882920,28,literal,?g_TrackPath@@3V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@A
+00882940,204,literal,?g_FrameRateNumber@@3VCNumber@@A
 00882a94,12,literal+4,?g_RequestedMenu@@3HA
 00882a98,12,literal+8,?g_ActiveMenu@@3HA
+00882aa0,468,literal,?g_DialogText@@3VCSprite@@A
+00882b38,468,literal+152,?g_RewardRows@@3VCTile@@A
+00882be0,468,literal+320,?g_ProfileSeat@@3VCSprite@@A
 00883cc8,6,literal+4,_m_LeftWallPlayer
 00883cc9,6,literal+5,_m_RightWallPlayer
 0088526c,8,literal+4,?g_StageWeather@@3HA
+00896b4c,56,literal+4,?g_Renderer@@3VCRenderer@@A
+00896b80,4,literal,?g_MipLevels@@3HA

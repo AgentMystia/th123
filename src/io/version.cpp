@@ -1,6 +1,7 @@
 #include "io/game_config.h"
 
-static bool m_Standalone;
+// WinMain checks for legacy content before initializing the application.
+static bool m_Standalone = true;
 
 void SetStandalone(bool standalone) {
     m_Standalone = standalone;

@@ -1,3 +1,4 @@
+#include "core/vc8_new.h"
 #include "game/common.h"
 #include "game/scene_tasks.h"
 #include "sound/manager.h"

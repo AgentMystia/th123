@@ -1,3 +1,4 @@
+#include "core/vc8_new.h"
 #include "sound/track_state.h"
 #include "sound/direct_sound.h"
 

@@ -31,6 +31,7 @@ static unsigned int StoredVersion() {
 }
 
 static void CheckVersion() {
+    assert(IsStandalone() && GameVersion() == 0x100d2);
     SetStandalone(false);
     assert(!IsStandalone() && GameVersion() == 210);
     g_Config.Save();

@@ -1,3 +1,4 @@
+#include "core/vc8_new.h"
 #include "input/menu_assets.h"
 #include "input/file_list.h"
 #include "input/font.h"
