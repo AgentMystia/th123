@@ -616,7 +616,15 @@ include = [
 
 [tests.session_stop_test]
 modules = ["core"]
-include = ["network/network_ltcg.obj", "core/critical_section.obj"]
+include = ["network/network_ltcg.obj", "network/version.obj", "core/critical_section.obj"]
+
+[tests.session_stop_test.providers]
+"network_ltcg.obj" = [
+    "?Stop@SessionResources@@QAEXXZ", "?NotifyClose@SessionResources@@QAEXXZ",
+    "?PeerExpired@SessionResources@@QAE_NI@Z",
+    "?ClosePeer@SessionResources@@QAEXI@Z", "?SetListener@SessionResources@@QAEXPAVSessionListener@@@Z",
+]
+"version.obj" = ["?LinkedVersion@@YA?AUSessionVersion@@XZ", "?StandaloneVersion@@YA?AUSessionVersion@@XZ"]
 
 [tests.match_test]
 modules = ["io", "input", "core", "graphics", "replay"]

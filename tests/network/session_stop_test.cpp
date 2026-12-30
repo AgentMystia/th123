@@ -18,22 +18,60 @@ static void Record(char tag) {
     calls[used] = 0;
 }
 
+static bool Indexed(SessionPeer& peer) {
+    typedef SessionResources::PeerIndex Peers;
+    const Peers& entries = session->by_address;
+    for (Peers::const_iterator it = entries.begin(); it != entries.end(); ++it) {
+        if (it->second == &peer)
+            return true;
+    }
+    return false;
+}
+
 extern "C" int WSAAPI sendto(SOCKET socket, const char* bytes, int count, int flags,
                               const sockaddr* address, int size) {
     assert(session->running && socket == session->socket);
-    assert(session->send_lock.section.RecursionCount == 1);
-    assert(address == reinterpret_cast<sockaddr*>(&session->remote));
     assert(size == sizeof(session->remote) && !flags);
     assert(count == 1 && bytes[0] == 11);
-    Record('N');
+    if (address == reinterpret_cast<sockaddr*>(&session->remote)) {
+        assert(session->send_lock.section.RecursionCount == 1);
+        assert(!session->peer_lock.section.RecursionCount);
+        Record('N');
+    } else {
+        assert(!session->send_lock.section.RecursionCount);
+        assert(session->peer_lock.section.RecursionCount == 1);
+        for (unsigned int i = 0; i < session->peers.size(); ++i) {
+            SessionPeer& peer = session->peers[i];
+            if (address == reinterpret_cast<sockaddr*>(&peer.address)) {
+                assert(peer.id == int(i));
+                assert(Indexed(peer));
+                Record('a' + i);
+                return SOCKET_ERROR;
+            }
+        }
+        assert(false);
+    }
     return SOCKET_ERROR;
 }
 
-void SessionResources::ClosePeer(unsigned int index) {
-    assert(session == this && running && !send_lock.section.RecursionCount);
-    assert(index < peers.size() && peers[index].id == int(index));
-    Record('0' + index);
-}
+class Listener : public SessionListener {
+public:
+    virtual void Unknown00() { assert(false); }
+    virtual void Unknown04() { assert(false); }
+    virtual void Unknown08() { assert(false); }
+    virtual void Unknown0C() { assert(false); }
+    virtual void Unknown10() { assert(false); }
+    virtual void PeerClosed(unsigned int index) {
+        assert(session->running && !session->send_lock.section.RecursionCount);
+        assert(session->peer_lock.section.RecursionCount == 1);
+        assert(session->listener_lock.section.RecursionCount == 1);
+        assert(index < session->peers.size() && session->peers[index].id == -1);
+        assert(session->peers[index].state == 10);
+        assert(!Indexed(session->peers[index]));
+        assert(session->peer_count == session->by_address.size() + 1);
+        Record('0' + index);
+    }
+};
 
 extern "C" int WSAAPI shutdown(SOCKET socket, int how) {
     assert(!session->running && socket == session->socket);
@@ -72,6 +110,44 @@ void WorkerThread::Join() {
     }
 }
 
+static void AddPeers(SessionResources& current, unsigned int count) {
+    current.peer_count = count;
+    current.peers.resize(count);
+    for (unsigned int i = 0; i < count; ++i) {
+        SessionPeer& peer = current.peers[i];
+        peer.id = i;
+        peer.state = 0;
+        peer.address.sin_addr.s_addr = 17;
+        peer.address.sin_port = static_cast<unsigned short>(20 + i);
+        current.by_address.insert(std::make_pair(peer.address.sin_addr.s_addr, &peer));
+    }
+}
+
+static void CheckPeerIndex() {
+    SessionResources current;
+    session = &current;
+    used = 0;
+    current.running = true;
+    current.socket = 98;
+    current.SetListener(0);
+    AddPeers(current, 3);
+    current.peers[1].state = 10;
+    assert(!current.PeerExpired(1));
+    current.peers[1].state = 11;
+    assert(current.PeerExpired(1));
+    current.peers[1].state = 0;
+    assert(!current.PeerExpired(1));
+    current.ClosePeer(1);
+    current.ClosePeer(1);
+    assert(!strcmp(calls, "b"));
+    assert(current.peer_count == 2 && current.by_address.size() == 2);
+    assert(current.peers[1].id == -1 && current.peers[1].state == 10);
+    assert(current.PeerExpired(1));
+    assert(Indexed(current.peers[0]) && !Indexed(current.peers[1]) && Indexed(current.peers[2]));
+    assert(!current.listener_lock.section.RecursionCount);
+    assert(!current.peer_lock.section.RecursionCount);
+}
+
 static void Stop(unsigned int users, unsigned int count, const char* expected) {
     SessionResources current;
     session = &current;
@@ -83,11 +159,10 @@ static void Stop(unsigned int users, unsigned int count, const char* expected) {
     assert(current.wake);
     current.buffer = count ? new unsigned char[32] : 0;
     g_SocketUsers = users;
-    for (unsigned int i = 0; i < count; ++i) {
-        SessionPeer peer = {};
-        peer.id = i;
-        current.peers.push_back(peer);
-    }
+    Listener listener;
+    current.SetListener(&listener);
+    assert(current.listener == &listener);
+    AddPeers(current, count);
 
     current.Stop();
     assert(!used && current.status == 7 && g_SocketUsers == users);
@@ -98,6 +173,9 @@ static void Stop(unsigned int users, unsigned int count, const char* expected) {
     current.Stop();
     assert(!strcmp(calls, expected));
     assert(!current.running && current.status == 1 && !current.buffer);
+    assert(!current.peer_count && current.by_address.empty());
+    assert(!current.listener_lock.section.RecursionCount);
+    assert(!current.peer_lock.section.RecursionCount);
     assert(!g_SocketLock.section.RecursionCount);
     unsigned int remaining = users ? users - 1 : 0;
     assert(g_SocketUsers == remaining);
@@ -107,8 +185,13 @@ static void Stop(unsigned int users, unsigned int count, const char* expected) {
 }
 
 int main() {
-    Stop(2, 2, "N01qsSRCmr");
-    Stop(1, 1, "N0qsSRCmrW");
+    SessionVersion linked = LinkedVersion();
+    SessionVersion standalone = StandaloneVersion();
+    assert(linked.words[0] == 0xd965736e && linked.words[3] == 0x95723431);
+    assert(standalone.words[0] == 0xc867c946 && standalone.words[3] == 0x4a40d5d4);
+    CheckPeerIndex();
+    Stop(2, 2, "Na0b1qsSRCmr");
+    Stop(1, 1, "Na0qsSRCmrW");
     Stop(0, 0, "NqsSRCmr");
     return 0;
 }

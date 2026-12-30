@@ -1,5 +1,6 @@
 #include <winsock2.h>
 #include "network/session.h"
+#include "core/pool_lock.h"
 
 unsigned int g_SocketUsers;
 
@@ -9,9 +10,10 @@ struct __declspec(align(8)) SessionPacket {
     char data[0x400];
 };
 
+const char kClose = 11;
+
 void SessionResources::NotifyClose() {
     SessionPacket packet;
-    const char kClose = 11;
     packet.data[0] = kClose;
     EnterCriticalSection(&send_lock.section);
     sendto(socket, packet.data, 1, 0, reinterpret_cast<sockaddr*>(&remote), sizeof(remote));
@@ -47,4 +49,43 @@ void SessionResources::Stop() {
         delete[] buffer;
         buffer = 0;
     }
+}
+
+void SessionResources::SetListener(SessionListener* value) {
+    NativeSectionGuard guard(listener_lock);
+    listener = value;
+}
+
+SessionResources::PeerIndex::iterator SessionResources::FindPeer(const sockaddr_in& address) {
+    std::pair<PeerIndex::iterator, PeerIndex::iterator> range =
+        by_address.equal_range(address.sin_addr.s_addr);
+    for (PeerIndex::iterator it = range.first; it != range.second; ++it) {
+        if (it->second->address.sin_port == address.sin_port)
+            return it;
+    }
+    return by_address.end();
+}
+
+void SessionResources::ClosePeer(unsigned int index) {
+    NativeSectionGuard guard(peer_lock);
+    if (peers[index].id != -1) {
+        SessionPacket packet;
+        packet.data[0] = kClose;
+        sendto(socket, packet.data, 1, 0,
+               reinterpret_cast<sockaddr*>(&peers[index].address), sizeof(sockaddr_in));
+        by_address.erase(FindPeer(peers[index].address));
+        peers[index].state = 10;
+        peers[index].id = -1;
+        NativeSectionGuard callbacks(listener_lock);
+        if (listener)
+            listener->PeerClosed(index);
+        --peer_count;
+    }
+}
+
+bool SessionResources::PeerExpired(unsigned int index) {
+    NativeSectionGuard guard(peer_lock);
+    if (peers[index].id == -1)
+        return true;
+    return peers[index].state > 10;
 }

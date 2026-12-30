@@ -830,6 +830,7 @@ address,size,kind,symbol
 0085466b,44,eh_code+11,__ehhandler$?Load@CBitmapData@@UAE_NPBD@Z
 00854698,35,eh_code+8,__ehhandler$?LoadConverted@Palette@@AAE_NPBD@Z
 008546cb,44,eh_code+11,__ehhandler$?Load@Palette@@AAE_NPBDE@Z
+00854826,68,eh_code+22,__ehhandler$?ClosePeer@SessionResources@@QAEXI@Z
 00854879,52,eh_code+25,__ehhandler$??0DirectInput@@QAE@XZ
 008548a0,27,eh_code+0,__ehhandler$?_Insert_n@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@IAEXV?$_Vector_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@2@IABUTextureHandle@@@Z
 008548c0,27,eh_code+0,__ehhandler$?_Construct_n@?$vector@UDesignRegion@@V?$allocator@UDesignRegion@@@std@@@std@@QAEXIABUDesignRegion@@@Z
@@ -1610,6 +1611,7 @@ address,size,kind,symbol
 008802f8,44,eh_data+8,__ehfuncinfo$?Load@CBitmapData@@UAE_NPBD@Z
 00880324,44,eh_data+8,__ehfuncinfo$?LoadConverted@Palette@@AAE_NPBD@Z
 00880350,44,eh_data+8,__ehfuncinfo$?Load@Palette@@AAE_NPBDE@Z
+00880468,52,eh_data+16,__ehfuncinfo$?ClosePeer@SessionResources@@QAEXI@Z
 0088049c,52,eh_data+16,__ehfuncinfo$??0DirectInput@@QAE@XZ
 00880528,140,eh_data+104,__ehfuncinfo$?_Insert_n@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@IAEXV?$_Vector_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@2@IABUTextureHandle@@@Z
 00880580,88,eh_data+52,__ehfuncinfo$?_Construct_n@?$vector@UDesignRegion@@V?$allocator@UDesignRegion@@@std@@@std@@QAEXIABUDesignRegion@@@Z

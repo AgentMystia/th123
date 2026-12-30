@@ -3,6 +3,7 @@
 #include "core/critical_section.h"
 #include "core/worker_thread.h"
 
+#include <map>
 #include <vector>
 
 struct SessionVersion {
@@ -30,21 +31,38 @@ void ReleaseSockets();
 struct SessionPeer {
     sockaddr_in address;
     int id;
-    int state;
+    unsigned int state;
     unsigned char unknown_018[8];
 };
 
 TH123_SIZE(SessionPeer, 0x20);
+TH123_OFFSET(SessionPeer, id, 0x10);
+TH123_OFFSET(SessionPeer, state, 0x14);
+
+class SessionListener {
+public:
+    virtual void Unknown00() = 0;
+    virtual void Unknown04() = 0;
+    virtual void Unknown08() = 0;
+    virtual void Unknown0C() = 0;
+    virtual void Unknown10() = 0;
+    virtual void PeerClosed(unsigned int index) = 0;
+};
 
 // The connection menu reads the status while waiting for a reply.
 struct SessionResources {
+    typedef std::multimap<unsigned long, SessionPeer*> PeerIndex;
+
     bool Open(const SessionVersion& version, unsigned short port);
     bool Request(const char* address, unsigned short port, const SessionRequest& request,
                  unsigned short size);
     void Stop();
     int Status() const;
     void NotifyClose();
+    PeerIndex::iterator FindPeer(const sockaddr_in& address);
     void ClosePeer(unsigned int index);
+    bool PeerExpired(unsigned int index);
+    void SetListener(SessionListener* value);
 
     unsigned char unknown_000[4];
     SessionVersion version;
@@ -59,15 +77,18 @@ struct SessionResources {
     bool running;
     unsigned char unknown_075[3];
     unsigned char* buffer;
-    unsigned char unknown_07c[0xc0 - 0x7c];
+    unsigned char unknown_07c[4];
+    SessionListener* listener;
+    CCriticalSection listener_lock;
+    unsigned char unknown_0a0[0xc0 - 0xa0];
     sockaddr_in remote;
     unsigned char unknown_0d0[0xe0 - 0xd0];
     CCriticalSection send_lock;
-    unsigned char unknown_0fc[0x108 - 0xfc];
+    PeerIndex by_address;
     std::vector<SessionPeer> peers;
-    unsigned char unknown_118[4];
+    unsigned int peer_count;
     int unknown_11c;
-    unsigned char unknown_120[0x13c - 0x120];
+    CCriticalSection peer_lock;
     WorkerThread request;
     int status;
     unsigned char unknown_148[0x1e0 - 0x148];
@@ -84,10 +105,15 @@ TH123_OFFSET(SessionResources, receiver, 0x64);
 TH123_OFFSET(SessionResources, sender, 0x6c);
 TH123_OFFSET(SessionResources, running, 0x74);
 TH123_OFFSET(SessionResources, buffer, 0x78);
+TH123_OFFSET(SessionResources, listener, 0x80);
+TH123_OFFSET(SessionResources, listener_lock, 0x84);
 TH123_OFFSET(SessionResources, remote, 0xc0);
 TH123_OFFSET(SessionResources, send_lock, 0xe0);
+TH123_OFFSET(SessionResources, by_address, 0xfc);
 TH123_OFFSET(SessionResources, peers, 0x108);
+TH123_OFFSET(SessionResources, peer_count, 0x118);
 TH123_OFFSET(SessionResources, unknown_11c, 0x11c);
+TH123_OFFSET(SessionResources, peer_lock, 0x120);
 TH123_OFFSET(SessionResources, request, 0x13c);
 TH123_OFFSET(SessionResources, status, 0x144);
 TH123_OFFSET(SessionResources, wake, 0x1e0);
