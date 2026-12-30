@@ -61,6 +61,7 @@ def test_order_has_names_only_and_map_checks_all_aliases(tmp_path):
     (".text CODE", ".other CODE"),
     (".text CODE", ".text CODE\n0001:00000000 00000200H .text CODE"),
     ("0001:00000000 _first", "0002:00000000 _first"),
+    ("0001:00000000 _first", "Static symbols\n0001:00000000 _first"),
     ("0001:00000000 _first", "0001:00000004 _first"),
     ("00401000 f renderer.obj", "00401004 f renderer.obj"),
     ("00401000 f renderer.obj", "00401000 f other.obj"),
@@ -233,5 +234,79 @@ def test_only_the_packed_check_sees_bad_offsets_and_folds_after_the_prefix(tmp_p
     path = tmp_path / "bad.map"
     path.write_text(ORDERED.replace(*change))
     layout.original.check_map(path)
+    with pytest.raises(ValueError):
+        layout.ordered.check_map(path)
+
+
+CATCH = "__catch$_step@4$2"
+CATCH_MAP = ORDERED + f" Static symbols\n 0001:00000032 {CATCH} 00401032 f i renderer.obj\n"
+
+
+def catch_inputs(**changes):
+    entries, index = range_inputs()
+    body = index["_step@4"][0]
+    symbol = Symbol(CATCH, 2, body.symbol.section, True, external=False, static=True)
+    index[CATCH] = [Definition(LEFT, replace(symbol, **changes), body.section)]
+    return entries, index
+
+
+def test_static_catch_follows_its_parent_but_is_not_an_order_input(tmp_path):
+    layout = text_layout(START + 48, RANGES, [LEFT, RIGHT], *catch_inputs(), {})
+    path = tmp_path / "application.map"
+    path.write_text(CATCH_MAP)
+    layout.original.check_map(path)
+    layout.ordered.check_map(path)
+    assert layout.ordered.catches[CATCH].address == START + 50
+    order = tmp_path / "text.order"
+    layout.ordered.write_order(order)
+    assert CATCH not in order.read_text()
+
+
+@pytest.mark.parametrize("change", [
+    {"offset": 0}, {"offset": 7}, {"offset": -1}, {"name": "__catch$_step@4$0"},
+    {"static": False}, {"external": True}, {"is_function": False}, {"fallback": "_step@4"},
+])
+def test_static_catch_needs_a_real_interior_label(change):
+    with pytest.raises(ValueError, match="invalid local"):
+        text_layout(START + 48, RANGES, [LEFT, RIGHT], *catch_inputs(**change), {})
+
+
+@pytest.mark.parametrize("change", ["duplicate", "section", "registration", "suffix"])
+def test_catch_requires_unambiguous_identity_inside_one_section(change):
+    entries, index = catch_inputs()
+    local = index[CATCH][0]
+    if change == "duplicate":
+        index[CATCH].append(local)
+    elif change == "section":
+        index[CATCH] = [replace(local, section=replace(local.section))]
+    elif change == "registration":
+        entries[CATCH] = Entry(0x401102, 0, "reference", CATCH, "graphics")
+    else:
+        del index[CATCH]
+        label = "__catch$_step@4$bad"
+        index[label] = [replace(local, symbol=replace(local.symbol, name=label))]
+    with pytest.raises(ValueError, match="invalid local"):
+        text_layout(START + 48, RANGES, [LEFT, RIGHT], entries, index, {})
+
+
+@pytest.mark.parametrize("change", ["path", "number", "owner", "offset", "va", "missing", "extra", "public"])
+def test_map_must_report_the_catch_once_from_the_selected_comdat(tmp_path, change):
+    entries, index = catch_inputs()
+    local = index[CATCH][0]
+    if change == "path":
+        index[CATCH] = [replace(local, path=RIGHT)]
+    elif change == "number":
+        index[CATCH] = [replace(local, symbol=replace(local.symbol, section=2))]
+    records = {
+        "owner": CATCH_MAP.replace("00401032 f i renderer.obj", "00401032 f i other.obj"),
+        "offset": CATCH_MAP.replace("0001:00000032", "0001:00000033"),
+        "va": CATCH_MAP.replace("00401032", "00401033"),
+        "missing": ORDERED,
+        "public": CATCH_MAP.replace("Static symbols", "Publics by Value"),
+        "extra": CATCH_MAP + CATCH_MAP[len(ORDERED):],
+    }
+    path = tmp_path / "application.map"
+    path.write_text(records.get(change, CATCH_MAP))
+    layout = text_layout(START + 48, RANGES, [LEFT, RIGHT], entries, index, {})
     with pytest.raises(ValueError):
         layout.ordered.check_map(path)

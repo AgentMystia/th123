@@ -333,7 +333,7 @@ D3DX 的 FX9 名称记录包含长度、以零结尾的名称及四字节对齐�
 
 `make check-link` 生成两份独立的 VC8 LINK 映射表。第一份 `providers.map` 延续原有的可合并定义核验，只链接参加选择的对象。第二份 [`application.map`](../tools/application_link.py) 按项目顺序链接全部对象和两个已固定的运行库，使用 Windows 子系统、默认入口、`/OPT:REF` 和 `/OPT:ICF`。检查确认入口地址属于 `libcmt:wincrt0.obj` 的 `_WinMainCRTStartup`，且 `_WinMain@16` 来自 `win_main.obj`。两次链接都禁止用 `/INCLUDE` 强制引入运行库函数。诊断链接允许存在未解析的引用，不运行或保留临时映像。最终可执行文件仍由 `make check-exe` 比较全部字节。
 
-应用链接先核验[首段代码的绝对位置](startup.md#首段代码的位置)，再检查[角色代码及程序入口的相对位置](startup.md#角色代码及程序入口的相对位置)。[`/ORDER` 文件](../tools/text_layout.py)按地址表生成，仅列出符号名。两个步骤均从实际 LINK 映射表逐项验证位置、别名和提供对象。`make check-records` 与 `make check-link` 使用同一套布局检查。
+应用链接先核验[首段代码的绝对位置](startup.md#首段代码的位置)，再检查[应用代码的相对位置](startup.md#应用代码的相对位置)。[`/ORDER` 文件](../tools/text_layout.py)按地址表生成，仅列出符号名。两个步骤均从实际 LINK 映射表逐项验证位置、别名和提供对象。`make check-records` 与 `make check-link` 使用同一套布局检查。
 
 原版在 `007fb8ce`、`007fb8d9` 和 `007fb979` 调用 `std::invalid_argument` 的析构、删除析构、复制构造。普通源对象也会生成这些名称，先链接它们会使两个析构入口折叠到 `00401740` 和 `004016f0`。
 

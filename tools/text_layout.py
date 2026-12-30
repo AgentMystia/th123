@@ -2,7 +2,7 @@
 
 import re
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from coff import CODE, SELECT_ANY, SELECT_NODUPLICATES, Object
@@ -26,6 +26,7 @@ class TextPrefix:
     end: int
     symbols: dict[str, Placement]
     aliases: dict[str, Placement]
+    catches: dict[str, Placement] = field(default_factory=dict)
 
     def write_order(self, path: Path) -> None:
         # VC8 x86 LINK adds the C linkage underscore itself, including for
@@ -36,8 +37,12 @@ class TextPrefix:
     def check_map(self, path: Path) -> None:
         sections = []
         seen = set()
+        static = False
         for line in path.read_text(encoding="cp932", errors="replace").splitlines():
             fields = line.split()
+            if fields == ["Static", "symbols"]:
+                static = True
+                continue
             if len(fields) < 2:
                 continue
             if fields[2:3] == [".text"]:
@@ -47,13 +52,15 @@ class TextPrefix:
             offset = re.fullmatch(r"([0-9a-fA-F]{4}):([0-9a-fA-F]{8})", fields[0])
             va = (int(fields[2], 16) if len(fields) >= 3
                   and re.fullmatch(r"[0-9a-fA-F]{8}", fields[2]) else 0)
-            expected = self.symbols.get(name) or self.aliases.get(name)
+            expected = (self.symbols.get(name) or self.aliases.get(name)
+                        or self.catches.get(name))
             # Also inspect unexpected folds into this range. A legitimate weak
             # alias must come from the same COFF input as its fallback.
             inside = offset and int(offset[1], 16) == 1 and int(offset[2], 16) < self.end - START
             if expected is None and not inside and not START <= va < self.end:
                 continue
             if (not expected or name in seen or not offset or int(offset[1], 16) != 1
+                    or (name in self.catches) != static
                     or int(offset[2], 16) != expected.address - START or va != expected.address
                     or fields[3:-1] not in (["f"], ["f", "i"]) or fields[-1] != expected.source):
                 raise ValueError(f"{path}: unexpected .text position, alias or provider for {name}")
@@ -62,7 +69,7 @@ class TextPrefix:
                 or not re.fullmatch("[0-9a-fA-F]{8}H", sections[0][1])
                 or int(sections[0][1][:-1], 16) < self.end - START or sections[0][-1] != "CODE"):
             raise ValueError(f"{path}: missing or invalid initial .text section")
-        missing = self.symbols.keys() - seen
+        missing = (self.symbols.keys() | self.catches.keys()) - seen
         if missing:
             raise ValueError(f"{path}: missing ordered .text symbol {min(missing)}")
 
@@ -108,6 +115,8 @@ def _append(previous: TextPrefix, start: int, end: int, objects: list[Path],
                    and (start == START or e.start >= start or e.start + e.size > start)),
                   key=lambda e: (e.start, e.symbol))
     symbols, aliases = previous.symbols.copy(), previous.aliases.copy()
+    catches = previous.catches.copy()
+    chosen_bodies = {}
     destructors = {}
     base = (previous.end + 15) & ~15
     following = start
@@ -136,6 +145,7 @@ def _append(previous: TextPrefix, start: int, end: int, objects: list[Path],
                 or names[chosen.path.name] != 1):
             raise ValueError(f"{name}: expected a complete 16-byte aligned COMDAT and unique MAP owner")
         symbols[name] = Placement(base + entry.address - start, chosen.path.name)
+        chosen_bodies[name] = chosen
         if name.startswith("??_G"):
             # VC8 also lists the vector deleting destructor when the object
             # declares it as a weak alias for the scalar deleting destructor.
@@ -156,4 +166,24 @@ def _append(previous: TextPrefix, start: int, end: int, objects: list[Path],
     expected_end = following if start == START else last[0] + last[1]
     if expected_end != end:
         raise ValueError("incomplete .text interval")
-    return TextPrefix(base + end - start, symbols, aliases)
+    # VC8 lists in-function catch blocks as static functions in the MAP.
+    # A label follows its COMDAT. It is never a separate /ORDER input.
+    for label, definitions in index.items():
+        if not label.startswith("__catch$"):
+            continue
+        parent, _, number = label.removeprefix("__catch$").rpartition("$")
+        body = chosen_bodies.get(parent)
+        if body is None:
+            continue
+        for local in definitions:
+            symbol = local.symbol
+            if local.path != body.path or symbol.section != body.symbol.section:
+                continue
+            if (not re.fullmatch("[0-9]+", number) or local.section is not body.section
+                    or symbol.name != label or not symbol.static or symbol.external
+                    or not symbol.is_function or symbol.fallback is not None
+                    or not 0 < symbol.offset < len(body.section.data)
+                    or label in entries or label in catches):
+                raise ValueError(f"{label}: invalid local .text catch block")
+            catches[label] = Placement(symbols[parent].address + symbol.offset, body.path.name)
+    return TextPrefix(base + end - start, symbols, aliases, catches)

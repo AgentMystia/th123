@@ -140,7 +140,6 @@ address,size,kind,symbol
 00424110,117,function,?Reserve@?$TObjectManagerBase@VCSelectObject@@VEffectObjectBase@@@@QAEXI@Z
 00424190,30,compiler,??_G?$TObjectManagerBase@VCSelectObject@@VEffectObjectBase@@@@UAEPAXI@Z
 004241b0,194,function,??1?$CEffectManager@VCSelectObject@@@@UAE@XZ
-00425820,,reference,??_E?$CEffectManager@VCSelectObject@@@@UAEPAXI@Z
 00425820,30,compiler,??_G?$CEffectManager@VCSelectObject@@@@UAEPAXI@Z
 00425ce0,30,function,?Load@?$CEffectManager@VCSelectObject@@@@UAEXPBDI@Z
 00428df0,3,function,??0Camera@@QAE@XZ
@@ -335,9 +334,7 @@ address,size,kind,symbol
 0043b460,,reference,?LoadPatterns@?$CEffectManager@VInfoEffectObject@@@@QAEXPBD@Z
 0043b460,,reference,?LoadPatterns@?$CEffectManager@VWeatherEffectObject@@@@QAEXPBD@Z
 0043be90,201,library,?erase@?$_Tree@V?$_Tmap_traits@DV?$vector@DV?$allocator@D@std@@@std@@U?$less@D@2@V?$allocator@U?$pair@$$CBDV?$vector@DV?$allocator@D@std@@@std@@@std@@@2@$0A@@std@@@std@@QAE?AViterator@12@V312@0@Z
-0043bf60,,reference,??_E?$CEffectManager@VWeatherEffectObject@@@@UAEPAXI@Z
 0043bf60,30,compiler,??_G?$CEffectManager@VWeatherEffectObject@@@@UAEPAXI@Z
-0043bf80,,reference,??_E?$CEffectManager@VEffectObject@@@@UAEPAXI@Z
 0043bf80,30,compiler,??_G?$CEffectManager@VEffectObject@@@@UAEPAXI@Z
 0043bfa0,30,function,?Load@?$CEffectManager@VWeatherEffectObject@@@@UAEXPBDI@Z
 0043bfc0,30,function,?Load@?$CEffectManager@VEffectObject@@@@UAEXPBDI@Z
@@ -687,7 +684,6 @@ address,size,kind,symbol
 0047e920,195,function,??0CInfoManagerBase@@QAE@XZ
 0047e9f0,185,function,??1CInfoManagerBase@@UAE@XZ
 0047eab0,30,compiler,??_GCInfoManagerBase@@UAEPAXI@Z
-0047ead0,,reference,??_E?$CEffectManager@VInfoEffectObject@@@@UAEPAXI@Z
 0047ead0,30,compiler,??_G?$CEffectManager@VInfoEffectObject@@@@UAEPAXI@Z
 0047eaf0,119,function,??0CInfoManager@@QAE@XZ
 0047eb70,35,function,?CreateSpiritEffect@CInfoManager@@UAEXHHH@Z

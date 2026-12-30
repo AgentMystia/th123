@@ -459,6 +459,24 @@ text_prefix_end = 0x00401e00
 # Half-open intervals from first entry to end of last body. LINK verifies
 # relative locations here independently of the absolute prefix above.
 text_ranges = [
+    # Application, scenes, effects and battle support.
+    [0x004233e0, 0x004262c4],
+    [0x004266e0, 0x0042a5bc],
+    [0x0042f740, 0x00433a46],
+    [0x00433dc0, 0x0043949e],
+    [0x0043a250, 0x0043cbda],
+    [0x00441070, 0x00445dfe],
+    [0x0044f630, 0x00456300],
+    [0x004592f0, 0x0045c625],
+    [0x0045c640, 0x0046013f],
+    [0x00460560, 0x0046492a],
+    [0x00465410, 0x00468b9e],
+    [0x004692b0, 0x0046b915],
+    [0x0046bfa0, 0x0046e710],
+    [0x004704e0, 0x00475784],
+    [0x00479110, 0x00480b28],
+    [0x00483bf0, 0x00486fb2],
+    # Fighters, objects and WinMain.
     [0x00487020, 0x00526fe0],
     [0x0053ce80, 0x0057a4fa],
     [0x0057a560, 0x005b8f1d],
@@ -469,6 +487,9 @@ text_ranges = [
     [0x006fb6c0, 0x0072db0e],
     [0x0072db60, 0x00783a3e],
     [0x00783a70, 0x007fb8ce],
+    # Pattern matching.
+    [0x008403e0, 0x008429b3],
+    [0x008442f0, 0x0084a4e4],
 ]
 
 # Search these ordinary source objects after VC8's standard library.
