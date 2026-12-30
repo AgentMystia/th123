@@ -9,6 +9,7 @@ from pathlib import Path
 from evidence import measure, write_atomic
 from project import CONFIG, TARGET, catalogs, read_original, verify_compiler
 from retail import Retail
+from verified import export_records
 
 
 def text_size(image: Retail, functions: dict) -> int:
@@ -104,9 +105,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--snapshot", type=Path)
     args = parser.parse_args()
     try:
-        content = render(json.loads(args.report.read_text(encoding="utf-8")))
+        report = json.loads(args.report.read_text(encoding="utf-8"))
+        content = render(report)
+        # render requires the current complete build to pass against the pinned PE.
+        if args.snapshot:
+            snapshot = export_records(report, Retail(read_original()))
+            write_atomic(args.snapshot, snapshot)
         write_atomic(args.output, content)
     except (KeyError, TypeError, ValueError, OSError) as error:
         print(f"progress: {error}", file=sys.stderr)

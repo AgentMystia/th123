@@ -4,7 +4,7 @@
 
 **目前处于逐函数重建阶段。** 可以编译已还原的模块、检查完整函数和数据、运行 x86 测试。完整游戏尚未链接，尚无整份 EXE 一致或全程回放通过的结论。
 
-[模块进度](docs/progress.md) · [匹配流程与证据](docs/matching.md) · [工具链与原始文件指纹](config/inputs.json)
+[模块进度](docs/progress.md) · [匹配流程与证据](docs/matching.md) · [工具链与原始文件指纹](config/inputs.json) · [持续集成](docs/ci.md)
 
 ## 在现有工作区复现
 

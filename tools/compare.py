@@ -10,7 +10,7 @@ from coff import (
     CODE, COMDAT, DIR32, REL32, SELECT_ANY, SELECT_ASSOCIATIVE, SELECT_NODUPLICATES,
     Object, Section, Symbol,
 )
-from retail import Retail
+from retail import ImportTable, Retail
 
 CODE_KINDS = {"function", "library", "compiler", "eh_code"}
 DATA_KINDS = {"literal", "rtti", "vtable", "eh_data"}
@@ -46,6 +46,17 @@ class Entry:
 
 
 def read_entries(paths: list[Path], image: Retail) -> dict[str, Entry]:
+    entries = read_catalogs(paths)
+    for entry in entries.values():
+        if entry.kind == "reference":
+            image.section(entry.address)
+        else:
+            image.read(entry.start, entry.size, code=entry.is_code)
+    return entries
+
+
+def read_catalogs(paths: list[Path]) -> dict[str, Entry]:
+    """Check the address book structure without claiming to have read the PE."""
     entries = {}
     spans = set()
     kinds = {}
@@ -84,16 +95,13 @@ def read_entries(paths: list[Path], image: Retail) -> dict[str, Entry]:
                     if prefix >= size or not name.startswith(EH_SECTIONS[kind][1]):
                         raise ValueError(f"{where}: invalid exception section label or prefix")
                 entry = Entry(address, size, kind, name, path.stem, prefix)
-                if kind == "reference" and not row["size"]:
-                    image.section(address)
-                elif kind in CODE_KINDS | DATA_KINDS and size > 0:
+                if kind in CODE_KINDS | DATA_KINDS and size > 0:
                     if kind == "vtable" and (size < 8 or size % 4 or not name.startswith("??_7")):
                         raise ValueError(f"{where}: expected a full vtable with RTTI pointer")
                     if kinds.setdefault(entry.start, kind) != kind:
                         raise ValueError(f"{where}: conflicting kinds at {entry.start:#x}")
-                    image.read(entry.start, size, code=entry.is_code)
                     spans.add((entry.start, entry.start + size))
-                else:
+                elif kind != "reference" or row["size"]:
                     raise ValueError(f"{where}: invalid kind or size for {name}")
                 existing = entries.get(name)
                 if existing:
@@ -200,7 +208,7 @@ def placed_code(entries: dict[str, Entry], index: dict[str, list[Definition]]) -
 
 
 def relocate(definition: Definition, entry: Entry, entries: dict[str, Entry],
-             image: Retail, bases: dict | None = None) -> tuple[bytes, list[str]]:
+             image: ImportTable, bases: dict | None = None) -> tuple[bytes, list[str]]:
     """Apply every fixup in a complete COMDAT, including in-section switch tables."""
     symbol = definition.symbol
     section = definition.section
@@ -288,6 +296,13 @@ def select_exception_sections(entry: Entry, entries: dict[str, Entry],
     return result
 
 
+def providers(entry: Entry, entries: dict[str, Entry], index: dict[str, list[Definition]],
+              owners: dict[str, str]) -> list[Definition]:
+    if entry.kind in EH_SECTIONS:
+        return select_exception_sections(entry, entries, index, owners)
+    return select_definitions(entry, index.get(entry.symbol, []), owners)
+
+
 def compare(entries: dict[str, Entry], index: dict[str, list[Definition]],
             image: Retail, owners: dict[str, str] | None = None) -> list[Result]:
     results = []
@@ -299,10 +314,7 @@ def compare(entries: dict[str, Entry], index: dict[str, list[Definition]],
         original = image.read(entry.start, entry.size, code=entry.is_code)
         result = Result(entry, original, b"", [])
         candidates = index.get(entry.symbol, [])
-        if entry.kind in EH_SECTIONS:
-            definitions = select_exception_sections(entry, entries, index, owners or {})
-        else:
-            definitions = select_definitions(entry, candidates, owners or {})
+        definitions = providers(entry, entries, index, owners or {})
         result.sources = tuple(d.source for d in definitions)
         kept = {id(d) for d in definitions}
         result.discarded = tuple(d.source for d in candidates if id(d) not in kept)

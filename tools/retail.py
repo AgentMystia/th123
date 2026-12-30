@@ -5,7 +5,18 @@ import re
 import pefile
 
 
-class Retail:
+class ImportTable:
+    """Named PE imports needed to place COFF relocations at their reviewed VAs."""
+
+    def __init__(self, imports: dict[str, int]):
+        self.imports = imports
+
+    def import_address(self, name: str) -> int | None:
+        match = re.fullmatch(r"__imp__([^@]+)(?:@\d+)?", name)
+        return self.imports.get(match[1]) if match else None
+
+
+class Retail(ImportTable):
     def __init__(self, data: bytes):
         self.data = data
         pe = pefile.PE(data=data, fast_load=True)
@@ -40,7 +51,3 @@ class Retail:
             raise ValueError(f"wrong section for {address:#x}")
         pos = section.PointerToRawData + offset
         return self.data[pos:pos + size]
-
-    def import_address(self, name: str) -> int | None:
-        match = re.fullmatch(r"__imp__([^@]+)(?:@\d+)?", name)
-        return self.imports.get(match[1]) if match else None

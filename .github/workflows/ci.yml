@@ -101,6 +101,9 @@ jobs:
       - name: Compile all modules with their pinned compilers
         run: make compile PYTHON=python3
 
+      - name: Check all relocated records against the verified snapshot and inspect LINK maps
+        run: make check-records PYTHON=python3
+
       - name: Run x86 behavioral tests
         run: make test-cpp PYTHON=python3
 
@@ -109,7 +112,7 @@ jobs:
           ORIGINAL_URL: ${{ secrets.TH123_ORIGINAL_EXE_URL }}
         run: |
           if [ -z "$ORIGINAL_URL" ]; then
-            echo "The original EXE is unavailable. Byte comparison did not run." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "The build passed the snapshot and LINK checks. The original EXE is unavailable for direct comparison." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           mkdir -p "$TH123_ORIGINAL"
@@ -118,5 +121,5 @@ jobs:
           make match PYTHON=python3
           make check-link PYTHON=python3
           make progress PYTHON=python3
-          git diff --exit-code docs/progress.md
+          git diff --exit-code docs/progress.md config/verified.json
           cat docs/progress.md >> "$GITHUB_STEP_SUMMARY"

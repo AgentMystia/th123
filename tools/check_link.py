@@ -8,9 +8,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from build import compile_objects, run, windows
-from compare import index_objects, read_entries, select_definitions
+from compare import index_objects, read_catalogs, read_entries, select_definitions
 from project import CONFIG, DEV, ROOT, catalogs, library_owners, link_order, read_original
 from retail import Retail
+from verified import check_records
 
 
 def read_map(path: Path, symbols: set[str]) -> dict[str, str]:
@@ -25,12 +26,17 @@ def read_map(path: Path, symbols: set[str]) -> dict[str, str]:
     return selected
 
 
-def verify(version: str) -> None:
+def verify(version: str, snapshot: Path | None = None) -> None:
     modules, configs = catalogs()
-    entries = read_entries(configs, Retail(read_original()))
+    if snapshot is None:
+        entries = read_entries(configs, Retail(read_original()))
+    else:
+        entries = read_catalogs(configs)
     owners = library_owners()
     objects = link_order(compile_objects(modules, version, False))
     index = index_objects(objects)
+    if snapshot is not None:
+        check_records(snapshot, entries, index, owners)
     participants = set()
     expected = {}
     for symbol in owners:
@@ -79,8 +85,11 @@ def verify(version: str) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compiler", choices=CONFIG["compiler"], default=CONFIG["build"]["compiler"])
+    parser.add_argument("--snapshot", type=Path,
+                        help="verify all records against a published digest and check LINK providers without the PE")
+    args = parser.parse_args()
     try:
-        verify(parser.parse_args().compiler)
+        verify(args.compiler, args.snapshot)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print(f"check-link: {error}", file=sys.stderr)
         return 1
