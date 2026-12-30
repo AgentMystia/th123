@@ -747,6 +747,7 @@ members = [
     "build/intel/mt_obj/abort.obj",
     "build/intel/mt_obj/atox.obj",
     "build/intel/mt_obj/calloc.obj",
+    "build/intel/mt_obj/chandler4.obj",
     "build/intel/mt_obj/close.obj",
     "build/intel/mt_obj/closeall.obj",
     "build/intel/mt_obj/cmiscdat.obj",
@@ -785,6 +786,7 @@ members = [
     "build/intel/mt_obj/crtmbox.obj",
     "build/intel/mt_obj/delete.obj",
     "build/intel/mt_obj/delete2.obj",
+    "build/intel/mt_obj/dbghook.obj",
     "build/intel/mt_obj/dosmap.obj",
     "build/intel/mt_obj/errmode.obj",
     "build/intel/mt_obj/fclose.obj",
@@ -842,6 +844,7 @@ members = [
     "build/intel/mt_obj/setenv.obj",
     "build/intel/mt_obj/setjmp3.obj",
     "build/intel/mt_obj/setlocal.obj",
+    "build/intel/mt_obj/sehsupp.obj",
     "build/intel/mt_obj/snprintf.obj",
     "build/intel/mt_obj/splitpath_s.obj",
     "build/intel/mt_obj/sprintf.obj",
@@ -1043,6 +1046,39 @@ _sqrt = 20
 [link.runtime.libcmt.blocks."build/intel/mt_obj/alloca16.obj"]
 __alloca_probe_16 = 0
 __alloca_probe_8 = 22
+
+[link.runtime.libcmt.blocks."build/intel/mt_obj/chkstk.obj"]
+__chkstk = 0
+
+[link.runtime.libcmt.blocks."build/intel/mt_obj/exsup.obj"]
+__global_unwind2 = 0
+__local_unwind2 = 101
+__abnormal_termination = 233
+__NLG_Notify1 = 268
+__NLG_Notify = 277
+__NLG_Dispatch = 300
+__NLG_Call = 308
+__NLG_Return2 = 310
+
+[link.runtime.libcmt.blocks."build/intel/mt_obj/exsup4.obj"]
+__local_unwind4 = 0
+"__seh_longjmp_unwind4@4" = 214
+"@_EH4_CallFilterFunc@8" = 242
+"@_EH4_TransferToHandler@8" = 265
+"@_EH4_GlobalUnwind@4" = 290
+"@_EH4_LocalUnwind@16" = 316
+
+[link.runtime.libcmt.blocks."build/intel/mt_obj/sehprolg4.obj"]
+__SEH_prolog4 = 0
+__SEH_epilog4 = 69
+
+[link.runtime.libcmt.block_aliases]
+__alloca_probe = "__chkstk"
+__NLG_Dispatch2 = "__NLG_Dispatch"
+
+[link.runtime.libcmt.block_handlers]
+"build/intel/mt_obj/exsup.obj" = { symbol = "__unwind_handler", offset = 32, records = 2 }
+"build/intel/mt_obj/exsup4.obj" = { symbol = "__unwind_handler4", offset = 144, records = 1 }
 
 [link.runtime.libcmt.blocks."build/intel/mt_obj/strchr.obj"]
 _strchr = 16
@@ -1361,6 +1397,7 @@ only = [
     "__mtinitlocks",  # 0082ebd0
     "__mtdeletelocks",  # 0082ec19
     "___sbh_heap_init",  # 0082ed77
+    "__rt_probe_read4@4",  # 0082f9af
     "__modf_default",  # 0082f9fa
     "__floor_default",  # 0082fb04
     "__filbuf",  # 0082fbd5

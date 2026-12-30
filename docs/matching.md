@@ -408,7 +408,7 @@ N 必须与 COFF 符号偏移一致。运行库成员仍使用其独立的整节
 
 [PNG 读取库](../src/png/libpng/pngread.c)使用 `setjmp` 保存返回位置。完整应用从 VC8 的 `libcmt.lib` 取用 `008225f4` 的 `_longjmp` 和 `008226a8` 的 `__setjmp3`，各自核对完整的 177 和 123 字节。[运行库测试](../tests/core/runtime_test.cpp)验证返回值 17 和传入零时返回 1，[图像测试](../tests/png/png_decode_test.cpp)用合成 PNG 覆盖正常读取。
 
-这两个成员各有一处指向 `__except_list` 的 `DIR32` 重定位。[校验工具](../tools/runtime_jumps.py)在摘要固定的归档中确认 `__except_list` 唯一的绝对定义来自 `exsup.obj`，记录成员摘要并要求两个链接 MAP 的公开符号表各有一行 `0000:00000000 __except_list 00000000 <absolute>`。零是常量值，地址表不为它登记映像范围。`exsup.obj` 的代码不计入这两个成员的比对结果。
+这两个成员各有一处指向 `__except_list` 的 `DIR32` 重定位。[校验工具](../tools/runtime_jumps.py)在摘要固定的归档中确认 `__except_list` 唯一的绝对定义来自 `exsup.obj`，记录成员摘要并要求两个链接 MAP 的公开符号表各有一行 `0000:00000000 __except_list 00000000 <absolute>`。零是常量值，地址表不为它登记映像范围。`exsup.obj` 的代码单独按完整代码节核对。
 
 小块堆的查找、分配、调整与释放共六个入口，范围为 `0082edbf` 至 `0082f876` 之前。连同锁和分配包装函数共 12 个入口、3,430 字节。测试仅在独立测试进程内将 VC8 小块堆阈值设为 256 字节，检查清零的 8 字节缓冲区在扩至 80 和 512 字节时保留内容，再恢复原值。
 
@@ -488,7 +488,9 @@ VC8 的少数运行库成员将整个函数放在一个普通 `.text` 节内。[
 
 `alloca16.obj` 的两个入口共用从 `00834f40` 开始的 44 字节代码节。`__alloca_probe_8` 的节内偏移是 22。两处调用都引用 `__chkstk`。字符集转换与字符串比较等例程使用 `__alloca_probe_16`。
 
-本组核对 26 个代码块，共 15,032 字节，包含 116 个公开代码入口，另核对 21 个数据节，共 28,628 字节。例如 `pow_pentium4.obj` 在 `0082da30` 的 `__CIpow_pentium4` 与偏移 25 的 `__pow_pentium4` 共用同一个 2,912 字节代码节。其 `rcp_t1` 起始的表共 14,656 字节。[数学测试](../tests/core/math_test.cpp)经公开入口检查乘方、余数、对数、反余弦、平方根和整数转换。
+`chkstk.obj`、`sehprolg4.obj`、`exsup.obj` 和 `exsup4.obj` 的四个代码节共 782 字节。`__alloca_probe` 与 `__chkstk` 同址，`__NLG_Dispatch2` 与 `__NLG_Dispatch` 同址。配置用 `block_aliases` 逐一指定第二个名称，入口别名只登记地址。两个展开例程所在的节各有一个私有函数。`block_handlers` 逐项指定名称、节内偏移和 `.sxdata` 记录数。[入口检查](../tools/runtime_labels.py)比对归档中的 COFF 符号索引和本节指针，再用两个 MAP 区分公开和静态符号，检查名称、提供者、节内位置和两个 PE 中重定位后的内部指针。对没有重定位的代码节还直接比对链接映像中的全部字节。`__NLG_Destination` 的 16 字节数据另计。
+
+本组核对 30 个代码块，共 15,814 字节，包含 135 个公开代码入口，另核对 22 个数据节，共 28,644 字节。例如 `pow_pentium4.obj` 在 `0082da30` 的 `__CIpow_pentium4` 与偏移 25 的 `__pow_pentium4` 共用同一个 2,912 字节代码节。其 `rcp_t1` 起始的表共 14,656 字节。[数学测试](../tests/core/math_test.cpp)经公开入口检查乘方、余数、对数、反余弦、平方根和整数转换。
 
 ## 异常处理与重复定义
 

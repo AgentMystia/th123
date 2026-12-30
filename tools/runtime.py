@@ -8,6 +8,7 @@ from types import MappingProxyType
 
 import runtime_callbacks
 import runtime_initializers
+import runtime_labels
 from coff import (
     CODE, COMDAT, DIR32, INITIALIZED, REL32, SELECT_ANY, SELECT_NODUPLICATES, UNINITIALIZED,
     Object, Relocation, Section, Symbol,
@@ -103,6 +104,8 @@ class Library:
     callbacks: runtime_callbacks.Callbacks | None
     blocks: Mapping[str, Mapping[str, int]]
     dispatch_tables: Mapping[str, DispatchTable]
+    block_aliases: Mapping[str, str]
+    block_handlers: Mapping[str, runtime_labels.Handler]
     tables: Mapping[str, Mapping[str, int]]
     function_tables: Mapping[str, tuple[tuple[str, str], ...]]
     private_tables: Mapping[str, Mapping[str, int]]
@@ -136,8 +139,12 @@ class Library:
             raise ValueError("a runtime member cannot have both private and public tables")
         if not (tables.keys() | private_tables.keys() | functions.keys()) <= set(requested):
             raise ValueError("runtime tables require selected archive members")
-        blocks = block_members(options.get("blocks", {}), options.get("block_prefixes"))
+        aliases = options.get("block_aliases", {})
+        labels = block_members(options.get("blocks", {}), options.get("block_prefixes"),
+                               allow_single=bool(aliases))
+        blocks = runtime_labels.with_aliases(labels, aliases)
         dispatch = dispatch_tables(options.get("dispatch_tables", {}), blocks)
+        handlers = runtime_labels.handlers(options.get("block_handlers", {}), blocks, dispatch)
         requested = requested + list(blocks)
         initializers = options.get("initializers", {})
         if "initializers" in options:
@@ -155,7 +162,8 @@ class Library:
             callbacks = runtime_callbacks.Callbacks(options["callbacks"], members(raw))
         if not requested or len(set(requested)) != len(requested):
             raise ValueError(f"empty or repeated member selection for {lib}")
-        jump_source = absolute_source(lib, requested, members(raw))
+        jump_source = absolute_source(lib, requested, members(raw),
+                                      handler_block=PROVIDER in handlers)
         selected = {}
         # LINK maps name the member only by its basename.
         basenames = {Path(name).name.lower() for name in requested}
@@ -203,6 +211,8 @@ class Library:
         object.__setattr__(self, "callbacks", callbacks)
         object.__setattr__(self, "private", MappingProxyType(private))
         object.__setattr__(self, "blocks", blocks)
+        object.__setattr__(self, "block_aliases", MappingProxyType(dict(aliases)))
+        object.__setattr__(self, "block_handlers", handlers)
         object.__setattr__(self, "dispatch_tables", dispatch)
         object.__setattr__(self, "tables", tables)
         object.__setattr__(self, "function_tables", functions)
@@ -234,6 +244,13 @@ class Library:
             }}
         if self.blocks:
             record["blocks"] = {name: dict(group) for name, group in self.blocks.items()}
+        if self.block_aliases:
+            record["block_aliases"] = dict(self.block_aliases)
+        if self.block_handlers:
+            record["block_handlers"] = {
+                name: {"symbol": h.symbol, "offset": h.offset, "records": h.records}
+                for name, h in self.block_handlers.items()
+            }
         if self.dispatch_tables:
             record["dispatch_tables"] = {
                 name: {"symbol": table.symbol, "slots": table.slots}

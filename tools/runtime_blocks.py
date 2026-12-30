@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 
 import runtime_dispatch
 import runtime_initializers
+import runtime_labels
 from coff import (
     CODE, COMDAT, DIR32, INITIALIZED, REL32, SELECT_NODUPLICATES, UNINITIALIZED, Object, Symbol,
 )
@@ -259,13 +260,22 @@ class CodeBlock(Definition):
             raise ValueError(f"{name} does not match the declared .text block")
         symbols = [s for s in obj.symbols.values() if s.section == number
                    and (s.is_function or s.external)]
-        first = min((s for s in symbols if s.external), key=lambda s: s.offset)
+        aliases = library.block_aliases.keys() & labels[number].keys()
+        if any(s.name in aliases and (s.is_function or not s.external) for s in symbols):
+            raise ValueError(f"{name} needs untyped public aliases")
+        first = min((s for s in symbols if s.external and s.name not in aliases),
+                    key=lambda s: s.offset)
+        handler = library.block_handlers.get(name)
+        if handler:
+            handler.check(obj, number)
         dispatch = library.dispatch_tables.get(name)
         if dispatch:
             # The x87 dispatch members mark their public .text entries as labels,
             # with the first address independently supplied by the data table.
+            if aliases:
+                raise ValueError(f"unexpected x87 aliases in {name}")
             dispatch.targets(obj)
-        elif not first.is_function or any(not s.external for s in symbols):
+        elif not first.is_function or (not handler and any(not s.external for s in symbols)):
             raise ValueError(f"{name} needs an initial public function and no private functions")
         path = Path(library.path.name) / Path(name).name
         super().__init__(path, first, section)
@@ -275,6 +285,9 @@ class CodeBlock(Definition):
         data = {}
         for i, z in obj.sections.items():
             if i == number or z.name.startswith(".debug$") or not z.data:
+                continue
+            if handler and z.name == ".sxdata":
+                # The handler check already accounted for every COFF symbol index.
                 continue
             if (data or z.name not in (".data", ".rdata") or not z.flags & INITIALIZED
                     or z.flags & (CODE | COMDAT | UNINITIALIZED)):
@@ -320,6 +333,9 @@ class CodeBlock(Definition):
                     if not t.external or (t.offset and (t.is_function or rel.kind != DIR32)) or word:
                         raise ValueError(f"invalid external target in {name}")
                     continue
+                if handler and t.section == i == number:
+                    # Private pointers have been checked against the local label set.
+                    continue
                 if (t.section not in roots or t.section == i or rel.kind != DIR32
                         or (not t.external and t.name in entries)
                         or t.offset >= len(obj.sections[t.section].data)
@@ -337,7 +353,9 @@ class CodeBlock(Definition):
 
     def target_name(self, target: Symbol) -> str:
         name = super().target_name(target)
-        return next(iter(self.data)) if target.section > 0 else name
+        if target.section <= 0 or target.section == self.symbol.section:
+            return name
+        return next(iter(self.data))
 
     def target_offset(self, target: Symbol) -> int:
         return target.offset if target.section else 0
@@ -348,6 +366,7 @@ def check_block_map(path: Path, libraries: list["Library"], providers: dict[str,
     """Check both section offsets and preferred addresses relative to the first public label."""
     selected = {}
     dispatch = {}
+    checked_blocks = []
     for lib in libraries:
         if lib.initializers:
             owner = f"{lib.path.stem}:{Path(lib.initializers['member']).name}"
@@ -357,7 +376,8 @@ def check_block_map(path: Path, libraries: list["Library"], providers: dict[str,
         for member in dict.fromkeys((*lib.blocks, *lib.tables, *lib.function_tables)):
             owner = f"{lib.path.stem}:{Path(member).name}"
             if member in lib.blocks:
-                groups = list(label_groups(Object.parse(lib.objects[member])).values())
+                obj = Object.parse(lib.objects[member])
+                groups = list(label_groups(obj).values())
             else:
                 groups = [lib.tables[member]] if member in lib.tables else []
             pairs = lib.function_tables.get(member, ())
@@ -370,7 +390,9 @@ def check_block_map(path: Path, libraries: list["Library"], providers: dict[str,
             if any(providers.get(key) != owner for key in labels):
                 raise ValueError(f"partial or conflicting provider selection for {owner}")
             if table := lib.dispatch_tables.get(member):
-                dispatch[table.symbol] = table.targets(Object.parse(lib.objects[member]))
+                dispatch[table.symbol] = table.targets(obj)
+            if member in lib.block_handlers or labels.intersection(lib.block_aliases):
+                checked_blocks.append(runtime_labels.LinkedBlock.collect(owner, obj))
             for number, group in enumerate(groups):
                 for key, offset in group.items():
                     selected[key] = (owner, number, offset)
@@ -391,5 +413,7 @@ def check_block_map(path: Path, libraries: list["Library"], providers: dict[str,
         seen.add(key)
     if seen != selected.keys():
         raise ValueError(f"missing runtime block label in {path}")
+    if checked_blocks:
+        runtime_labels.check_link(path, image, checked_blocks)
     if dispatch:
         runtime_dispatch.check_link(path, image, providers, dispatch)

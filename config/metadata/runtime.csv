@@ -74,6 +74,8 @@ address,size,kind,symbol
 00820dc1,53,library,___ascii_stricmp
 00820df6,211,library,__stricmp_l
 00820ec9,80,library,__stricmp
+00820f20,43,library_block,__chkstk
+00820f20,,reference,__alloca_probe
 00820f4b,246,library,__vswprintf_helper
 00821041,40,library,__vswprintf_c_l
 00821069,17,library,_atol
@@ -252,9 +254,10 @@ address,size,kind,symbol
 008268e7,2452,library,__output_l
 0082727b,202,library,__vsnprintf_helper
 00827345,134,library,__vsprintf_s_l
-008273cb,,reference,__crt_debugger_hook
-008273d4,,reference,__SEH_prolog4
+008273cb,8,library,__crt_debugger_hook
+008273d4,89,library_block,__SEH_prolog4
 00827419,,reference,__SEH_epilog4
+00827430,406,library,__except_handler4
 008275d0,458,library_block,__trandisp1
 00827637,,reference,__trandisp2
 008276c3,,reference,__rttospopde
@@ -433,10 +436,16 @@ address,size,kind,symbol
 0082f1ae,262,library,___sbh_alloc_new_group
 0082f2b4,735,library,___sbh_resize_block
 0082f593,739,library,___sbh_alloc_block
+0082f878,311,library_block,__global_unwind2
 0082f8dd,,reference,__local_unwind2
+0082f961,,reference,__abnormal_termination
 0082f984,,reference,__NLG_Notify1
 0082f98d,,reference,__NLG_Notify
-0082f9af,,reference,__rt_probe_read4@4
+0082f9a4,,reference,__NLG_Dispatch
+0082f9a4,,reference,__NLG_Dispatch2
+0082f9ac,,reference,__NLG_Call
+0082f9ae,,reference,__NLG_Return2
+0082f9af,75,library,__rt_probe_read4@4
 0082f9fa,266,library,__modf_default
 0082fb04,209,library,__floor_default
 0082fbd5,288,library,__filbuf
@@ -462,6 +471,12 @@ address,size,kind,symbol
 00830d6c,34,library,__unlock_fhandle
 00830d8e,1570,library,__write_nolock
 008313b0,220,library,__write
+0083148c,339,library_block,__local_unwind4
+00831562,,reference,__seh_longjmp_unwind4@4
+0083157e,,reference,@_EH4_CallFilterFunc@8
+00831595,,reference,@_EH4_TransferToHandler@8
+008315ae,,reference,@_EH4_GlobalUnwind@4
+008315c8,,reference,@_EH4_LocalUnwind@16
 008315df,38,library,__copysign
 00831605,148,library,__fpclass
 00831720,,reference,__IsNonwritableInCurrentImage
@@ -591,6 +606,7 @@ address,size,kind,symbol
 00867fec,12,literal,??_C@_0M@JCPCPOEF@FlsSetValue?$AA@
 00867ff8,12,literal,??_C@_0M@GDNOONDI@FlsGetValue?$AA@
 00868004,9,literal,??_C@_08KNHFBNJ@FlsAlloc?$AA@
+00868010,,reference,__pDestructExceptionObject
 00868018,12,vtable,??_7bad_exception@std@@6B@
 00868020,14,literal,??_C@_0O@DPKOEFFH@bad?5exception?$AA@
 00868038,6,literal,??_C@_05KLBDPFGC@e?$CL000?$AA@
@@ -692,6 +708,7 @@ address,size,kind,symbol
 0087e578,,reference,__sehtable$__ioinit
 0087e598,,reference,__sehtable$___set_fpsr_sse2
 0087e5b8,,reference,__sehtable$__mtinitlocknum
+0087e5d8,,reference,__sehtable$__rt_probe_read4@4
 0087e5f8,,reference,__sehtable$__read
 0087e618,,reference,__sehtable$__fcloseall
 0087e638,,reference,__sehtable$_flsall
@@ -772,6 +789,7 @@ address,size,kind,symbol
 00895484,,reference,__logemax
 008954aa,,reference,__OP_EXPjmptab
 008954d0,288,literal,__locktable
+008955f0,16,literal,__NLG_Destination
 00895600,4,literal,local:libcmt:../build/intel/mt_obj/modf.obj!_newcw
 00895604,4,literal,local:libcmt:../build/intel/mt_obj/floor.obj!_newcw
 00895608,256,literal,__lookuptrailbytes
@@ -864,6 +882,7 @@ address,size,kind,symbol
 008a1140,,reference,__pmatherr
 008a1144,,reference,___use_sse2_mathfcns
 008a1148,,reference,___sse2_available
+008a114c,,reference,__debugger_hook_dummy
 008a1150,,reference,___env_initialized
 008a1154,,reference,___onexitend
 008a1158,,reference,___onexitbegin

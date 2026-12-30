@@ -20,11 +20,13 @@ ROUTINES = {
 
 
 def absolute_source(archive: str, requested: list[str],
-                    members: Iterator[tuple[str, bytes]]) -> str | None:
-    """Read only the constant definition. Its member contributes no code here."""
-    if not ROUTINES.keys() & set(requested):
+                    members: Iterator[tuple[str, bytes]], *,
+                    handler_block: bool = False) -> str | None:
+    """Validate the absolute definition separately from any registered code."""
+    if not handler_block and not ROUTINES.keys() & set(requested):
         return None
-    if archive != "libcmt" or not ROUTINES.keys() <= set(requested) or PROVIDER in requested:
+    if (archive != "libcmt" or not ROUTINES.keys() <= set(requested)
+            or (PROVIDER in requested) != handler_block):
         raise ValueError("expected the two VC8 C jump members in libcmt")
     source = None
     for name, data in members:

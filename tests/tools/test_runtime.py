@@ -270,8 +270,8 @@ def test_single_function_requires_pinned_origin_even_with_matching_path(library)
         runtime.load_libraries([CATALOG], "sp1")
 
 
-# C jump routines import an absolute constant. The defining member does not
-# enter the set of compared .text sections.
+# C jump routines import an absolute constant. Selecting the defining code
+# block independently requires an explicit handler declaration.
 JUMP_ONE = "build/intel/mt_obj/longjmp.obj"
 JUMP_TWO = "build/intel/mt_obj/setjmp3.obj"
 JUMP_SOURCE = "build/intel/mt_obj/exsup.obj"
@@ -334,6 +334,19 @@ def test_jump_members_cannot_rely_on_an_unverified_partner(jump_library):
                            ("libcmt", [JUMP_ONE, JUMP_TWO, JUMP_SOURCE])]:
         with pytest.raises(ValueError, match="two VC8"):
             runtime.absolute_source(archive, names, iter(()))
+
+
+def test_absolute_symbol_can_also_belong_to_a_selected_handler_block():
+    def source(names, body):
+        return runtime.absolute_source("libcmt", names, iter([(JUMP_SOURCE, body)]), handler_block=True)
+
+    names = [JUMP_ONE, JUMP_TWO, JUMP_SOURCE]
+    assert source(names, jump_object()) == hashlib.sha256(jump_object()).hexdigest()
+    for missing in names:
+        with pytest.raises(ValueError, match="two VC8"):
+            source([name for name in names if name != missing], jump_object())
+    with pytest.raises(ValueError, match="unique absolute"):
+        source(names, jump_object(symbol=IMPORTED))
 
 
 def test_jump_members_have_one_verified_absolute_import(jump_library, tmp_path):
@@ -1512,3 +1525,85 @@ def test_x87_requires_label_addresses_and_exact_pointers(library, options):
     lib = pin_dispatch(library, {MEMBER: DISPATCH}, **options)
     with pytest.raises(ValueError, match="dispatch|labels only"):
         runtime.add_runtime([lib], dispatch_entries(), {})
+
+
+def test_public_alias_may_precede_the_entry_in_coff(library):
+    library[1]["block_aliases"] = {"_second": "_tiny"}
+    lib = pin_block(library, plain_object([(b"_second", 0, 0, EXTERNAL), PUBLIC]), {"_tiny": 0})
+    assert lib.record()["block_aliases"] == {"_second": "_tiny"}
+    index = {}
+    entries = {BLOCK.symbol: BLOCK, ALIAS.symbol: replace(ALIAS, address=BLOCK.address)}
+    assert runtime.add_runtime([lib], entries, index) == dict.fromkeys(LABELS, "libcpmt:tiny.obj")
+    assert list(index) == ["_tiny"]
+    with pytest.raises(ValueError, match="wrong address"):
+        runtime.add_runtime([lib], block_entries(), {})
+
+
+@pytest.mark.parametrize("aliases", [
+    [], {"": "_tiny"}, {"_second": "_missing"}, {"_tiny": "_tiny"},
+    {"_second": "_tiny", "_third": "_second"}, {"_second": []},
+])
+def test_aliases_must_be_separate_names_of_declared_labels(library, aliases):
+    library[1]["block_aliases"] = aliases
+    with pytest.raises(ValueError, match="aliases"):
+        pin_block(library, plain_object(BLOCK_PUBLIC))
+
+
+@pytest.mark.parametrize("offset, kind", [(0, 0x20), (1, 0)])
+def test_aliases_must_be_untyped_and_at_the_same_offset(library, offset, kind):
+    library[1]["block_aliases"] = {"_second": "_tiny"}
+    body = plain_object([PUBLIC, (b"_second", offset, kind, EXTERNAL)])
+    lib = pin_block(library, body, {"_tiny": 0})
+    with pytest.raises(ValueError, match="aliases|declared"):
+        runtime.add_runtime([lib], block_entries(), {})
+
+
+HANDLER = {"symbol": "_local", "offset": 6, "records": 1}
+
+
+def handler_object(index=2, flags=0x200, storage=STATIC, kind=DIR32, word=0, dest=2, offset=6):
+    start = FILE.size + 2 * SECTION.size
+    return b"".join([
+        FILE.pack(0x14C, 2, 0, start + 12 + RELOCATION.size, 3, 0, 0),
+        SECTION.pack(b".text", 0, 0, 8, start, start + 12, 0, 1, 0, CODE),
+        SECTION.pack(b".sxdata", 0, 0, 4, start + 8, 0, 0, 0, 0, flags),
+        pack("<I", word), b"data", pack("<I", index), RELOCATION.pack(0, dest, kind),
+        SYMBOL.pack(b"_tiny", 0, 1, 0x20, EXTERNAL, 0),
+        SYMBOL.pack(b"_second", 4, 1, 0, EXTERNAL, 0),
+        SYMBOL.pack(b"_local", offset, 1, 0x20, storage, 0),
+        pack("<I", 4),
+    ])
+
+
+def test_private_handler_is_verified_inside_one_code_block(library):
+    with pytest.raises(ValueError, match="no private functions"):
+        runtime.add_runtime([pin_block(library, handler_object())], block_entries(), {})
+    library[1]["block_handlers"] = {MEMBER: HANDLER}
+    lib = pin_block(library, handler_object())
+    assert lib.record()["block_handlers"] == {MEMBER: HANDLER}
+    entries, index = block_entries(), {}
+    runtime.add_runtime([lib], entries, index)
+    assert list(index) == ["_tiny"]
+    assert relocate(index["_tiny"][0], BLOCK, entries, None) == (pack("<I", 0x402006) + b"data", [])
+
+
+@pytest.mark.parametrize("config", [
+    [], {"unknown": HANDLER}, {MEMBER: {}}, {MEMBER: {**HANDLER, "offset": 4}},
+    {MEMBER: {**HANDLER, "symbol": "_tiny"}}, {MEMBER: {**HANDLER, "records": True}},
+    {MEMBER: {**HANDLER, "offset": -1}}, {MEMBER: {**HANDLER, "records": 3}},
+])
+def test_private_handler_must_be_declared_once_in_a_selected_block(library, config):
+    library[1]["block_handlers"] = config
+    with pytest.raises(ValueError, match="handler"):
+        pin_block(library, handler_object())
+
+
+@pytest.mark.parametrize("change", [
+    {"index": 1}, {"index": 6}, {"flags": 0x300200}, {"storage": LABEL},
+    {"dest": 0}, {"offset": 7}, {"word": 1}, {"kind": REL32},
+])
+def test_private_handler_needs_the_coff_index_and_a_direct_pointer(library, change):
+    library[1]["block_handlers"] = {MEMBER: HANDLER}
+    lib = pin_block(library, handler_object(**change))
+    with pytest.raises(ValueError, match="sxdata|handler|local code"):
+        runtime.add_runtime([lib], block_entries(), {})

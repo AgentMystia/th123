@@ -12,6 +12,7 @@ from compare import Definition, Entry, relocate
 from cpp_initializers import Initializer, Initializers
 from runtime_callbacks import CONSOLE, WINDOWS, Callbacks, pointer
 from runtime_dispatch import check_link as check_dispatch
+from runtime_labels import LinkedBlock, check_link as check_labels
 
 GROUPS = {
     "XIC": ["_start", "_open", "_math", "_locale", "_cpu"],
@@ -330,3 +331,54 @@ def test_linked_dispatch_requires_public_labels_and_providers(tmp_path, before, 
     path.write_text(path.read_text().replace(before, after))
     with pytest.raises(ValueError):
         check_dispatch(*args)
+
+
+def code_labels(tmp_path, dll, fixed=False):
+    path, image, _, _ = link_fixture(tmp_path, dll)
+    base = (0x10000000 if dll else 0x400000) + 0x1080
+    entry = Symbol("_entry", 0, 1, True)
+    alias = Symbol("_alias", 0, 1, False)
+    local = Symbol("_local", 6, 1, True, static=True, external=False)
+    code = Section(".text", CODE, bytes(4) + b"body", () if fixed else (Relocation(0, local, DIR32),))
+    symbols = {0: alias, 1: entry}
+    if not fixed:
+        symbols[2] = local
+    block = LinkedBlock.collect("lib:unit.obj", Object(symbols, {1: code}))
+    with path.open("a") as output:
+        output.write(f"0001:00000080 _entry {base:08x} f lib:unit.obj\n")
+        output.write(f"0001:00000080 _alias {base:08x} lib:unit.obj\n")
+        if not fixed:
+            output.write(f"Static symbols\n0001:00000086 _local {base+6:08x} f lib:unit.obj\n")
+    data = bytearray(image.read_bytes())
+    data[0x280:0x288] = code.data
+    if not fixed:
+        pack_into("<I", data, 0x280, base + 6)
+    image.write_bytes(data)
+    return path, image, [block]
+
+
+@pytest.mark.parametrize("dll", [True, False])
+@pytest.mark.parametrize("fixed", [True, False])
+def test_image_confirms_local_pointers_and_alias_bodies(tmp_path, dll, fixed):
+    path, image, blocks = code_labels(tmp_path, dll, fixed)
+    check_labels(path, image, blocks)
+    data = bytearray(image.read_bytes())
+    data[0x280] ^= 1
+    image.write_bytes(data)
+    with pytest.raises(ValueError, match="linked"):
+        check_labels(path, image, blocks)
+    with pytest.raises(ValueError, match="linked image"):
+        check_labels(path, None, blocks)
+
+
+@pytest.mark.parametrize("before, after", [
+    ("_alias", "_missing"), ("_entry 00401080 f", "_entry 00401080"),
+    ("_local 00401086 f", "_local 00401086"), ("Static symbols", ""),
+    ("0001:00000086 _local 00401086", "0001:00000087 _local 00401087"),
+    ("00401080 lib:unit", "00401080 lib:other"), ("00401086", "00401085"),
+])
+def test_code_alias_and_handler_map_rows_are_exact(tmp_path, before, after):
+    path, image, blocks = code_labels(tmp_path, False)
+    path.write_text(path.read_text().replace(before, after))
+    with pytest.raises(ValueError):
+        check_labels(path, image, blocks)
