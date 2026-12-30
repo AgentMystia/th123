@@ -255,8 +255,8 @@ partial = true
 
 [ltcg.input]
 sources = [
-    "keyboard.cpp", "gamepad_setup.cpp", "ime_lifetime.cpp",
-    "direct_input_lifetime.cpp", "select_indices.cpp",
+    "keyboard.cpp", "gamepad_setup.cpp", "direct_input_lifetime.cpp",
+    "ime_lifetime.cpp", "select_indices.cpp",
 ]
 partial = true
 

@@ -46,6 +46,8 @@ address,size,kind,symbol
 00857388,4,literal,_g_Renderer$initializer$
 008573a0,4,literal,_m_TrigTable$initializer$
 008573a8,4,literal,_g_System$initializer$
+008573ac,8,literal,_g_DirectInput$initializer$
+008573b0,8,literal+4,_g_Ime$initializer$
 008573b4,4,literal,_g_Ini$initializer$
 008573bc,4,literal,_g_SoundDeviceLifetime$initializer$
 00882a94,12,literal+4,?g_RequestedMenu@@3HA
