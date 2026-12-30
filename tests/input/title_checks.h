@@ -2,7 +2,6 @@
 
 #include "framework/scenes.h"
 #include "game/mode.h"
-#include "input/title_menus.h"
 #include "sound/track.h"
 #include "io/text_resource.h"
 
@@ -62,12 +61,6 @@ bool __fastcall TextResource::Load(const char* path) {
     memcpy(text, opening_source, size + 1);
     return true;
 }
-
-CMenuConnect::CMenuConnect() {}
-CMenuConnect::~CMenuConnect() {}
-void CMenuConnect::OnResume() {}
-bool CMenuConnect::Update() { return false; }
-void CMenuConnect::Draw() {}
 
 static void TestTitleDraw(CTitle& title) {
     AttachDevice();

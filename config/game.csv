@@ -72,6 +72,7 @@ address,size,kind,symbol
 00414d30,,reference,?Join@WorkerThread@@QAEXXZ
 00414d80,,reference,?SetPriority@WorkerThread@@QAEXH@Z
 00414da0,,reference,?IsRunning@WorkerThread@@QBE_NXZ
+00416020,7,function,?Status@SessionResources@@QBEHXZ
 00417510,,reference,?push_back@?$deque@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@QAEXABUTextureHandle@@@Z
 0041ec90,,reference,?_Buynode@?$_Tree@V?$_Tmap_traits@HPAVPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVPatternData@@@std@@@3@$0A@@std@@@std@@IAEPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HPAVPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVPatternData@@@std@@@3@$0A@@std@@@2@XZ
 0041f820,3,function,?Read@CCommand0@@UAEXPAD@Z

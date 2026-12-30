@@ -182,6 +182,11 @@ void CDesignBase::Load(const char* path) {
         for (int i = 0; i < count; ++i) {
             AddSprite(*this, 100 + i * 10);
         }
+    } else if (!strcmp(path, "data/menu/connect/connect.dat")) {
+        for (int id = 100; id <= 106; ++id) {
+            AddSprite(*this, id);
+        }
+        cursor = objects.begin();
     } else if (!strcmp(path, "data/menu/musicroom/musicroom.dat")) {
         AddSprite(*this, 100);
         cursor = objects.begin();
@@ -234,6 +239,7 @@ static std::string reward_text;
 static std::string dialog_text;
 static std::string replay_label;
 static bool browsing_replays;
+static bool testing_connect;
 
 static TextureHandle NewTexture(unsigned width, unsigned height) {
     ++next_texture;
@@ -268,7 +274,9 @@ TextureHandle CTextureManager::Load(const char* path, unsigned* width, unsigned*
 
 TextureHandle CTextureManager::CreateText(const char* text, CFont* font, unsigned width,
                                           unsigned height, int*, int*) {
-    if (width == 256 && height == 256) {
+    if (width == 256 && height == 256 && testing_connect) {
+        assert(font == &g_DialogFont && strstr(text, "<br>"));
+    } else if (width == 256 && height == 256) {
         assert(font == &g_DialogFont && font->style.wrap && font->style.height == 14);
         assert(strstr(text, "<color FF8080>9</color>  /9 "));
     } else if (width == 220 && height == 256) {
@@ -559,6 +567,7 @@ static const DrawCall& FindDraw(TextureHandle texture) {
 #include "story_results_checks.h"
 #include "title_checks.h"
 #include "menu_music_checks.h"
+#include "menu_connect_checks.h"
 #include "opening_checks.h"
 #include "scenario_checks.h"
 #include "versus_checks.h"
@@ -592,6 +601,7 @@ int main() {
     TestStoryResults();
     TestTitle();
     TestMusicMenu();
+    TestConnectMenu();
     TestOpening();
     TestStoryClears();
     TestScenarioSelect();

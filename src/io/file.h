@@ -33,7 +33,9 @@ public:
     virtual DWORD GetReadSize() const;
 
     virtual DWORD Seek(LONG offset, DWORD origin);
-    virtual DWORD GetSize() const;
+    virtual DWORD GetSize() const {
+        return GetFileSize(handle, 0);
+    }
 
 private:
     CFileReader(const CFileReader&);

@@ -26,6 +26,7 @@ struct MenuCursor {
     }
 
     void BindHorizontal(const CInputManager* controller, int items, int window = 0);
+    void BindVertical(const CInputManager* controller, int items, int window = 0);
     bool Update();
     void PageUp();
     void PageDown();

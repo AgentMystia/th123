@@ -73,6 +73,7 @@ address,size,kind,symbol
 0040b060,31,compiler,??_GIColor@@UAEPAXI@Z
 0040b080,56,compiler,??_GCGage@@UAEPAXI@Z
 0040b0c0,16,function,??0CSprite@@QAE@XZ
+0040b0d0,40,function,??1CNumber@@UAE@XZ
 0040b100,11,function,?SetColor@CNumber@@UAEXK@Z
 0040b110,11,function,?SetColors@CNumber@@UAEXPBK@Z
 0040b120,11,function,?MultiplyColor@CNumber@@UAEXK@Z

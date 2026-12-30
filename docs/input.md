@@ -231,6 +231,27 @@ directory. Both success and failure show a message. The original text display
 strips the seven-byte `replay/` prefix, and the game expects the full path to fit
 a `MAX_PATH` buffer.
 
+## Connection menu
+
+[CMenuConnect](../src/input/menu_connect.cpp) at vtable `00859300` owns the
+command labels, digit sheet and eight guides. The [editor](../src/input/connect_editor.cpp)
+moves across five port digits or seventeen address and port digits. Horizontal
+movement takes priority over changing a digit, which takes priority over
+accepting the dialog. Each digit wraps independently.
+
+[History](../src/input/connect_history.cpp) comes from the current configuration.
+[Favorites](../src/input/connect_favorites.cpp) reads up to sixteen lines from
+`address.txt`, skipping empty lines. As in retail, a nonempty file containing
+only line breaks leaves its read buffer allocated. A host without a port uses
+10800. These routines assume well-formed entries.
+
+The [dialogs](../src/input/connect_dialogs.cpp) track hosting, playing and
+watching. The [menu tests](../tests/input/menu_connect_checks.h) simulate
+session status and responses, and exercise the editors, list limit, profile
+selection, drawing and scene transitions. Command dispatch, endpoint
+confirmation, starting a session and recording a successful connection remain
+external references.
+
 ## Music room
 
 [MusicList](../src/input/music_list.cpp) at vtable `0085955c` reads the standalone

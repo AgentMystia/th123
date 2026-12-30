@@ -1,7 +1,7 @@
 #include "framework/scenes.h"
 #include "input/controls.h"
 #include "input/direct_input.h"
-#include "input/title_menus.h"
+#include "input/menu_connect.h"
 #include "input/menu_music.h"
 #include "input/menu_config.h"
 #include "input/menu_replay.h"

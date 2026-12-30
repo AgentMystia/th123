@@ -27,7 +27,7 @@ public:
 // Draw decimal digits from a tile sheet, anchored at the right edge.
 class CNumber : public IColor {
 public:
-    CNumber() : value(0) {}
+    CNumber() { value = 0; }
 
     virtual ~CNumber() {
         // Adapters borrow a pointer and have no nontrivial destructor.

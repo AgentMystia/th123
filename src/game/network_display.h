@@ -6,10 +6,14 @@
 struct PlayerProfile;
 class Replay;
 
-// Only the lifetime of this embedded resource is known.
+// The connection menu reads the status while waiting for a reply.
 struct SessionResources {
     void Stop();
-    unsigned char unknown_000[0x300];
+    int Status() const;
+
+    unsigned char unknown_000[0x144];
+    int status;
+    unsigned char unknown_148[0x300 - 0x148];
 };
 
 // Partial layout for match input, names and replay selection.
@@ -48,7 +52,9 @@ public:
     unsigned char unknown_20c[0x27c - 0x20c];
     TextureHandle name_textures[2];
     CSprite name_sprites[2];
-    unsigned char unknown_3ac[0x3b8 - 0x3ac];
+    bool host_ready;
+    unsigned char unknown_3ad[0x3b4 - 0x3ad];
+    int reply;
     int standalone;
     SessionResources session;
     Replay* replay;
@@ -60,6 +66,10 @@ TH123_OFFSET(CNetworkBase, local_player, 0x200);
 TH123_OFFSET(CNetworkBase, selected_input, 0x208);
 TH123_OFFSET(CNetworkBase, name_textures, 0x27c);
 TH123_OFFSET(CNetworkBase, name_sprites, 0x284);
+TH123_SIZE(SessionResources, 0x300);
+TH123_OFFSET(SessionResources, status, 0x144);
+TH123_OFFSET(CNetworkBase, host_ready, 0x3ac);
+TH123_OFFSET(CNetworkBase, reply, 0x3b4);
 TH123_OFFSET(CNetworkBase, standalone, 0x3b8);
 TH123_OFFSET(CNetworkBase, session, 0x3bc);
 TH123_OFFSET(CNetworkBase, replay, 0x6bc);

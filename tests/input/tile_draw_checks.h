@@ -1,6 +1,7 @@
 #pragma once
 
 #include "input/menu_music.h"
+#include "input/menu_connect.h"
 
 // Capture the tile calls made by each menu against its synthetic layout and textures.
 static int reward_draws;
@@ -13,6 +14,8 @@ static CTitle* drawing_title;
 static int title_rows;
 static CMenuMusic* drawing_music;
 static int music_labels;
+static CMenuConnect* drawing_connect;
+static int address_labels;
 static TextField* drawing_field;
 static int field_draws;
 
@@ -45,6 +48,16 @@ void CTile::Draw(float x, float y, int column, int row) {
         assert(column == 0 && row == (selected ? drawing_title->cursor.index : title_rows));
         assert(x == -150.0f && y == 20.0f + 24.0f * row);
         ++title_rows;
+        return;
+    }
+    if (drawing_connect) {
+        if (this == &drawing_connect->list) {
+            assert(x == g_DialogBox->position.x + 44 && y == g_DialogBox->position.y + 40);
+            assert(!column && row == drawing_connect->list_cursor.index);
+            ++address_labels;
+        } else {
+            assert(x == 392 && y == 128 + row * 16 && column == 0);
+        }
         return;
     }
     if (drawing_music) {

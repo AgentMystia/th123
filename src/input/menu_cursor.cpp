@@ -6,6 +6,10 @@ void MenuCursor::BindHorizontal(const CInputManager* controller, int items, int 
     Bind(controller, kHorizontal, items, window);
 }
 
+void MenuCursor::BindVertical(const CInputManager* controller, int items, int window) {
+    Bind(controller, kVertical, items, window);
+}
+
 inline void MenuCursor::KeepVisible() {
     if (index >= first + visible) {
         first = index - visible + 1;

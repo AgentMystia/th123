@@ -1,0 +1,205 @@
+#pragma once
+
+#include "input/menu_connect.h"
+#include "io/game_config.h"
+#include "../support/session_fixture.h"
+
+static int connect_numbers;
+static int session_requests;
+static int remembered;
+
+// The texture module's number renderer has its own tests. Check the menu's
+// coordinates and digit counts at the call boundary.
+void CNumber::SetTexture(TextureHandle handle, int left, int top, int right, int bottom,
+                         int columns, float spacing, int digits, int decimals, bool show_plus) {
+    assert(testing_connect && handle && left == 1 && !top && right == 15 && bottom == 16);
+    assert(columns == 10 && !spacing && !digits && !decimals && !show_plus);
+}
+
+void CNumber::DrawInteger(int value, float x, float y, int digits, char sign) {
+    CMenuConnect& menu = *drawing_connect;
+    assert(this == &menu.number && !sign && y == g_DialogBox->position.y + 32);
+    if (menu.state == CMenuConnect::kHost) {
+        assert(x == g_DialogBox->position.x + 192 && digits == 5 && value == int(menu.port));
+    } else if (connect_numbers < 4) {
+        assert(x == g_DialogBox->position.x + 74 + 49 * connect_numbers && digits == 3);
+        assert(value == menu.address[connect_numbers]);
+    } else {
+        assert(x == g_DialogBox->position.x + 298 && digits == 5 && value == int(menu.port));
+    }
+    ++connect_numbers;
+}
+
+// Keep these tests local. The menu owns the dialogs and observes a simulated
+// session. No network resources are created.
+bool CMenuConnect::UpdateCommands() { assert(false); return false; }
+void CMenuConnect::UpdateAddress() { assert(false); }
+void CMenuConnect::UpdateList() { assert(false); }
+void CMenuConnect::UpdateClipboard() { assert(false); }
+void CMenuConnect::StartHost() { ++session_requests; }
+void CMenuConnect::StartClient() { ++session_requests; }
+void CMenuConnect::RememberAddress() { ++remembered; }
+
+static void CheckConnectDraw(CMenuConnect& menu, int numbers, int labels) {
+    AttachDevice();
+    g_Log.draw_count = 0;
+    g_DialogDesign.cursor = g_DialogDesign.objects.begin();
+    drawing_connect = &menu;
+    connect_numbers = address_labels = 0;
+    menu.Draw();
+    drawing_connect = NULL;
+    assert(connect_numbers == numbers && address_labels == labels);
+}
+
+static void TestConnectEditor(CMenuConnect& menu) {
+    InputCounters& held = g_MenuController->held;
+    menu.state = CMenuConnect::kAddress;
+    menu.step = CMenuConnect::kChooseEndpoint;
+    menu.address[0] = 123;
+    menu.address[1] = menu.address[2] = menu.address[3] = 0;
+    menu.port = 10800;
+    menu.BeginAddress();
+    assert(menu.editor.horizontal.count == 17 && menu.editor.vertical.index == 8);
+    held.horizontal = held.vertical = 1;
+    assert(menu.EditAddress() == kDialogWaiting && menu.editor.horizontal.index == 1);
+    assert(menu.editor.vertical.index == 7 && menu.address[0] == 123);
+    held.horizontal = 0;
+    assert(menu.EditAddress() == kDialogWaiting && menu.address[0] == 113);
+    g_MenuController->Clear();
+    menu.editor.horizontal.index = 11;
+    held.horizontal = 1;
+    assert(menu.EditAddress() == kDialogWaiting && menu.editor.vertical.index == 8);
+    held.horizontal = 0;
+    held.vertical = -1;
+    assert(menu.EditAddress() == kDialogWaiting && menu.port == 20800);
+    g_MenuController->Clear();
+    CheckConnectDraw(menu, 5, 0);
+    SetKeyHeld(DIK_ESCAPE, 1);
+    assert(menu.EditAddress() == kDialogCanceled && !g_DialogBox->visible);
+    SetKeyHeld(DIK_ESCAPE, 0);
+}
+
+static void TestConnectLists(CMenuConnect& menu) {
+    InputCounters& held = g_MenuController->held;
+    menu.state = CMenuConnect::kHistory;
+    menu.step = CMenuConnect::kChooseEndpoint;
+    menu.config->history.clear();
+    assert(!menu.BeginHistory() && !menu.list_texture && menu.entries.empty());
+    menu.config->history.push_back("first");
+    menu.config->history.push_back("second:12000");
+    assert(menu.BeginHistory() && menu.entries.size() == 2);
+    assert(menu.list_cursor.count == 2 && menu.list_cursor.visible == 1);
+    held.vertical = held.buttons[0] = 1;
+    assert(menu.SelectEntry() == kDialogWaiting && menu.list_cursor.index == 1);
+    CheckConnectDraw(menu, 0, 1);
+    held.vertical = 0;
+    assert(menu.SelectEntry() == kDialogAccepted);
+    assert(menu.endpoint == "second" && menu.port == 12000);
+    g_MenuController->Clear();
+    menu.ReadEndpoint("first");
+    assert(menu.endpoint == "first" && menu.port == 10800);
+
+    menu.state = CMenuConnect::kFavorites;
+    assert(!menu.BeginFavorites() && !menu.list_texture && menu.entries.empty());
+    HANDLE file = CreateFileA("address.txt", GENERIC_WRITE, 0, 0, CREATE_NEW, 0, 0);
+    assert(file != INVALID_HANDLE_VALUE);
+    std::string text = "one:1234\r\n\ntwo\n";
+    for (int i = 0; i < 20; ++i) {
+        text += "other\r\n";
+    }
+    DWORD written;
+    assert(WriteFile(file, text.c_str(), text.size(), &written, 0));
+    assert(written == text.size() && CloseHandle(file));
+    assert(menu.BeginFavorites() && menu.entries.size() == 16);
+    assert(menu.entries[0] == "one:1234" && menu.entries[1] == "two");
+    assert(menu.list_cursor.count == 16 && !menu.list_cursor.index);
+    held.buttons[1] = 1;
+    assert(menu.SelectEntry() == kDialogCanceled);
+    g_MenuController->Clear();
+    assert(DeleteFileA("address.txt"));
+}
+
+static void TestConnectDialogs(CMenuConnect& menu, SessionFixture& peer) {
+    InputCounters& held = g_MenuController->held;
+    menu.state = CMenuConnect::kHost;
+    menu.step = CMenuConnect::kEnterPort;
+    menu.port = 10809;
+    menu.BeginPort();
+    assert(menu.editor.horizontal.count == 5 && menu.editor.vertical.index == 8);
+    held.horizontal = -1;
+    assert(menu.Update() && menu.editor.horizontal.index == 4 && !menu.editor.vertical.index);
+    held.horizontal = 0;
+    held.vertical = -1;
+    assert(menu.Update() && menu.port == 10800 && menu.guides[2].visible);
+    g_MenuController->Clear();
+    CheckConnectDraw(menu, 1, 0);
+    held.buttons[0] = 1;
+    assert(menu.Update() && menu.config->host_port == 10800 && g_YesSelected->visible);
+    assert(menu.Update() && menu.allow_spectators && session_requests == 1);
+    g_MenuController->Clear();
+    peer.host_ready = true;
+    assert(menu.Update() && menu.step == CMenuConnect::kLeaving);
+    assert(g_RequestedMenu == kSceneSelectSV && g_ActiveMenu == 4);
+    menu.OnResume();
+    assert(menu.state == CMenuConnect::kCommands && !g_DialogBox->visible);
+    assert(g_RequestedMenu == kNoMenu);
+
+    menu.state = CMenuConnect::kHistory;
+    menu.step = CMenuConnect::kAskToPlay;
+    assert(menu.Update() && menu.step == CMenuConnect::kChooseMode);
+    held.buttons[0] = 1;
+    assert(menu.Update() && menu.playing && session_requests == 2);
+    g_MenuController->Clear();
+    peer.session.status = 9;
+    peer.reply = 1;
+    assert(menu.Update() && menu.step == CMenuConnect::kOfferWatch);
+    held.buttons[0] = 1;
+    assert(menu.Update() && !menu.playing && session_requests == 3);
+    g_MenuController->Clear();
+    peer.session.status = 0;
+    assert(menu.Update() && remembered == 1 && menu.step == CMenuConnect::kLeaving);
+    assert(g_RequestedMenu == kSceneLoadingWatch && g_ActiveMenu == 6);
+    menu.OnResume();
+
+    menu.state = CMenuConnect::kHistory;
+    menu.step = CMenuConnect::kWaitingToPlay;
+    peer.session.status = 6;
+    assert(menu.Update() && menu.step == CMenuConnect::kError && g_DialogBox->visible);
+    int closes = network_closes;
+    held.buttons[1] = 1;
+    assert(menu.Update() && !menu.network && network_closes == closes + 1);
+    assert(menu.state == CMenuConnect::kCommands);
+    g_MenuController->Clear();
+}
+
+static void TestConnectMenu() {
+    testing_connect = true;
+    SessionFixture peer;
+    g_Network = &peer;
+    g_MenuController->Clear();
+    int active = g_ActiveMenu;
+    {
+        CMenuConnect menu;
+        assert(menu.network == &peer && menu.config == &g_Config);
+        assert(menu.command_cursor.count == 7 && menu.commands[6]->visible);
+        assert(menu.number.value->Integer() == 0);
+        GameConfig settings;
+        menu.config = &settings;
+        TestConnectEditor(menu);
+        TestConnectLists(menu);
+        TestConnectDialogs(menu, peer);
+        menu.state = CMenuConnect::kProfiles;
+        menu.command_cursor.index = CMenuConnect::kChooseProfile;
+        g_ProfileCursor.index = g_ProfileList.FindName("example.pf");
+        assert(g_ProfileCursor.index >= 0);
+        int saves = selection_saves;
+        load_succeeds = true;
+        g_MenuController->held.buttons[0] = 1;
+        assert(menu.Update() && menu.state == CMenuConnect::kCommands && menu.guides[1].visible);
+        assert(selection_saves == saves + 1 && menu.commands[0]->sprite.vertices[0].color == 0xff808080);
+        g_MenuController->Clear();
+    }
+    g_Network = NULL;
+    g_ActiveMenu = active;
+    testing_connect = false;
+}
