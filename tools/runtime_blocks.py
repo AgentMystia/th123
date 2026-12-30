@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 import runtime_dispatch
 import runtime_initializers
 import runtime_labels
+import runtime_messages
 from coff import (
     CODE, COMDAT, DIR32, INITIALIZED, REL32, SELECT_NODUPLICATES, UNINITIALIZED, Object, Symbol,
 )
@@ -178,7 +179,8 @@ def check_function_table(obj: Object, pairs: tuple[tuple[str, str], ...],
 
 
 def check_private_table(obj: Object, labels: Mapping[str, int],
-                        entries: dict[str, Entry]) -> frozenset[Symbol]:
+                        entries: dict[str, Entry], *,
+                        member: tuple[str, str] | None = None) -> frozenset[Symbol]:
     """Internal data has no MAP row. Require a complete same-member user per label."""
     first = next(name for name, offset in labels.items() if not offset)
     roots = [s for s in obj.symbols.values() if s.name == first and s.section > 0]
@@ -187,10 +189,15 @@ def check_private_table(obj: Object, labels: Mapping[str, int],
     number = roots[0].section
     symbols = _table_symbols(obj, number, labels, entries)
     section = obj.sections[number]
-    if (section.name != ".data" or section.relocations
+    messages = member == ("libcmt", runtime_messages.MEMBER)
+    if (section.name != ".data" or (section.relocations and not messages)
             or {k: s.offset for k, s in symbols.items()} != labels
             or any(not s.static or s.external for s in symbols.values())):
         raise ValueError(f"unexpected labels or pointers in private runtime table {first}")
+    if messages:
+        if labels != {runtime_messages.TABLE: 0}:
+            raise ValueError("expected only the runtime message table")
+        runtime_messages.Messages.collect(obj).check_entries(entries)
     # One-past-the-end is used by the lock table iteration. A reference to
     # a different interior label must use that label, not an offset from another.
     starts = sorted(labels.values())
@@ -368,6 +375,9 @@ def check_block_map(path: Path, libraries: list["Library"], providers: dict[str,
     dispatch = {}
     checked_blocks = []
     for lib in libraries:
+        if lib.path.stem == "libcmt" and runtime_messages.MEMBER in lib.private_tables:
+            obj = Object.parse(lib.objects[runtime_messages.MEMBER])
+            runtime_messages.Messages.collect(obj).check_link(path, image, providers)
         if lib.initializers:
             owner = f"{lib.path.stem}:{Path(lib.initializers['member']).name}"
             addresses = runtime_initializers.check_map(path, owner, providers)

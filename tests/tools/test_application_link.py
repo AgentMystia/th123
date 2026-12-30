@@ -11,7 +11,7 @@ from matcher_archive import MatcherArchive
 from text_layout import Padding, Placement, TextLayout, TextPrefix
 
 LIBRARY = SimpleNamespace(path=Path("/vc/libcmt.lib"), blocks={}, tables={}, jump_source=None,
-                          initializers={}, function_tables={},
+                          initializers={}, function_tables={}, private_tables={},
                           shared={"_move": ["cpp/a.obj", "cpp/b.obj"]})
 RUNTIME = {"_move": "libcmt:a.obj", "_sort": "libcmt:q.obj"}
 OPTIONS = {"only": ["_sort"], "shared": {"_move": "libcmt:b.obj"}}

@@ -595,7 +595,8 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
                     owners.update(dict.fromkeys(labels, owner))
                 else:
                     labels = library.private_tables[name]
-                    table = check_private_table(obj, labels, entries)
+                    table = check_private_table(obj, labels, entries,
+                                                member=(library.path.stem, name))
             if name in library.function_tables:
                 pointers = check_function_table(obj, library.function_tables[name], entries)
                 table |= pointers

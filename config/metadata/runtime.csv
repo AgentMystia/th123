@@ -760,7 +760,7 @@ address,size,kind,symbol
 00894870,4,literal,__aexit_rtn
 00894880,8,literal,local:libcmt:../build/intel/mt_obj/acos.obj!_NAME_
 00894890,,reference,___abort_behavior
-00894898,,reference,_rterrs
+00894898,184,literal,_rterrs
 00894950,8,literal,___flsindex
 00894954,,reference,___getvalueindex
 0089495c,32,rtti,??_R0?AVbad_exception@std@@@8

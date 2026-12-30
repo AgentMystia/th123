@@ -1157,6 +1157,9 @@ _under = 12
 _DoubleFormat = 0
 _FloatFormat = 24
 
+[link.runtime.libcmt.private_tables."build/intel/mt_obj/crt0msg.obj"]
+_rterrs = 0
+
 [link.runtime.libcmt.private_tables."build/intel/mt_obj/dosmap.obj"]
 _errtable = 0
 _ErrnoNoMem = 360
