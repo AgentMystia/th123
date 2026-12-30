@@ -8,6 +8,7 @@
 #include "graphics/renderer.h"
 #include "graphics/sprite.h"
 
+#define TH123_TEST_TEXTURE_BIND
 #include "device_log.h"
 #include "lifecycle_checks.h"
 
@@ -57,6 +58,25 @@ static void AttachAtlas() {
     handles.storage.push_back(&g_TestTexture);
     handles.entries.push_back(&handles.storage.back());
     handles.generations.push_back(g_Atlas.parts.generation);
+}
+
+static void TestTextureBinding() {
+    const unsigned int last = CTextureManager::kStageCount - 1;
+    int binds = g_Log.binds;
+    int unbinds = g_Log.unbinds;
+    g_TextureManager.Bind(g_Atlas, last);
+    assert(g_Log.binds == binds + 1 && g_Log.texture_stage == last);
+    assert(g_TextureManager.bound[last] == g_Atlas && !g_TextureManager.bound[0]);
+    g_TextureManager.Bind(g_Atlas, last);
+    assert(g_Log.binds == binds + 1);
+    g_TextureManager.Bind(g_Atlas);
+    assert(g_Log.binds == binds + 2 && g_Log.texture_stage == 0);
+    g_TextureManager.Bind(0, last);
+    g_TextureManager.Bind(0, last);
+    assert(g_Log.unbinds == unbinds + 2 && g_Log.texture_stage == last);
+    assert(!g_TextureManager.bound[last] && g_TextureManager.bound[0] == g_Atlas);
+    g_TextureManager.Bind(0);
+    assert(g_Log.unbinds == unbinds + 3 && !g_TextureManager.bound[0]);
 }
 
 static DWORD WINAPI TryLock(void*) {
@@ -165,13 +185,16 @@ static void TestReset() {
     for (int i = 0; i < CTextureManager::kStageCount; ++i) {
         g_TextureManager.bound[i] = i + 1;
     }
+    const int unbinds = g_Log.unbinds;
     g_Renderer.OnDeviceLost();
+    assert(g_Log.unbinds == unbinds + 1 && g_Log.texture_stage == 0);
     assert(!g_TextureManager.bound[0] && g_TextureManager.bound[1] == 2);
     g_Renderer.present_pending = true;
     memset(g_Log.states, 0, sizeof(g_Log.states));
     memset(g_Log.sampler, 0, sizeof(g_Log.sampler));
     g_Renderer.OnDeviceReset();
-    assert(g_Log.unbinds == 8 && !g_Renderer.present_pending);
+    assert(g_Log.unbinds == unbinds + 1 + CTextureManager::kStageCount);
+    assert(!g_Renderer.present_pending);
     for (int i = 0; i < CTextureManager::kStageCount; ++i) {
         assert(!g_TextureManager.bound[i]);
     }
@@ -682,6 +705,7 @@ int main() {
     TestLifecycle();
     AttachDevice();
     AttachAtlas();
+    TestTextureBinding();
     TestFrame();
     TestBlendTransitions();
     TestDepthAndStencil();

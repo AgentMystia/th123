@@ -395,8 +395,23 @@ a token reader from the low two syntax bits. Only the default syntax
 emits a start marker for group zero. At the end of a branch the parser
 resolves pending jumps in reverse order, stopping at the enclosing
 branch's offset. It restores the original flags and case mode before
-reporting a failed token or finalizing a valid program. The tests use
-synthetic basic and Perl tokens and run the actual literal reader.
+reporting a failed token or finalizing a valid program.
+
+The [basic and Perl readers](../src/pattern/syntax.cpp) dispatch on the
+locale's syntax byte. The basic reader accepts a leading asterisk as a
+literal. The Perl reader reports error 13 for a leading quantifier and
+distinguishes line anchors from whole-buffer anchors. Its comment mode
+skips text through a newline, carriage return or form feed. The
+[dot reader](../src/pattern/dot.cpp) stores the selected newline mask.
+
+A [quantifier](../src/pattern/quantifier.cpp) splits the last character
+from a literal run or starts at the previous group's offset. It inserts
+a loop before that atom and appends a jump back to the loop. A possessive
+suffix surrounds both states with an independent group, index `-3`.
+Interval bounds accept spaces, a missing upper limit and an escaped
+closing brace. The tests inspect the actual state offsets, repetition
+limits and syntax errors. They supply fixtures for group and escape
+callbacks and finalization.
 
 The [diagnostic path](../src/pattern/diagnostics.cpp) records the
 first error code and moves the cursor to the end of the expression.

@@ -37,7 +37,23 @@ struct Traits : SharedTables {
         return ignore_case ? tables->lower[static_cast<unsigned char>(ch)] : ch;
     }
     std::string Message(int code) const;
-    bool IsClass(char ch, unsigned mask) const;
+
+    bool IsClass(char ch, unsigned mask) const {
+        if ((mask & 0x3ff) && (tables->classes[static_cast<unsigned char>(ch)] & mask & 0x3ff)) {
+            return true;
+        }
+        if ((mask & 0x400) && ch == '_') {
+            return true;
+        }
+        if ((mask & 0x2000) && (ch == '\n' || ch == '\r' || ch == '\f' || ch == '\v')) {
+            return true;
+        }
+        if ((mask & 0x1000) && IsClass(ch, 8) && !IsClass(ch, 0x2000)) {
+            return true;
+        }
+        return false;
+    }
+
     int Value(char ch, int radix) const;
     int Read(const char*& first, const char* last, int radix) const;
 };
@@ -48,18 +64,49 @@ enum StateType {
     kStart = 0,
     kClose = 1,
     kLiteral = 2,
+    kLineStart = 3,
+    kLineEnd = 4,
+    kDot = 5,
     kAccept = 6,
+    kBoundary = 7,
+    kInsideWord = 8,
+    kWordStart = 9,
+    kWordEnd = 10,
+    kBufferStart = 11,
+    kBufferEnd = 12,
     kBackReference = 13,
     kLongSet = 14,
     kJump = 16,
     kAlternate = 17,
     kLoop = 18,
+    kSoftEnd = 20,
+    kRestart = 21,
     kRepeatDot = 22,
     kRepeatLiteral = 23,
     kRepeatSet = 24,
     kRepeatLongSet = 25,
+    kBackstep = 26,
     kCondition = 27,
     kCase = 28
+};
+
+enum Syntax {
+    kOpenGroup = 1,
+    kCloseGroup = 2,
+    kDollar = 3,
+    kCaret = 4,
+    kPeriod = 5,
+    kStar = 6,
+    kPlus = 7,
+    kQuestion = 8,
+    kOpenSet = 9,
+    kPipe = 11,
+    kEscape = 12,
+    kComment = 13,
+    kOpenBrace = 15,
+    kCloseBrace = 16,
+    kNewline = 26,
+    kComma = 27
 };
 
 struct State {
@@ -72,8 +119,12 @@ struct Literal : State {
     char* Text() { return reinterpret_cast<char*>(this + 1); }
 };
 
+struct Dot : State {
+    unsigned char mask;
+};
+
 struct BackReference : State {
-    unsigned index;
+    int index;
     bool ignore_case;
 };
 
@@ -83,6 +134,14 @@ struct Jump : State {
 
 struct Alternate : Jump {
     unsigned char unknown_0c[0x104];
+};
+
+struct Loop : Alternate {
+    unsigned minimum;
+    unsigned maximum;
+    int id;
+    bool leading;
+    bool greedy;
 };
 
 struct Case : State {
@@ -113,7 +172,7 @@ struct CompilerState {
 struct Compiler : CompilerState {
     explicit Compiler(Program& output)
         : CompilerState(output), captures(0), capture_base(-1), max_captures(0),
-          unknown_5c(0), branch(0), restore_case(false) {}
+          group_offset(0), branch(0), restore_case(false) {}
 
     bool (Compiler::*read_one)();
     const char* first;
@@ -122,7 +181,7 @@ struct Compiler : CompilerState {
     unsigned captures;
     int capture_base;
     unsigned max_captures;
-    unsigned unknown_5c;
+    unsigned group_offset;
     unsigned branch;
     bool restore_case;
     std::vector<long> jumps;
@@ -135,10 +194,26 @@ struct Compiler : CompilerState {
     bool AddAlternate();
     bool CloseAlternates(long offset);
     bool ParseLiteral();
+    bool ParseDot();
+    bool ParseGroup();
+    bool ParseEscape();
+    bool ParseBasicEscape();
+    bool ParseSet();
+    bool ParseInterval(bool escaped);
+    bool Repeat(unsigned minimum, unsigned maximum);
     bool ParsePerl();
     bool ParseBasic();
     void Parse(const char* start, const char* end, unsigned flags);
     void Finalize(const char* start, const char* end);
+
+    unsigned SyntaxOf(char ch) const {
+        return traits->tables->syntax[static_cast<unsigned char>(ch)];
+    }
+    __forceinline void SkipSpaces() {
+        while (current != last && traits->IsClass(*current, space_mask)) {
+            ++current;
+        }
+    }
 
     void Link() {
         program->states.Align();
@@ -158,6 +233,7 @@ TH123_SIZE(State, 8);
 TH123_SIZE(Literal, 12);
 TH123_SIZE(BackReference, 16);
 TH123_SIZE(Alternate, 0x110);
+TH123_SIZE(Loop, 0x120);
 TH123_SIZE(Case, 12);
 TH123_SIZE(CompilerState, 0x40);
 TH123_OFFSET(CompilerState, has_back_reference, 0x14);

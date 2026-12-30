@@ -36,6 +36,7 @@ struct DeviceLog {
     int state_writes;
     DWORD sampler[16];
     int sampler_writes;
+    DWORD texture_stage;
     int unbinds;
     int binds;
     DWORD fvf;
@@ -96,6 +97,7 @@ static HRESULT WINAPI SetStage(IDirect3DDevice9*, DWORD stage, D3DTEXTURESTAGEST
 
 static HRESULT WINAPI SetTexture(IDirect3DDevice9*, DWORD stage, IDirect3DBaseTexture9* texture) {
     assert(stage < CTextureManager::kStageCount);
+    g_Log.texture_stage = stage;
     if (texture) {
         assert(static_cast<void*>(texture) == &g_TestTexture);
         ++g_Log.binds;
@@ -128,10 +130,13 @@ static HRESULT WINAPI Draw(IDirect3DDevice9*, D3DPRIMITIVETYPE type, UINT count,
     return D3D_OK;
 }
 
+// The pipeline test links the texture manager. Scene fixtures only track handles.
+#ifndef TH123_TEST_TEXTURE_BIND
 void CTextureManager::Bind(TextureHandle texture, unsigned int stage) {
     assert(stage < kStageCount);
     bound[stage] = texture;
 }
+#endif
 
 static void AttachDevice() {
     static IDirect3DDevice9Vtbl methods;

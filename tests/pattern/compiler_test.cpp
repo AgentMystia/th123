@@ -17,6 +17,25 @@ struct ParserInput {
         output.flags = 0;
         output.characters.object = &alphabet;
         alphabet.tables = &tables;
+        memset(tables.syntax, 0, sizeof tables.syntax);
+        memset(tables.classes, 0, sizeof tables.classes);
+        tables.classes[' '] = 8;
+        tables.syntax['('] = kOpenGroup;
+        tables.syntax[')'] = kCloseGroup;
+        tables.syntax['$'] = kDollar;
+        tables.syntax['^'] = kCaret;
+        tables.syntax['.'] = kPeriod;
+        tables.syntax['*'] = kStar;
+        tables.syntax['+'] = kPlus;
+        tables.syntax['?'] = kQuestion;
+        tables.syntax['['] = kOpenSet;
+        tables.syntax['|'] = kPipe;
+        tables.syntax['\\'] = kEscape;
+        tables.syntax['#'] = kComment;
+        tables.syntax['{'] = kOpenBrace;
+        tables.syntax['}'] = kCloseBrace;
+        tables.syntax['\n'] = kNewline;
+        tables.syntax[','] = kComma;
         tables.lower['A'] = 'a';
         tables.lower[0xff] = 'z';
     }
@@ -32,21 +51,15 @@ struct Fixture : ParserInput, Compiler {
 
 namespace pattern {
 
-bool Traits::IsClass(char ch, unsigned mask) const {
-    assert(mask == 8);
-    return ch == ' ';
-}
-
-// Simulate one token from each syntax. Both paths must restore the
-// expression flags before the caller receives an error or a program.
-bool Compiler::ParseBasic() {
-    assert(*current == ')');
+// Check restoration of parser flags on an error and on a successful group.
+bool Compiler::ParseBasicEscape() {
+    assert(*current == '\\');
     program->flags = 0;
     ignore_case = !ignore_case;
     return false;
 }
 
-bool Compiler::ParsePerl() {
+bool Compiler::ParseGroup() {
     assert(*current == '(');
     ++current;
     ++captures;
@@ -54,6 +67,9 @@ bool Compiler::ParsePerl() {
     ignore_case = !ignore_case;
     return true;
 }
+
+bool Compiler::ParseEscape() { assert(false); return false; }
+bool Compiler::ParseSet() { assert(false); return false; }
 
 void Compiler::Finalize(const char* start, const char* end) {
     assert(start == first && end == last && current == last);
@@ -124,7 +140,7 @@ static void CheckParser() {
     BackReference* open = static_cast<BackReference*>(perl.previous);
     assert(open->type == kStart && !open->index && open->ignore_case);
 
-    Fixture basic(")");
+    Fixture basic("\\");
     basic.Parse(basic.first, basic.last, 0x40001);
     assert(basic.output.flags == 0x40001 && basic.output.status == 8);
     assert(!basic.output.source && !basic.ignore_case);
@@ -133,6 +149,87 @@ static void CheckParser() {
     empty.Parse(empty.first, empty.last, 0x1040000);
     assert(empty.output.status == 17 && !empty.output.source);
     assert(!empty.previous);
+}
+
+static State* Next(State* state) {
+    return reinterpret_cast<State*>(reinterpret_cast<char*>(state) + state->next);
+}
+
+static void CheckSyntax() {
+    Fixture anchors("^.$");
+    anchors.Parse(anchors.first, anchors.last, 0x400);
+    State* start = reinterpret_cast<State*>(anchors.output.states.data);
+    assert(start->type == kStart && Next(start)->type == kBufferStart);
+    Dot* dot = static_cast<Dot*>(Next(Next(start)));
+    assert(dot->type == kDot && dot->mask == 1 && Next(dot)->type == kBufferEnd);
+
+    Fixture basic("^*+$");
+    basic.Parse(basic.first, basic.last, 1);
+    State* line = reinterpret_cast<State*>(basic.output.states.data);
+    assert(line->type == kLineStart);
+    Literal* pair = static_cast<Literal*>(Next(line));
+    assert(pair->type == kLiteral && pair->length == 2 && !memcmp(pair->Text(), "*+", 2));
+    assert(Next(pair)->type == kLineEnd);
+
+    Fixture mixed("x # skip\ny# end");
+    mixed.Parse(mixed.first, mixed.last, 0x800);
+    Literal* words = static_cast<Literal*>(mixed.previous);
+    assert(words->length == 2 && !memcmp(words->Text(), "xy", 2));
+    Fixture alternate("a\nb");
+    alternate.Parse(alternate.first, alternate.last, 0x20001);
+    assert(reinterpret_cast<State*>(alternate.output.states.data)->type == kAlternate);
+    assert(alternate.jumps.empty());
+
+    Fixture masks("..");
+    masks.output.flags = 0x1000;
+    assert(masks.ParseDot() && static_cast<Dot*>(masks.previous)->mask == 2);
+    masks.output.flags = 0x3000;
+    assert(masks.ParseDot() && !static_cast<Dot*>(masks.previous)->mask);
+}
+
+static void CheckQuantifiers() {
+    Fixture letters("ab{ 2 , 4 }?");
+    letters.Parse(letters.first, letters.last, 0);
+    Literal* prefix = static_cast<Literal*>(Next(reinterpret_cast<State*>(letters.output.states.data)));
+    assert(prefix->length == 1 && *prefix->Text() == 'a');
+    Loop* range = static_cast<Loop*>(Next(prefix));
+    assert(range->type == kLoop && range->minimum == 2 && range->maximum == 4);
+    assert(!range->leading && !range->greedy);
+    Literal* body = static_cast<Literal*>(Next(range));
+    assert(body->length == 1 && *body->Text() == 'b');
+    Jump* back = static_cast<Jump*>(Next(body));
+    assert(back->type == kJump && back->target + range->target == sizeof(Jump));
+
+    Fixture open("x{3,}");
+    open.Parse(open.first, open.last, 0);
+    Loop* unbounded = static_cast<Loop*>(Next(reinterpret_cast<State*>(open.output.states.data)));
+    assert(unbounded->minimum == 3 && unbounded->maximum == ~0u && unbounded->greedy);
+
+    Fixture basic("7\\}");
+    basic.AppendLiteral('x');
+    assert(basic.ParseInterval(true));
+    Loop* exact = reinterpret_cast<Loop*>(basic.output.states.data);
+    assert(exact->minimum == 7 && exact->maximum == 7 && basic.current == basic.last);
+
+    Fixture possessive("x++");
+    possessive.Parse(possessive.first, possessive.last, 0);
+    BackReference* group = static_cast<BackReference*>(
+        Next(reinterpret_cast<State*>(possessive.output.states.data)));
+    assert(group->type == kStart && group->index == -3);
+    assert(Next(group)->type == kJump && Next(Next(group))->type == kLoop);
+    assert(possessive.previous->type == kClose);
+    assert(static_cast<BackReference*>(possessive.previous)->index == -3);
+
+    const struct { const char* text; int status; } errors[] = {
+        { "*", 13 }, { "?x", 13 }, { "^+", 13 }, { "x{", 9 }, { "x{1", 9 },
+        { "x{3,", 9 }, { "x{}", 10 }, { "x{2,1}", 10 }, { "x{2x}", 10 }, { "}", 9 }
+    };
+    for (unsigned i = 0; i != sizeof(errors) / sizeof(errors[0]); ++i) {
+        Fixture invalid(errors[i].text);
+        invalid.Parse(invalid.first, invalid.last, 0x40000);
+        assert(invalid.output.status == errors[i].status);
+        assert(invalid.current == invalid.last && !invalid.output.source);
+    }
 }
 
 static void CheckClosingAlternates() {
@@ -435,6 +532,8 @@ static void CheckGroupNames() {
 int main() {
     CheckCharacterClasses();
     CheckParser();
+    CheckSyntax();
+    CheckQuantifiers();
     CheckClosingAlternates();
     CheckGroupNames();
     CheckDigits();

@@ -94,8 +94,4 @@ int ReadInteger(const char*& first, const char* last, int radix, const Traits& t
     return value;
 }
 
-int Traits::Read(const char*& first, const char* last, int radix) const {
-    return ReadInteger(first, last, radix, *this);
-}
-
 }

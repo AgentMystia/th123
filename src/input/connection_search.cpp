@@ -43,22 +43,6 @@ bool Matcher::SearchFromStart() {
     }
 }
 
-bool Traits::IsClass(char ch, unsigned mask) const {
-    if ((mask & 0x3ff) && (tables->classes[static_cast<unsigned char>(ch)] & mask & 0x3ff)) {
-        return true;
-    }
-    if ((mask & 0x400) && ch == '_') {
-        return true;
-    }
-    if ((mask & 0x2000) && (ch == '\n' || ch == '\r' || ch == '\f' || ch == '\v')) {
-        return true;
-    }
-    if ((mask & 0x1000) && IsClass(ch, 8) && !IsClass(ch, 0x2000)) {
-        return true;
-    }
-    return false;
-}
-
 bool Matcher::SearchWord() {
     const unsigned char* map = expression.Data()->start_map;
     if (!(flags & kPreviousAvailable) && position == first) {

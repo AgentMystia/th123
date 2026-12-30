@@ -168,6 +168,17 @@ Rich Header 中的 50727 和链接器 8.0 支持使用 VC2005。SP1 的 14.00.50
 再做第二次下标检查。直接在赋值表达式里查表会把读取推迟到两次检查之后，
 使 `0083d770` 从 516 字节变成 508 字节。
 
+[两种语法读取器](../src/pattern/syntax.cpp)和
+[匹配器](../src/input/connection_search.cpp)都需要在同一翻译单元内看到
+`Traits::IsClass` 的定义。将该定义移到 [compiler.h](../src/pattern/compiler.h)
+后，VC8 能保留分派时已读出的字符。两个语法函数的字节数分别为 392 和
+534，输入组和模式组发出的 `IsClass` 都是 133 字节。
+
+[区间量词](../src/pattern/quantifier.cpp)读取上下限时都调用 `Traits::Read`。
+同一文件内的定义使 VC8 只内联第一次调用，第二次仍调用 `0083a180`。
+先判断 `minimum <= maximum` 并返回成功分支，能让错误码 10 的处理与
+前面的数字检查共用结尾。反转判断后会多出 16 字节。
+
 合并相同的 `case` 也可能改变 VC8 为浮点中间量分配的栈位置。[美铃对象](../src/fighters/meirin_object_update.cpp)动作 805 的序列 2、5 和 8、11 分成两组，各调用一次 [`SlowSwirl`](../src/fighters/meirin_object_motion.h)。VC8 最终会共用减速代码。若在源码中先合并四个序列，整段函数的长度不变，但有两处栈位移与原版不同。遇到这类差异时，应比较完整函数，检查受影响的槽位与所有使用它们的分支。
 
 ### 特效资源构建
