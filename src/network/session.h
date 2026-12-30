@@ -8,8 +8,13 @@
 #include <map>
 #include <vector>
 
+struct SessionJoin;
+struct SessionAcceptance;
+struct SessionRedirect;
+
 struct SessionVersion {
     unsigned words[4];
+    int operator==(const SessionVersion& other) const;
 };
 
 struct SessionRequest {
@@ -98,6 +103,11 @@ struct SessionResources {
                  unsigned short size);
     void Stop();
     void Dispatch();
+    void ReceiveDatagrams();
+    void HandleJoin(const sockaddr_in& source, const SessionJoin& join);
+    void HandleAccepted(const sockaddr_in& source, const SessionAcceptance& response);
+    void HandleRejected(const int& reason);
+    void HandleRedirect(const SessionRedirect& addresses);
     void QueueMessage(const unsigned char* data, unsigned int size, unsigned int interval,
                       unsigned int* serial);
     void QueuePeerMessage(unsigned int peer, const unsigned char* data, unsigned int size,

@@ -2,6 +2,13 @@
 #include "network/session.h"
 #include "core/pool_lock.h"
 
+// The private increment and dereference paths are shared by the receive
+// loop. Keep this at the first instantiation of the address index.
+template __declspec(noinline) void SessionResources::PeerIndex::const_iterator::_Inc();
+
+template __declspec(noinline) SessionResources::PeerIndex::value_type*
+    SessionResources::PeerIndex::iterator::operator->() const;
+
 unsigned int g_SocketUsers;
 
 const char kClose = 11;
@@ -54,7 +61,7 @@ SessionResources::PeerIndex::iterator SessionResources::FindPeer(const sockaddr_
     std::pair<PeerIndex::iterator, PeerIndex::iterator> range =
         by_address.equal_range(address.sin_addr.s_addr);
     for (PeerIndex::iterator it = range.first; it != range.second; ++it) {
-        if (it->second->address.sin_port == address.sin_port)
+        if ((*it).second->address.sin_port == address.sin_port)
             return it;
     }
     return by_address.end();

@@ -66,3 +66,8 @@ TH123_SIZE(SessionMessage, 0x400);
 inline SessionMessage& Message(NET_PACKET_UDP_BUFFER& packet) {
     return *reinterpret_cast<SessionMessage*>(packet.data);
 }
+
+static __forceinline void SendReply(SOCKET socket, const NET_PACKET_UDP_BUFFER& packet,
+                                    int size, const sockaddr_in& target) {
+    sendto(socket, packet.data, size, 0, reinterpret_cast<const sockaddr*>(&target), sizeof(target));
+}

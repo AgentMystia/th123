@@ -246,7 +246,10 @@ sources = ["connect_choices.cpp"]
 partial = true
 
 [ltcg.network]
-sources = ["session_stop.cpp", "session_open.cpp", "session_queue.cpp"]
+sources = [
+    "session_stop.cpp", "session_open.cpp", "session_queue.cpp",
+    "session_receive.cpp", "session_admission.cpp",
+]
 partial = true
 
 [ltcg.input]
@@ -999,6 +1002,10 @@ shared = { "__freea" = "libcmt:a_map.obj" }
 ]
 # Keep erase and its private allocator/tree helpers on the network side.
 "network/network_ltcg.obj" = [
+    "?erase@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@QAE?AViterator@12@V312@@Z",  # 004136a0
+    "?_Inc@const_iterator@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@QAEXXZ",  # 004145c0
+    "?_Lrotate@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@IAEXPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@2@@Z",  # 00414670
+    "?_Rrotate@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@IAEXPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@2@@Z",  # 004146c0
     "?allocate@?$allocator@PAUNET_PACKET_UDP_BUFFER@@@std@@QAEPAPAUNET_PACKET_UDP_BUFFER@@I@Z",  # 00406080
     "?_Xlen@?$vector@PAUNET_PACKET_UDP_BUFFER@@V?$allocator@PAUNET_PACKET_UDP_BUFFER@@@std@@@std@@KAXXZ",  # 00413e90
     "?_Max@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@KAPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@2@PAU342@@Z",  # 00413b50
@@ -1240,6 +1247,18 @@ include = ["network/network_ltcg.obj", "network/version.obj", "core/critical_sec
     "?QueuePeerMessage@SessionResources@@QAEXIPBEIIPAI@Z",
     "?Dispatch@SessionResources@@QAEXXZ",
     "?MonitorSession@@YGKPAX@Z", "?SendPackets@@YGKPAX@Z",
+    "?_Lrotate@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@IAEXPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@2@@Z",
+    "?_Rrotate@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@IAEXPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@2@@Z",
+    "??8SessionVersion@@QBEHABU0@@Z",
+    "??A?$vector@USessionPeer@@V?$allocator@USessionPeer@@@std@@@std@@QAEAAUSessionPeer@@I@Z",
+    "?FindPeer@SessionResources@@QAE?AViterator@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@ABUsockaddr_in@@@Z",
+    "?HandleAccepted@SessionResources@@QAEXABUsockaddr_in@@ABUSessionAcceptance@@@Z",
+    "?HandleJoin@SessionResources@@QAEXABUsockaddr_in@@ABUSessionJoin@@@Z",
+    "?HandleRedirect@SessionResources@@QAEXABUSessionRedirect@@@Z",
+    "?HandleRejected@SessionResources@@QAEXABH@Z",
+    "?ReceiveDatagrams@SessionResources@@QAEXXZ",
+    "?ReceivePackets@@YGKPAX@Z",
+    "?_Inc@const_iterator@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@QAEXXZ",
     "?Allocate@?$CHandleManager@UNET_PACKET_UDP_BUFFER@@@@QAEPAUNET_PACKET_UDP_BUFFER@@PAUResourceHandle@@@Z",
     "?Lookup@?$CHandleManager@UNET_PACKET_UDP_BUFFER@@@@QAEPAUNET_PACKET_UDP_BUFFER@@UResourceHandle@@@Z",
     "?Free@?$CHandleManager@UNET_PACKET_UDP_BUFFER@@@@QAEXUResourceHandle@@@Z",

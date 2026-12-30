@@ -105,7 +105,7 @@ static void CheckQueue() {
     data[0] = 9;
     current.QueueMessage(data, 2, 0, 0);
     memset(data, 0, sizeof(data));
-    current.peers[0].address.sin_port = 90;
+    Slot(0).address.sin_port = 90;
     current.remote.sin_port = 91;
     assert(CloseHandle(current.wake));
     current.wake = 0;
@@ -132,10 +132,10 @@ static void CheckHeartbeat() {
     current.listener = 0;
     current.status = 0;
     current.remote_misses = 9;
-    current.peers[0].reported_slots = 7;
-    current.peers[1].reported_slots = 5;
-    current.peers[1].state = 9;
-    current.peers[2].reported_slots = 100;
+    Slot(0).reported_slots = 7;
+    Slot(1).reported_slots = 5;
+    Slot(1).state = 9;
+    Slot(2).reported_slots = 100;
     for (int pass = 0; pass < 2; ++pass) {
         current.peer_limit = pass ? 1 : 16;
         slots = pass ? 12 : 26;
@@ -148,9 +148,9 @@ static void CheckHeartbeat() {
         assert(CloseHandle(worker));
         mode = kNative;
         assert(sent == unsigned(pass ? 4 : 3));
-        assert(current.peers[0].state == unsigned(pass + 1));
-        assert(current.peers[1].state == 10);
-        assert(current.peers[1].id == (pass ? -1 : 1));
+        assert(Slot(0).state == unsigned(pass + 1));
+        assert(Slot(1).state == 10);
+        assert(Slot(1).id == (pass ? -1 : 1));
         assert(current.peer_count == unsigned(pass ? 1 : 2));
         assert(current.remote_misses == unsigned(pass + 10));
         assert(current.status == (pass ? 6 : 0));
