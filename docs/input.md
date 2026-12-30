@@ -70,6 +70,9 @@ opacity and resets the speed.
   creation drops that slot and stops enumeration. Successful devices supply
   their button counts and use the shared range callback for each axis.
   The byte-sized count determines how many zeroed state records to allocate.
+  The vector insertion at `0040e510` copies 80-byte records. It uses
+  `0040e830` to move records during growth and `0040e8c0` to shift an
+  existing suffix backwards.
   [Startup checks](../tests/framework/input_startup_checks.h) simulate two
   accepted gamepads and one failed creation, then verify the candidate rectangle
   against the desktop window used by the test.
@@ -87,6 +90,10 @@ opacity and resets the speed.
   `0040aac0` adds scan codes in registration order and ignores duplicates, so
   `0040a950` counts each held key once per frame. The [keyboard tests](../tests/input/input_test.cpp)
   register all 256 codes twice, clear them, and watch Escape alone.
+  The [application checks](../tests/framework/application_test.cpp) exercise
+  the insertion at `0040aca0` in the combined framework object. They verify
+  that two resets preserve the vector capacity and that the next registration
+  starts a fresh watch list.
 - The watch list is independent of player bindings. `0040aa60` accepts a key on
   frame one. Each requested modifier can be held on either side and extra
   modifiers are allowed.

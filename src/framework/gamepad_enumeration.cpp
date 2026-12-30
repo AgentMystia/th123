@@ -4,6 +4,12 @@
 typedef std::vector<IDirectInputDevice8A*> Pads;
 template __declspec(noinline) Pads::reference Pads::back();
 
+// During an insertion into an existing state array, VC8 moves the suffix
+// before filling the gap. Keep this checked backward move in its own function.
+template __declspec(noinline) DIJOYSTATE* std::_Move_backward_opt(
+    DIJOYSTATE*, DIJOYSTATE*, DIJOYSTATE*, std::random_access_iterator_tag,
+    std::_Undefined_move_tag, std::_Range_checked_iterator_tag);
+
 static BOOL CALLBACK AddGamepad(const DIDEVICEINSTANCEA* instance, void*) {
     if (!g_DirectInput.input) {
         return DIENUM_STOP;

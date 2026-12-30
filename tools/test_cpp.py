@@ -9,7 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from build import compile_groups, flags_for, run, windows
-from build_plan import plan
+from build_plan import Module, plan
 from check_link import read_map
 from project import CONFIG, DEV, ROOT, link_order
 
@@ -48,8 +48,17 @@ def select_objects(objects: list[Path], options: dict) -> list[Path]:
     return [path for path in objects if (path in selection) == including]
 
 
+def suite_plan(module: str, version: str, options: dict) -> list[Module]:
+    """Allow a suite to select a standalone /GL group when its parent is absent."""
+    names = [module, *options.get("modules", [])]
+    objects = None
+    if "include" in options:
+        objects = {Path(obj).name for obj in options["include"]}
+    return plan(names, version, ltcg_objects=objects)
+
+
 def objects_for_test(module: str, version: str, options: dict) -> list[Path]:
-    groups = plan([module, *options.get("modules", [])], version)
+    groups = suite_plan(module, version, options)
     candidates = [path for group in groups for path in group.objects()]
     wanted = set(select_objects(candidates, options))
     selected = [group.select(wanted) for group in groups]

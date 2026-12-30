@@ -56,14 +56,36 @@ def link_order(paths: list[Path]) -> list[Path]:
     return sorted(paths, key=lambda p: rank.get(f"{p.parent.name}/{p.name}", len(preferred)))
 
 
+def group_owners(groups: dict, modules: list[str]) -> dict[str, str]:
+    """Find the selected optimizer for each group brought into another one."""
+    result = {}
+    for parent in modules:
+        for children in groups.get(parent, {}).get("groups_before", {}).values():
+            for child in children:
+                if child not in groups or not child.isidentifier() or not groups[child].get("sources"):
+                    raise ValueError(f"unknown LTCG group {child}")
+                if groups[child].get("groups_before"):
+                    raise ValueError(f"nested LTCG group {child} in {parent}")
+                if child in result:
+                    raise ValueError(f"LTCG group {child} used by both {result[child]} and {parent}")
+                result[child] = parent
+    return result
+
+
 def library_owners(modules: list[str] | None = None) -> dict[str, str]:
     """Resolve COMDAT selection per decorated name, before identical code folding."""
+    groups = CONFIG.get("ltcg", {})
+    combined = group_owners(groups, list(groups) if modules is None else modules)
     owners = {}
     for path, symbols in CONFIG.get("link", {}).get("select_any", {}).items():
         # A standalone module still checks all of its own definitions if the
         # full link would select a provider outside this build.
-        if modules is not None and path.partition("/")[0] not in modules:
+        module, _, obj = path.partition("/")
+        if modules is not None and module not in modules:
             continue
+        if module in combined and obj == f"{module}_ltcg.obj":
+            parent = combined[module]
+            path = f"{parent}/{parent}_ltcg.obj"
         for symbol in symbols:
             if symbol in owners:
                 raise ValueError(f"two library owners for {symbol}")

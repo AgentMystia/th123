@@ -5,6 +5,9 @@
 #include "graphics/fade.h"
 #include "input/direct_input.h"
 #include "input/ime.h"
+#include "input/keyboard.h"
+#include "io/csv.h"
+#include "io/text_resource.h"
 #include "io/system.h"
 #include "sound/direct_sound.h"
 #include "texture/palette.h"
@@ -97,6 +100,44 @@ void GraphicsDevice::Shutdown() {
     ++shutdown_step;
 }
 
+// Only the external reader is replaced. Exercise the CSV and keyboard
+// code in the same native object as gamepad enumeration.
+bool __fastcall TextResource::Open(const char* path) {
+    assert(!strcmp(path, "keys.csv"));
+    const char keys[] = "key,action\n1,confirm\n";
+    size = sizeof(keys) - 1;
+    text = new char[size + 1];
+    memcpy(text, keys, size + 1);
+    return true;
+}
+
+static void CheckInputTables() {
+    Csv csv;
+    assert(csv.Load("keys.csv") && csv.rows.size() == 2);
+    assert(csv.row->size() == 2 && *csv.field == "key");
+    assert(csv.NextRow() && *csv.field == "1" && !csv.NextRow());
+
+    Keyboard keys;
+    keys.Reset();
+    for (int i = 0; i < 256; ++i) {
+        keys.Watch(static_cast<unsigned char>(i));
+        keys.Watch(static_cast<unsigned char>(i));
+    }
+    assert(keys.watched.size() == 256);
+    for (int i = 0; i < 256; ++i)
+        assert(keys.watched[i] == i);
+
+    // Clear both a populated and an empty range. Reusing the vector should
+    // keep its allocation and expose only the newly watched key.
+    const size_t capacity = keys.watched.capacity();
+    keys.Reset();
+    assert(keys.watched.empty() && keys.watched.capacity() == capacity);
+    keys.Reset();
+    keys.Watch(DIK_SPACE);
+    assert(keys.watched.size() == 1 && keys.watched[0] == DIK_SPACE);
+    assert(keys.watched.capacity() == capacity);
+}
+
 static void CheckDisposal() {
     Application& app = g_Application;
     // Only the frame loop calls the private LTCG list insertion routine.
@@ -181,6 +222,7 @@ int main() {
     CheckAudioState();
     CheckSessionLifetime();
     CheckButtonCounts();
+    CheckInputTables();
     assert(!g_GraphicsDevice.direct3d && !g_GraphicsDevice.device);
     assert(!g_GraphicsDevice.swap_chain && g_GraphicsDevice.listeners.empty());
     assert(g_GraphicsDevice.unknown_1a8 == 0);

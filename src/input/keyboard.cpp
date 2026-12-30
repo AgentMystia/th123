@@ -9,7 +9,8 @@ template __declspec(noinline) KeyList::iterator KeyList::insert(
     KeyList::iterator, KeyList::const_reference);
 
 __declspec(noinline) void __stdcall ClearWatched(KeyList& keys) {
-    keys.clear();
+    __declspec(align(8)) KeyList::iterator last = keys.end();
+    keys.erase(keys.begin(), last);
 }
 
 bool DirectInput::KeyDown(unsigned char key) const {

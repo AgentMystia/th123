@@ -940,6 +940,7 @@ address,size,kind,symbol
 00854db0,27,eh_code+0,__ehhandler$??0?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAE@ABV01@@Z
 00854de0,56,eh_code+16,__ehhandler$?Parse@Csv@@AAEXPBD@Z
 00854e18,35,eh_code+8,__ehhandler$?Load@Csv@@QAE_NPBD@Z
+00854e40,37,eh_code+0,__ehhandler$?_Insert_n@?$vector@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@std@@IAEXV?$_Vector_iterator@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@2@IABUDIJOYSTATE@@@Z
 00854e70,40,eh_code+0,__ehhandler$?UpdateLoop@Application@@SAXXZ
 00854eb3,46,eh_code+19,__ehhandler$??1CScript@@QAE@XZ
 00854ee6,49,eh_code+22,__ehhandler$??0?$CHandleManagerEx@VBgmBuffer@@@@QAE@XZ
@@ -1802,6 +1803,7 @@ address,size,kind,symbol
 00880b70,88,eh_data+52,__ehfuncinfo$??0?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAE@ABV01@@Z
 00880ba4,52,eh_data+16,__ehfuncinfo$?Parse@Csv@@AAEXPBD@Z
 00880bd0,44,eh_data+8,__ehfuncinfo$?Load@Csv@@QAE_NPBD@Z
+00880c5c,140,eh_data+104,__ehfuncinfo$?_Insert_n@?$vector@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@std@@IAEXV?$_Vector_iterator@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@2@IABUDIJOYSTATE@@@Z
 00880cb4,88,eh_data+52,__ehfuncinfo$?UpdateLoop@Application@@SAXXZ
 00880ce8,52,eh_data+16,__ehfuncinfo$??1CScript@@QAE@XZ
 00880d1c,52,eh_data+16,__ehfuncinfo$??0?$CHandleManagerEx@VBgmBuffer@@@@QAE@XZ

@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-from project import CONFIG, ROOT
+from project import CONFIG, ROOT, group_owners
 
 
 @dataclass(frozen=True)
@@ -32,12 +32,24 @@ class Module:
         return Module(self.output, regular, linked)
 
 
+def source_files(directory: Path) -> list[Path]:
+    # Vendored C libraries keep their own header directory.
+    return sorted([*directory.glob("*.cpp"), *directory.rglob("*.c"), *directory.glob("*.fx")])
+
+
 def linked_sources(directory: Path, sources: list[Path]) -> tuple[Path, ...]:
     """Return the complete ordered optimizer input, including cross-module units."""
     group = CONFIG.get("ltcg", {}).get(directory.name, {})
-    linked = [directory / name for name in group.get("sources", [])]
-    if set(linked) - set(sources):
+    local = group.get("sources", [])
+    before = group.get("groups_before", {})
+    if set(before) - set(local) or {directory / name for name in local} - set(sources):
         raise ValueError(f"unknown LTCG source for {directory.name}")
+    linked = []
+    for name in local:
+        for child in before.get(name, []):
+            folder = directory.parent / child
+            linked.extend(linked_sources(folder, source_files(folder)))
+        linked.append(directory / name)
     for name in group.get("shared_sources", []):
         # A shared unit always belongs to a different src/<module>/ directory.
         parts = Path(name).parts
@@ -54,23 +66,31 @@ def linked_sources(directory: Path, sources: list[Path]) -> tuple[Path, ...]:
     return tuple(linked)
 
 
-def plan(modules: list[str], version: str) -> list[Module]:
+def plan(modules: list[str], version: str, *,
+         ltcg_objects: set[str] | None = None) -> list[Module]:
     if len(set(modules)) != len(modules):
         raise ValueError("repeated module in build")
     # A source file has exactly one producer per link. Select LTCG groups first
     # so that a shared unit works the same in either module order. In a build
     # without that group the original module compiles its own standalone object.
+    active = [m for m in modules if ltcg_objects is None or f"{m}_ltcg.obj" in ltcg_objects]
+    combined = group_owners(CONFIG.get("ltcg", {}), active)
     inputs = {}
     producers = {}
     for module in modules:
         directory = ROOT / "src" / module
-        # Vendored C libraries keep their own header directory. CL selects
-        # the front end by extension and emits all objects in one directory.
-        sources = sorted([*directory.glob("*.cpp"), *directory.rglob("*.c"),
-                          *directory.glob("*.fx")])
+        sources = source_files(directory)
         if not sources:
             raise ValueError(f"no sources for {module}")
-        linked = linked_sources(directory, sources)
+        linked = ()
+        if module in active and module not in combined:
+            linked = linked_sources(directory, sources)
+        else:
+            # A group omitted by a test must not claim another group's sources.
+            # Its own /GL inputs are not independent native objects either.
+            group = CONFIG.get("ltcg", {}).get(module, {})
+            omitted = {directory / name for name in group.get("sources", [])}
+            sources = [p for p in sources if p not in omitted]
         for source in linked:
             if source in producers:
                 raise ValueError(f"LTCG source {source} used by both {producers[source]} and {module}")

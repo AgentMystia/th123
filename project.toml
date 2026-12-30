@@ -956,6 +956,15 @@ shared = { "__freea" = "libcmt:a_map.obj" }
     "?_Growmap@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@IAEXI@Z",  # 00410050
     "?_Xlen@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@KAXXZ",  # 00410430
 ]
+# The map and set cleanup helpers are also emitted by the startup tables.
+"input/progress.obj" = [
+    "??1?$map@HHU?$less@H@std@@V?$allocator@U?$pair@$$CBHH@std@@@2@@std@@QAE@XZ",  # 0041f210
+    "?erase@?$_Tree@V?$_Tset_traits@IU?$less@I@std@@V?$allocator@I@2@$0A@@std@@@std@@QAE?AViterator@12@V312@@Z",  # 00430190
+    "?erase@?$_Tree@V?$_Tset_traits@IU?$less@I@std@@V?$allocator@I@2@$0A@@std@@@std@@QAE?AViterator@12@V312@0@Z",  # 00430510
+    "?erase@?$_Tree@V?$_Tmap_traits@HHU?$less@H@std@@V?$allocator@U?$pair@$$CBHH@std@@@2@$0A@@std@@@std@@QAE?AViterator@12@V312@@Z",  # 00439e00
+    "?erase@?$_Tree@V?$_Tmap_traits@HHU?$less@H@std@@V?$allocator@U?$pair@$$CBHH@std@@@2@$0A@@std@@@std@@QAE?AViterator@12@V312@0@Z",  # 0043a180
+    "??1?$set@IU?$less@I@std@@V?$allocator@I@2@@std@@QAE@XZ",  # 00440d70
+]
 "framework/framework_ltcg.obj" = [
     "??$_Allocate@I@std@@YAPAIIPAI@Z",  # 004106e0
     "?allocate@?$allocator@PAUIDirectInputDevice8A@@@std@@QAEPAPAUIDirectInputDevice8A@@I@Z",  # 00406080
@@ -1746,6 +1755,8 @@ shared_sources = [
 partial = true
 
 [ltcg.framework]
+groups_before = { "gamepad_enumeration.cpp" = ["input", "io"] }
+shared_sources = ["game/initial_tables.cpp"]
 sources = [
     "application.cpp", "button_allocator.cpp", "message_dispatch.cpp", "frame_timer.cpp",
     "startup.cpp", "graphics_init.cpp", "sound_init.cpp", "render_loop.cpp",
@@ -1759,7 +1770,6 @@ include = [
     "framework/framework_ltcg.obj", "startup/startup_ltcg.obj",
     "core/core_ltcg.obj", "sound/guids.obj", "graphics/renderer.obj",
     "input/direct_input.obj", "input/ime.obj", "input/ime_edit.obj", "input/ime_composition.obj",
-    "input/input_ltcg.obj",
 ]
 
 [tests.application_test.providers]
@@ -1769,6 +1779,14 @@ include = [
     "??1?$CHandleManager@UNET_PACKET_UDP_BUFFER@@@@UAE@XZ",
 ]
 "framework_ltcg.obj" = [
+    "?Watch@Keyboard@@QAEXE@Z",  # 0040aac0
+    "?ClearWatched@@YGXAAV?$vector@EV?$allocator@E@std@@@std@@@Z",  # 0040ab90
+    "?insert@?$vector@EV?$allocator@E@std@@@std@@QAE?AV?$_Vector_iterator@EV?$allocator@E@std@@@2@V32@ABE@Z",  # 0040abf0
+    "?_Insert_n@?$vector@EV?$allocator@E@std@@@std@@IAEXV?$_Vector_iterator@EV?$allocator@E@std@@@2@IABE@Z",  # 0040aca0
+    "?Load@Csv@@QAE_NPBD@Z",  # 0040f370
+    "?_Insert_n@?$vector@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@std@@IAEXV?$_Vector_iterator@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@2@IABUDIJOYSTATE@@@Z",  # 0040e510
+    "??$_Umove@PAUDIJOYSTATE@@@?$vector@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@std@@IAEPAUDIJOYSTATE@@PAU2@00@Z",  # 0040e830
+    "??$_Move_backward_opt@PAUDIJOYSTATE@@PAU1@Urandom_access_iterator_tag@std@@U_Undefined_move_tag@3@@std@@YAPAUDIJOYSTATE@@PAU1@00Urandom_access_iterator_tag@0@U_Undefined_move_tag@0@U_Range_checked_iterator_tag@0@@Z",  # 0040e8c0
     "?allocate@?$allocator@PAUIDirectInputDevice8A@@@std@@QAEPAPAUIDirectInputDevice8A@@I@Z",  # 00406080
     "??$_Allocate@I@std@@YAPAIIPAI@Z",  # 004106e0
     "?push_back@?$vector@IV?$allocator@I@std@@@std@@QAEXABI@Z",
