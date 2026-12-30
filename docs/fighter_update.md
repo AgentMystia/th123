@@ -24,6 +24,7 @@
 | [琪露诺](../src/fighters/chirno_update.cpp) | `006e31a0` | 75,875 | 2,429 |
 | [红美铃](../src/fighters/meirin_update.cpp) | `0071a5e0` | 73,704 | 2,215 |
 | [早苗](../src/fighters/sanae_update.cpp) | `0073c1b0` | 60,393 | 1,902 |
+| [灵乌路空](../src/fighters/utsuho_update.cpp) | `0079f440` | 90,192 | 2,697 |
 | [大鲶鱼](../src/fighters/namazu_update.cpp) | `007d4400` | 90,852 | 2,957 |
 
 ## 动画推进顺序
@@ -219,6 +220,16 @@
 [射击](../src/fighters/sanae_shots.h)按蓄力状态扩大第二轮轨道。[技能](../src/fighters/sanae_skills.h)的 512 在放键后仍会持续到第 10 帧，按住时最多持续 60 帧。527 和 528 落地后切换序列并停住。565 和 566 在技能等级 2 时从第 2 帧跳过收招，等级 4 则在进入收招序列时立即跳过。
 
 [符卡](../src/fighters/sanae_spells.h)的 606 先推进动画再检查第 30 帧。608 和 658 则先检查序列 1 和 3 的计时是否超过 40，再决定是否推进。[剧情动作](../src/fighters/sanae_story.h)的 710 和 711 按四档难度生成 5、7、12、24 个对象 900。两种动作使用相同的散射间隔，收招等待时间不同。
+
+## 灵乌路空
+
+[逐帧处理](../src/fighters/utsuho_update.cpp)在击停判定前更新背景、着色和防御限制。背景横向偏移每帧增加 0.25，超过 255 时减去 255。对手时停会暂停这个偏移，但[符卡 616](../src/fighters/utsuho_spells.h)的屏障倒计时仍会减少。切换到其他符卡、重新开始 616 或任一方生命耗尽都会解除防御限制。
+
+[射击](../src/fighters/utsuho_shots.h)动作 400 在第 1 帧生成对象 800，到第 7 帧才通知它离开发射点。[技能](../src/fighters/utsuho_skills.h)动作 505 至 508 按原版检查序列大于等于 2 或小于等于 4，所以任何序列都能着地。507 和 508 减速时缩小纵向绘制倍率，保留纵向速度。570 和 572 分别在第 1 帧和进入序列 1 时生成对象 827 的两种形态，发射后的灵力恢复延迟分别为 60 和 120 帧。
+
+[剧情动作 710](../src/fighters/utsuho_story.h)在四档难度下分别产生 4、6、6、8 对环形对象，随后追加 0、10、30、60 个散射对象。剧情开场和[动作初始化](../src/fighters/utsuho_actions.cpp)共用[警告条与开卡效果](../src/fighters/utsuho_warning.h)。
+
+[灵乌路空测试](../tests/fighters/utsuho_update_checks.h)核对停顿计时、着色、移动、射击挂点、冲刺和飞行的落地、符卡消耗与对象角度、剧情难度和破防恢复。
 
 ## 大鲶鱼
 

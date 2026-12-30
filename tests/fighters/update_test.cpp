@@ -17,6 +17,7 @@
 #include "fighters/iku.h"
 #include "fighters/tenshi.h"
 #include "fighters/chirno.h"
+#include "fighters/utsuho.h"
 #include "fighters/remilia.h"
 #include "fighters/marisa.h"
 #include "fighters/meirin.h"
@@ -54,6 +55,7 @@ UPDATE_FIXTURE(Udonge, UdongeObject)
 UPDATE_FIXTURE(Iku, IkuObject)
 UPDATE_FIXTURE(Tenshi, TenshiObject)
 UPDATE_FIXTURE(Chirno, ChirnoObject)
+UPDATE_FIXTURE(Utsuho, UtsuhoObject)
 UPDATE_FIXTURE(Remilia, RemiliaObject)
 UPDATE_FIXTURE(Marisa, MarisaObject)
 UPDATE_FIXTURE(Meirin, MeirinObject)
@@ -61,6 +63,8 @@ UPDATE_FIXTURE(Namazu, NamazuObject)
 UPDATE_FIXTURE(Youmu, YoumuObject)
 
 #undef UPDATE_FIXTURE
+
+void Utsuho::Draw() { assert(false); }
 
 namespace {
 
@@ -191,6 +195,7 @@ void LoopJump(CharacterEx& fighter) {
 #include "iku_update_checks.h"
 #include "tenshi_update_checks.h"
 #include "chirno_update_checks.h"
+#include "utsuho_update_checks.h"
 #include "remilia_update_checks.h"
 #include "marisa_update_checks.h"
 #include "meirin_update_checks.h"
@@ -231,6 +236,7 @@ int main() {
     TestIkuUpdate();
     TestTenshiUpdate();
     TestChirnoUpdate();
+    TestUtsuhoUpdate();
     TestRemiliaUpdate();
     TestMarisaUpdate();
     TestMeirinUpdate();

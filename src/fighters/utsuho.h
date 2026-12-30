@@ -22,10 +22,10 @@ public:
     bool limit_effects;
     TextureHandle background;
     float background_offset;
-    bool unknown_89c;
+    bool release_light_shot;
     bool unknown_89d;
-    int unknown_8a0;
-    int unknown_8a4;
+    int barrier_time;
+    int glow_intensity;
 };
 
 TH123_SIZE(Utsuho, 0x8a8);

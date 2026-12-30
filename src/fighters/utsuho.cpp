@@ -20,10 +20,10 @@ Utsuho::~Utsuho() {
 
 void Utsuho::ResetRound() {
     shadow_offset = -6.0f;
-    unknown_8a0 = 0;
-    unknown_8a4 = 0;
+    barrier_time = 0;
+    glow_intensity = 0;
     CharacterEx::ResetRound();
-    unknown_89c = false;
+    release_light_shot = false;
     unknown_89d = false;
 
     float args[3] = { 0.0f, 0.0f, 0.0f };

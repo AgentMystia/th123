@@ -1,4 +1,5 @@
 #include "fighters/utsuho.h"
+#include "fighters/utsuho_warning.h"
 #include "fighters/action_start.h"
 
 namespace {
@@ -13,25 +14,6 @@ __forceinline void BeginFlight(Utsuho& fighter, float speed) {
     fighter.action_values[0] = speed;
     fighter.action_data[3] = 0;
     fighter.action_values[4] = 0;
-}
-
-__forceinline void SpawnColumn(Utsuho& fighter, float* parameters, float x) {
-    parameters[2] = 5;
-    fighter.Spawn(970, x, 242, 1, 1, parameters, 4);
-    parameters[2] = 4;
-    fighter.Spawn(970, x, 240, 1, 1, parameters, 4);
-}
-
-__forceinline void SpawnRows(Utsuho& fighter, float* parameters) {
-    parameters[2] = 3;
-    parameters[3] = 90;
-    fighter.Spawn(970, 0, 64, 1, 1, parameters, 4);
-    parameters[2] = 2;
-    fighter.Spawn(970, 0, 64, 1, 1, parameters, 4);
-    parameters[2] = 3;
-    fighter.Spawn(970, 0, 416, 1, 1, parameters, 4);
-    parameters[2] = 2;
-    fighter.Spawn(970, 0, 416, 1, 1, parameters, 4);
 }
 
 } // namespace
@@ -117,7 +99,7 @@ void Utsuho::InitializeAction() {
     case 400:
         collision = kHitContact;
         Stop();
-        unknown_89c = false;
+        release_light_shot = false;
         action_data[3] = 0;
         action_data[0] = 0;
         action_data[1] = 0;
@@ -133,13 +115,13 @@ void Utsuho::InitializeAction() {
         collision = kHitContact;
         Stop();
         ResetShotCounters(*this);
-        unknown_89c = false;
+        release_light_shot = false;
         charging = 1;
         break;
     case 404:
     case 406:
         action_data[3] = 0;
-        unknown_89c = false;
+        release_light_shot = false;
         charging = 1;
         gravity.y = 0;
         action_data[1] = 0;
@@ -454,44 +436,7 @@ void Utsuho::InitializeAction() {
         Stop();
         // Keep the existing scene on repeated entry.
         if (!flag_868) {
-            story_card_captured = true;
-            ShowStoryCard(-1);
-            SetSpellBackground(2, -1);
-            accumulated_damage = 0;
-            RestoreHealth();
-            flag_868 = true;
-            counters[4] = 0;
-            counters[3] = 1;
-            counters[1] = 0;
-            counters[2] = 0;
-            counters[0] = 0;
-            PlayCommonSound(23);
-            story_armor_state = 1;
-            story_armor_icon = 1;
-
-            float parameters[4];
-            parameters[0] = 0;
-            parameters[1] = 0;
-            parameters[2] = 0;
-            Spawn(1201, 180, 130, 1, 2, parameters, 3);
-            parameters[2] = 1;
-            Spawn(1202, position.x, position.y + 100, direction, -1, parameters, 3);
-
-            parameters[0] = 0;
-            parameters[1] = 1;
-            SpawnRows(*this, parameters);
-
-            // Column pairs share the fourth slot with the rows.
-            parameters[0] = 240;
-            parameters[1] = 1;
-            SpawnColumn(*this, parameters, 320);
-            SpawnColumn(*this, parameters, 0);
-            SpawnColumn(*this, parameters, 640);
-            SpawnColumn(*this, parameters, 960);
-
-            parameters[3] = 120;
-            parameters[2] = 6;
-            Spawn(970, 960, 240, 1, 1, parameters, 4);
+            utsuho::OpenStoryCard(*this, 2);
         }
         break;
     case kStoryEntrance:
