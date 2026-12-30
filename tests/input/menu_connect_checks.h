@@ -2,6 +2,7 @@
 
 #include "input/menu_connect.h"
 #include "io/game_config.h"
+#include "io/ini.h"
 #include "../support/session_fixture.h"
 #include "connect_command_checks.h"
 
@@ -32,8 +33,68 @@ void CNumber::DrawInteger(int value, float x, float y, int digits, char sign) {
 
 // Keep these tests local. The menu owns the dialogs and observes a simulated
 // session. No network resources are created.
-void CMenuConnect::StartHost() { ++session_requests; }
-void CMenuConnect::StartClient() { ++session_requests; }
+// The session remains a local fixture. Only the menu logic and the
+// profile-name copy run here, without a transport or a real INI file.
+IniFile g_Ini;
+
+bool IniFile::Open(const char* filename) {
+    assert(testing_connect && !strcmp(filename, "configex123.ini"));
+    return standalone;
+}
+
+int IniFile::ReadInt(const char* section, const char* key) const {
+    assert(standalone && !strcmp(section, "network") && !strcmp(key, "clientport"));
+    return 65536 + 1234;
+}
+
+SessionVersion LinkedVersion() {
+    SessionVersion version = { { 10, 11, 12, 13 } };
+    return version;
+}
+
+SessionVersion StandaloneVersion() {
+    SessionVersion version = { { 20, 21, 22, 23 } };
+    return version;
+}
+
+CNetworkBase* CreateHost() {
+    assert(testing_connect && g_Network && session_requests == 0);
+    ++session_requests;
+    return g_Network;
+}
+
+CNetworkBase* CreateClient() {
+    assert(testing_connect && g_Network && session_requests >= 1);
+    ++session_requests;
+    return g_Network;
+}
+
+bool SessionResources::Open(const SessionVersion& selected, unsigned short port) {
+    assert(this == &g_Network->session);
+    if (session_requests == 1) {
+        assert(port == 10800 && selected.words[0] == 10);
+    } else {
+        assert(port == (standalone ? 1234 : 0));
+        assert(selected.words[0] == (standalone ? 20 : 10));
+    }
+    version = alternate = selected;
+    unknown_11c = 16;
+    return true;
+}
+
+bool SessionResources::Request(const char* address, unsigned short port,
+                               const SessionRequest& request, unsigned short size) {
+    assert(this == &g_Network->session && unknown_11c == 1);
+    assert(!strcmp(address, "test-host") && port == 10800 && size == 40);
+    assert(alternate.words[3] == (standalone ? 13 : 23));
+    if (session_requests == 2) {
+        assert(request.playing && request.name_length == 31);
+        assert(Profile(0)->display_name == request.name);
+    } else {
+        assert(session_requests == 3 && !request.playing && !request.name_length);
+    }
+    return true;
+}
 
 static void CheckConnectDraw(CMenuConnect& menu, int numbers, int labels) {
     AttachDevice();
@@ -136,6 +197,10 @@ static void TestConnectLists(CMenuConnect& menu) {
 
 static void TestConnectDialogs(CMenuConnect& menu, SessionFixture& peer) {
     InputCounters& held = g_MenuController->held;
+    const std::string original_name = Profile(0)->display_name;
+    Profile(0)->display_name.assign(31, 'x');
+    const int previous_closes = network_closes;
+    standalone = true;
     menu.state = CMenuConnect::kHost;
     menu.step = CMenuConnect::kEnterPort;
     menu.port = 10809;
@@ -152,6 +217,8 @@ static void TestConnectDialogs(CMenuConnect& menu, SessionFixture& peer) {
     assert(menu.Update() && menu.config->host_port == 10800 && g_YesSelected->visible);
     assert(menu.Update() && menu.allow_spectators && session_requests == 1);
     g_MenuController->Clear();
+    assert(peer.allow_spectators && peer.names[0] == Profile(0)->display_name);
+    assert(peer.session.alternate.words[0] == 20 && peer.session.unknown_11c == 1);
     peer.host_ready = true;
     assert(menu.Update() && menu.step == CMenuConnect::kLeaving);
     assert(g_RequestedMenu == kSceneSelectSV && g_ActiveMenu == 4);
@@ -166,11 +233,15 @@ static void TestConnectDialogs(CMenuConnect& menu, SessionFixture& peer) {
     assert(menu.Update() && menu.playing && session_requests == 2);
     g_MenuController->Clear();
     peer.session.status = 9;
+    standalone = false;
     peer.reply = 1;
     assert(menu.Update() && menu.step == CMenuConnect::kOfferWatch);
     held.buttons[0] = 1;
     assert(menu.Update() && !menu.playing && session_requests == 3);
     g_MenuController->Clear();
+    assert(network_closes == previous_closes + 3);
+    standalone = true;
+    Profile(0)->display_name = original_name;
     peer.session.status = 0;
     menu.ReadEndpoint("second:12000");
     assert(menu.Update() && menu.step == CMenuConnect::kLeaving);

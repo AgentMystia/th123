@@ -277,6 +277,7 @@ address,size,kind,symbol
 0044dc00,91,library,??$_Allocate@PAVCharacter@@@std@@YAPAPAVCharacter@@IPAPAV1@@Z
 0044dc00,91,library,??$_Allocate@PAW4CharacterId@@@std@@YAPAPAW4CharacterId@@IPAPAW41@@Z
 0044e2b0,,reference,?Find@CDesignBase@@QAEXAAPAVCDesignSprite@@H@Z
+00453660,36,function,?SetName@CNetworkBase@@QAEXPBD_N@Z
 00453b50,811,function,?CreateNameTextures@CNetworkBase@@QAEXXZ
 004565e0,36,library,??Citerator@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UScenarioPortrait@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UScenarioPortrait@@@std@@@2@$0A@@std@@@std@@QBEPAU?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UScenarioPortrait@@@2@XZ
 00456840,190,library,??$_Copy_opt@V?$_Deque_iterator@W4CharacterId@@V?$allocator@W4CharacterId@@@std@@$0A@@std@@V12@Uforward_iterator_tag@2@@std@@YA?AV?$_Deque_iterator@W4CharacterId@@V?$allocator@W4CharacterId@@@std@@$0A@@0@V10@00Uforward_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z

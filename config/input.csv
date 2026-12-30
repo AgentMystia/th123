@@ -134,6 +134,7 @@ address,size,kind,symbol
 0040efb0,46,public,?AcceptImeInput@@YAXXZ
 0040efe0,22,function,?TakeEnter@ImeState@@QAE_NXZ
 0040f2d0,,reference,?Open@IniFile@@QAE_NPBD@Z
+0040f320,,reference,?ReadInt@IniFile@@QBEHPBD0@Z
 0040f340,,reference,?ReadString@IniFile@@QBEKPBD0PADK@Z
 0040f370,,reference,?Load@Csv@@QAE_NPBD@Z
 0040f6a0,,reference,?ReadInt@Csv@@QAEHXZ
@@ -165,11 +166,13 @@ address,size,kind,symbol
 00412c80,,reference,?_Buynode@?$list@IV?$allocator@I@std@@@std@@IAEPAU_Node@?$_List_nod@IV?$allocator@I@std@@@2@XZ
 00412c80,,reference,?_Buynode@?$list@PAIV?$allocator@PAI@std@@@std@@IAEPAU_Node@?$_List_nod@PAIV?$allocator@PAI@std@@@2@XZ
 00412ca0,53,library,??$?8DU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@PBD@Z
+00413090,,reference,?Open@SessionResources@@QAE_NABUSessionVersion@@G@Z
 00413c70,104,library,?_Tidy@?$deque@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@IAEXXZ
 00413e90,124,public_library,?_Xlen@?$vector@HV?$allocator@H@std@@@std@@KAXXZ
 00414040,23,library,?pop_back@?$deque@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@QAEXXZ
 00414870,,reference,?SetTexture@CNumber@@QAEXUTextureHandle@@HHHHHMHH_N@Z
 00414940,,reference,?DrawInteger@CNumber@@QAEXHMMHD@Z
+00415610,,reference,?Request@SessionResources@@QAE_NPBDGABUSessionRequest@@G@Z
 00416020,,reference,?Status@SessionResources@@QBEHXZ
 004174d0,50,library,?pop_front@?$deque@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@QAEXXZ
 00417510,117,library,?push_back@?$deque@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@QAEXABUTextureHandle@@@Z
@@ -445,6 +448,8 @@ address,size,kind,symbol
 0043dbc0,30,compiler,??_GCReplayList@@UAEPAXI@Z
 0043dc10,,reference,?IsStandalone@@YA_NXZ
 0043dc20,,reference,?GameVersion@@YAIXZ
+0043ddd0,,reference,?LinkedVersion@@YA?AUSessionVersion@@XZ
+0043de00,,reference,?StandaloneVersion@@YA?AUSessionVersion@@XZ
 0043de30,31,function,?KeyPressed@@YA_NE_N00@Z
 0043de50,21,function,?SetKeyHeld@@YAXEE@Z
 0043dea0,,reference,?GameMode@@YAHXZ
@@ -493,6 +498,8 @@ address,size,kind,symbol
 0043f610,,reference,?EnsureDefaultProfiles@@YAXXZ
 0043f6f0,73,library,?_Tidy@?$vector@VCInputManagerEx@@V?$allocator@VCInputManagerEx@@@std@@@std@@IAEXXZ
 0043fce0,,reference,?SavePlayerSelection@@YAXXZ
+0043fd10,,reference,?CreateHost@@YAPAVCNetworkBase@@XZ
+0043fd90,,reference,?CreateClient@@YAPAVCNetworkBase@@XZ
 0043fe10,,reference,?CueStageTrack@@YAXPBD@Z
 0043ff10,,reference,?PlayStageTrack@@YAXPBD@Z
 00440610,14,library,??0?$vector@PAVCDesignSprite@@V?$allocator@PAVCDesignSprite@@@std@@@std@@QAE@XZ
@@ -562,8 +569,8 @@ address,size,kind,symbol
 004468e0,165,function,?BeginAddress@CMenuConnect@@QAEXXZ
 00446990,46,library,??9?$_String_const_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBE_NABV01@@Z
 004469e0,,reference,?UpdateClipboard@CMenuConnect@@AAEXXZ
-00446a40,,reference,?StartHost@CMenuConnect@@AAEXXZ
-00446b20,,reference,?StartClient@CMenuConnect@@AAEXXZ
+00446a40,224,function,?StartHost@CMenuConnect@@AAEXXZ
+00446b20,438,function,?StartClient@CMenuConnect@@AAEXXZ
 00446ce0,120,function,??0Expression@pattern@@QAE@PBDI@Z
 00446d60,322,function,?UpdateHost@CMenuConnect@@AAE_NXZ
 00446eb0,284,function,?UpdateProfiles@CMenuConnect@@AAE_NXZ
@@ -738,6 +745,7 @@ address,size,kind,symbol
 004531e0,422,function,??1CProfileMenu@@UAE@XZ
 00453390,496,function,??0CProfileMenu@@QAE@XZ
 00453580,30,compiler,??_GCProfileMenu@@UAEPAXI@Z
+00453660,,reference,?SetName@CNetworkBase@@QAEXPBD_N@Z
 004560f0,131,function,?Ease@OpeningScript@@ABEMHM@Z
 00456180,211,function,?Apply@OpeningScript@@ABEXAAE0ABUOpeningCue@@I@Z
 00456260,160,function,?Apply@OpeningScript@@ABEXAAM0ABUOpeningCue@@I@Z
@@ -1412,6 +1420,8 @@ address,size,kind,symbol
 00859234,37,literal,??_C@_0CF@BGNGPJGI@?$IOg?$JHp?$IC?$LH?$IC?i?$ID?$HM?$IB?$FL?$IDg?$JE?T?$IN?$IG?$IC?p?$JD?$PM?$JH?M?$IC?$LF?$IC?D?$IC?$KN?$IC?$LO@
 0085925c,35,literal,??_C@_0CD@KGCGABDP@?$JA?Z?$JB?$LB?$JA?f?$IC?L?$IDA?$IDh?$ID?$IM?$IDX?$IC?p?$JD?$PM?$JH?M?$IC?$LF?$IC?D?$IC?$KN?$IC?$LO?$IC?$LD@
 00859284,,reference,??_7?$TNumberValue@PAH@@6B@
+00859294,8,literal,??_C@_07OPEKGLFC@network?$AA@
+0085929c,11,literal,??_C@_0L@DDNFLMMN@clientport?$AA@
 008592a8,23,literal,??_C@_0BH@NIAKKHA@?$IK?O?$JA?m?$IC?p?$JHL?$IM?x?$IC?I?$IC?$LF?$IC?$NM?$IC?$LH?$IC?$KJ?$IBH?$AA@
 008592c0,11,literal,??_C@_0L@OHDEBGGD@?$JA?Z?$JB?$LB?$IO?s?$JFt?$JC?$IG?$AA@
 008592f0,12,literal,??_C@_0M@JCKJILKG@address?4txt?$AA@

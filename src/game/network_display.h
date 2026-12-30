@@ -2,19 +2,10 @@
 
 #include "graphics/sprite.h"
 #include "input/input_manager.h"
+#include "network/session.h"
 
 struct PlayerProfile;
 class Replay;
-
-// The connection menu reads the status while waiting for a reply.
-struct SessionResources {
-    void Stop();
-    int Status() const;
-
-    unsigned char unknown_000[0x144];
-    int status;
-    unsigned char unknown_148[0x300 - 0x148];
-};
 
 // Each side owns a manager plus state used by the live session.
 struct NetworkPlayerInput {
@@ -43,6 +34,7 @@ public:
     virtual void Unknown34() = 0;
     virtual signed char FrameValue() = 0;
 
+    void SetName(const char* name, bool allow_spectators);
     void CreateNameTextures();
     void BindInputs(CInputManager* manager, PlayerProfile* profile);
 
@@ -73,7 +65,9 @@ public:
     TextureHandle name_textures[2];
     CSprite name_sprites[2];
     bool host_ready;
-    unsigned char unknown_3ad[0x3b4 - 0x3ad];
+    unsigned char unknown_3ad[0x3b0 - 0x3ad];
+    bool allow_spectators;
+    unsigned char unknown_3b1[0x3b4 - 0x3b1];
     int reply;
     int standalone;
     SessionResources session;
@@ -97,9 +91,8 @@ TH123_OFFSET(CNetworkBase, source_input, 0x204);
 TH123_OFFSET(CNetworkBase, selected_input, 0x208);
 TH123_OFFSET(CNetworkBase, name_textures, 0x27c);
 TH123_OFFSET(CNetworkBase, name_sprites, 0x284);
-TH123_SIZE(SessionResources, 0x300);
-TH123_OFFSET(SessionResources, status, 0x144);
 TH123_OFFSET(CNetworkBase, host_ready, 0x3ac);
+TH123_OFFSET(CNetworkBase, allow_spectators, 0x3b0);
 TH123_OFFSET(CNetworkBase, reply, 0x3b4);
 TH123_OFFSET(CNetworkBase, standalone, 0x3b8);
 TH123_OFFSET(CNetworkBase, session, 0x3bc);

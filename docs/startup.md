@@ -14,6 +14,7 @@ VC8 为每个有动态初始化的全局对象生成入口，放进 CRT 的初�
 | [调色板](../src/startup/palette.cpp) | 静态清零 | `008551e0` | `00855a00` |
 | [图形设备](../src/startup/graphics.cpp) | `00414dd0` | `008552c0` | `00855a70` |
 | [帧计时器](../src/startup/frame_timer.cpp) | `004190a0` | `008552f0` | `00855a90` |
+| [网络引用计数锁](../src/startup/network_state.cpp) | 内联初始化临界区 | `00855310` | `00855aa0` |
 | [系统卡片纹理](../src/startup/battle_state.cpp) | 空向量 | `00855330` | `00855ad0` |
 | [系统卡片表](../src/startup/battle_state.cpp) | 空映射 | `00855340` | `00855ae0` |
 | [卡片字体](../src/startup/battle_state.cpp) | 调用 `CFont` 构造函数 | `00855380` | `00855ac0` |
@@ -38,6 +39,8 @@ VC8 为每个有动态初始化的全局对象生成入口，放进 CRT 的初�
 [应用测试](../tests/framework/application_test.cpp) 检查全局图形设备的初始状态与清理调用顺序。单独测试绘制和资源时使用[隔离的设备对象](../tests/graphics/test_device.h)，便于在各个测试中控制模拟接口的生命周期。
 
 `g_SoundManager` 分别构造波形和音效句柄池、32 个普通通道和 32 个空间通道。`g_Streams` 的构造函数先建立工作线程对象、临界区、缓冲区池和三条队列，最后清空事件句柄和运行标志。[启动检查](../tests/framework/audio_checks.h) 验证应用初始化前通道尚未绑定设备，工作线程尚未启动。两个管理器分别由 `00401910` 和 `004036a0` 析构，缓冲区的所有权见[音频流](sound.md)。
+
+[网络引用计数锁](../src/startup/network_state.cpp)保留到 CRT 退出。最后一个会话停止时才释放套接字库，参见[会话清理](game.md#会话清理)。
 
 ## 默认状态与容器
 

@@ -97,6 +97,7 @@ address,size,kind,symbol
 008551e0,12,compiler,??__Eg_Palette@@YAXXZ
 008552c0,17,compiler,??__Eg_GraphicsDevice@@YAXXZ
 008552f0,17,compiler,??__Eg_FrameTimer@@YAXXZ
+00855310,23,compiler,??__Eg_SocketLock@@YAXXZ
 00855330,12,compiler,??__Eg_SystemCardTextures@@YAXXZ
 00855340,64,compiler,??__Eg_SystemCards@@YAXXZ
 00855380,22,compiler,??__Eg_CardFont@@YAXXZ
@@ -109,6 +110,7 @@ address,size,kind,symbol
 00855a00,17,compiler,??__Fg_Palette@@YAXXZ
 00855a70,5,compiler,??__Fg_GraphicsDevice@@YAXXZ
 00855a90,5,compiler,??__Fg_FrameTimer@@YAXXZ
+00855aa0,22,compiler,??__Fg_SocketLock@@YAXXZ
 00855ac0,10,compiler,??__Fg_CardFont@@YAXXZ
 00855ad0,10,compiler,??__Fg_SystemCardTextures@@YAXXZ
 00855ae0,64,compiler,??__Fg_SystemCards@@YAXXZ
@@ -123,6 +125,7 @@ address,size,kind,symbol
 008943b8,,reference,___security_cookie
 00896b4c,,reference,?g_Renderer@@3VCRenderer@@A
 00896b88,,reference,?g_Palette@@3UPalette@@A
+00896b90,,reference,?g_SocketLock@@3VCCriticalSection@@A
 00897008,,reference,?g_SystemCardTextures@@3V?$deque@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@A
 00897020,,reference,?g_CardFont@@3VCFont@@A
 008971b4,,reference,?g_SystemCards@@3V?$map@HUCardDefinition@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUCardDefinition@@@std@@@3@@std@@A

@@ -254,6 +254,15 @@ the dialog. They share a private formatter in the game LTCG group.
 [Successful connections](../src/input/connect_recent.cpp) move a matching
 entry to the front of the history, keeping up to five recent hosts.
 
+[Session setup](../src/input/connect_start.cpp) closes the old session
+before selecting a host or client. The [host name](../src/game/network_name.cpp)
+comes from the first profile. A client opens the configured local port
+(or zero), selects version IDs according to standalone mode and prepares
+a 40-byte request. A player supplies a name and length. A spectator sets
+the length to zero. Only the fields in use are initialized. The tests
+substitute local session, settings and version providers and check those
+fields without sending data.
+
 [Command selection](../src/input/connect_commands.cpp) processes cursor
 movement before confirmation. Clipboard input searches for four decimal
 groups of up to three digits followed by a colon and a port of up to five

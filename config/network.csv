@@ -1,0 +1,11 @@
+address,size,kind,symbol
+00413250,175,public,?Stop@SessionResources@@QAEXXZ
+00413350,149,function,?NotifyClose@SessionResources@@QAEXXZ
+004133f0,,reference,?ClosePeer@SessionResources@@QAEXI@Z
+00414d30,,reference,?Join@WorkerThread@@QAEXXZ
+0041d9c0,47,public,?ReleaseSockets@@YAXXZ
+0081fb35,,reference,@__security_check_cookie@4
+00820846,,reference,??_V@YAXPAX@Z
+008943b8,,reference,___security_cookie
+00896b90,,reference,?g_SocketLock@@3VCCriticalSection@@A
+0089f9f0,,reference,?g_SocketUsers@@3IA

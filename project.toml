@@ -71,6 +71,7 @@ include = [
     "menu_config.obj", "menu_config_setup.obj",
     "menu_connect.obj", "menu_connect_setup.obj", "connect_profile.obj", "connect_editor.obj",
     "connect_recent.obj", "connect_history.obj", "connect_favorites.obj", "connect_dialogs.obj",
+    "connect_start.obj", "game/network_name.obj",
     "pattern/throw_standard.obj", "pattern/stack_lock.obj", "pattern/stack_pool.obj",
     "pattern/validation.obj", "pattern/diagnostics.obj", "pattern/error.obj", "pattern/names.obj",
     "connect_commands.obj", "connection_pattern.obj", "connection_capture.obj",
@@ -182,6 +183,10 @@ partial = true
 
 [ltcg.game]
 sources = ["connect_choices.cpp"]
+partial = true
+
+[ltcg.network]
+sources = ["session_stop.cpp"]
 partial = true
 
 [ltcg.input]
@@ -550,11 +555,15 @@ include = [
 ]
 "input_manager.obj" = ["??_GCInputManager@@UAEPAXI@Z"]
 
+[tests.session_stop_test]
+modules = ["core"]
+include = ["network/network_ltcg.obj", "core/critical_section.obj"]
+
 [tests.match_test]
 modules = ["io", "input", "core", "graphics", "replay"]
 include = [
     "game/mode.obj", "game/match.obj", "game/controls_state.obj", "game/story.obj",
-    "game/match_versus.obj", "game/network_display.obj", "input/font.obj",
+    "game/match_versus.obj", "game/network_display.obj", "input/font.obj", "core/worker_thread.obj",
     "io/config_lifetime.obj", "io/game_config.obj", "io/system.obj", "io/version.obj", "io/file.obj",
     "replay/replay_lifetime.obj", "input/profile_lifetime.obj", "input/profile_setup.obj",
     "input/input_lifetime.obj", "input/input_manager.obj", "input/playback.obj", "direct_input.obj",
@@ -953,7 +962,10 @@ include = [
 ]
 
 [ltcg.startup]
-sources = ["application.cpp", "frame_timer.cpp", "graphics.cpp", "palette.cpp", "textures.cpp", "audio_state.cpp"]
+sources = [
+    "application.cpp", "frame_timer.cpp", "graphics.cpp", "palette.cpp", "textures.cpp",
+    "audio_state.cpp", "network_state.cpp",
+]
 shared_sources = ["framework/settings.cpp", "core/worker_thread.cpp", "core/critical_section.cpp"]
 partial = true
 

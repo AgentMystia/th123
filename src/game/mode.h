@@ -13,3 +13,5 @@ int ReplayMode();
 void SetReplayMode(int mode);
 CNetworkBase* CurrentNetwork();
 void CloseNetwork();
+CNetworkBase* CreateHost();
+CNetworkBase* CreateClient();
