@@ -1384,6 +1384,7 @@ address,size,kind,symbol
 00784170,30,compiler,??_G?$CharacterObjectManager@VSuwako@@VSuwakoObject@@@@UAEPAXI@Z
 00784190,126,function,??0Suwako@@QAE@PAUPlayerInfo@@@Z
 00784210,13500,function,?HandleInput@Suwako@@UAEXXZ
+007876d0,71976,function,?Update@SuwakoObject@@UAEXXZ
 00799000,24000,function,?InitializeAction@SuwakoObject@@UAEXXZ
 0079edc0,1659,function,?HandleCustomEvent@Suwako@@UAE_NH@Z
 0079f440,90192,function,?Update@Utsuho@@UAEXXZ
@@ -1802,6 +1803,7 @@ address,size,kind,symbol
 00857f70,4,literal,__real@43000000
 00857f78,8,literal,__real@3fc99999a0000000
 00857f80,8,literal,__real@4008000000000000
+00857f88,4,literal,__real@44000000
 00857f90,8,literal,__real@3fa99999a0000000
 00857f98,8,literal,__real@4064000000000000
 00857fc4,4,literal,__real@c3200000
@@ -1888,11 +1890,13 @@ address,size,kind,symbol
 0085ace0,8,literal,__real@408ae00000000000
 0085ace8,4,literal,__real@3f4ccccd
 0085acec,4,literal,__real@3f99999a
+0085acf0,4,literal,__real@43ff8000
 0085ad04,4,literal,__real@3e800000
 0085ad0c,4,literal,__real@40600000
 0085ad10,4,literal,__real@c0000000
 0085ad14,4,literal,__real@3dcccccd
 0085ae7c,4,literal,__real@3d4ccccd
+0085ae88,8,literal,__real@4092c00000000000
 0085ae90,4,literal,__real@44960000
 0085ae94,4,literal,__real@41a00000
 0085afe0,8,literal,__real@c089000000000000
@@ -2511,6 +2515,7 @@ address,size,kind,symbol
 0085e7c0,4,literal,__real@44a78000
 0085e7c4,4,literal,__real@be800000
 0085e828,8,literal,__real@3ff19999a0000000
+0085e8fc,4,literal,__real@45160000
 0085e970,8,literal,__real@405f000000000000
 0085e978,8,literal,__real@4026000000000000
 0085e980,8,literal,__real@4069a00000000000
@@ -2580,8 +2585,16 @@ address,size,kind,symbol
 0085f284,,reference,??_7?$CharacterObjectManager@VSuwako@@VSuwakoObject@@@@6B?$TObjectManagerBase@VSuwakoObject@@VCharacterObject@@@@@
 0085f28c,,reference,??_7?$CharacterObjectManager@VSuwako@@VSuwakoObject@@@@6BICharacterObjectManager@@@
 0085f2bc,,reference,??_7Suwako@@6B@
+0085f360,8,literal,__real@3fd8000000000000
+0085f368,4,literal,__real@c4ac8000
+0085f370,8,literal,__real@3f9999999999999a
 0085f378,8,literal,__real@4083b00000000000
 0085f380,8,literal,__real@4058400000000000
+0085f388,4,literal,__real@410ccccd
+0085f38c,4,literal,__real@42180000
+0085f390,8,literal,__real@bfeb333340000000
+0085f398,4,literal,__real@c3be0000
+0085f3a0,8,literal,__real@3f589374c0000000
 0085f3c8,4,literal,__real@3e23d70a
 0085f410,8,literal,__real@4072900000000000
 0085f418,4,literal,__real@43720000
