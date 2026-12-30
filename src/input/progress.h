@@ -31,6 +31,7 @@ struct GameProgress {
     // The caller supplies a nonnegative character ID.
     void MarkCharacterSeen(int id);
     void MarkTrackHeard(const char* path);
+    bool HasHeardTrack(const char* path);
     void UnlockStage(int stage);
     bool HasStage(int stage);
     void ResetDefaults();

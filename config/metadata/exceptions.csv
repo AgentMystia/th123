@@ -118,6 +118,7 @@ address,size,kind,symbol
 0084cd80,27,eh_code+0,__ehhandler$?_Insert_n@?$vector@W4CharacterId@@V?$allocator@W4CharacterId@@@std@@@std@@IAEXV?$_Vector_iterator@W4CharacterId@@V?$allocator@W4CharacterId@@@std@@@2@IABW4CharacterId@@@Z
 0084cdab,38,eh_code+11,__ehhandler$?Update@CBattleManagerStory@@UAEHXZ
 0084cdab,38,eh_code+11,__ehhandler$?Update@CSelect@@UAEHXZ
+0084cdab,38,eh_code+11,__ehhandler$?UpdateSelection@CMenuMusic@@AAE_NXZ
 0084cddb,38,eh_code+11,__ehhandler$??0?$TObjectManagerBase@VCSelectObject@@VEffectObjectBase@@@@QAE@XZ
 0084ce1e,57,eh_code+30,__ehhandler$??0CDesignBase@@QAE@XZ
 0084ce5e,57,eh_code+30,__ehhandler$??1CDesignBase@@UAE@XZ
@@ -237,6 +238,9 @@ address,size,kind,symbol
 0084f753,46,eh_code+19,__ehhandler$??0CMenuEnd@@QAE@PAVCBattleManagerBase@@@Z
 0084f753,46,eh_code+19,__ehhandler$??1CMenuContinue@@UAE@XZ
 0084f753,46,eh_code+19,__ehhandler$??1CMenuEnd@@UAE@XZ
+0084f79f,74,eh_code+47,__ehhandler$??1CMenuMusic@@UAE@XZ
+0084f7ef,74,eh_code+47,__ehhandler$??0CMenuMusic@@QAE@XZ
+0084f878,150,eh_code+104,__ehhandler$?Refresh@MusicList@@UAEXXZ
 0084f8f7,98,eh_code+71,__ehhandler$??0CMenuPractice@@QAE@PAVCBattleManagerBase@@@Z
 0084f967,98,eh_code+71,__ehhandler$??1CMenuPractice@@UAE@XZ
 0084fa04,143,eh_code+116,__ehhandler$??1CMenuReplay@@UAE@XZ
@@ -740,6 +744,7 @@ address,size,kind,symbol
 00878a54,140,eh_data+64,__ehfuncinfo$?_Insert_n@?$vector@W4CharacterId@@V?$allocator@W4CharacterId@@@std@@@std@@IAEXV?$_Vector_iterator@W4CharacterId@@V?$allocator@W4CharacterId@@@std@@@2@IABW4CharacterId@@@Z
 00878aa8,44,eh_data+8,__ehfuncinfo$?Update@CBattleManagerStory@@UAEHXZ
 00878aa8,44,eh_data+8,__ehfuncinfo$?Update@CSelect@@UAEHXZ
+00878aa8,44,eh_data+8,__ehfuncinfo$?UpdateSelection@CMenuMusic@@AAE_NXZ
 00878ad4,44,eh_data+8,__ehfuncinfo$??0?$TObjectManagerBase@VCSelectObject@@VEffectObjectBase@@@@QAE@XZ
 00878b10,60,eh_data+24,__ehfuncinfo$??0CDesignBase@@QAE@XZ
 00878b4c,60,eh_data+24,__ehfuncinfo$??1CDesignBase@@UAE@XZ
@@ -859,6 +864,9 @@ address,size,kind,symbol
 0087ace4,52,eh_data+16,__ehfuncinfo$??0CMenuEnd@@QAE@PAVCBattleManagerBase@@@Z
 0087ace4,52,eh_data+16,__ehfuncinfo$??1CMenuContinue@@UAE@XZ
 0087ace4,52,eh_data+16,__ehfuncinfo$??1CMenuEnd@@UAE@XZ
+0087ad28,68,eh_data+32,__ehfuncinfo$??1CMenuMusic@@UAE@XZ
+0087ad6c,68,eh_data+32,__ehfuncinfo$??0CMenuMusic@@QAE@XZ
+0087ad90,92,eh_data+0,__ehfuncinfo$?Refresh@MusicList@@UAEXXZ
 0087adec,76,eh_data+0,__ehfuncinfo$??0CMenuPractice@@QAE@PAVCBattleManagerBase@@@Z
 0087ae38,76,eh_data+0,__ehfuncinfo$??1CMenuPractice@@UAE@XZ
 0087ae84,100,eh_data+0,__ehfuncinfo$??1CMenuReplay@@UAE@XZ

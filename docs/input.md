@@ -231,6 +231,23 @@ directory. Both success and failure show a message. The original text display
 strips the seven-byte `replay/` prefix, and the game expects the full path to fit
 a `MAX_PATH` buffer.
 
+## Music room
+
+[MusicList](../src/input/music_list.cpp) at vtable `0085955c` reads the standalone
+or linked CSV table. It keeps a path for every row. The label shows the title
+only if [the saved progress](../src/input/track_query.cpp) contains its resource
+key. Selection checks that key again before requesting playback.
+
+[CMenuMusic](../src/input/menu_music.cpp) uses vtable `00859574`. The first
+column holds half the entries rounded up. Both columns scroll together through
+a 16-row window. Moving to an odd list's last row forces the cursor into the
+first column. The drawing loop visits both columns and relies on
+`CFileList::DrawName` to skip the empty cell. Button 2 opens profile management.
+Cancel and Escape restore the title track and close the menu.
+
+The [menu tests](../tests/input/menu_music_checks.h) use generated CSV rows,
+record playback requests and check the tile coordinates across page boundaries.
+
 ## Menus and binding capture
 
 - `0041fbf0` steps at ±1 and repeats at ±36, ±42 and every six frames thereafter.

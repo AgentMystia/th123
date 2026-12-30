@@ -2,6 +2,7 @@
 #include "input/controls.h"
 #include "input/direct_input.h"
 #include "input/title_menus.h"
+#include "input/menu_music.h"
 #include "input/menu_config.h"
 #include "input/menu_replay.h"
 #include "input/menu_result.h"

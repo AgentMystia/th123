@@ -57,6 +57,8 @@ include = [
     "menu_animation.obj", "menu_setup.obj", "menu_stack.obj", "input/playback.obj",
     "menu_result.obj", "menu_battle.obj", "battle/screen_fade.obj",
     "menu_config.obj", "menu_config_setup.obj",
+    "menu_music.obj", "menu_music_setup.obj", "music_list.obj", "track_query.obj",
+    "io_ltcg.obj", "csv_parse.obj", "csv_read.obj", "core/resource_key.obj", "core/crc32.obj",
     "menu_practice.obj", "menu_practice_setup.obj",
     "input/story_results.obj", "story_results_setup.obj", "story_results_update.obj",
     "story_results_list.obj",

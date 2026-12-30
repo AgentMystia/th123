@@ -182,6 +182,9 @@ void CDesignBase::Load(const char* path) {
         for (int i = 0; i < count; ++i) {
             AddSprite(*this, 100 + i * 10);
         }
+    } else if (!strcmp(path, "data/menu/musicroom/musicroom.dat")) {
+        AddSprite(*this, 100);
+        cursor = objects.begin();
     } else if (strcmp(path, "data/menu/replay/replay.dat") == 0) {
         for (int id = 100; id < 103; ++id) {
             AddSprite(*this, id);
@@ -555,6 +558,7 @@ static const DrawCall& FindDraw(TextureHandle texture) {
 #include "menu_practice_checks.h"
 #include "story_results_checks.h"
 #include "title_checks.h"
+#include "menu_music_checks.h"
 #include "opening_checks.h"
 #include "scenario_checks.h"
 #include "versus_checks.h"
@@ -587,6 +591,7 @@ int main() {
     TestPracticeMenu();
     TestStoryResults();
     TestTitle();
+    TestMusicMenu();
     TestOpening();
     TestStoryClears();
     TestScenarioSelect();

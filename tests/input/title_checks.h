@@ -12,6 +12,7 @@ Application g_Application;
 static const char* opening_source = "bgm:fixture\nnotify:0\nend:10000";
 static int track_cues;
 static int track_starts;
+static int music_requests;
 static int title_tracks;
 static int select_tracks;
 static int title_fades;
@@ -36,6 +37,10 @@ void PlayStageTrack(const char* path) {
     }
     if (!strcmp(path, "data/bgm/select.ogg")) {
         ++select_tracks;
+        return;
+    }
+    if (!strcmp(path, "fixture-2")) {
+        ++music_requests;
         return;
     }
     assert(!strcmp(path, "data/bgm/op2.ogg"));
@@ -63,11 +68,6 @@ CMenuConnect::~CMenuConnect() {}
 void CMenuConnect::OnResume() {}
 bool CMenuConnect::Update() { return false; }
 void CMenuConnect::Draw() {}
-
-CMenuMusic::CMenuMusic() {}
-CMenuMusic::~CMenuMusic() {}
-bool CMenuMusic::Update() { return false; }
-void CMenuMusic::Draw() {}
 
 static void TestTitleDraw(CTitle& title) {
     AttachDevice();
