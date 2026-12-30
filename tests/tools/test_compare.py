@@ -375,3 +375,46 @@ def test_duplicate_external_definitions_are_not_linkable_even_when_identical():
     local = replace(other, symbol=replace(other.symbol, external=False))
     check_unique_definitions({"run": [strong, local]})
     check_unique_definitions({"run": [definition, replace(definition, path=other.path)]})
+
+
+def test_linker_image_base_and_entry_are_bound_to_the_pinned_image(tmp_path, image):
+    directory = tmp_path / "metadata"
+    directory.mkdir()
+    path = directory / "runtime.csv"
+    headings = "address,size,kind,symbol\n"
+    base = "00400000,,reference,___ImageBase\n"
+    startup = "008218b2,10,library,_WinMainCRTStartup\n"
+    image.entry = 0x8218B2
+    image.sections += (section(0x4218B2, 16, True),)
+    path.write_text(headings + base + startup)
+    records = read_entries([path], image)
+    assert records["___ImageBase"].address == image.base
+    assert records["_WinMainCRTStartup"].address == image.entry
+    image.entry += 1
+    with pytest.raises(ValueError, match="PE entry point"):
+        read_entries([path], image)
+    image.entry -= 1
+    image.base += 4
+    with pytest.raises(ValueError, match="PE image base"):
+        read_entries([path], image)
+    image.base -= 4
+    for wrong in (base.replace("400000", "401000"), base.replace("reference", "public_reference"),
+                  base.replace(",reference", "1,literal"), base.replace("___ImageBase", "_header"),
+                  startup, base + startup.replace("8218b2", "8218b3")):
+        path.write_text(headings + wrong)
+        with pytest.raises(ValueError):
+            read_entries([path], image)
+    for other in (tmp_path / "runtime.csv", directory / "other.csv"):
+        other.write_text(headings + base)
+        with pytest.raises(ValueError, match="runtime ___ImageBase"):
+            read_entries([other], image)
+
+
+def test_image_base_cannot_be_defined_or_aliased_in_coff():
+    base = symbol("___ImageBase")
+    for change in (dict(offset=4), dict(section=-1), dict(section=1), dict(external=False),
+                   dict(is_function=True), dict(fallback="other")):
+        with pytest.raises(ValueError, match="only LINK"):
+            replace(base, **change)
+    with pytest.raises(ValueError, match="weak alias"):
+        symbol("other", fallback="___ImageBase")

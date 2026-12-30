@@ -1,4 +1,6 @@
 [target]
+image_base = 0x00400000
+entry_rva = 0x004218b2
 version = "1.10a (Japanese)"
 file = "th123.exe"
 size = 4816896
@@ -571,6 +573,7 @@ members = [
     "build/intel/mt_obj/ullshr.obj",
     "build/intel/mt_obj/vsnprnc.obj",
     "build/intel/mt_obj/vswprnc.obj",
+    "build/intel/mt_obj/wincrt0.obj",
     "build/intel/mt_obj/winsig.obj",
 ]
 
@@ -782,6 +785,9 @@ only = [
     "_atof",  # 008212c7
     "__mbsrchr_l",  # 008212d5
     "__mbsrchr",  # 00821395
+    "_check_managed_app",  # 00821691
+    "___tmainCRTStartup",  # 008216d2
+    "_WinMainCRTStartup",  # 008218b2
     "_cos",  # 00821ba0
     "__CIcos",  # 00821be0
     "__CIcos_default",  # 00821c1b

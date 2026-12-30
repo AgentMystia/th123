@@ -19,6 +19,7 @@ SELECT_ASSOCIATIVE = 5
 EXTERNAL = 2
 STATIC = 3
 WEAK_EXTERNAL = 105
+IMAGE_BASE_SYMBOL = "___ImageBase"
 
 
 @dataclass(frozen=True)
@@ -29,6 +30,13 @@ class Symbol:
     is_function: bool
     fallback: str | None = None
     external: bool = True
+
+    def __post_init__(self):
+        if self.name == IMAGE_BASE_SYMBOL and (
+                not self.external or self.section or self.offset or self.is_function or self.fallback):
+            raise ValueError("only LINK may define ___ImageBase")
+        if self.fallback == IMAGE_BASE_SYMBOL:
+            raise ValueError("___ImageBase cannot be a weak alias")
 
 
 @dataclass(frozen=True)

@@ -1,4 +1,5 @@
 address,size,kind,symbol
+00400000,,reference,___ImageBase
 007fb8fb,63,library,?_Xlen@_String_base@std@@SAXXZ
 007fb93a,63,library,?_Xran@_String_base@std@@SAXXZ
 0081f6fa,5,library,??3@YAXPAX@Z
@@ -83,6 +84,10 @@ address,size,kind,symbol
 0082158b,,reference,__CIsin_default
 0082159f,,reference,__sin_default
 00821640,45,library,_strrchr
+0082166d,,reference,_fast_error_exit
+00821691,65,library,_check_managed_app
+008216d2,480,library,___tmainCRTStartup
+008218b2,10,library,_WinMainCRTStartup
 0082198e,106,library,__controlfp_s
 008219f8,175,library,_printf
 00821abd,182,library,_fabs
@@ -147,8 +152,11 @@ address,size,kind,symbol
 00823fd6,24,library,__initterm
 0082400e,55,library,__get_osplatform
 00824045,60,library,__get_winmajor
+00824081,,reference,__cinit
 00824113,226,library,_doexit
 00824206,17,library,__exit
+00824217,,reference,__cexit
+00824226,,reference,__c_exit
 00824290,326,library_block,_acos
 008242d0,,reference,__CIacos
 0082430b,,reference,__CIacos_default
@@ -167,6 +175,7 @@ address,size,kind,symbol
 0082498b,191,library,__initptd
 00824a4a,119,library,__getptd_noexit
 00824ac1,24,library,__getptd
+00824bfa,,reference,__mtinit
 00824d88,11,library,??1bad_exception@std@@UAE@XZ
 00824d93,34,compiler,??_Gbad_exception@std@@UAEPAXI@Z
 00824db5,92,library,___TypeMatch
@@ -322,8 +331,16 @@ address,size,kind,symbol
 0082bc18,,reference,__adj_fptan
 0082bc20,456,library_block,__CIsin_pentium4
 0082bc38,,reference,__sin_pentium4
+0082be33,,reference,__XcptFilter
+0082bf91,,reference,__wincmdln
+0082bfee,,reference,__setenvp
+0082c261,,reference,__setargv
+0082c31a,,reference,___crtGetEnvironmentStringsA
+0082c44f,,reference,__ioinit
+0082c6a3,,reference,__RTC_Initialize
 0082c6eb,91,library,___heap_select
 0082c746,90,library,__heap_init
+0082c7a0,,reference,___security_init_cookie
 0082c834,142,library,__hw_cw
 0082c8c2,160,library,___hw_cw_sse2
 0082c962,771,library,__control87
@@ -533,6 +550,7 @@ address,size,kind,symbol
 0087e108,,reference,__sehtable$??_L@YGXPAXIHP6EX0@Z1@Z
 0087e128,,reference,__sehtable$??__C@YGXPAX0IHP6EX00@ZP6EX0@Z@Z
 0087e148,,reference,__sehtable$__onexit
+0087e168,,reference,__sehtable$___tmainCRTStartup
 0087e190,,reference,__sehtable$_printf
 0087e1b0,,reference,__sehtable$_V6_HeapAlloc
 0087e1d0,,reference,__sehtable$_free
@@ -639,10 +657,14 @@ address,size,kind,symbol
 0089ab1c,,reference,?nomem@?5???2@YAPAXI@Z@4Vbad_alloc@std@@B
 0089ab28,,reference,?$S1@?5???2@YAPAXI@Z@4IA
 0089ab2c,,reference,___pInvalidArgHandler
+0089ab30,,reference,__aenvptr
 0089ab38,,reference,___error_mode
 0089ab40,,reference,__cflush
 0089ab48,,reference,__osplatform
+0089ab4c,,reference,__osver
+0089ab50,,reference,__winver
 0089ab54,,reference,__winmajor
+0089ab58,,reference,__winminor
 0089ab80,,reference,__exitflag
 0089ab84,,reference,__C_Termination_Done
 0089ab88,,reference,__C_Exit_Done
@@ -697,3 +719,4 @@ address,size,kind,symbol
 008a115c,,reference,___mbctype_initialized
 008a1164,,reference,___piob
 008a2180,,reference,__nstream
+008a2184,,reference,__acmdln

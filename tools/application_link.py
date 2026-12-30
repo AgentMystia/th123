@@ -5,7 +5,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from build import run, windows
-from project import DEV
+from coff import IMAGE_BASE_SYMBOL
+from project import DEV, TARGET
 from runtime import Library
 from runtime_blocks import check_block_map
 
@@ -37,8 +38,13 @@ def providers(options: dict, libraries: list[Library],
 def check_entry(path: Path) -> None:
     """Check the actual start address and providers for both entry symbols."""
     entries, startup, main = [], [], []
+    preferred, bases = [], []
     for line in path.read_text(encoding="cp932", errors="replace").splitlines():
         fields = line.split()
+        if fields[:4] == ["Preferred", "load", "address", "is"]:
+            preferred.append(fields[4:])
+        if len(fields) >= 2 and fields[1] == IMAGE_BASE_SYMBOL:
+            bases.append(fields)
         if fields[:3] == ["entry", "point", "at"] and len(fields) == 4:
             entries.append(fields[3])
         if len(fields) >= 4 and ":" in fields[0]:
@@ -46,6 +52,9 @@ def check_entry(path: Path) -> None:
                 startup.append((fields[0], fields[-1]))
             if fields[1] == "_WinMain@16":
                 main.append(fields[-1])
+    base = f"{TARGET['image_base']:08x}"
+    if preferred != [[base]] or bases != [["0000:00000000", IMAGE_BASE_SYMBOL, base, "<linker-defined>"]]:
+        raise ValueError(f"{path} is missing the expected linker-defined image base")
     if (len(entries) != 1 or startup != [(entries[0], "libcmt:wincrt0.obj")]
             or main != ["win_main.obj"]):
         raise ValueError(f"{path} is missing the expected WinMain startup path")

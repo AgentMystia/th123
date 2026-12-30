@@ -7,9 +7,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from coff import (
-    CODE, COMDAT, DIR32, REL32, SELECT_ANY, SELECT_ASSOCIATIVE, SELECT_NODUPLICATES,
+    CODE, COMDAT, DIR32, IMAGE_BASE_SYMBOL, REL32, SELECT_ANY, SELECT_ASSOCIATIVE, SELECT_NODUPLICATES,
     Object, Section, Symbol,
 )
+from project import TARGET
 from retail import ImportTable, Retail
 
 LOCAL_PREFIX = "local:"
@@ -49,10 +50,15 @@ class Entry:
 def read_entries(paths: list[Path], image: Retail) -> dict[str, Entry]:
     entries = read_catalogs(paths)
     for entry in entries.values():
-        if entry.kind == "reference":
+        if entry.symbol == IMAGE_BASE_SYMBOL:
+            if entry.address != image.base:
+                raise ValueError("___ImageBase disagrees with the PE image base")
+        elif entry.kind == "reference":
             image.section(entry.address)
         else:
             image.read(entry.start, entry.size, code=entry.is_code)
+            if entry.symbol == "_WinMainCRTStartup" and entry.address != image.entry:
+                raise ValueError("_WinMainCRTStartup disagrees with the PE entry point")
     return entries
 
 
@@ -82,6 +88,10 @@ def read_catalogs(paths: list[Path]) -> dict[str, Entry]:
                 seen.add(name)
                 address = int(row["address"], 16)
                 size = int(row["size"] or 0)
+                if name == IMAGE_BASE_SYMBOL and (
+                        path.parent.name != "metadata" or path.name != "runtime.csv"
+                        or row["kind"] != "reference" or address != TARGET["image_base"]):
+                    raise ValueError(f"{where}: expected the runtime ___ImageBase reference")
                 if name.startswith("__imp__"):
                     raise ValueError(f"{where}: use the import table for {name}")
                 if kind == "library_block" and path.stem != "runtime":
@@ -130,6 +140,11 @@ def read_catalogs(paths: list[Path]) -> dict[str, Entry]:
         if name.startswith(("__real@", "??_C@")) and entry.kind != "literal":
             raise ValueError(f"string or floating constant needs a literal definition: {name}")
 
+    startup = entries.get("_WinMainCRTStartup")
+    if startup and startup.kind != "reference" and (
+            startup.module != "runtime" or startup.kind != "library" or IMAGE_BASE_SYMBOL not in entries
+            or startup.address != TARGET["image_base"] + TARGET["entry_rva"]):
+        raise ValueError("expected the pinned runtime entry point")
     end = 0
     for address, next_end in sorted(spans):
         if address < end:

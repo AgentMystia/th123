@@ -14,6 +14,8 @@ RUNTIME = {"_move": "libcmt:a.obj", "_sort": "libcmt:q.obj"}
 OPTIONS = {"only": ["_sort"], "shared": {"_move": "libcmt:b.obj"}}
 ACTUAL = {"_move": "libcmt:a.obj"}
 MAP = """ diagnostic
+ Preferred load address is 00400000
+ 0000:00000000 ___ImageBase           00400000 <linker-defined>
  0001:00000010 _WinMain@16        00401010 f win_main.obj
  0001:00000030 _WinMainCRTStartup 00401030 f libcmt:wincrt0.obj
  0001:00000040 _move              00401040 f i libcmt:b.obj
@@ -86,3 +88,17 @@ def test_application_rejects_bad_entry_or_wrong_runtime_member(monkeypatch, tmp_
 def test_unreviewed_application_owner_is_rejected(options):
     with pytest.raises(ValueError):
         application_link.providers(options, [LIBRARY], RUNTIME)
+
+
+@pytest.mark.parametrize("change", [
+    ("Preferred load address is 00400000", "Preferred load address is 00300000"),
+    ("0000:00000000", "0001:00000000"),
+    ("___ImageBase", "__other"),
+    ("00400000 <linker-defined>", "00500000 <linker-defined>"),
+    ("<linker-defined>", "foreign.obj"),
+    ("<linker-defined>", "<linker-defined>\n 0000:00000000 ___ImageBase 00400000 <linker-defined>"),
+])
+def test_application_requires_the_real_linker_base(monkeypatch, tmp_path, change):
+    with pytest.raises(ValueError, match="linker-defined image base"):
+        verify(monkeypatch, tmp_path, MAP.replace(*change))
+    assert not (tmp_path / "application.map").exists()

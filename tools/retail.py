@@ -24,6 +24,7 @@ class Retail(ImportTable):
         if pe.FILE_HEADER.Machine != 0x14C or pe.OPTIONAL_HEADER.Magic != 0x10B:
             raise ValueError("expected an x86 PE32 executable")
         self.base = pe.OPTIONAL_HEADER.ImageBase
+        self.entry = self.base + pe.OPTIONAL_HEADER.AddressOfEntryPoint
         self.sections = pe.sections
         self.imports = {}
         for library in pe.DIRECTORY_ENTRY_IMPORT:
