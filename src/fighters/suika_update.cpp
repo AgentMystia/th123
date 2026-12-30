@@ -8,6 +8,8 @@
 #include "fighters/suika_attacks.h"
 #include "fighters/suika_skills.h"
 #include "fighters/suika_spells.h"
+// Keep regular inline <math.h> helpers out-of-line inside __forceinline action helpers.
+#pragma inline_depth(0)
 #include "fighters/suika_story.h"
 #include "fighters/spell_update.h"
 #include "fighters/story_update.h"
@@ -4172,3 +4174,5 @@ changeStance:
         SetAction(kIdle);
     }
 }
+
+#pragma inline_depth()

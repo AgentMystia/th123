@@ -71,6 +71,15 @@ Rich Header 中的 50727 和链接器 8.0 支持使用 VC2005。SP1 的 14.00.50
 
 [对象 826](../src/fighters/udonge_object_setup.cpp)用第三项选择序列，用第一项和朝向计算旋转角。匹配构建保留原版的写入范围，无法保证前两项的取值。普通构建明确将前两项置零。[逐帧测试](../tests/fighters/udonge_update_checks.h)核对序列和普通构建的两个零值。剧情动作 730 仅在四档难度下设置分身数量。普通构建遇到越界难度会提前返回，避免用未设置的数量调用随机函数。
 
+[比那名居天子](../src/fighters/tenshi_update.cpp)在四处分支保留原版前提，[天子测试](../tests/fighters/tenshi_update_checks.h)只在未定义 `TH123_MATCH_RETAIL_LAYOUT` 时校验补零和越界难度。
+
+| 动作 | 匹配构建保留的行为 | 普通构建的处理 |
+| --- | --- | --- |
+| [604](../src/fighters/tenshi_spells.h) | `006b71ba`、`006b71bc` 和 `006b71c3` 在生成 `args[2] = 1` 的对象 854 前未写入前两项 | 初始化为 `{0, 0, 0}` |
+| [720](../src/fighters/tenshi_story.h) | `006b8e77` 至 `006b8eb7` 仅在难度 0 至 3 时设置随机范围和扩散上限 | 初始范围设为 0，上限设为 −1，跳过越界扩散 |
+| [740](../src/fighters/tenshi_story.h) | `006b9595` 至 `006b95c6` 仅在难度 0 至 3 时设置石柱基准高度 | 基准高度默认 350 |
+| [741](../src/fighters/tenshi_story.h) | `006b972b` 至 `006b979a` 仅在难度 0 至 3 时设置速度、间隔与时长 | 默认置零并在 `interval <= 0` 时跳过整除发射 |
+
 每个模块直接编译顶层的 `.cpp` 和模块目录树下的 `.c` 文件，CL 按扩展名选择前端。第三方 C 文件继续从本目录查找私有头文件。对象统一写入模块目录，即使源文件路径不同，输出文件名忽略大小写后也不能重复。
 
 部分翻译单元需要全程序优化。构建器通过 `/GL`、`/LTCG` 和 `/LTCGOUT` 取得优化后的原生 COFF，保留段与重定位。标为 `partial` 的组使用 `/NOENTRY /NODEFAULTLIB /FORCE:UNRESOLVED` 生成中间对象。这个步骤允许不完整的链接依赖，临时 DLL 随即删除且不会运行。比较时任何未能求值的重定位都会导致该项失败。
@@ -116,6 +125,8 @@ Rich Header 中的 50727 和链接器 8.0 支持使用 VC2005。SP1 的 14.00.50
 例如 `0040a130` 的 `CInputManager` 标量删除析构函数在两个对象里都有定义。[输入管理器](../src/input/input_manager.cpp)能内联基类析构函数，结果为 31 字节。[启动模块](../src/game/initialize.cpp)只能调用外部析构函数，结果为 30 字节。把 `input/input_manager.obj` 排在前面，分别用禁用相同代码折叠的诊断链接和开启折叠的[启动测试](../tests/game/startup_test.cpp)检查映射表。保留下来的 31 字节按编译器辅助代码核验。选择规则只适用于明确登记的库函数和 `??_G` 标量删除析构函数，游戏函数始终核对所有定义。
 
 启动测试的映射表也确认，`00402200` 的 `std::string::assign(const char*, unsigned)` 来自 `io/profile.obj`，采用标准 `__thiscall` 约定，长度为 193 字节。`input_ltcg.obj` 的 136 字节版本使用全程序优化后的内部调用约定，供普通调用点使用会导致启动崩溃。
+
+`00409520` 的 `fabs(float)`（`?fabs@@YAMM@Z`）同样通过 `link.select_any` 选择 [fabs_float.cpp](../src/core/fabs_float.cpp) 提供的 46 字节 `/fp:strict` 64 字节对齐版本，覆盖战斗和角色模块生成的 15 字节 `/fp:precise` 副本。将大型角色 `Update` 拆入 `__forceinline` 辅助头文件时，在头文件引入处包裹 `#pragma inline_depth(0)`，可避免常规内联的 `<math.h>` 函数提前展开，同时保留 VC8 对其无副作用的调用点优化（如 `Tenshi` 561、`AliceObj` 与 `SanaeObj` 的表达式复用）以及 `Tenshi` 606 的独立 `_sinf` 调用（`006ab300`，18 字节）。
 
 清理路径的寄存器约定也需要复核。纹理与声音模块共用的 `NativeSectionGuard` 析构函数（`00401870`）和启动模块的无符号整数向量析构函数（`0040c550`）都由清理代码调用。在对应的 LTCG 组内保留公开入口，VC8 才会按 `__thiscall` 从 ECX 接收对象。只检查父函数会漏掉清理路径改用其他寄存器的差异。
 

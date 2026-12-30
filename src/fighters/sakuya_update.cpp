@@ -6,6 +6,8 @@
 #include "fighters/action_start.h"
 #include "fighters/action_update.h"
 #include "fighters/flight_update.h"
+// Keep regular inline <math.h> helpers out-of-line inside __forceinline action helpers.
+#pragma inline_depth(0)
 #include "fighters/sakuya_shots.h"
 #include "fighters/sakuya_skills.h"
 #include "fighters/sakuya_spells.h"
@@ -2365,3 +2367,5 @@ void Sakuya::Update() {
     }
     Advance();
 }
+
+#pragma inline_depth()

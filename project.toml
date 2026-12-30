@@ -266,6 +266,9 @@ partial = true
 
 [link.select_any]
 # VC8 selects a COMDAT by symbol name before folding identical bytes at one address.
+"core/fabs_float.obj" = [
+    "?fabs@@YAMM@Z",  # 00409520
+]
 "io/profile.obj" = [
     "??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@PBD@Z",  # 00401dc0
     "??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ",  # 00401e00
@@ -544,11 +547,16 @@ include = [
 
 [tests.update_test]
 group = "character"
-modules = ["io"]
+modules = ["game", "graphics", "io"]
 include = [
     "battle/common_init.obj", "battle/common_update.obj",
     "battle/story_cards.obj", "battle/character_setup.obj",
     "battle/action_cost.obj", "battle/skill_cards.obj", "battle/attack_actions.obj",
+    "battle/combo.obj", "battle/hud_lifetime.obj", "battle/info_manager.obj",
+    "battle/player_gauge.obj", "battle/hud_render.obj", "battle/hud_story.obj",
+    "battle/hud_effects.obj", "battle/story_gauge.obj",
+    "graphics/design.obj", "graphics/design_elements.obj", "graphics/number.obj",
+    "game/mode.obj",
     "fighters/character_object.obj", "fighters/spawn.obj", "io/ini.obj",
     "fighters/alice.obj", "fighters/alice_actions.obj", "fighters/alice_update.obj",
     "fighters/youmu.obj", "fighters/youmu_actions.obj", "fighters/youmu_update.obj",
@@ -562,6 +570,7 @@ include = [
     "fighters/yukari.obj", "fighters/yukari_actions.obj", "fighters/yukari_update.obj",
     "fighters/udonge.obj", "fighters/udonge_actions.obj", "fighters/udonge_update.obj",
     "fighters/iku.obj", "fighters/iku_actions.obj", "fighters/iku_update.obj",
+    "fighters/tenshi.obj", "fighters/tenshi_actions.obj", "fighters/tenshi_update.obj",
     "fighters/remilia.obj", "fighters/remilia_actions.obj", "fighters/remilia_update.obj",
     "fighters/marisa.obj", "fighters/marisa_actions.obj", "fighters/marisa_update.obj",
     "fighters/meirin.obj", "fighters/meirin_actions.obj", "fighters/meirin_update.obj",

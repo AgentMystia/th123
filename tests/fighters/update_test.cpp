@@ -1,6 +1,8 @@
 #include "action_fixture.h"
 #include "../battle/manager_stub.h"
+#include "../support/hud_design.h"
 
+#include "core/sound.h"
 #include "fighters/alice.h"
 #include "fighters/aya.h"
 #include "fighters/sanae.h"
@@ -12,12 +14,17 @@
 #include "fighters/yukari.h"
 #include "fighters/udonge.h"
 #include "fighters/iku.h"
+#include "fighters/tenshi.h"
 #include "fighters/remilia.h"
 #include "fighters/marisa.h"
 #include "fighters/meirin.h"
 #include "fighters/youmu.h"
+#include "input/profile.h"
 #include "sound/track.h"
 #include "input/progress.h"
+
+#include <cstring>
+#include <string>
 
 // Exercise the player's update and real animation callbacks with synthetic
 // frames. The companion's own animation and input are independent.
@@ -41,6 +48,7 @@ UPDATE_FIXTURE(Patchouli, PatchouliObject)
 UPDATE_FIXTURE(Yukari, YukariObject)
 UPDATE_FIXTURE(Udonge, UdongeObject)
 UPDATE_FIXTURE(Iku, IkuObject)
+UPDATE_FIXTURE(Tenshi, TenshiObject)
 UPDATE_FIXTURE(Remilia, RemiliaObject)
 UPDATE_FIXTURE(Marisa, MarisaObject)
 UPDATE_FIXTURE(Meirin, MeirinObject)
@@ -48,7 +56,40 @@ UPDATE_FIXTURE(Youmu, YoumuObject)
 
 #undef UPDATE_FIXTURE
 
-void FadeStageTrack(int, int) { assert(false); }
+namespace {
+
+bool allow_stage_track_fade;
+int stage_track_fade_calls;
+int stage_track_fade_duration;
+int stage_track_fade_percent;
+
+bool allow_stage_track_play;
+int stage_track_play_calls;
+std::string stage_track_path;
+
+unsigned int current_track_key;
+
+} // namespace
+
+void FadeStageTrack(int duration, int percent) {
+    assert(allow_stage_track_fade);
+    ++stage_track_fade_calls;
+    stage_track_fade_duration = duration;
+    stage_track_fade_percent = percent;
+}
+
+void PlayStageTrack(const char* path) {
+    assert(allow_stage_track_play && path);
+    ++stage_track_play_calls;
+    stage_track_path = path;
+}
+
+unsigned int CurrentTrackKey() {
+    return current_track_key;
+}
+
+std::map<unsigned int, short> g_TrackLabels;
+PlayerProfile* Profile(int) { assert(false); return 0; }
 
 CBattleManagerBase* g_BattleManager;
 
@@ -57,6 +98,14 @@ namespace {
 class TestBattle : public ManagerStub<CBattleManagerBase> {
 public:
     virtual void Load(MatchSetup*) { assert(false); }
+};
+
+class TestHud : public CInfoManagerBase {
+public:
+    virtual void Initialize() { assert(false); }
+    virtual void Update() { assert(false); }
+    virtual void Render() { assert(false); }
+    virtual void CreateSpiritEffect(int, int, int) { assert(false); }
 };
 
 struct Impact {
@@ -133,6 +182,7 @@ void LoopJump(CharacterEx& fighter) {
 #include "yukari_update_checks.h"
 #include "udonge_update_checks.h"
 #include "iku_update_checks.h"
+#include "tenshi_update_checks.h"
 #include "remilia_update_checks.h"
 #include "marisa_update_checks.h"
 #include "meirin_update_checks.h"
@@ -170,6 +220,7 @@ int main() {
     TestYukariUpdate();
     TestUdongeUpdate();
     TestIkuUpdate();
+    TestTenshiUpdate();
     TestRemiliaUpdate();
     TestMarisaUpdate();
     TestMeirinUpdate();

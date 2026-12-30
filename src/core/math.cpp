@@ -9,11 +9,6 @@ static const float kPi = 3.1415926535f;
 // Preserve the 64-byte stack alignment of the x87 math helpers.
 typedef __declspec(align(64)) float AlignedFloat;
 
-float Abs(float value) {
-    const AlignedFloat magnitude = value;
-    return fabsf(magnitude);
-}
-
 float Sin(float angle) {
     const AlignedFloat degrees = angle;
     return TrigTable::Get(

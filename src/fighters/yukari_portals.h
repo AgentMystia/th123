@@ -7,6 +7,7 @@
 #include "fighters/yukari_skills.h"
 
 #include <cassert>
+#include <math.h>
 
 namespace yukari_update {
 
@@ -138,7 +139,7 @@ __forceinline void GapDive(Yukari& fighter) {
     }
     if (fighter.sequence == 2 && fighter.speed.x != 0) {
         fighter.speed.x *= 0.8f;
-        if (Abs(fighter.speed.x) < 0.01f) {
+        if (fabs(fighter.speed.x) < 0.01f) {
             fighter.speed.x = 0;
         }
     }

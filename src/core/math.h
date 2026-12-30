@@ -11,6 +11,5 @@ float Tan(int degrees);
 // Return the angle from the positive x axis, in degrees.
 float Atan2(float y, float x);
 
-float Abs(float value);
 float Square(float value);
 int Square(int value);

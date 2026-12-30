@@ -1,6 +1,8 @@
 #include "object_support.h"
 #include "battle/effect_object.h"
 
+#include <math.h>
+
 namespace {
 
 class Effect : public EffectObjectBase {
@@ -251,7 +253,7 @@ void TestCamera() {
     assert(camera.position.x == 320 && camera.scale == 1);
     camera.Update();
     assert(camera.scale > 0.93f && camera.scale < 0.94f);
-    assert(camera.position.x > 340 && Abs(camera.left) < 0.0001f);
+    assert(camera.position.x > 340 && fabs(camera.left) < 0.0001f);
 
     camera.OverrideX(true, 1000);
     camera.OverrideY(true, 75);

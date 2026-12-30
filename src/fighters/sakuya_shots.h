@@ -5,6 +5,8 @@
 #include "fighters/action_update.h"
 #include "fighters/sakuya.h"
 
+#include <math.h>
+
 namespace sakuya_update {
 
 using namespace action_update;
@@ -187,10 +189,10 @@ __forceinline void FireColumn(Sakuya& fighter, ShotStance stance,
         float shot[3];
         if (charged) {
             shot[0] = 3 - i;
-            shot[1] = 35 - Abs(i - 3);
+            shot[1] = 35 - fabs(i - 3);
         } else {
             shot[0] = 2 - i;
-            shot[1] = 30 - Abs(2 - i) * 2;
+            shot[1] = 30 - fabs(2 - i) * 2;
         }
         shot[2] = 0;
         if (stance == kAirShot) {
@@ -212,7 +214,7 @@ __forceinline void DescendingVolley(Sakuya& fighter, int count) {
     for (float i = 0; i < count; ++i) {
         float shot[3];
         shot[0] = 60 - i * 2;
-        shot[1] = 30 - Abs(2 - i) * 2;
+        shot[1] = 30 - fabs(2 - i) * 2;
         shot[2] = 0;
         fighter.Spawn(801, fighter.position.x + (i * 20 + 10) * fighter.direction,
                       fighter.position.y + 30 + i * 6, fighter.direction, 1, shot, 3);
@@ -294,7 +296,7 @@ __forceinline void LowHeavyShot(Sakuya& fighter) {
         for (float i = 0; i < 5; ++i) {
             float shot[3];
             shot[0] = -25 - i * 3;
-            shot[1] = 30 - Abs(2 - i) * 2;
+            shot[1] = 30 - fabs(2 - i) * 2;
             shot[2] = 0;
             fighter.Spawn(801, fighter.position.x + (Cos(-shot[0]) * 100 - 37) * fighter.direction,
                           fighter.position.y + 35 + Sin(-shot[0]) * 100, fighter.direction, 1, shot,

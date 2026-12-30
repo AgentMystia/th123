@@ -8,6 +8,8 @@
 #include "fighters/flight_update.h"
 #include "fighters/spell_update.h"
 #include "fighters/story_update.h"
+// Keep regular inline <math.h> helpers out-of-line inside __forceinline action helpers.
+#pragma inline_depth(0)
 #include "fighters/yukari_portals.h"
 #include "fighters/yukari_shots.h"
 #include "fighters/yukari_skills.h"
@@ -1598,3 +1600,5 @@ void Yukari::Update() {
     }
     Advance();
 }
+
+#pragma inline_depth()

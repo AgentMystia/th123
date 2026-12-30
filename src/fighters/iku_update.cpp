@@ -14,6 +14,8 @@
 #include "fighters/story_motion.h"
 #include "fighters/story_update.h"
 
+#include <math.h>
+
 namespace {
 
 using namespace action_update;
@@ -1987,7 +1989,7 @@ void Iku::Update() {
             } else {
                 direction = 1;
             }
-            speed.x = Abs(640 - position.x) / 60;
+            speed.x = fabs(640 - position.x) / 60;
             speed.y = 10;
             gravity.y = 0.25f;
             action_data[0] = 0;

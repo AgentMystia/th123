@@ -1,5 +1,5 @@
 address,size,kind,symbol
-00409520,46,function,?Abs@@YAMM@Z
+00409520,46,library,?fabs@@YAMM@Z
 00409580,100,function,?Sin@@YAMM@Z
 004095f0,94,function,?Cos@@YAMM@Z
 00409650,69,function,?Tan@@YAMM@Z

@@ -19,6 +19,7 @@
 | [小野塚小町](../src/fighters/komachi_update.cpp) | `006448b0` | 73,104 | 2,095 |
 | [射命丸文](../src/fighters/aya_update.cpp) | `00665160` | 76,040 | 2,451 |
 | [永江衣玖](../src/fighters/iku_update.cpp) | `00687970` | 76,178 | 2,172 |
+| [比那名居天子](../src/fighters/tenshi_update.cpp) | `006ab320` | 63,900 | 2,039 |
 | [红美铃](../src/fighters/meirin_update.cpp) | `0071a5e0` | 73,704 | 2,215 |
 | [早苗](../src/fighters/sanae_update.cpp) | `0073c1b0` | 60,393 | 1,902 |
 
@@ -166,6 +167,16 @@
 - [剧情动作](../src/fighters/iku_story.h)的 730 先生成两个中心对象，随后随难度增加零至三圈弹幕，每圈十二发。740 的移动路径在同一更新内推进两次动画。781 的入场镜头固定在场地中线，背景偏移归零时回到剧情待机。
 
 [衣玖测试](../tests/fighters/iku_update_checks.h)使用实际动画回调，覆盖上述边界、空中突进的接触计数、投技伤害、五档技能等级的电场时长和完整的十三波雷击。
+
+## 比那名居天子
+
+[动作分派](../src/fighters/tenshi_update.cpp)在命中停顿和对手时停前清零 `unknown_91c`、在落地时清除 `unknown_92c`，并递减护甲计时 `unknown_920[1]` 和浮石计时 `unknown_91a`。浮石计时在动作 525 至 529 暂停递减，在受击、浮石归零或对手体力耗尽时清零。护甲计时在自身或对手体力耗尽时清零，也在动作 600 至 689 之间清零，但 606 进入序列 1 之后除外。剧情对手在最终符卡体力耗尽时生成对象 997 并调用 `FadeStageTrack(2000, 0)`。
+
+- [射击](../src/fighters/tenshi_shots.h)与[技能](../src/fighters/tenshi_skills.h)包含激光、要石和绯想剑冲刺。动作 560、561 在序列 1 通过 `fabs(position.x - opponent->position.x) <= 200` 或序列计时阈值转入突刺，等级 4 额外生成对象 825 与 848。
+- [符卡](../src/fighters/tenshi_spells.h) 604 区分普通分支与耗尽天气计时的分支，并在生成 `args[2] = 1` 的对象 854 前保留原版未写入前两项的行为。606 调用独立的单精度 CRT `_sinf`（`006ab300`，18 字节）判定 12 个环绕对象的图层。
+- [剧情动作](../src/fighters/tenshi_story.h) 720、740 和 741 各自按四档难度设定扩散、基准高度和发射参数。750 在 `action_data[0] == 120` 时调用 `FadeIn`、`PlayStageTrack("data/bgm/st06.ogg")` 与 `g_InfoManager->ShowTrackLabel(480)`。越界分支处理见[匹配构建说明](matching.md)。
+
+[天子测试](../tests/fighters/tenshi_update_checks.h)覆盖前导计时、基础移动与射击、技能 500/525/560/561、符卡 604/606，以及剧情动作 720/740/741/750。普通构建额外核对 604 的零值参数与 720/740/741 的越界难度。
 
 ## 红美铃
 

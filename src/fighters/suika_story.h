@@ -9,6 +9,7 @@
 #include "fighters/story_update.h"
 
 #include <cassert>
+#include <math.h>
 
 namespace suika_update {
 
@@ -255,7 +256,7 @@ __forceinline void TrackOpponent(Suika& fighter) {
     if (delta < -180) {
         delta += 360;
     }
-    if (Abs(delta) <= step) {
+    if (fabs(delta) <= step) {
         fighter.action_values[2] = angle;
     } else if (delta < 0) {
         fighter.action_values[2] -= step;

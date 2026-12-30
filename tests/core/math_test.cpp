@@ -33,7 +33,7 @@ static void CheckAngles() {
     assert(Atan2(1.0f, 0.0f) == 90.0f);
     assert(Atan2(-1.0f, 0.0f) == -90.0f);
     assert(Atan2(1.0f, -1.0f) == 135.0f);
-    assert(Abs(-1.25f) == 1.25f);
+    assert(fabs(-1.25f) == 1.25f);
     assert(Square(-9) == 81 && Square(-1.5f) == 2.25f);
 }
 

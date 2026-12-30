@@ -10,7 +10,7 @@ address,size,kind,symbol
 00405110,,reference,?Release@CTextureManager@@QAE_NUTextureHandle@@@Z
 00405190,,reference,?Bind@CTextureManager@@QAEXUTextureHandle@@I@Z
 00405200,,reference,?GetSize@CTextureManager@@QAEXUTextureHandle@@PAI1@Z
-00409520,,reference,?Abs@@YAMM@Z
+00409520,,reference,?fabs@@YAMM@Z
 00409580,,reference,?Sin@@YAMM@Z
 004095f0,,reference,?Cos@@YAMM@Z
 00409650,,reference,?Tan@@YAMM@Z
@@ -70,6 +70,7 @@ address,size,kind,symbol
 00433f10,115,library,??$copy@V?$_Deque_iterator@UD3DXVECTOR2@@V?$allocator@UD3DXVECTOR2@@@std@@$00@std@@V12@@std@@YA?AV?$_Deque_iterator@UD3DXVECTOR2@@V?$allocator@UD3DXVECTOR2@@@std@@$00@0@V10@00@Z
 00433f90,665,function,?Initialize@ObjectTrail@@QAEXPAVAnimationObject@@PAVFrameData@@MHHW4BlendMode@@@Z
 00434230,2452,function,?Advance@ObjectTrail@@QAEXXZ
+00438880,,reference,?ChangeStage@Environment@@QAEXHH@Z
 004388b0,,reference,?SetBackgroundOffset@Environment@@QAEXMM@Z
 00438930,,reference,?SetWeather@Environment@@QAEXH@Z
 004389d0,,reference,?Begin@SpriteMask@@QAEXXZ
@@ -86,13 +87,16 @@ address,size,kind,symbol
 004393b0,,reference,?WallDirection@AnimationObject@@QAEDXZ
 00439470,,reference,?ShakeCamera@AnimationObject@@QAEXM@Z
 00439490,,reference,?PlayCommonSound@AnimationObject@@QAEXI@Z
+00439770,,reference,?ActivateWeather@Environment@@QAEXH_N@Z
 004397f0,,reference,?GroundHeight@AnimationObject@@QAEMXZ
 00439850,,reference,?OnGround@AnimationObject@@QAE_NXZ
 0043a250,,reference,?ApplyFrame@AnimationObject@@QAEXXZ
 0043df50,,reference,?GetGameProgress@@YAPAUGameProgress@@XZ
 0043e1b0,,reference,?FadeStageTrack@@YAXHH@Z
+0043e280,,reference,?FadeIn@@YAXKH@Z
 0043e2c0,,reference,?FadeOut@@YAXKH@Z
 0043f2f0,,reference,?find@?$_Tree@V?$_Tmap_traits@HPAVCharacterPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVCharacterPatternData@@@std@@@3@$0A@@std@@@std@@QAE?AViterator@12@ABH@Z
+0043ff10,,reference,?PlayStageTrack@@YAXPBD@Z
 0044a710,,reference,??$_Unchecked_move_backward@PAPAVAliceObject@@PAPAV1@@stdext@@YAPAPAVAliceObject@@PAPAV1@00@Z
 0044a710,,reference,??$_Unchecked_move_backward@PAPAVAyaObject@@PAPAV1@@stdext@@YAPAPAVAyaObject@@PAPAV1@00@Z
 0044a710,,reference,??$_Unchecked_move_backward@PAPAVChirnoObject@@PAPAV1@@stdext@@YAPAPAVChirnoObject@@PAPAV1@00@Z
@@ -277,6 +281,7 @@ address,size,kind,symbol
 0047d030,160,library,?_Incsize@?$list@PAVYoumuObject@@V?$allocator@PAVYoumuObject@@@std@@@std@@IAEXI@Z
 0047d030,160,library,?_Incsize@?$list@PAVYukariObject@@V?$allocator@PAVYukariObject@@@std@@@std@@IAEXI@Z
 0047d030,160,library,?_Incsize@?$list@PAVYuyukoObject@@V?$allocator@PAVYuyukoObject@@@std@@@std@@IAEXI@Z
+0047de20,,reference,?ShowTrackLabel@CInfoManagerBase@@QAEXM@Z
 00483cd0,,reference,?SetTimeStop@CharacterEx@@QAEXF@Z
 00483ce0,,reference,?ReduceSkillWeather@CharacterEx@@QAEXXZ
 00483d60,,reference,?ReduceCardWeather@CharacterEx@@QAEXXZ
@@ -1079,6 +1084,8 @@ address,size,kind,symbol
 0069e9d0,41156,function,?Update@IkuObject@@UAEXXZ
 006a8aa0,8515,function,?InitializeAction@IkuObject@@UAEXXZ
 006aabf0,1799,function,?HandleCustomEvent@Iku@@UAE_NH@Z
+006ab300,18,library,_sinf
+006ab320,63900,function,?Update@Tenshi@@UAEXXZ
 006bacc0,16541,function,?CpuInput@Iku@@UAEXXZ
 006bacc0,16541,function,?CpuInput@Komachi@@UAEXXZ
 006bacc0,16541,function,?CpuInput@Patchouli@@UAEXXZ
@@ -1465,6 +1472,7 @@ address,size,kind,symbol
 00820230,,reference,__ftol2_sse
 00820846,,reference,??_V@YAXPAX@Z
 00820850,,reference,_memcpy
+00821550,,reference,__CIsin
 00839ab0,30,library,??$fill@PAPAVAliceObject@@PAV1@@std@@YAXPAPAVAliceObject@@0ABQAV1@@Z
 00839ab0,30,library,??$fill@PAPAVAyaObject@@PAV1@@std@@YAXPAPAVAyaObject@@0ABQAV1@@Z
 00839ab0,30,library,??$fill@PAPAVChirnoObject@@PAV1@@std@@YAXPAPAVChirnoObject@@0ABQAV1@@Z
@@ -1780,6 +1788,7 @@ address,size,kind,symbol
 00858200,8,literal,__real@4094000000000000
 00858210,8,literal,__real@4014000000000000
 00858408,16,literal,??_C@_0BA@HGFGCCOD@configex123?4ini?$AA@
+008585ac,18,literal,??_C@_0BC@BNDBAAIP@data?1bgm?1st06?4ogg?$AA@
 00858774,28,literal,??_C@_0BM@IIOPPBAA@invalid?5deque?5?$DMT?$DO?5subscript?$AA@
 00858820,8,literal,__real@3fe8000000000000
 00858828,4,literal,__real@41a80000
@@ -1859,6 +1868,7 @@ address,size,kind,symbol
 0085b3b0,4,literal,__real@41700000
 0085b400,8,literal,__real@4065e00000000000
 0085b408,8,literal,__real@405c000000000000
+0085b44c,4,literal,__real@44fa0000
 0085b580,8,literal,__real@407f400000000000
 0085b818,8,literal,__real@3fecccccc0000000
 0085b824,4,literal,__real@41380000
@@ -2171,6 +2181,7 @@ address,size,kind,symbol
 0085caa0,8,literal,__real@3f70000000000000
 0085cab0,8,literal,__real@4031800000000000
 0085cac8,4,literal,__real@42040000
+0085cadc,4,literal,__real@451c4000
 0085cae0,8,literal,__real@40a3880000000000
 0085cae8,8,literal,__real@4065400000000000
 0085cb14,4,literal,__real@3e19999a
@@ -2389,6 +2400,7 @@ address,size,kind,symbol
 0085e568,8,literal,__real@3ff051eb80000000
 0085e570,8,literal,__real@4043000000000000
 0085e5b8,4,literal,__real@44974000
+0085e5e0,8,literal,__real@4066400000000000
 0085e628,4,literal,__real@3f0e38e4
 0085e634,,reference,??_7?$CharacterObjectEx@VTenshi@@VTenshiObject@@@@6B@
 0085e684,,reference,??_7?$CHandleManagerEx@VTenshiObject@@@@6B@
@@ -2505,6 +2517,7 @@ address,size,kind,symbol
 00896b4c,,reference,?g_Renderer@@3VCRenderer@@A
 008971c0,,reference,?g_WeatherId@@3HA
 008971cc,,reference,?g_WeatherTimer@@3FA
+008971ce,,reference,?g_StageId@@3EA
 008971d0,,reference,?g_VisibleWeather@@3HA
 008971d4,,reference,?g_Difficulty@@3HA
 008985d8,,reference,?g_BattleFrame@@3IA

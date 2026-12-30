@@ -6,6 +6,8 @@
 #include "core/character_name.h"
 #include "effects/stage_weather.h"
 
+#include <math.h>
+
 int g_StageWeather;
 unsigned int g_StageWeatherFrame;
 
@@ -691,7 +693,7 @@ void TestLedgeAndDirection() {
     fighter.TrackOpponent(30, -20);
     assert(fighter.aim_angle == 30);
     fighter.TrackOpponent(90, -90);
-    assert(Abs(fighter.aim_angle - 45) < 0.001f);
+    assert(fabs(fighter.aim_angle - 45) < 0.001f);
 
     fighter.SetGroundHeight(0, kStageWidth, 0);
     fighter.position.y = kStepHeight;
@@ -977,7 +979,7 @@ void TestDamage() {
     frame.chip_damage = 11;
     target.snapshot.hp = target.max_hp / 2;
     assert(owner.DamageScale() == 1);
-    assert(Abs(owner.SnapshotDamageScale() - 0.85f) < 0.00001f);
+    assert(fabs(owner.SnapshotDamageScale() - 0.85f) < 0.00001f);
     assert(owner.Damage() == 85 && owner.ChipDamage() == 9);
 
     // The current frame and HP can change after collision data was captured.
@@ -985,7 +987,7 @@ void TestDamage() {
     target.hp = -10;
     frame.attack_flags = CharacterFrameData::kSkill;
     target.snapshot.hp = target.max_hp;
-    assert(Abs(owner.DamageScale() - 1.4f) < 0.00001f);
+    assert(fabs(owner.DamageScale() - 1.4f) < 0.00001f);
     assert(owner.SnapshotDamageScale() == 0.5f);
     assert(owner.Damage() == 50 && owner.ChipDamage() == 5);
     owner.skill_index = Character::kSkillCount;
@@ -998,8 +1000,8 @@ void TestDamage() {
     controller.combo_rate = 0.5f;
     controller.combo_flags = 0x1f;
     float combo = 0.8f * 0.8f * 0.8f * 0.85f * 0.925f;
-    assert(Abs(owner.SnapshotDamageScale() - 0.7f * 0.75f * combo) < 0.00001f);
-    assert(Abs(owner.DamageScale() - 1.4f * 1.4f * 0.75f * combo) < 0.00001f);
+    assert(fabs(owner.SnapshotDamageScale() - 0.7f * 0.75f * combo) < 0.00001f);
+    assert(fabs(owner.DamageScale() - 1.4f * 1.4f * 0.75f * combo) < 0.00001f);
 }
 
 void TestSpirit() {

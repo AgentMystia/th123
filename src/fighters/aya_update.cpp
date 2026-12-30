@@ -5,6 +5,8 @@
 #include "core/random.h"
 #include "fighters/action_update.h"
 #include "fighters/aya_shots.h"
+// Keep regular inline <math.h> helpers out-of-line inside __forceinline action helpers.
+#pragma inline_depth(0)
 #include "fighters/aya_skills.h"
 #include "fighters/aya_spells.h"
 #include "fighters/aya_story.h"
@@ -1144,3 +1146,5 @@ void Aya::Update() {
     }
     Advance();
 }
+
+#pragma inline_depth()

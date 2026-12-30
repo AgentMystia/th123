@@ -6,6 +6,7 @@
 #include "fighters/aya.h"
 
 #include <cassert>
+#include <math.h>
 
 namespace aya_update {
 
@@ -648,7 +649,7 @@ __forceinline bool StartVault(Aya& fighter, bool air, bool alternate) {
         return false;
     }
     if (fighter.sequence == 1 || fighter.sequence == 2) {
-        if (Abs(fighter.position.x - fighter.opponent->position.x) <= (alternate ? 300 : 100)) {
+        if (fabs(fighter.position.x - fighter.opponent->position.x) <= (alternate ? 300 : 100)) {
             fighter.action_data[0] = 1;
         }
         if (fighter.action_data[0] == 1) {
