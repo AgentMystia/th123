@@ -791,6 +791,7 @@ members = [
     "build/intel/mt_obj/crt0msg.obj",
     "build/intel/mt_obj/crtheap.obj",
     "build/intel/mt_obj/crtmbox.obj",
+    "build/intel/mt_obj/ctype.obj",
     "build/intel/mt_obj/delete.obj",
     "build/intel/mt_obj/delete2.obj",
     "build/intel/mt_obj/dbghook.obj",
@@ -1128,6 +1129,12 @@ ___ptmbcinfo = 1064
     ["__FPmtinit", "__fpclear"],
     ["__FPmtterm", "__fpclear"],
 ]
+
+[link.runtime.libcmt.tables."build/intel/mt_obj/ctype.obj"]
+___newctype = 0
+__wctype = 768
+___newclmap = 1288
+___newcumap = 1672
 
 [link.runtime.libcmt.tables."../build/intel/mt_obj/fpinit.obj"]
 __fltused = 0

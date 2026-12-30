@@ -6,6 +6,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
+import runtime_ctype
 import runtime_dispatch
 import runtime_initializers
 import runtime_labels
@@ -375,6 +376,9 @@ def check_block_map(path: Path, libraries: list["Library"], providers: dict[str,
     dispatch = {}
     checked_blocks = []
     for lib in libraries:
+        if lib.path.stem == "libcmt" and runtime_ctype.MEMBER in lib.tables:
+            obj = Object.parse(lib.objects[runtime_ctype.MEMBER])
+            runtime_ctype.check_link(path, image, providers, obj)
         if lib.path.stem == "libcmt" and runtime_messages.MEMBER in lib.private_tables:
             obj = Object.parse(lib.objects[runtime_messages.MEMBER])
             runtime_messages.Messages.collect(obj).check_link(path, image, providers)

@@ -13,6 +13,7 @@ from cpp_initializers import Initializer, Initializers
 from runtime_callbacks import CONSOLE, WINDOWS, Callbacks, pointer
 from runtime_dispatch import check_link as check_dispatch
 from runtime_labels import LinkedBlock, check_link as check_labels
+from runtime_image_fixture import empty_image
 
 GROUPS = {
     "XIC": ["_start", "_open", "_math", "_locale", "_cpu"],
@@ -154,18 +155,7 @@ def link_fixture(tmp_path, dll=False):
         providers["_WinMainCRTStartup"] = owner
     image = tmp_path / ("unit.dll" if dll else "unit.exe")
     path = image.with_suffix(".map")
-    data = bytearray(2048)
-    data[:2] = b"MZ"
-    pack_into("<I", data, 0x3c, 0x80)
-    data[0x80:0x84] = b"PE\0\0"
-    pack_into("<HHIIIHH", data, 0x84, 0x14c, 3, 0, 0, 0, 224, 0x2102 if dll else 0x102)
-    pack_into("<H", data, 0x98, 0x10b)
-    pack_into("<III", data, 0x98 + 28, base, 4096, 512)
-    pack_into("<II", data, 0x98 + 56, 16384, 512)
-    sections = [(b".text", 0x60000020), (b".rdata", 0x40000040), (b".data", 0xc0000040)]
-    for i, (name, flags) in enumerate(sections):
-        pack_into("<8sIIIIIIHHI", data, 0x178 + i * 40, name, 512, (i + 1) * 4096,
-                  512, (i + 1) * 512, 0, 0, 0, 0, flags)
+    data = empty_image(base, dll)
     addresses = {s: base + 0x1000 + i * 16 for i, s in enumerate(TARGETS)}
     lines = [f" Preferred load address is {base:08x}"]
     for group, start in zip(GROUPS, [0x44, 0x58, 0x64, 0x68]):

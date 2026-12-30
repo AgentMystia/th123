@@ -7,6 +7,7 @@ from pathlib import Path
 from types import MappingProxyType
 
 import runtime_callbacks
+import runtime_ctype
 import runtime_initializers
 import runtime_labels
 from coff import (
@@ -597,6 +598,11 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
                     labels = library.private_tables[name]
                     table = check_private_table(obj, labels, entries,
                                                 member=(library.path.stem, name))
+            character_tables = library.path.stem == "libcmt" and name == runtime_ctype.MEMBER
+            if character_tables:
+                pointers = runtime_ctype.check_pointers(obj, library.tables.get(name, {}), entries)
+                table |= pointers
+                owners.update(dict.fromkeys(runtime_ctype.POINTERS, owner))
             if name in library.function_tables:
                 pointers = check_function_table(obj, library.function_tables[name], entries)
                 table |= pointers
@@ -659,7 +665,7 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
                 if symbol.external and records[key].kind in ("library", "compiler"):
                     has_code = True
             block_symbols.update(s.name for s in table)
-            if not has_code and not endpoints:
+            if not has_code and not endpoints and not character_tables:
                 raise ValueError(f"no registered runtime function in {owner}")
         if library.initializers:
             runtime_initializers.check_users(library.initializers, selected, records)

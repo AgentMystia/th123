@@ -671,6 +671,10 @@ address,size,kind,symbol
 0086fa58,12,literal,??_C@_0M@CHKKJDAI@MessageBoxA?$AA@
 0086fa64,11,literal,??_C@_0L@NDEGIDAG@USER32?4DLL?$AA@
 0086fa70,89,literal,___lookuptable_s
+0086fad0,2056,literal,___newctype
+0086fdd0,,reference,__wctype
+0086ffd8,,reference,___newclmap
+00870158,,reference,___newcumap
 00870404,7,literal,??_C@_06IMKFLFPG@1?$CDQNAN?$AA@
 0087040c,6,literal,??_C@_05DNEBIAHO@1?$CDINF?$AA@
 00870414,6,literal,??_C@_05PHHOCPM@1?$CDIND?$AA@
@@ -815,6 +819,8 @@ address,size,kind,symbol
 00895600,4,literal,local:libcmt:../build/intel/mt_obj/modf.obj!_newcw
 00895604,4,literal,local:libcmt:../build/intel/mt_obj/floor.obj!_newcw
 00895608,256,literal,__lookuptrailbytes
+008957c0,8,literal,__pctype
+008957c4,,reference,__pwctype
 008957c8,,reference,___lc_time_c
 00895888,,reference,___lconv_c
 008958d0,,reference,__lpdays

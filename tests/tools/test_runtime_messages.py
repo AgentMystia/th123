@@ -12,6 +12,7 @@ from coff import (
 )
 from compare import Entry
 from runtime_blocks import check_private_table
+from runtime_image_fixture import empty_image
 
 
 @pytest.fixture
@@ -100,18 +101,7 @@ def message_image(tmp_path, source, dll=False):
     base = 0x10000000 if dll else 0x400000
     image = tmp_path / ("test.dll" if dll else "test.exe")
     path = image.with_suffix(".map")
-    raw = bytearray(2048)
-    raw[:2] = b"MZ"
-    pack_into("<I", raw, 0x3c, 0x80)
-    raw[0x80:0x84] = b"PE\0\0"
-    pack_into("<HHIIIHH", raw, 0x84, 0x14c, 3, 0, 0, 0, 224, 0x2102 if dll else 0x102)
-    pack_into("<H", raw, 0x98, 0x10b)
-    pack_into("<III", raw, 0x98 + 28, base, 4096, 512)
-    pack_into("<II", raw, 0x98 + 56, 16384, 512)
-    for i, (name, flags) in enumerate([(b".text", 0x60000020), (b".rdata", 0x40000040),
-                                       (b".data", 0xc0000040)]):
-        pack_into("<8sIIIIIIHHI", raw, 0x178 + 40 * i, name, 512, 4096 * (i + 1),
-                  512, (i + 1) * 512, 0, 0, 0, 0, flags)
+    raw = empty_image(base, dll)
     lines = ["Address Publics by Value Rva+Base Lib:Object",
              f"0001:00000000 {messages.WRITER} {base + 4096:08x} f {messages.OWNER}"]
     for i, (key, text) in enumerate(plan.strings):
