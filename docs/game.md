@@ -140,6 +140,18 @@
 
 [脚本注册](../src/game/scenario_init.cpp) 将两种播放曲目的写法 `Bgm` 和 `PlayBgm` 指向同一个命令号。空名称登记的是默认处理器，未知关键词保留为整行对白。角色行的最后六位按十六进制逐位转成 RGB，大小写都有效，非法位按零算。读取器要求各字段齐全。
 
+[剧情指令类型](../src/game/scenario_commands.h)中的 `Face`、`NamedAction`、`CrossFade`、
+`PositionedObject`、`NamedValues` 都以字符串为第一项。[类型表](../config/metadata/types.csv)
+记录这五种指令和对应工厂的 10 张虚表及 50 个 RTTI 节。每张虚表共 12 字节，
+包括起始槽之前的完整对象定位器指针、删除析构函数和 `Read` 或 `Create`。
+五个工厂的删除析构函数均在 `00456300`，共享已有的 31 字节。
+[剧情测试](../tests/game/scenario_test.cpp)加载合成脚本，逐条核对工厂创建的指令类型、
+命令号和解析后的字段。
+
+`CScenarioData::Update` 的异常清理代码从 `00850ec0` 开始，处理器入口位于
+`00850f20`。两者所在的 142 字节代码节与 `0087bfe0` 起的 108 字节数据节
+在[异常表](../config/metadata/exceptions.csv)中成对登记。
+
 `AddCharacter` 按名称插入立绘。重名不会替换已有条目，仍更新字体颜色。正侧的立绘水平翻转，坐标按屏幕右沿换算。编号至少为 3 时，剧情对象用自有的 `PlayerInfo` 异步请求装入 3 号槽，避免把栈上的临时记录交给工作线程。
 
 [`SeekLabel`](../src/game/scenario.cpp) 每次从第一条命令重新查找，区分大小写。重名时采用第一个标签，游标停在其后。查找失败会读到末尾。`ResetState` 保留立绘条目并复原动画，清除图层，释放 3 号角色槽。`Reset` 则清空立绘和特效。后续切换脚本时两者的副作用不同。

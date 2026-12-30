@@ -30,7 +30,12 @@ address,size,kind,symbol
 0043cbe0,,reference,??1?$deque@FV?$allocator@F@std@@@std@@QAE@XZ
 0043cbe0,5,library,??1?$deque@_NV?$allocator@_N@std@@@std@@QAE@XZ
 00442f40,63,library,??1?$vector@UReplayRound@@V?$allocator@UReplayRound@@@std@@@std@@QAE@XZ
+00456300,31,compiler,??_G?$CCommandFactory@V?$TCommand2@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@@@CScript@@UAEPAXI@Z
+00456300,31,compiler,??_G?$CCommandFactory@V?$TCommand2@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@@@CScript@@UAEPAXI@Z
+00456300,31,compiler,??_G?$CCommandFactory@V?$TCommand3@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H_N@@@CScript@@UAEPAXI@Z
 00456300,31,compiler,??_G?$CCommandFactory@V?$TCommand4@EEEE@@@CScript@@UAEPAXI@Z
+00456300,31,compiler,??_G?$CCommandFactory@V?$TCommand4@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHH@@@CScript@@UAEPAXI@Z
+00456300,31,compiler,??_G?$CCommandFactory@V?$TCommand4@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HMM@@@CScript@@UAEPAXI@Z
 00456300,31,compiler,??_G?$CCommandFactory@VCComCharacter@@@CScript@@UAEPAXI@Z
 00456300,31,compiler,??_G?$CCommandFactory@VCCommand0@@@CScript@@UAEPAXI@Z
 0045d300,,reference,??1?$CHandleManagerEx@VSystemEffectObject@@@@UAE@XZ

@@ -374,6 +374,7 @@ address,size,kind,symbol
 00850d88,51,eh_code+24,__ehhandler$??$Register@VCCommand0@@@CScript@@QAEXHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
 00850dc6,49,eh_code+22,__ehhandler$??1?$TObjectManagerBase@VSystemEffectObject@@VSystemEffectObjectBase@@@@UAE@XZ
 00850ea0,203,eh_code+176,__ehhandler$??1CScenarioData@@QAE@XZ
+00850f20,142,eh_code+96,__ehhandler$?Update@CScenarioData@@UAECXZ
 00851000,203,eh_code+176,__ehhandler$??0CScenarioData@@QAE@XZ
 00851028,35,eh_code+8,__ehhandler$?SeekLabel@StoryManager@@QAE_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
 00851060,56,eh_code+16,__ehhandler$?Initialize@StoryManager@@QAEXHPAVCInputManager@@H@Z
@@ -1246,6 +1247,7 @@ address,size,kind,symbol
 0087befc,60,eh_data+24,__ehfuncinfo$??$Register@VCCommand0@@@CScript@@QAEXHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
 0087bf30,52,eh_data+16,__ehfuncinfo$??1?$TObjectManagerBase@VSystemEffectObject@@VSystemEffectObjectBase@@@@UAE@XZ
 0087bf54,140,eh_data+0,__ehfuncinfo$??1CScenarioData@@QAE@XZ
+0087bfe0,108,eh_data+0,__ehfuncinfo$?Update@CScenarioData@@UAECXZ
 0087c04c,140,eh_data+0,__ehfuncinfo$??0CScenarioData@@QAE@XZ
 0087c0e0,44,eh_data+8,__ehfuncinfo$?SeekLabel@StoryManager@@QAE_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
 0087c11c,60,eh_data+24,__ehfuncinfo$?Initialize@StoryManager@@QAEXHPAVCInputManager@@H@Z

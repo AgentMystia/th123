@@ -38,7 +38,7 @@ void CheckScript(CScenarioData& scene) {
     assert(scene.text.empty() && scene.text_x == 8 && scene.text_y == 392 && scene.text_width == 624);
 
     CScript& script = scene.script;
-    assert(script.commands.size() == 10);
+    assert(script.commands.size() == 15);
     assert(script.Next()->id == kSleep);
     assert(scene.SeekLabel("first"));
     CComCharacter* character = static_cast<CComCharacter*>(script.Next());
@@ -51,6 +51,20 @@ void CheckScript(CScenarioData& scene) {
     WindowColor* color = static_cast<WindowColor*>(script.Next());
     assert(color->id == kWindowColor && color->arg1 == 9 && color->arg2 == 19);
     assert(color->arg3 == 127 && color->arg4 == 255);
+    Face* face = dynamic_cast<Face*>(script.Next());
+    assert(face && face->id == kFace && face->arg1 == "actor");
+    assert(face->arg2 == "an_expression_longer_than_the_inline_buffer");
+    NamedAction* action = dynamic_cast<NamedAction*>(script.Next());
+    assert(action && action->id == kAction && action->arg1 == "actor" && action->arg2 == -16);
+    CrossFade* fade = dynamic_cast<CrossFade*>(script.Next());
+    assert(fade && fade->id == kCrossFadeBgm && fade->arg1 == "sample");
+    assert(fade->arg2 == 12 && fade->arg3);
+    PositionedObject* object = dynamic_cast<PositionedObject*>(script.Next());
+    assert(object && object->id == kObject && object->arg1 == "token");
+    assert(object->arg2 == 7 && object->arg3 == 16.5f && object->arg4 == -0.25f);
+    NamedValues* values = dynamic_cast<NamedValues*>(script.Next());
+    assert(values && values->id == kFont && values->arg1 == "sample");
+    assert(values->arg2 == 32 && values->arg3 == -1 && values->arg4 == 3);
     assert(!scene.SeekLabel("FIRST") && !script.Next());
     assert(scene.SeekLabel("first") && script.Next() == character);
     assert(scene.SeekLabel(std::string(20, 'a')) && script.Next()->id == kEnd);
@@ -316,6 +330,8 @@ bool __fastcall TextResource::Load(const char* path) {
         "# synthetic scenario\n"
         "Sleep:2\nLabel:first\nCharacter:north,-10,24,-1,A12bcZ\n"
         "Unregistered:words\nBgm:a\nPlayBgm:b\nWindowColor:9,19,127,255\n"
+        "Face:actor,an_expression_longer_than_the_inline_buffer\nAction:actor,-16\n"
+        "CrossFadeBgm:sample,12,-1\nObject:token,7,16.5,-0.25\nFont:sample,32,-1,3\n"
         "Label:first\nLabel:aaaaaaaaaaaaaaaaaaaa\nEnd:\n";
     size = sizeof(sample) - 1;
     text = new char[size + 1];
