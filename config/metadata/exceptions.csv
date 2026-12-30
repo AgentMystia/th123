@@ -891,6 +891,7 @@ address,size,kind,symbol
 00854ee6,49,eh_code+22,__ehhandler$??0?$CHandleManagerEx@VBgmBuffer@@@@QAE@XZ
 00854f55,96,eh_code+69,__ehhandler$??0StreamManager@@QAE@XZ
 008550b8,35,eh_code+8,__ehhandler$?Allocate@?$CHandleManager@PAUIDirect3DTexture9@@@@QAEPAPAUIDirect3DTexture9@@PAUResourceHandle@@@Z
+008550b8,35,eh_code+8,__ehhandler$?Allocate@?$CHandleManagerEx@VBgmBuffer@@@@QAEPAVBgmBuffer@@PAUResourceHandle@@@Z
 008550f6,68,eh_code+22,__ehhandler$?Load@CDesignBase@@UAEXPBD@Z
 008786f0,44,eh_data+8,__ehfuncinfo$??1CBattle@@UAE@XZ
 00878714,164,eh_data+0,__ehfuncinfo$?Create@CSceneManager@@UAEPAUIScene@@H@Z
@@ -1694,4 +1695,5 @@ address,size,kind,symbol
 00880d1c,52,eh_data+16,__ehfuncinfo$??0?$CHandleManagerEx@VBgmBuffer@@@@QAE@XZ
 00880d70,84,eh_data+48,__ehfuncinfo$??0StreamManager@@QAE@XZ
 00880e8c,44,eh_data+8,__ehfuncinfo$?Allocate@?$CHandleManager@PAUIDirect3DTexture9@@@@QAEPAPAUIDirect3DTexture9@@PAUResourceHandle@@@Z
+00880e8c,44,eh_data+8,__ehfuncinfo$?Allocate@?$CHandleManagerEx@VBgmBuffer@@@@QAEPAVBgmBuffer@@PAUResourceHandle@@@Z
 00880ec0,52,eh_data+16,__ehfuncinfo$?Load@CDesignBase@@UAEXPBD@Z

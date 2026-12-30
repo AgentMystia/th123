@@ -38,7 +38,7 @@ T* CHandleManagerEx<T>::Allocate(ResourceHandle* out) {
         }
         out->parts.index = static_cast<unsigned short>(index);
         out->parts.generation = static_cast<unsigned short>(generation);
-        free_slots.pop_back();
+        free_slots.erase(--free_slots.end());
         unsigned int next = out->parts.generation;
         generations[index] = next;
         new (entries.at(index)) T;

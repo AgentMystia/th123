@@ -623,6 +623,33 @@ void TestFailedOpen() {
     Expect("");
 }
 
+// Free ends the lifetime of each buffer. Run this last so the real pool
+// destructor only encounters live objects at process exit.
+void TestStreamSlotReuse() {
+    CHandleManagerEx<BgmBuffer>& pool = g_Streams.buffers;
+    const size_t slots = pool.entries.size();
+    assert(slots >= 2 && pool.free_slots.size() == slots);
+    pool.generation = 0xfffe;
+    for (size_t i = 0; i < slots; ++i) {
+        unsigned int index = pool.free_slots.back();
+        BgmBuffer* storage = pool.entries[index];
+        ResourceHandle id = g_Streams.Allocate();
+        assert(id.parts.index == index && pool.entries[index] == storage);
+        assert(id.parts.generation == (i ? i : 0xffff));
+        assert(pool.generations[index] == id.parts.generation);
+        assert(!storage->loaded && !storage->output.buffer && !storage->source.size);
+        assert(storage->state == BgmBuffer::kStopped);
+    }
+    assert(pool.free_slots.empty() && pool.entries.size() == slots);
+
+    // The generation also skips zero when growing the pool.
+    pool.generation = 0xffff;
+    ResourceHandle fresh = g_Streams.Allocate();
+    assert(fresh.parts.index == slots && fresh.parts.generation == 1);
+    assert(pool.entries.size() == slots + 1 && pool.generations.size() == slots + 1);
+    assert(pool.generations[slots] == 1 && !pool.entries[slots]->loaded);
+}
+
 } // namespace
 
 int main() {
@@ -642,16 +669,6 @@ int main() {
     TestLoopMetadata();
     TestFailedOpen();
 
-    // Free ends the lifetime of each buffer. Reuse every slot so the real
-    // pool destructor only encounters live objects at process exit.
-    size_t slots = g_Streams.buffers.entries.size();
-    assert(slots && g_Streams.buffers.free_slots.size() == slots);
-    for (size_t i = 0; i < slots; ++i) {
-        ResourceHandle id = g_Streams.Allocate();
-        BgmBuffer* buffer = g_Streams.buffers.entries[id.parts.index];
-        assert(!buffer->loaded && !buffer->output.buffer);
-        assert(buffer->state == BgmBuffer::kStopped && !buffer->source.size);
-    }
-    assert(g_Streams.buffers.free_slots.empty() && g_Streams.buffers.entries.size() == slots);
+    TestStreamSlotReuse();
     return 0;
 }

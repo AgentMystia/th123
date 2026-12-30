@@ -41,7 +41,7 @@ address,size,kind,symbol
 00403e70,326,function,?UpdateStreams@@YAXXZ
 00403fc0,461,function,?LoadStreams@@YAXXZ
 00404240,279,public,??1?$CHandleManagerEx@VBgmBuffer@@@@UAE@XZ
-00404390,,reference,?Allocate@?$CHandleManagerEx@VBgmBuffer@@@@QAEPAVBgmBuffer@@PAUResourceHandle@@@Z
+00404390,401,function,?Allocate@?$CHandleManagerEx@VBgmBuffer@@@@QAEPAVBgmBuffer@@PAUResourceHandle@@@Z
 00404530,184,function,?Free@?$CHandleManagerEx@VBgmBuffer@@@@QAEXUResourceHandle@@@Z
 004045f0,196,function,?Lookup@?$CHandleManagerEx@VBgmBuffer@@@@QAEPAVBgmBuffer@@UResourceHandle@@@Z
 004046c0,95,library,?at@?$vector@PAPAVCDSBuffer@@V?$allocator@PAPAVCDSBuffer@@@std@@@std@@QAEAAPAPAVCDSBuffer@@I@Z
@@ -137,6 +137,7 @@ address,size,kind,symbol
 008549a8,,reference,__ehhandler$?Lookup@?$CHandleManager@PAVCDSBuffer@@@@QAEPAPAVCDSBuffer@@UResourceHandle@@@Z
 008549a8,,reference,__ehhandler$?Lookup@?$CHandleManagerEx@VBgmBuffer@@@@QAEPAVBgmBuffer@@UResourceHandle@@@Z
 00854b18,,reference,__ehhandler$?LoadFile@CDSBuffer@@QAE_NPBD@Z
+008550b8,,reference,__ehhandler$?Allocate@?$CHandleManagerEx@VBgmBuffer@@@@QAEPAVBgmBuffer@@PAUResourceHandle@@@Z
 008555c0,12,compiler,??__Eg_TrackPath@@YAXXZ
 00855bb0,46,compiler,??__Fg_TrackPath@@YAXXZ
 008575d0,,reference,??_7bad_alloc@std@@6B@
