@@ -41,6 +41,7 @@ address,size,kind,symbol
 0040d180,13,function,?GetSize@CFileReader@@UBEKXZ
 0040d190,45,compiler,??_GCFileReader@@UAEPAXI@Z
 0040d1c0,15,function,??1ResourceReader@@QAE@XZ
+0040d1d0,9,function,?MountArchive@@YA_NPBD@Z
 0040d350,168,function,?SplitPath@CSystem@@QBEXPBDPAD1@Z
 0040d400,97,function,?ReadClipboardText@CSystem@@QBEXPADI@Z
 0040d470,34,function,?IsSjisLeadByte@CSystem@@QBE_NE@Z
@@ -91,6 +92,7 @@ address,size,kind,symbol
 00411520,170,library,??$_Copy_opt@V?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$0A@@std@@V12@Uforward_iterator_tag@2@@std@@YA?AV?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$0A@@0@V10@00Uforward_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 00414cd0,9,function,??0ResourceReader@@QAE@XZ
 00419a60,,reference,?ReadConverted@TextResource@@AAE_NPBD@Z
+0041bb50,,reference,?RegisterArchive@@YI_NPBD@Z
 004295d0,917,function,?Save@GameConfig@@QAEXXZ
 00429970,255,function,??0GameConfig@@QAE@XZ
 00429a70,993,function,?Load@GameConfig@@QAE_NXZ

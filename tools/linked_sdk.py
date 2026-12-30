@@ -18,7 +18,7 @@ from retail import Retail
 
 # Each is still a reference in the address book. No substitute is linked for it.
 UNFINISHED = {
-    "?MountArchive@@YA_NPBD@Z",
+    "?RegisterArchive@@YI_NPBD@Z",
     "?OpenPackageFile@@YGPAXPBDPAK1@Z",
     "?Read@CPackageFileReader@@UAE_NPAXK@Z",
     "?ReadConverted@TextResource@@AAE_NPBD@Z",

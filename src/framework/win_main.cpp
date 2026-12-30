@@ -1,12 +1,11 @@
 #include "framework/application.h"
 #include "framework/scene_manager.h"
 #include "graphics/fade.h"
+#include "io/archive.h"
 #include "io/game_config.h"
 #include "io/ini.h"
 
 #include <string.h>
-
-bool MountArchive(const char* path);
 
 LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wparam, LPARAM lparam) {
     return g_Application.HandleMessage(window, message, wparam, lparam);

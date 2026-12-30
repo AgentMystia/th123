@@ -1,3 +1,4 @@
+#include "io/archive.h"
 #include "io/file.h"
 #include "io/system.h"
 
@@ -12,6 +13,31 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+// Only the startup adapter is under test. No archive is opened.
+static const char* expectedPath;
+static int registrationCount;
+static bool registrationResult;
+
+bool __fastcall RegisterArchive(const char* path) {
+    assert(path == expectedPath);
+    ++registrationCount;
+    return registrationResult;
+}
+
+static void TestArchiveRegistration() {
+    char first[] = "example.dat";
+    char second[] = "other.dat";
+    expectedPath = first;
+    registrationResult = true;
+    assert(MountArchive(first));
+    assert(registrationCount == 1 && strcmp(first, "example.dat") == 0);
+    expectedPath = second;
+    registrationResult = false;
+    assert(!MountArchive(second));
+    assert(registrationCount == 2 && strcmp(second, "other.dat") == 0);
+    expectedPath = 0;
+}
 
 static void TestFile() {
     char path[MAX_PATH];
@@ -214,6 +240,7 @@ static void FinalCleanup() { assert(exits == 1); }
 static void FirstCleanup() { assert(exits++ == 0); }
 
 int main() {
+    TestArchiveRegistration();
     TestFile();
     TestText();
     TestPathBuffers();
