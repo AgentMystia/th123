@@ -573,6 +573,19 @@ produce 6, 6, 8 or 10 entries, then a closing object at the same angle
 as the last entry. Ring size and scatter spacing assume the story
 difficulty lies between 0 and 3.
 
+[Chirno](../src/fighters/story_chirno.cpp) opens cards 0 to 3 with
+action 770 and a 600-frame timer, then alternates backward jump 715
+(updating only the horizontal jump speed), attack 710, a center-facing
+jump 702 (facing right at `x <= 640`, left at `x > 640`), and step-4
+attack 711. Hit recovery randomizes steps 1 to 3 and resets the timer
+to 600. Cards 4 to 7 open with 770, start action 725 with a 60-frame
+timer, and transition to 721 once the timer expires; hit recovery
+resets to step 1 with a 180-frame timer. Cards 8 to 11 omit `flag_868`
+checks, open with 770, jump back with 703 (`y = 12`, `gravity = 0.5`),
+choose 730 or 732 with equal probability on steps 2 and 4, and use a
+narrower horizontal roll (`RandomRange(5) + 5.0f`) on the center-facing
+702 jump.
+
 The story routines for Yukari, Iku, Yuyuko, Patchouli and Tenshi
 require the caller to supply a difficulty in `0..3`. The scenario
 selector has four choices and the story records likewise enumerate

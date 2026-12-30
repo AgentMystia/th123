@@ -1129,6 +1129,7 @@ address,size,kind,symbol
 006f5a10,16907,function,?CpuInput@Sanae@@UAEXXZ
 006f5a10,16907,function,?CpuInput@Suwako@@UAEXXZ
 006f5a10,16907,function,?CpuInput@Utsuho@@UAEXXZ
+006f9c20,1568,function,?StoryInput@Chirno@@UAEXXZ
 006fa240,27,function,?ResetRound@Chirno@@UAEXXZ
 006fa240,27,function,?ResetRound@Meirin@@UAEXXZ
 006fa260,3188,function,?InitializeAction@Chirno@@UAEXXZ

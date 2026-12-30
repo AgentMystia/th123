@@ -896,3 +896,169 @@ void TestYukariStoryInput() {
     }
     g_Difficulty = saved;
 }
+
+void TestChirnoStoryInput() {
+    Setup left(kChirno), right(kReimu);
+    Performer<Chirno> actor(&left);
+    Performer<Reimu> rival(&right);
+
+    PreparePattern(actor, rival, 0, 0);
+    actor.cards = 0;
+    actor.StoryInput();
+    assert(actor.action == Character::kStoryIdle);
+
+    struct ChirnoFallbackProbe : public Performer<Chirno> {
+        explicit ChirnoFallbackProbe(Setup* setup) : Performer<Chirno>(setup) {}
+        virtual void CpuInput() { ++cpu_calls; }
+    };
+    ChirnoFallbackProbe fallback(&left);
+    PreparePattern(fallback, rival, 248, 0);
+    const int previous_cpu = cpu_calls;
+    fallback.StoryInput();
+    assert(cpu_calls == previous_cpu + 1 && fallback.action == Character::kIdle);
+
+    // Cards 0..3: hit recovery randomizes steps 1..3; step 1 leaves y/gravity untouched.
+    PreparePattern(actor, rival, 0, 0);
+    actor.flag_868 = true;
+    actor.action = Character::kFirstHit;
+    SeedRandom(123);
+    actor.StoryInput();
+    assert(actor.flag_868 && actor.counters[3] == 3 && actor.counters[2] == 600);
+
+    PreparePattern(actor, rival, 0, 0);
+    actor.flag_868 = true;
+    actor.StoryInput();
+    assert(actor.action == Character::kStoryIdle && !actor.counters[3]);
+    actor.flag_868 = false;
+    actor.StoryInput();
+    assert(actor.action == 770 && actor.counters[2] == 600 && actor.counters[3] == 1);
+
+    PreparePattern(actor, rival, 0, 1);
+    actor.direction = -1;
+    actor.story_jump_speed.y = 3.5f;
+    actor.story_jump_gravity = 0.75f;
+    SeedRandom(123);
+    actor.StoryInput();
+    assert(actor.direction == 1 && actor.action == 715 && actor.counters[3] == 2);
+    assert(actor.story_jump_speed.x == -16.0f);
+    assert(actor.story_jump_speed.y == 3.5f && actor.story_jump_gravity == 0.75f);
+
+    PreparePattern(actor, rival, 0, 2);
+    rival.hp = 0;
+    actor.StoryInput();
+    assert(actor.counters[3] == 1 && actor.action == Character::kStoryIdle);
+    rival.hp = 1;
+    actor.counters[3] = 2;
+    actor.StoryInput();
+    assert(actor.action == 710 && actor.counters[3] == 3);
+
+    PreparePattern(actor, rival, 0, 3);
+    actor.position.x = 640;
+    SeedRandom(123);
+    actor.StoryInput();
+    assert(actor.direction == 1 && actor.action == 702 && actor.counters[3] == 2);
+    assert(actor.story_jump_speed.x == 10.0f && actor.story_jump_speed.y == 12.5f);
+    assert(actor.story_jump_gravity == 0.4f);
+
+    PreparePattern(actor, rival, 0, 3);
+    actor.position.x = 641;
+    SeedRandom(1);
+    actor.StoryInput();
+    assert(actor.direction == -1 && actor.action == 702 && actor.counters[3] == 2);
+    assert(actor.story_jump_speed.x == 8.0f && actor.story_jump_speed.y == 12.5f);
+    assert(actor.story_jump_gravity == 0.4f);
+
+    PreparePattern(actor, rival, 0, 4);
+    actor.StoryInput();
+    assert(actor.action == 711 && actor.counters[3] == 3);
+
+    // Cards 4..7: hit recovery resets to step 1 with timer 180; 725 triggers 721 on expiry.
+    PreparePattern(actor, rival, 4, 0);
+    actor.flag_868 = true;
+    actor.action = Character::kFirstHit;
+    actor.StoryInput();
+    assert(actor.flag_868 && actor.counters[3] == 1 && actor.counters[2] == 180);
+
+    PreparePattern(actor, rival, 4, 0);
+    actor.StoryInput();
+    assert(actor.action == 770 && actor.counters[2] == 600 && actor.counters[3] == 1);
+
+    PreparePattern(actor, rival, 4, 1);
+    actor.action = 725;
+    actor.counters[2] = 10;
+    actor.StoryInput();
+    assert(actor.action == 725 && actor.counters[3] == 2 && actor.counters[2] == 9);
+
+    PreparePattern(actor, rival, 4, 1);
+    actor.direction = -1;
+    actor.StoryInput();
+    assert(actor.direction == 1 && actor.action == 725);
+    assert(actor.counters[3] == 2 && actor.counters[2] == 60);
+
+    PreparePattern(actor, rival, 4, 2);
+    actor.action = 725;
+    actor.counters[2] = 2;
+    actor.StoryInput();
+    assert(actor.action == 725 && actor.counters[2] == 1);
+    actor.StoryInput();
+    assert(actor.action == 721 && actor.counters[2] == 0);
+
+    // Cards 8..11: omit flag_868 checks, jump back with 703, roll 730 vs 732.
+    PreparePattern(actor, rival, 8, 0);
+    actor.flag_868 = true;
+    actor.StoryInput();
+    assert(actor.action == 770 && actor.counters[3] == 1);
+
+    PreparePattern(actor, rival, 8, 1);
+    actor.direction = -1;
+    SeedRandom(123);
+    actor.StoryInput();
+    assert(actor.direction == 1 && actor.action == 703 && actor.counters[3] == 2);
+    assert(actor.story_jump_speed.x == -16.0f && actor.story_jump_speed.y == 12.0f);
+    assert(actor.story_jump_gravity == 0.5f);
+
+    PreparePattern(actor, rival, 8, 2);
+    rival.hp = 0;
+    actor.StoryInput();
+    assert(actor.counters[3] == 1 && actor.action == Character::kStoryIdle);
+    rival.hp = 1;
+    actor.counters[3] = 2;
+    actor.direction = -1;
+    SeedRandom(1);
+    actor.StoryInput();
+    assert(actor.direction == 1 && actor.action == 730 && actor.counters[3] == 3);
+    actor.counters[3] = 2;
+    actor.action = Character::kStoryIdle;
+    actor.direction = -1;
+    SeedRandom(79);
+    actor.StoryInput();
+    assert(actor.direction == 1 && actor.action == 732 && actor.counters[3] == 3);
+
+    PreparePattern(actor, rival, 8, 3);
+    actor.position.x = 640;
+    SeedRandom(123);
+    actor.StoryInput();
+    assert(actor.direction == 1 && actor.action == 702 && actor.counters[3] == 2);
+    assert(actor.story_jump_speed.x == 8.0f && actor.story_jump_speed.y == 12.5f);
+    assert(actor.story_jump_gravity == 0.4f);
+
+    PreparePattern(actor, rival, 8, 3);
+    actor.position.x = 641;
+    SeedRandom(1);
+    actor.StoryInput();
+    assert(actor.direction == -1 && actor.action == 702 && actor.counters[3] == 2);
+    assert(actor.story_jump_speed.x == 7.0f && actor.story_jump_speed.y == 12.5f);
+    assert(actor.story_jump_gravity == 0.4f);
+
+    PreparePattern(actor, rival, 8, 4);
+    actor.direction = -1;
+    SeedRandom(1);
+    actor.StoryInput();
+    assert(actor.direction == 1 && actor.action == 730 && actor.counters[3] == 3);
+    actor.counters[3] = 4;
+    actor.action = Character::kStoryIdle;
+    actor.direction = -1;
+    SeedRandom(123);
+    actor.StoryInput();
+    assert(actor.direction == 1 && actor.action == 732 && actor.counters[3] == 3);
+}

@@ -67,8 +67,6 @@ STORY_FIXTURE(Namazu, NamazuObject)
 
 static int cpu_calls;
 
-void Chirno::StoryInput() { assert(false); }
-
 void Utsuho::Draw() { assert(false); }
 void AttackObject::DrawCollision() { assert(false); }
 ObjectTrail::~ObjectTrail() { assert(false); }
@@ -741,6 +739,7 @@ int main() {
     TestSuikaStoryInput();
     TestAyaStoryInput();
     TestYukariStoryInput();
+    TestChirnoStoryInput();
     TestReimuStoryInput();
     TestYukariSequence();
     TestPan<Iku>(kIku, true);

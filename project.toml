@@ -498,6 +498,7 @@ include = [
     "fighters/story_meirin.obj", "fighters/story_iku.obj",
     "fighters/story_tenshi.obj", "fighters/story_suika.obj",
     "fighters/story_yukari.obj", "fighters/story_aya.obj",
+    "fighters/story_chirno.obj",
     "fighters/cpu.obj",
     "fighters/cpu_reimu.obj", "fighters/cpu_marisa.obj",
     "fighters/cpu_alice.obj",
