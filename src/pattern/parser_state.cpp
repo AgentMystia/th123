@@ -11,7 +11,7 @@ extern __declspec(selectany) const char alpha_class[] = { 'a', 'l', 'p', 'h', 'a
 
 CompilerState::CompilerState(Program& output)
     : program(&output), traits(output.characters.object), previous(NULL),
-      unknown_10(0), has_back_reference(false), unknown_18(0), unknown_28(false) {
+      unknown_10(0), has_back_reference(false), closed_groups(0), unknown_28(false) {
     output.states.position = output.states.data;
     program->status = 0;
     word_mask = traits->tables->LookupClass(word_class, word_class + sizeof(word_class));

@@ -42,6 +42,7 @@ struct NamedGroup {
 };
 
 unsigned GroupHash(const char* first, const char* last);
+unsigned GroupKey(const char* first, const char* last);
 
 struct NamedGroupsBase {
     virtual int Resolve(const char* first, const char* last) const = 0;

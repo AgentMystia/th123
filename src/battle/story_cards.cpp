@@ -2,6 +2,18 @@
 #include "battle/info_manager.h"
 #include "input/progress.h"
 
+void Character::RemoveTopCard() {
+    if (hand.size() > 0) {
+        // The original checks the front iterator before destroying its card.
+        hand.front();
+        hand.pop_front();
+        cards = static_cast<char>(hand.size());
+        if (cards && static_cast<unsigned char>(CurrentPhase(*this).type) == 0xff) {
+            max_hp = CurrentPhase(*this).story_hp;
+        }
+    }
+}
+
 void Character::ShowStoryCard(int duration) {
     if (cards) {
         if (duration) {

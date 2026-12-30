@@ -846,6 +846,10 @@ belong to [BattleDeck](../src/battle/cards.h) at character offset `57c`.
 - `00436620` looks up a character card first, then a system card. `00469990`
   consumes the id and resets the gauge before checking the definition. When a
   definition exists, the card joins the hand. Skill cards always cost one.
+- `00468d10` removes the leading hand card. An empty hand leaves the cached
+  count untouched. After a removal the count follows the deque size. If the
+  new front card has type byte `ff`, its story HP replaces the HP limit.
+  Current HP stays unchanged.
 - `00468e80` checks a nonnegative index and the discounted cost. Weather 11
   allows a nonempty hand to pay even when it holds fewer cards than the cost.
 - `004691f0` ignores story opponents. When the gauge cannot cover the amount,
@@ -1018,8 +1022,8 @@ relinquishes one by decrementing its lifetime. Only the pool update removes it.
 - [Phase checks](../tests/battle/phase_checks.h) verify shared hit limits,
   sound slot boundaries, spell backgrounds, story progression, card costs
   and a complete forecast cycle. These tests record the calls to the progress
-  and sound managers. A test-only pop models the unresolved hand removal at
-  `00468d10` for its callers.
+  and sound managers. They also remove cards through `00468d10` and check
+  the HP limit for a new story phase, an ordinary spell and an empty hand.
 
 The tests link the same objects used by the comparator and the reconstructed core
 math and random routines. [Test doubles](../tests/battle/test_support.h) record

@@ -157,7 +157,7 @@ struct CompilerState {
     bool ignore_case;
     unsigned unknown_10;
     bool has_back_reference;
-    unsigned unknown_18;
+    unsigned closed_groups;
     unsigned unknown_1c;
     unsigned unknown_20;
     unsigned unknown_24;
@@ -196,6 +196,8 @@ struct Compiler : CompilerState {
     bool ParseLiteral();
     bool ParseDot();
     bool ParseGroup();
+    unsigned ParseOptions();
+    bool ParseExtension();
     bool ParseEscape();
     bool ParseBasicEscape();
     bool ParseSet();
@@ -205,6 +207,20 @@ struct Compiler : CompilerState {
     bool ParseBasic();
     void Parse(const char* start, const char* end, unsigned flags);
     void Finalize(const char* start, const char* end);
+
+    void SetFlags(unsigned flags) {
+        program->flags = flags;
+        const bool original_case = (flags & 0x100000) != 0;
+        if (ignore_case != original_case) {
+            ignore_case = original_case;
+        }
+    }
+
+    bool ParseSequence() {
+        bool ok = true;
+        while (current != last && (ok = (this->*read_one)())) {}
+        return ok;
+    }
 
     unsigned SyntaxOf(char ch) const {
         return traits->tables->syntax[static_cast<unsigned char>(ch)];

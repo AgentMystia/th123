@@ -480,6 +480,7 @@ address,size,kind,symbol
 00851cc8,35,eh_code+8,__ehhandler$?_Incsize@?$list@PAVCDesignObjectBase@@V?$allocator@PAVCDesignObjectBase@@@std@@@std@@IAEXI@Z
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$deque@V?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@V?$allocator@V?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@@2@@std@@KAXXZ
 00851cc8,35,eh_code+8,__ehhandler$?_Xlen@?$deque@PAVCCommandBase@@V?$allocator@PAVCCommandBase@@@std@@@std@@KAXXZ
+00851cc8,35,eh_code+8,__ehhandler$?_Xran@?$vector@U?$pair@II@std@@V?$allocator@U?$pair@II@std@@@2@@std@@KAXXZ
 00851d1c,71,eh_code+44,__ehhandler$??0CBattleManagerBase@@QAE@XZ
 00851d1c,71,eh_code+44,__ehhandler$??1CBattleManagerBase@@UAE@XZ
 00851d4b,38,eh_code+11,__ehhandler$??0?$TObjectManagerBase@VInfoEffectObject@@VEffectObjectBase@@@@QAE@XZ
@@ -1249,6 +1250,7 @@ address,size,kind,symbol
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Incsize@?$list@PAVCDesignObjectBase@@V?$allocator@PAVCDesignObjectBase@@@std@@@std@@IAEXI@Z
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$deque@V?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@V?$allocator@V?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@@2@@std@@KAXXZ
 0087cee0,44,eh_data+8,__ehfuncinfo$?_Xlen@?$deque@PAVCCommandBase@@V?$allocator@PAVCCommandBase@@@std@@@std@@KAXXZ
+0087cee0,44,eh_data+8,__ehfuncinfo$?_Xran@?$vector@U?$pair@II@std@@V?$allocator@U?$pair@II@std@@@2@@std@@KAXXZ
 0087cf14,52,eh_data+16,__ehfuncinfo$??0CBattleManagerBase@@QAE@XZ
 0087cf14,52,eh_data+16,__ehfuncinfo$??1CBattleManagerBase@@UAE@XZ
 0087cf40,44,eh_data+8,__ehfuncinfo$??0?$TObjectManagerBase@VInfoEffectObject@@VEffectObjectBase@@@@QAE@XZ

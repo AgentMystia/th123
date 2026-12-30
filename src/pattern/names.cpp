@@ -13,6 +13,11 @@ unsigned GroupHash(const char* first, const char* last) {
     return hash;
 }
 
+unsigned GroupKey(const char* first, const char* last) {
+    const unsigned hash = GroupHash(first, last);
+    return hash % (INT_MAX - 10001) + 10000;
+}
+
 int NamedGroups::Resolve(int key) const {
     NamedGroup group = { 0, static_cast<unsigned>(key) };
     Table::const_iterator it = std::lower_bound(groups.begin(), groups.end(), group);
@@ -25,8 +30,7 @@ int NamedGroups::Resolve(int key) const {
 int NamedGroups::Resolve(const char* first, const char* last) const {
     NamedGroup group;
     group.index = 0;
-    const unsigned hash = GroupHash(first, last);
-    group.key = hash % (INT_MAX - 10001) + 10000;
+    group.key = GroupKey(first, last);
     Table::const_iterator it = std::lower_bound(groups.begin(), groups.end(), group);
     if (it != groups.end() && it->key == group.key) {
         return it->index;

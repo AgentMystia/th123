@@ -143,7 +143,6 @@ void CBattleManagerBase::ApplyDamage(AttackObject* attacker, Character* target, 
 GameProgress* GetGameProgress() { assert(false); return 0; }
 void GameProgress::RecordStoryCard(int, int, int) { assert(false); }
 void GameProgress::CompleteStoryCard(int, int, int, int) { assert(false); }
-void Character::RemoveTopCard() { assert(false); }
 
 namespace {
 

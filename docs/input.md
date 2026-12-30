@@ -410,8 +410,16 @@ a loop before that atom and appends a jump back to the loop. A possessive
 suffix surrounds both states with an independent group, index `-3`.
 Interval bounds accept spaces, a missing upper limit and an escaped
 closing brace. The tests inspect the actual state offsets, repetition
-limits and syntax errors. They supply fixtures for group and escape
-callbacks and finalization.
+limits and syntax errors. They supply fixtures for extension groups,
+escapes, sets and finalization.
+
+The [group reader](../src/pattern/parse_group.cpp) saves its enclosing
+branch, capture base and case settings while recursively parsing nested
+groups. The low 31 bits of `closed_groups` record which numbered groups
+have closed. Flag `0x800000` stores the offsets of both parentheses in
+capture order. Flag `0x400000` suppresses capture numbering and offsets.
+The [option reader](../src/pattern/options.cpp) accepts a sequence of
+positive modifiers and at most one negative modifier after a minus sign.
 
 The [diagnostic path](../src/pattern/diagnostics.cpp) records the
 first error code and moves the cursor to the end of the expression.

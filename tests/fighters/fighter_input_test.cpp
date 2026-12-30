@@ -78,7 +78,6 @@ CBattleManagerBase* g_BattleManager;
 std::map<unsigned int, short> g_TrackLabels;
 unsigned int CurrentTrackKey() { assert(false); return 0; }
 
-void Character::RemoveTopCard() { assert(false); }
 void SoundManager::Play(ResourceHandle) { assert(false); }
 ResourceHandle SoundManager::Load(const char*) { assert(false); return 0; }
 GameProgress* GetGameProgress() { assert(false); return 0; }

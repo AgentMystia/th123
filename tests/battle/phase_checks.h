@@ -57,14 +57,6 @@ void SoundManager::Play(ResourceHandle id) {
     played_sound = id;
 }
 
-// The card-removal boundary still lacks an exact implementation. These tests
-// exercise the caller's accounting and story transitions with a synthetic hand.
-void Character::RemoveTopCard() {
-    assert(!hand.empty());
-    hand.pop_front();
-    cards = static_cast<char>(hand.size());
-}
-
 namespace {
 
 void TestSharedCollision() {
@@ -211,6 +203,31 @@ void TestStoryCards() {
     assert(records.captures == 1 && records.attempts == 3);
     assert(!boss.NextStoryCard() && !banner.active);
     g_InfoManager = 0;
+}
+
+void TestRemoveTopCard() {
+    Fighter fighter;
+    SetHand(fighter, 100, 3);
+    fighter.hand[1].id = 101;
+    fighter.hand[2].id = 102;
+    SetCard(fighter.deck, 101, -1, 4200);
+    SetCard(fighter.deck, 102, CardDefinition::kSpell, 2);
+    fighter.max_hp = 9000;
+    fighter.hp = 700;
+    fighter.RemoveTopCard();
+    assert(fighter.cards == 2 && fighter.hand.front().id == 101);
+    assert(fighter.max_hp == 4200 && fighter.hp == 700);
+    fighter.RemoveTopCard();
+    assert(fighter.cards == 1 && fighter.hand.front().id == 102);
+    assert(fighter.max_hp == 4200 && fighter.hp == 700);
+    fighter.RemoveTopCard();
+    assert(!fighter.cards && fighter.hand.empty() && fighter.max_hp == 4200);
+
+    // An empty hand leaves even a stale count unchanged.
+    fighter.cards = 1;
+    fighter.RemoveTopCard();
+    assert(fighter.cards == 1 && fighter.hand.empty() && fighter.max_hp == 4200);
+    fighter.cards = 0;
 }
 
 void TestCardCosts() {

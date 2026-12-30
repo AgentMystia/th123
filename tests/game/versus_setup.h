@@ -132,12 +132,6 @@ bool CScenarioData::SeekLabel(std::string name) {
     return name == available + "0" || name == available + "1";
 }
 
-void Character::RemoveTopCard() {
-    assert(!hand.empty());
-    hand.pop_front();
-    cards = static_cast<char>(hand.size());
-}
-
 #include "versus_input.h"
 
 namespace {

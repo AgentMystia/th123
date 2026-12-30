@@ -51,7 +51,7 @@ struct Fixture : ParserInput, Compiler {
 
 namespace pattern {
 
-// Check restoration of parser flags on an error and on a successful group.
+// Check restoration of parser flags when a basic escape fails.
 bool Compiler::ParseBasicEscape() {
     assert(*current == '\\');
     program->flags = 0;
@@ -59,15 +59,7 @@ bool Compiler::ParseBasicEscape() {
     return false;
 }
 
-bool Compiler::ParseGroup() {
-    assert(*current == '(');
-    ++current;
-    ++captures;
-    program->flags = 2;
-    ignore_case = !ignore_case;
-    return true;
-}
-
+bool Compiler::ParseExtension() { assert(false); return false; }
 bool Compiler::ParseEscape() { assert(false); return false; }
 bool Compiler::ParseSet() { assert(false); return false; }
 
@@ -134,10 +126,10 @@ static void CheckParser() {
     assert(space.ParseLiteral() && !space.previous);
     assert(space.ParseLiteral() && space.previous->type == kLiteral);
 
-    Fixture perl("(");
+    Fixture perl("(A)");
     perl.Parse(perl.first, perl.last, 0x100000);
     assert(perl.output.flags == 0x100000 && perl.output.capture_count == 2);
-    BackReference* open = static_cast<BackReference*>(perl.previous);
+    BackReference* open = reinterpret_cast<BackReference*>(perl.output.states.data);
     assert(open->type == kStart && !open->index && open->ignore_case);
 
     Fixture basic("\\");
@@ -153,6 +145,64 @@ static void CheckParser() {
 
 static State* Next(State* state) {
     return reinterpret_cast<State*>(reinterpret_cast<char*>(state) + state->next);
+}
+
+static void CheckGroups() {
+    Fixture nested("a((b)c|d)e");
+    nested.Parse(nested.first, nested.last, 0x800000);
+    assert(!nested.output.status && nested.output.capture_count == 3);
+    assert(nested.captures == 2 && nested.closed_groups == 3);
+    assert(nested.output.capture_offsets.size() == 2);
+    assert(nested.output.capture_offsets[0] == CaptureOffsets(1, 8));
+    assert(nested.output.capture_offsets[1] == CaptureOffsets(2, 4));
+    assert(nested.jumps.empty() && !nested.branch && nested.capture_base == -1);
+
+    Fixture repeated("(a|b)+");
+    repeated.Parse(repeated.first, repeated.last, 0);
+    State* start = reinterpret_cast<State*>(repeated.output.states.data);
+    assert(Next(start)->type == kLoop);
+    BackReference* open = static_cast<BackReference*>(Next(Next(start)));
+    assert(open->type == kStart && open->index == 1);
+    assert(Next(open)->type == kAlternate && repeated.output.capture_offsets.empty());
+
+    Fixture suppressed("(x)");
+    suppressed.Parse(suppressed.first, suppressed.last, 0xc00000);
+    assert(!suppressed.captures && !suppressed.closed_groups);
+    assert(suppressed.output.capture_count == 1 && suppressed.output.capture_offsets.empty());
+
+    std::string many;
+    for (int i = 0; i != 32; ++i) {
+        many += "()";
+    }
+    Fixture groups(many.c_str());
+    groups.Parse(groups.first, groups.last, 0);
+    assert(groups.captures == 32 && groups.closed_groups == 0x7fffffff);
+
+    const char* errors[] = { "(", "(x", "((x)", ")" };
+    for (unsigned i = 0; i != sizeof(errors) / sizeof(errors[0]); ++i) {
+        Fixture missing(errors[i]);
+        missing.Parse(missing.first, missing.last, 0x40000);
+        assert(missing.output.status == 8 && !missing.output.source);
+    }
+}
+
+static void CheckOptions() {
+    Fixture enable("smix:");
+    enable.output.flags = 0x2400;
+    unsigned flags = enable.ParseOptions();
+    assert(flags == 0x101800 && *enable.current == ':');
+    enable.SetFlags(flags);
+    assert(enable.ignore_case && enable.output.flags == flags);
+
+    Fixture disable("-ix)");
+    disable.output.flags = flags;
+    disable.SetFlags(disable.ParseOptions());
+    assert(!disable.ignore_case && disable.output.flags == 0x1800);
+    assert(*disable.current == 'x');
+
+    Fixture broken("i-");
+    broken.output.flags = 0x40000;
+    assert(!broken.ParseOptions() && broken.output.status == 8);
 }
 
 static void CheckSyntax() {
@@ -522,6 +572,7 @@ static void CheckGroupNames() {
     output.groups.assign(entries, entries + 5);
     assert(output.Resolve(port, port) == 1);
     assert(output.Resolve(high, high + 1) == 2);
+    assert(GroupKey(host, host + 4) == 1213648040);
     assert(output.Resolve(host, host + 4) == 4);
     assert(output.Resolve(1213648040) == 4);
     assert(output.Resolve(port, port + 4) == 3);
@@ -532,6 +583,8 @@ static void CheckGroupNames() {
 int main() {
     CheckCharacterClasses();
     CheckParser();
+    CheckGroups();
+    CheckOptions();
     CheckSyntax();
     CheckQuantifiers();
     CheckClosingAlternates();

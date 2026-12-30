@@ -1357,6 +1357,7 @@ int main() {
     TestCharacterSetup();
     TestCharacterLoad();
     TestStoryCards();
+    TestRemoveTopCard();
     TestCardCosts();
     TestWeatherAnnounce();
     TestSystemEffects();

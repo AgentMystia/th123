@@ -525,7 +525,7 @@ address,size,kind,symbol
 00468ba0,67,library,??C?$_Deque_iterator@UHandCard@@V?$allocator@UHandCard@@@std@@$00@std@@QBEPAUHandCard@@XZ
 00468bf0,143,function,??4CSprite@@QAEAAV0@ABV0@@Z
 00468c80,135,library,?_Tidy@?$deque@UHandCard@@V?$allocator@UHandCard@@@std@@@std@@IAEXXZ
-00468d10,,reference,?RemoveTopCard@Character@@QAEXXZ
+00468d10,198,function,?RemoveTopCard@Character@@QAEXXZ
 00468de0,154,function,?ShowStoryCard@Character@@QAEXH@Z
 00468e80,141,function,?CanUseCard@Character@@QAE_ND@Z
 00468f10,346,function,?NextStoryCard@Character@@QAE_NXZ

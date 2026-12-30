@@ -50,8 +50,7 @@ void Compiler::Parse(const char* start, const char* end, unsigned flags) {
         read_one = &Compiler::ParseLiteral;
         break;
     }
-    bool ok = true;
-    while (current != last && (ok = (this->*read_one)())) {}
+    bool ok = ParseSequence();
     CloseAlternates(-1);
     program->flags = flags;
     if (ignore_case != icase) {
