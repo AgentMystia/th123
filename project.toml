@@ -722,7 +722,7 @@ members = ["input/connection_matcher.obj", "pattern/throw_standard.obj"]
 [link.runtime.libcpmt]
 sp1 = "e1b17cb213bfcf77e3c0988f8cb33ec8be143872d1c52de62c5da07ea1eb8031"
 rtm = "879af746bfb52ac705176de540a7543662d6ed3207fab8448ac45d17238ad565"
-members = ["build/intel/mt_obj/string.obj"]
+members = ["build/intel/mt_obj/string.obj", "build/intel/mt_obj/newaop.obj"]
 
 [link.runtime.libcmt]
 sp1 = "cbc9a9f5f706aa63deda800a01386dd0b46c121f60bb7ea28bd74e5d9399c581"
@@ -1234,6 +1234,7 @@ only = [
     "??1invalid_argument@std@@UAE@XZ",  # 007fb8ce
     "??_Ginvalid_argument@std@@UAEPAXI@Z",  # 007fb8d9
     "??0invalid_argument@std@@QAE@ABV01@@Z",  # 007fb979
+    "??_U@YAPAXI@Z",  # 007fb991
     "_sprintf_s",  # 0081fe2a
     "__mbschr_l",  # 0082040f
     "__mbschr",  # 008204c9

@@ -5,6 +5,7 @@ address,size,kind,symbol
 007fb8fb,63,library,?_Xlen@_String_base@std@@SAXXZ
 007fb93a,63,library,?_Xran@_String_base@std@@SAXXZ
 007fb979,24,library,??0invalid_argument@std@@QAE@ABV01@@Z
+007fb991,5,library,??_U@YAPAXI@Z
 0081f6fa,5,library,??3@YAXPAX@Z
 0081f6ff,14,library,??1type_info@@UAE@XZ
 0081f70d,28,compiler,??_Gtype_info@@UAEPAXI@Z

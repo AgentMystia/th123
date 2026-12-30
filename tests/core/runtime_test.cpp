@@ -120,6 +120,15 @@ static void TestNonlocalReturn() {
     }
 }
 
+static void TestArrayAllocation() {
+    const unsigned count = 513;
+    unsigned* data = new unsigned[count];
+    for (unsigned i = 0; i < count; ++i)
+        data[i] = i + 2;
+    assert(data[0] == 2 && data[256] == 258 && data[count - 1] == count + 1);
+    delete[] data;
+}
+
 static void TestSortingAndGrowth() {
     const int source[] = {3, 7, -1, 4, 4, 3, 0, -2, 10, 7, 6, 1};
     const int sorted[] = {-2, -1, 0, 1, 3, 3, 4, 4, 6, 7, 7, 10};
@@ -244,6 +253,7 @@ int main(int argc, char** argv) {
     TestStartup();
     TestEnvironment();
     TestNonlocalReturn();
+    TestArrayAllocation();
     TestSortingAndGrowth();
     TestFields();
     TestNarrowFormatting();
