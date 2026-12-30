@@ -354,6 +354,7 @@ address,size,kind,symbol
 00851110,27,eh_code+0,__ehhandler$?_Insert_n@?$vector@UBox@@V?$allocator@UBox@@@std@@@std@@IAEXV?$_Vector_iterator@UBox@@V?$allocator@UBox@@@std@@@2@IABUBox@@@Z
 00851130,27,eh_code+0,__ehhandler$??0?$vector@UBox@@V?$allocator@UBox@@@std@@@std@@QAE@ABV01@@Z
 0085116e,57,eh_code+30,__ehhandler$??0CharacterFrameData@@QAE@ABV0@@Z
+008511ae,57,eh_code+30,__ehhandler$??0CharacterFrameData@@QAE@XZ
 008511e1,44,eh_code+17,__ehhandler$??$_Uninit_copy@PAVCharacterFrameData@@PAV1@V?$allocator@VCharacterFrameData@@@std@@@std@@YAPAVCharacterFrameData@@PAV1@00AAV?$allocator@VCharacterFrameData@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 008511e1,44,eh_code+17,__ehhandler$??$_Uninit_copy@PBVCharacterFrameData@@PAV1@V?$allocator@VCharacterFrameData@@@std@@@std@@YAPAVCharacterFrameData@@PBV1@0PAV1@AAV?$allocator@VCharacterFrameData@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 00851211,44,eh_code+17,__ehhandler$??$_Uninit_fill_n@PAVCharacterFrameData@@IV1@V?$allocator@VCharacterFrameData@@@std@@@std@@YAXPAVCharacterFrameData@@IABV1@AAV?$allocator@VCharacterFrameData@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
@@ -1082,6 +1083,7 @@ address,size,kind,symbol
 0087c230,140,eh_data+64,__ehfuncinfo$?_Insert_n@?$vector@UBox@@V?$allocator@UBox@@@std@@@std@@IAEXV?$_Vector_iterator@UBox@@V?$allocator@UBox@@@std@@@2@IABUBox@@@Z
 0087c2b0,88,eh_data+52,__ehfuncinfo$??0?$vector@UBox@@V?$allocator@UBox@@@std@@@std@@QAE@ABV01@@Z
 0087c2ec,60,eh_data+24,__ehfuncinfo$??0CharacterFrameData@@QAE@ABV0@@Z
+0087c328,60,eh_data+24,__ehfuncinfo$??0CharacterFrameData@@QAE@XZ
 0087c388,96,eh_data+60,__ehfuncinfo$??$_Uninit_copy@PAVCharacterFrameData@@PAV1@V?$allocator@VCharacterFrameData@@@std@@@std@@YAPAVCharacterFrameData@@PAV1@00AAV?$allocator@VCharacterFrameData@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 0087c388,96,eh_data+60,__ehfuncinfo$??$_Uninit_copy@PBVCharacterFrameData@@PAV1@V?$allocator@VCharacterFrameData@@@std@@@std@@YAPAVCharacterFrameData@@PBV1@0PAV1@AAV?$allocator@VCharacterFrameData@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 0087c3e8,96,eh_data+60,__ehfuncinfo$??$_Uninit_fill_n@PAVCharacterFrameData@@IV1@V?$allocator@VCharacterFrameData@@@std@@@std@@YAXPAVCharacterFrameData@@IABV1@AAV?$allocator@VCharacterFrameData@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z

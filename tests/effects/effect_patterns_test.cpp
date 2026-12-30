@@ -129,6 +129,22 @@ void CheckPatterns(int version, short blend, BlendMode expected) {
     assert(capture.releases == 1 && manager.textures.empty());
 }
 
+void TestEmptyCharacterFrames() {
+    // The loader copies an empty prototype, then populates each frame separately.
+    CharacterFrameData prototype;
+    std::vector<CharacterFrameData> frames(2, prototype);
+    CharacterFrameData& first = frames[0];
+    assert(first.type == FrameData::kDoubleSize && !first.style && !first.duration);
+    assert(!first.damage && !first.knockback_y && !first.frame_flags && !first.attack_flags);
+    assert(!first.pushbox && !first.anchor_x && !first.effect_y && !first.unknown_a0[2]);
+    assert(first.hit_edges.empty() && first.hitboxes.empty() && first.hurtboxes.empty());
+    first.hurtboxes.resize(1);
+    first.hitboxes.resize(1);
+    first.hit_edges.push_back(0);
+    assert(prototype.hurtboxes.empty() && frames[1].hurtboxes.empty());
+    assert(frames[1].hitboxes.empty() && frames[1].hit_edges.empty());
+}
+
 void TestPlayback() {
     WritePattern(5, 1);
     capture = Capture();
@@ -171,6 +187,7 @@ int main() {
     CheckPatterns<EffectObject>(5, 1, kBlendAdd);
     CheckPatterns<WeatherEffectObject>(5, 2, kBlendSubtract);
     CheckPatterns<InfoEffectObject>(5, 0, kBlendAlpha);
+    TestEmptyCharacterFrames();
     TestPlayback();
     return 0;
 }

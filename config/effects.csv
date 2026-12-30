@@ -64,7 +64,10 @@ address,size,kind,symbol
 004573f0,509,library,?_Insert@?$_Tree@V?$_Tmap_traits@HPAVPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVPatternData@@@std@@@3@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@HPAVPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVPatternData@@@std@@@3@$0A@@std@@@2@ABU?$pair@$$CBHPAVPatternData@@@2@@Z
 00457be0,185,library,?insert@?$_Tree@V?$_Tmap_traits@HPAVPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVPatternData@@@std@@@3@$0A@@std@@@std@@QAE?AU?$pair@Viterator@?$_Tree@V?$_Tmap_traits@HPAVPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVPatternData@@@std@@@3@$0A@@std@@@std@@_N@2@ABU?$pair@$$CBHPAVPatternData@@@2@@Z
 0045d300,263,function,??1?$CHandleManagerEx@VSystemEffectObject@@@@UAE@XZ
+00464ee0,,reference,?erase@?$vector@PAUBoxEdges@@V?$allocator@PAUBoxEdges@@@std@@@std@@QAE?AV?$_Vector_iterator@PAUBoxEdges@@V?$allocator@PAUBoxEdges@@@std@@@2@V32@0@Z
+00465410,,reference,?erase@?$vector@UBox@@V?$allocator@UBox@@@std@@@std@@QAE?AV?$_Vector_iterator@UBox@@V?$allocator@UBox@@@std@@@2@V32@0@Z
 004659f0,341,library,?_Growmap@?$deque@VPatternData@@V?$allocator@VPatternData@@@std@@@std@@IAEXI@Z
+00466e20,300,function,??0CharacterFrameData@@QAE@XZ
 00477600,,reference,?CreateEffect@WeatherManager@@QAEXFMMDD@Z
 00479090,118,library,?_Xlen@?$deque@VPatternData@@V?$allocator@VPatternData@@@std@@@std@@KAXXZ
 0047d030,,reference,?_Incsize@?$list@HV?$allocator@H@std@@@std@@IAEXI@Z
@@ -90,6 +93,7 @@ address,size,kind,symbol
 0081fd2d,,reference,??0exception@std@@QAE@ABQBD@Z
 0081ff70,,reference,__invalid_parameter_noinfo
 0081ff80,,reference,__CxxThrowException@8
+008201b0,,reference,_memset
 00820daf,,reference,_atexit
 0084cf48,,reference,__ehhandler$?_Insert_n@?$vector@VFrameData@@V?$allocator@VFrameData@@@std@@@std@@IAEXV?$_Vector_iterator@VFrameData@@V?$allocator@VFrameData@@@std@@@2@IABVFrameData@@@Z
 0084cfa0,,reference,__ehhandler$??0?$vector@VFrameData@@V?$allocator@VFrameData@@@std@@@std@@QAE@ABV01@@Z
@@ -99,6 +103,7 @@ address,size,kind,symbol
 0084e802,,reference,__ehhandler$?LoadPatterns@?$CEffectManager@VEffectObject@@@@QAEXPBD@Z
 0084e802,,reference,__ehhandler$?LoadPatterns@?$CEffectManager@VInfoEffectObject@@@@QAEXPBD@Z
 0084e802,,reference,__ehhandler$?LoadPatterns@?$CEffectManager@VWeatherEffectObject@@@@QAEXPBD@Z
+008511ae,,reference,__ehhandler$??0CharacterFrameData@@QAE@XZ
 00851cc8,,reference,__ehhandler$?_Xlen@?$deque@VPatternData@@V?$allocator@VPatternData@@@std@@@std@@KAXXZ
 00851cc8,,reference,__ehhandler$?_Xlen@?$vector@VFrameData@@V?$allocator@VFrameData@@@std@@@std@@KAXXZ
 00852ecc,,reference,__ehhandler$??1?$CHandleManagerEx@VCSelectObject@@@@UAE@XZ
@@ -143,6 +148,7 @@ address,size,kind,symbol
 00859dec,2,literal,??_C@_01EANLCPLP@y?$AA@
 00859df0,2,literal,??_C@_01FJMABOPO@x?$AA@
 0085a08c,,reference,??_7?$CHandleManagerEx@VSystemEffectObject@@@@6B@
+0085a2a4,,reference,??_7CharacterFrameData@@6B@
 0085aae0,7,literal,??_C@_06EELLHCJD@v4Arg0?$AA@
 0085aaf4,4,literal,__real@bf000000
 0085abe8,8,literal,__real@4004000000000000

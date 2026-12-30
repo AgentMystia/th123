@@ -1,4 +1,5 @@
 #include "battle/effect_manager.h"
+#include "battle/attack_object.h"
 #include "battle/pattern_read.h"
 #include "io/system.h"
 
@@ -13,10 +14,18 @@ FrameData::FrameData() {
     type = kDoubleSize;
     style = 0;
 }
+
+CharacterFrameData::CharacterFrameData() {
+    // Like the simpler effect frame, this is a zeroed prototype. The loader
+    // copies it into vector elements before assigning frame-specific pointers.
+    std::memset(this, 0, sizeof(*this));
+    pushbox = 0;
+    hurtboxes.clear();
+    hitboxes.clear();
+    hit_edges.clear();
+}
 #else
-FrameData::FrameData()
-    : origin_x(0), origin_y(0), duration(0), texture(0), x(0), y(0), width(0), height(0),
-      type(kDoubleSize), style(0) {}
+#include "battle/frame_defaults.h"
 #endif
 
 namespace {
