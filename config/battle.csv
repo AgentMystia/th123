@@ -87,6 +87,7 @@ address,size,kind,symbol
 0041ed50,5,library,??1?$deque@VPatternData@@V?$allocator@VPatternData@@@std@@@std@@QAE@XZ
 0041f210,52,library,?_Tidy@?$_Tree@V?$_Tmap_traits@HPAVCharacterPatternData@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVCharacterPatternData@@@std@@@3@$0A@@std@@@std@@IAEXXZ
 0041f820,3,function,?DrawCards@StoryGauge@@QAEXM@Z
+0041f8b0,7,compiler,??1AnimationObjectBase@@QAE@XZ
 0041fc90,20,function,?RenderLayer@EffectObjectBase@@QAEXD@Z
 0041fcb0,7,function,??1IEffectManager@@UAE@XZ
 0041fcc0,31,compiler,??_GIEffectManager@@UAEPAXI@Z
@@ -672,6 +673,7 @@ address,size,kind,symbol
 0047e460,8,compiler,??_E?$CEffectManager@VInfoEffectObject@@@@W3AEPAXI@Z
 0047e470,59,function,??0InfoEffectObject@@QAE@XZ
 0047e4b0,73,compiler,??_GAnimationObject@@UAEPAXI@Z
+0047e4b0,73,compiler,??_GInfoEffectObject@@UAEPAXI@Z
 0047e500,434,function,?Allocate@?$CHandleManagerEx@VInfoEffectObject@@@@QAEPAVInfoEffectObject@@PAUResourceHandle@@@Z
 0047e6c0,94,function,?Acquire@?$TObjectManagerBase@VInfoEffectObject@@VEffectObjectBase@@@@QAEPAVEffectObjectBase@@XZ
 0047e720,117,function,?Reserve@?$TObjectManagerBase@VInfoEffectObject@@VEffectObjectBase@@@@QAEXI@Z

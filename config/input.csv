@@ -214,9 +214,10 @@ address,size,kind,symbol
 0041f8b0,7,compiler,??1CSpriteEx@@UAE@XZ
 0041f8c0,16,compiler,??0CSpriteEx@@QAE@XZ
 0041f8d0,31,compiler,??_GCSpriteEx@@UAEPAXI@Z
+0041fa30,7,function,??1CSceneBase@@UAE@XZ
 0041fa40,37,function,?Update@Opening@@UAEHXZ
 0041fa70,53,function,?Draw@Opening@@UAE_NXZ
-0041fab0,,reference,??_GCSceneBase@@UAEPAXI@Z
+0041fab0,31,compiler,??_GCSceneBase@@UAEPAXI@Z
 0041fad0,101,function,??1Opening@@UAE@XZ
 0041fb40,130,function,??0Opening@@QAE@XZ
 0041fbd0,30,compiler,??_GOpening@@UAEPAXI@Z

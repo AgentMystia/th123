@@ -608,6 +608,7 @@ address,size,kind,symbol
 00470890,,reference,?Reset@BackgroundManager@@QAEXXZ
 004709e0,,reference,?Update@BackgroundManager@@QAEXXZ
 004715b0,,reference,??0BackgroundManager@@QAE@XZ
+00475790,1,function,?Reset@CBattleManagerBase@@UAEXXZ
 004784e0,,reference,?Clear@WeatherManager@@QAEXXZ
 00478560,,reference,?Reset@WeatherManager@@QAEXXZ
 00478880,,reference,?Load@WeatherManager@@QAEXXZ
