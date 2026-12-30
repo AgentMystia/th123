@@ -128,6 +128,7 @@ int main() {
     assert(linked.words[0] == 0xd965736e && linked.words[3] == 0x95723431);
     assert(standalone.words[0] == 0xc867c946 && standalone.words[3] == 0x4a40d5d4);
     CheckPeerIndex();
+    CheckQueueGrowth();
     CheckQueue();
     CheckHeartbeat();
     CheckReceipt();

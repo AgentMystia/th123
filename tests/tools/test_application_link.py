@@ -127,9 +127,14 @@ def test_application_checks_the_ordered_prefix_before_publishing_the_map(monkeyp
     assert not (tmp_path / "application.map").exists()
 
 
-def test_application_checks_relative_locations_before_publishing_the_map(monkeypatch, tmp_path):
-    with pytest.raises(ValueError, match="position"):
-        verify(monkeypatch, tmp_path, MAP.replace("00401010 f one.obj", "00401010 f two.obj"))
+@pytest.mark.parametrize(("replacement", "reason"), [
+    ("00401010 f two.obj", "provider for _later"),
+    ("00401030 f one.obj", "position"),
+])
+def test_application_checks_relative_locations_before_publishing_the_map(
+        monkeypatch, tmp_path, replacement, reason):
+    with pytest.raises(ValueError, match=reason):
+        verify(monkeypatch, tmp_path, MAP.replace("00401010 f one.obj", replacement))
     assert not (tmp_path / "application.map").exists()
 
 

@@ -213,7 +213,8 @@ static void CheckButtonCounts() {
 int main() {
     CheckAudioState();
     CheckSessionLifetime();
-    // Drive the same container operations through the combined startup group.
+    // Exercise the framework and startup providers selected by the full build.
+    CheckQueueGrowth();
     CheckPeerIndex();
     CheckReceipt();
     CheckButtonCounts();

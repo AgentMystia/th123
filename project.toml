@@ -515,12 +515,11 @@ text_ranges = [
     [0x00414810, 0x0041486d],
     [0x004148e0, 0x00415530],
     [0x00415570, 0x00416027],
-    [0x00416430, 0x0041666d],
-    [0x004168c0, 0x00416b62],
+    [0x00416430, 0x00416b62],
     [0x00416be0, 0x00417502],
     [0x00417590, 0x004177c8],
     [0x00417930, 0x00417aca],
-    [0x00417c90, 0x00417deb],
+    [0x00417c30, 0x00417deb],
     [0x00418150, 0x00419a5a],
     [0x00419b70, 0x0041a9e5],
     [0x0041aa20, 0x0041af70],
@@ -1355,14 +1354,13 @@ only = [
 [link.application.shared]
 "local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_char" = "libcmt:outputs.obj"
 "local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_multi_char" = "libcmt:outputs.obj"
-"local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_string" = "libcmt:outputs.obj"
 "__freea" = "libcmt:a_map.obj"
 "??0_LocaleUpdate@@QAE@PAUlocaleinfo_struct@@@Z" = "libcmt:toupper.obj"
 
-# When matching framework alongside other modules, resolve shared
-# generation vectors from the same provider as the complete application.
+# Joint checks use the same generation-vector and allocator provider as the game.
 [link.module_providers]
 framework = ["handles"]
+network = ["handles"]
 
 [link.select_any]
 # VC8 selects a COMDAT by symbol name before folding identical bytes at one address.
@@ -2188,10 +2186,9 @@ include = [
 ]
 
 [ltcg.startup]
-groups_before = { "network_state.cpp" = ["network"] }
 sources = [
     "application.cpp", "frame_timer.cpp", "graphics.cpp", "palette.cpp", "textures.cpp",
-    "audio_state.cpp", "network_state.cpp",
+    "audio_state.cpp", "network_state.cpp", "session_head.cpp",
 ]
 shared_sources = [
     "framework/settings.cpp", "core/worker_thread.cpp", "core/critical_section.cpp",
@@ -2222,7 +2219,7 @@ include = ["handles/handles_ltcg.obj", "core/critical_section.obj"]
 ]
 
 [ltcg.framework]
-groups_before = { "gamepad_enumeration.cpp" = ["input", "io"], "update_loop.cpp" = ["image", "texture", "graphics", "sound"] }
+groups_before = { "application.cpp" = ["network"], "gamepad_enumeration.cpp" = ["input", "io"], "update_loop.cpp" = ["image", "texture", "graphics", "sound"] }
 shared_sources = ["game/initial_tables.cpp"]
 sources = [
     "application.cpp", "message_dispatch.cpp", "frame_timer.cpp",
@@ -2246,15 +2243,6 @@ include = [
 [tests.application_test.providers]
 "startup_ltcg.obj" = [
     "?_Buynode@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@IAEPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@2@XZ",  # 00414580
-    "?_Buynode@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@IAEPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@2@PAU342@00ABU?$pair@$$CBKPAUSessionPeer@@@2@D@Z",  # 00416b00
-    "?Open@CNetworkUDP@@QAE_NABUSessionVersion@@G@Z",  # 00413090
-    "?_Insert_n@?$vector@USessionPeer@@V?$allocator@USessionPeer@@@std@@@std@@IAEXV?$_Vector_iterator@USessionPeer@@V?$allocator@USessionPeer@@@std@@@2@IABUSessionPeer@@@Z",  # 00414060
-    "?HandleJoin@CNetworkUDP@@QAEXABUsockaddr_in@@ABUSessionJoin@@@Z",  # 00415830
-    "?HandleRedirect@CNetworkUDP@@QAEXABUSessionRedirect@@@Z",  # 00415ee0
-    "?insert@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@QAE?AU?$pair@Viterator@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@_N@2@ABU?$pair@$$CBKPAUSessionPeer@@@2@@Z",  # 004164f0
-    "?_Insert_n@?$vector@Usockaddr_in@@V?$allocator@Usockaddr_in@@@std@@@std@@IAEXV?$_Vector_iterator@Usockaddr_in@@V?$allocator@Usockaddr_in@@@std@@@2@IABUsockaddr_in@@@Z",  # 004168c0
-    "?ReceivePackets@@YGKPAX@Z",  # 0041da50
-    "?ReceiveDatagrams@CNetworkUDP@@QAEXXZ",  # 0041da60
     "??0CNetworkUDP@@QAE@XZ", "??1CNetworkUDP@@UAE@XZ", "??_GCNetworkUDP@@UAEPAXI@Z",
     "??0?$CHandleManager@UNET_PACKET_UDP_BUFFER@@@@QAE@XZ",
     "??1?$CHandleManager@UNET_PACKET_UDP_BUFFER@@@@UAE@XZ",
@@ -2271,6 +2259,18 @@ include = [
     "?_Xlen@?$vector@IV?$allocator@I@std@@@std@@KAXXZ",  # 00413e90
 ]
 "framework_ltcg.obj" = [
+    "?_Buynode@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@IAEPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@2@PAU342@00ABU?$pair@$$CBKPAUSessionPeer@@@2@D@Z",  # 00416b00
+    "?Open@CNetworkUDP@@QAE_NABUSessionVersion@@G@Z",  # 00413090
+    "?_Insert_n@?$vector@USessionPeer@@V?$allocator@USessionPeer@@@std@@@std@@IAEXV?$_Vector_iterator@USessionPeer@@V?$allocator@USessionPeer@@@std@@@2@IABUSessionPeer@@@Z",  # 00414060
+    "?HandleJoin@CNetworkUDP@@QAEXABUsockaddr_in@@ABUSessionJoin@@@Z",  # 00415830
+    "?HandleRedirect@CNetworkUDP@@QAEXABUSessionRedirect@@@Z",  # 00415ee0
+    "?insert@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@QAE?AU?$pair@Viterator@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@_N@2@ABU?$pair@$$CBKPAUSessionPeer@@@2@@Z",  # 004164f0
+    "?_Insert_n@?$vector@Usockaddr_in@@V?$allocator@Usockaddr_in@@@std@@@std@@IAEXV?$_Vector_iterator@Usockaddr_in@@V?$allocator@Usockaddr_in@@@std@@@2@IABUsockaddr_in@@@Z",  # 004168c0
+    "?ReceivePackets@@YGKPAX@Z",  # 0041da50
+    "?ReceiveDatagrams@CNetworkUDP@@QAEXXZ",  # 0041da60
+    "?_Insert@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@2@ABU?$pair@$$CBKPAUSessionPeer@@@2@@Z",  # 00416670
+    "?push_back@?$deque@UNET_PACKET_UDP_BUFFER@@V?$allocator@UNET_PACKET_UDP_BUFFER@@@std@@@std@@QAEXABUNET_PACKET_UDP_BUFFER@@@Z",  # 00417c30
+    "??$_Allocate@UNET_PACKET_UDP_BUFFER@@@std@@YAPAUNET_PACKET_UDP_BUFFER@@IPAU1@@Z",  # 00417f70
     "?_Xran@?$vector@EV?$allocator@E@std@@@std@@KAXXZ",  # 00404850
     "?_Incsize@?$list@PAUIScene@@V?$allocator@PAUIScene@@@std@@@std@@IAEXI@Z",  # 00408710
     "?_Incsize@?$list@PAXV?$allocator@PAX@std@@@std@@IAEXI@Z",  # 00408710
@@ -2282,6 +2282,7 @@ include = [
     "??0?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAE@ABV01@@Z",  # 00410740
     "??$insert@V?$_Deque_const_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@std@@@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXV?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@1@V?$_Deque_const_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@1@1@Z",  # 00410840
     "??$_Insert@V?$_Deque_const_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@std@@@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXV?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@1@V?$_Deque_const_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@1@1Ubidirectional_iterator_tag@1@@Z",  # 004108a0
+    "?_Insert_n@?$vector@PAUNET_PACKET_UDP_BUFFER@@V?$allocator@PAUNET_PACKET_UDP_BUFFER@@@std@@@std@@IAEXV?$_Vector_iterator@PAUNET_PACKET_UDP_BUFFER@@V?$allocator@PAUNET_PACKET_UDP_BUFFER@@@std@@@2@IABQAUNET_PACKET_UDP_BUFFER@@@Z",  # 004048d0
     "?_Insert_n@?$vector@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@std@@IAEXV?$_Vector_iterator@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@2@IABQAPAUIDirect3DTexture9@@@Z",  # 004048d0
     "?_Insert_n@?$vector@PAUIDirectInputDevice8A@@V?$allocator@PAUIDirectInputDevice8A@@@std@@@std@@IAEXV?$_Vector_iterator@PAUIDirectInputDevice8A@@V?$allocator@PAUIDirectInputDevice8A@@@std@@@2@IABQAUIDirectInputDevice8A@@@Z",  # 004048d0
     "?_Insert@?$_Tree@V?$_Tmap_traits@IPAVCDesignObjectBase@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIPAVCDesignObjectBase@@@std@@@3@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@IPAVCDesignObjectBase@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIPAVCDesignObjectBase@@@std@@@3@$0A@@std@@@2@ABU?$pair@$$CBIPAVCDesignObjectBase@@@2@@Z",  # 0040c6e0

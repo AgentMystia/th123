@@ -64,6 +64,32 @@ static bool CheckDatagram(const char* data, int count, const sockaddr* address) 
     return true;
 }
 
+static void CheckQueueGrowth() {
+    // No worker or socket. Each large record occupies its own deque block.
+    CNetworkUDP current;
+    current.wake = CreateEventA(0, FALSE, FALSE, 0);
+    assert(current.wake);
+    memset(&current.remote, 0, sizeof(current.remote));
+    current.running = false;
+    unsigned int serials[40] = {0};
+    const NET_PACKET_UDP_BUFFER* stored[40];
+    for (unsigned int i = 0; i < 40; ++i) {
+        unsigned char value = static_cast<unsigned char>(i);
+        current.QueueMessage(&value, 1, i, &serials[i]);
+        stored[i] = current.packet_pool.Lookup(serials[i]);
+        assert(stored[i]);
+    }
+    assert(current.packet_pool.storage.size() == 40 && current.packets.size() == 40);
+    for (unsigned int i = 0; i < 40; ++i) {
+        const NET_PACKET_UDP_BUFFER* packet = current.packet_pool.Lookup(serials[i]);
+        assert(packet == stored[i]);
+        assert(packet->interval == i && packet->length == 2);
+        assert(packet->data[0] == 14 && packet->data[1] == static_cast<char>(i));
+    }
+    assert(CloseHandle(current.wake));
+    current.wake = 0;
+}
+
 static void CheckQueue() {
     CNetworkUDP current;
     session = &current;
