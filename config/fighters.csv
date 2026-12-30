@@ -1295,6 +1295,7 @@ address,size,kind,symbol
 0074ca40,30,compiler,??_G?$CharacterObjectManager@VSanae@@VSanaeObject@@@@UAEPAXI@Z
 0074ca60,126,function,??0Sanae@@QAE@PAUPlayerInfo@@@Z
 0074cae0,9900,function,?HandleInput@Sanae@@UAEXXZ
+0074f190,72824,function,?Update@SanaeObject@@UAEXXZ
 00760e10,16600,function,?InitializeAction@SanaeObject@@UAEXXZ
 00764ef0,2996,function,?HandleCustomEvent@Sanae@@UAE_NH@Z
 00765ab0,116182,function,?Update@Suwako@@UAEXXZ
@@ -1896,6 +1897,7 @@ address,size,kind,symbol
 0085ad10,4,literal,__real@c0000000
 0085ad14,4,literal,__real@3dcccccd
 0085ae7c,4,literal,__real@3d4ccccd
+0085ae80,4,literal,__real@43310000
 0085ae88,8,literal,__real@4092c00000000000
 0085ae90,4,literal,__real@44960000
 0085ae94,4,literal,__real@41a00000
@@ -2566,7 +2568,18 @@ address,size,kind,symbol
 0085efb4,,reference,??_7?$CharacterObjectManager@VSanae@@VSanaeObject@@@@6B?$TObjectManagerBase@VSanaeObject@@VCharacterObject@@@@@
 0085efbc,,reference,??_7?$CharacterObjectManager@VSanae@@VSanaeObject@@@@6BICharacterObjectManager@@@
 0085efec,,reference,??_7Sanae@@6B@
+0085f090,4,literal,__real@43e78000
+0085f098,8,literal,__real@4053c00000000000
+0085f0a0,4,literal,__real@440b8000
+0085f0a4,4,literal,__real@42a40000
+0085f0a8,4,literal,__real@429e0000
+0085f0b0,8,literal,__real@c070400000000000
+0085f0b8,8,literal,__real@c050400000000000
+0085f0c0,8,literal,__real@4087700000000000
 0085f0c8,8,literal,__real@c056800000000000
+0085f0d0,8,literal,__real@3f40624de0000000
+0085f0d8,4,literal,__real@c42f0000
+0085f0e0,8,literal,__real@409ef00000000000
 0085f108,8,literal,__real@3fb1eb8520000000
 0085f130,4,literal,__real@453b8000
 0085f134,4,literal,__real@440c0000

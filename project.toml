@@ -732,6 +732,22 @@ include = [
     "fighters/udonge_object_update.obj", "battle/story_cards.obj",
 ]
 
+[tests.sanae_object_update_test]
+group = "character"
+modules = ["graphics", "game", "io"]
+include = [
+    "battle/combo.obj", "battle/hud_lifetime.obj", "battle/info_manager.obj",
+    "battle/player_gauge.obj", "battle/hud_render.obj", "battle/hud_story.obj",
+    "battle/hud_effects.obj", "battle/story_gauge.obj",
+    "game/mode.obj", "io/ini.obj",
+    "graphics/design.obj", "graphics/design_elements.obj", "graphics/number.obj",
+    "battle/character_setup.obj", "battle/contact.obj", "battle/attack_actions.obj",
+    "fighters/character_object.obj", "fighters/common_object.obj", "fighters/common_object_update.obj",
+    "fighters/object_trail.obj", "fighters/object_trail_setup.obj", "fighters/spawn.obj",
+    "fighters/sanae.obj", "fighters/sanae_object_setup.obj",
+    "fighters/sanae_object_update.obj",
+]
+
 [tests.iku_object_update_test]
 group = "character"
 include = [
