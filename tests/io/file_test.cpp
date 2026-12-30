@@ -4,8 +4,11 @@
 #include <assert.h>
 #include <ctype.h>
 #include <errno.h>
+#include <fcntl.h>
+#include <io.h>
 #include <locale.h>
 #include <mbctype.h>
+#include <share.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -159,6 +162,43 @@ static void TestBufferedFile() {
     assert(DeleteFileA(path));
 }
 
+static void TestBinaryDescriptor() {
+    char path[MAX_PATH];
+    assert(GetTempFileNameA(".", "fd", 0, path));
+    int fd;
+    assert(_sopen_s(&fd, path, _O_RDWR | _O_BINARY, _SH_DENYRW, 0) == 0);
+    assert(!_isatty(fd));
+    const unsigned char data[] = { 'A', '\n', '\r', 0x1a, 0, 0xff };
+    assert(_write(fd, data, sizeof(data)) == sizeof(data));
+    assert(_commit(fd) == 0);
+    assert(_lseeki64(fd, -3, SEEK_END) == 3);
+    unsigned char buffer[8];
+    assert(_read(fd, buffer, sizeof(buffer)) == 3);
+    assert(!memcmp(buffer, data + 3, 3));
+    assert(_read(fd, buffer, 1) == 0);
+    assert(_lseeki64(fd, 0, SEEK_SET) == 0);
+    assert(_read(fd, buffer, sizeof(buffer)) == sizeof(data));
+    assert(!memcmp(buffer, data, sizeof(data)));
+    assert(_close(fd) == 0);
+    assert(DeleteFileA(path));
+}
+
+static void TestBinaryWideOutput() {
+    char path[MAX_PATH];
+    assert(GetTempFileNameA(".", "wc", 0, path));
+    FILE* file;
+    assert(fopen_s(&file, path, "w+b") == 0);
+    assert(fputwc(0x3042, file) == 0x3042);
+    assert(fputwc(L'\n', file) == L'\n');
+    assert(fflush(file) == 0);
+    rewind(file);
+    unsigned char buffer[4];
+    assert(fread(buffer, 1, sizeof(buffer), file) == 4);
+    assert(!memcmp(buffer, "\x42\x30\x0a\x00", 4));
+    assert(fclose(file) == 0);
+    assert(DeleteFileA(path));
+}
+
 static int exits;
 static void FinalCleanup() { assert(exits == 1); }
 static void FirstCleanup() { assert(exits++ == 0); }
@@ -170,6 +210,8 @@ int main() {
     TestMultibytePath();
     TestCharacterConversions();
     TestBufferedFile();
+    TestBinaryDescriptor();
+    TestBinaryWideOutput();
     assert(atexit(FinalCleanup) == 0);
     assert(atexit(FirstCleanup) == 0);
     return 0;

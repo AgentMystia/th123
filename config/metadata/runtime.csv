@@ -125,7 +125,9 @@ address,size,kind,symbol
 00822a81,518,library,__fread_nolock_s
 00822c87,150,library,_fread_s
 00822d1d,27,library,_fread
+00822d38,335,library,_fprintf
 00822e87,6,library,___iob_func
+00822e8d,177,library,___initstdio
 00822f3e,32,library,___endstdio
 00822f5e,60,library,__lock_file
 00822f9a,46,library,__lock_file2
@@ -227,7 +229,7 @@ address,size,kind,symbol
 008266f6,60,library,__ms_p5_test_fdiv
 00826732,41,library,__ms_p5_mp_test_fdiv
 00826765,34,library,__callnewh
-00826787,,reference,__flsbuf
+00826787,352,library,__flsbuf
 008268e7,,reference,__output_l
 0082727b,202,library,__vsnprintf_helper
 00827345,134,library,__vsprintf_s_l
@@ -282,7 +284,7 @@ address,size,kind,symbol
 008283d3,118,library,___updatetlocinfo
 00828449,841,library,__tzset_nolock
 00828792,501,library,_cvtdate
-00828987,,reference,__isindst_nolock
+00828987,470,library,__isindst_nolock
 00828b5d,79,library,___tzset
 00828bac,65,library,__isindst
 00828bed,572,library,__gmtime64_s
@@ -402,8 +404,9 @@ address,size,kind,symbol
 0082f593,739,library,___sbh_alloc_block
 0082f9fa,266,library,__modf_default
 0082fb04,209,library,__floor_default
-0082fbd5,,reference,__filbuf
-008302b6,,reference,__read
+0082fbd5,288,library,__filbuf
+0082fcf5,1473,library,__read_nolock
+008302b6,253,library,__read
 008303b3,45,library,__fileno
 008303e0,159,library,__fcloseall
 0083047f,98,library,__flush
@@ -417,7 +420,11 @@ address,size,kind,symbol
 00830b53,67,library,___crtLCMapStringA
 00830b96,54,library,__isleadbyte_l
 00830bcc,14,library,_isleadbyte
-008313b0,,reference,__write
+00830c5b,,reference,__get_osfhandle
+00830ccc,,reference,___lock_fhandle
+00830d6c,,reference,__unlock_fhandle
+00830d8e,1570,library,__write_nolock
+008313b0,220,library,__write
 008315df,38,library,__copysign
 00831605,148,library,__fpclass
 008317f4,52,library,_siglookup
@@ -441,8 +448,10 @@ address,size,kind,symbol
 00832570,142,library,__fltout2
 00832600,223,library,__alldvrm
 008326e0,31,library,__aullshr
+00832708,131,library,__lseeki64_nolock
+0083278b,281,library,__lseeki64
 008328a4,68,library,__getbuf
-008328e8,,reference,__isatty
+008328e8,94,library,__isatty
 00832946,351,library,__wctomb_s_l
 00832aa5,27,library,_wctomb_s
 00832ac0,149,library,__aulldvrm
@@ -460,7 +469,7 @@ address,size,kind,symbol
 00833be0,70,library,_strcspn
 00833c30,64,library,_strpbrk
 00833c70,129,library,__getenv_helper_nolock
-00833cf1,,reference,__fputwc_nolock
+00833cf1,478,library,__fputwc_nolock
 00833ecf,275,library,__mbtowc_l
 00833fe2,23,library,_mbtowc
 00833ff9,1346,library,__ld12tod
@@ -468,7 +477,7 @@ address,size,kind,symbol
 00834a7d,460,library,___mtold12
 00834c49,3,library,__matherr
 00834c4c,17,library,__frnd
-00834c5d,,reference,__commit
+00834c5d,225,library,__commit
 00834d3e,71,library,___ansicp
 00834d85,434,library,___convertcp
 00834f40,,reference,__alloca_probe_16
@@ -478,6 +487,7 @@ address,size,kind,symbol
 008359e4,236,library,__mbsnbicoll_l
 00835ad0,23,library,__mbsnbicoll
 00835ae7,149,library,___wtomb_environ
+00835b7c,368,library,__flswbuf
 00835cec,31,library,___initconout
 00835d0b,45,library,___termcon
 00835d40,97,library,___ascii_strnicmp
@@ -584,6 +594,7 @@ address,size,kind,symbol
 0087e1b0,,reference,__sehtable$_V6_HeapAlloc
 0087e1d0,,reference,__sehtable$_free
 0087e1f0,,reference,__sehtable$_fread_s
+0087e210,,reference,__sehtable$_fprintf
 0087e230,,reference,__sehtable$__calloc_impl
 0087e250,,reference,__sehtable$_realloc
 0087e270,,reference,__sehtable$_fclose
@@ -610,11 +621,15 @@ address,size,kind,symbol
 0087e558,,reference,__sehtable$__msize
 0087e598,,reference,__sehtable$___set_fpsr_sse2
 0087e5b8,,reference,__sehtable$__mtinitlocknum
+0087e5f8,,reference,__sehtable$__read
 0087e618,,reference,__sehtable$__fcloseall
 0087e638,,reference,__sehtable$_flsall
+0087e6a0,,reference,__sehtable$__write
 0087e6e0,,reference,__sehtable$_raise
 0087e700,,reference,__sehtable$___crtInitCritSecAndSpinCount
+0087e720,,reference,__sehtable$__lseeki64
 0087e740,,reference,__sehtable$_has_osfxsr_set
+0087e760,,reference,__sehtable$__commit
 008943a0,24,rtti,??_R0?AVtype_info@@@8
 008943c8,,reference,__bad_alloc_Message
 008943d0,8,literal,local:libcmt:../build/intel/mt_obj/sqrt.obj!_NAME_
@@ -662,6 +677,7 @@ address,size,kind,symbol
 00895298,,reference,__First_FPE_Indx
 0089529c,,reference,__Num_FPE
 008952a4,,reference,__XcptActTabCount
+008952a8,,reference,___badioinfo
 008952f0,,reference,?_names@?1??_get_fname@@9@9
 008953d8,,reference,__d_inf
 008953e0,,reference,__d_ind
@@ -676,6 +692,7 @@ address,size,kind,symbol
 008954d0,,reference,__locktable
 00895600,4,literal,local:libcmt:../build/intel/mt_obj/modf.obj!_newcw
 00895604,4,literal,local:libcmt:../build/intel/mt_obj/floor.obj!_newcw
+00895608,,reference,__lookuptrailbytes
 008957c8,,reference,___lc_time_c
 00895888,,reference,___lconv_c
 008958d0,,reference,__lpdays
@@ -756,6 +773,8 @@ address,size,kind,symbol
 008a1020,,reference,___sbh_sizeHeaderList
 008a1024,,reference,___sbh_indGroupDefer
 008a1028,,reference,___active_heap
+008a102c,,reference,__nhandle
+008a1040,,reference,___pioinfo
 008a1140,,reference,__pmatherr
 008a1144,,reference,___use_sse2_mathfcns
 008a1148,,reference,___sse2_available

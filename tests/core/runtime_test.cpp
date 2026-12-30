@@ -115,6 +115,19 @@ static void TestEnvironment() {
     assert(_wgetenv_s(&size, wide_value, 16, wide_name) == 0 && size == 0);
 }
 
+static void TestDaylightSavingTime() {
+    assert(_putenv("TZ=PST8PDT") == 0);
+    _tzset();
+    // 15:00 UTC on January 1 and July 1, 2008.
+    const __time64_t winter = 1199199600;
+    const __time64_t summer = 1214924400;
+    struct tm local;
+    assert(_localtime64_s(&local, &winter) == 0);
+    assert(local.tm_hour == 7 && local.tm_isdst == 0);
+    assert(_localtime64_s(&local, &summer) == 0);
+    assert(local.tm_hour == 8 && local.tm_isdst == 1);
+}
+
 static void TestLeapDay() {
     // Pin the zone in this test process so UTC and local time agree.
     assert(_putenv("TZ=UTC0") == 0);
@@ -137,6 +150,7 @@ int main(int argc, char** argv) {
     TestSortingAndGrowth();
     TestFields();
     TestWideFormatting();
+    TestDaylightSavingTime();
     TestLeapDay();
     return 0;
 }

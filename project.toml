@@ -552,7 +552,10 @@ members = [
     "../build/intel/mt_obj/typname.obj",
     "../build/intel/mt_obj/util.obj",
     "../build/intel/mt_obj/x10fout.obj",
+    "build/intel/mt_obj/_filbuf.obj",
     "build/intel/mt_obj/_file.obj",
+    "build/intel/mt_obj/_flsbuf.obj",
+    "build/intel/mt_obj/_flswbuf.obj",
     "build/intel/mt_obj/_fptostr.obj",
     "build/intel/mt_obj/_freebuf.obj",
     "build/intel/mt_obj/_getbuf.obj",
@@ -563,6 +566,7 @@ members = [
     "build/intel/mt_obj/atox.obj",
     "build/intel/mt_obj/calloc.obj",
     "build/intel/mt_obj/closeall.obj",
+    "build/intel/mt_obj/commit.obj",
     "build/intel/mt_obj/convrtcp.obj",
     "build/intel/mt_obj/cpp_obj/_ctype.obj",
     "build/intel/mt_obj/cpp_obj/_wctype.obj",
@@ -600,6 +604,8 @@ members = [
     "build/intel/mt_obj/fflush.obj",
     "build/intel/mt_obj/fileno.obj",
     "build/intel/mt_obj/fp8.obj",
+    "build/intel/mt_obj/fprintf.obj",
+    "build/intel/mt_obj/fputwc.obj",
     "build/intel/mt_obj/fread.obj",
     "build/intel/mt_obj/free.obj",
     "build/intel/mt_obj/getenv.obj",
@@ -612,6 +618,7 @@ members = [
     "build/intel/mt_obj/initmon.obj",
     "build/intel/mt_obj/initnum.obj",
     "build/intel/mt_obj/inittime.obj",
+    "build/intel/mt_obj/isatty.obj",
     "build/intel/mt_obj/lldiv.obj",
     "build/intel/mt_obj/lldvrm.obj",
     "build/intel/mt_obj/llmul.obj",
@@ -619,6 +626,7 @@ members = [
     "build/intel/mt_obj/llshl.obj",
     "build/intel/mt_obj/llshr.obj",
     "build/intel/mt_obj/loctim64.obj",
+    "build/intel/mt_obj/lseeki64.obj",
     "build/intel/mt_obj/malloc.obj",
     "build/intel/mt_obj/memchr.obj",
     "build/intel/mt_obj/memcpy.obj",
@@ -636,6 +644,7 @@ members = [
     "build/intel/mt_obj/purevirt.obj",
     "build/intel/mt_obj/putwch.obj",
     "build/intel/mt_obj/qsort.obj",
+    "build/intel/mt_obj/read.obj",
     "build/intel/mt_obj/realloc.obj",
     "build/intel/mt_obj/sbheap.obj",
     "build/intel/mt_obj/setenv.obj",
@@ -667,6 +676,7 @@ members = [
     "build/intel/mt_obj/wincmdln.obj",
     "build/intel/mt_obj/wincrt0.obj",
     "build/intel/mt_obj/winsig.obj",
+    "build/intel/mt_obj/write.obj",
     "build/intel/mt_obj/wtombenv.obj",
 ]
 
@@ -956,6 +966,7 @@ only = [
     "__fread_nolock_s",  # 00822a81
     "_fread_s",  # 00822c87
     "_fread",  # 00822d1d
+    "_fprintf",  # 00822d38
     "_calloc",  # 00823146
     "__recalloc",  # 008234d5
     "__ftol",  # 00823640
@@ -976,6 +987,7 @@ only = [
     "__vsprintf_s_l",  # 00827345
     "__tzset_nolock",  # 00828449
     "_cvtdate",  # 00828792
+    "__isindst_nolock",  # 00828987
     "___tzset",  # 00828b5d
     "__isindst",  # 00828bac
     "__gmtime64_s",  # 00828bed
@@ -1014,16 +1026,21 @@ only = [
     "___sbh_heap_init",  # 0082ed77
     "__modf_default",  # 0082f9fa
     "__floor_default",  # 0082fb04
+    "__filbuf",  # 0082fbd5
+    "__read_nolock",  # 0082fcf5
+    "__read",  # 008302b6
     "__copysign",  # 008315df
     "__fpclass",  # 00831605
     "__CIacos_pentium4",  # 00831ad0
     "__acos_pentium4",  # 00831ae8
     "____lc_codepage_func",  # 00833bb0
     "__getenv_helper_nolock",  # 00833c70
+    "__fputwc_nolock",  # 00833cf1
     "__strnicmp_l",  # 008358f4
     "__mbsnbicoll_l",  # 008359e4
     "__mbsnbicoll",  # 00835ad0
     "___wtomb_environ",  # 00835ae7
+    "__flswbuf",  # 00835b7c
     "?__crtCompareStringA_stat@@YAHPAUlocaleinfo_struct@@KKPBDH1HH@Z",  # 00835da1
     "___crtCompareStringA",  # 0083612a
     "__strnicoll_l",  # 0083616a
