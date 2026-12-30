@@ -171,6 +171,14 @@ Rich Header 中的 50727 和链接器 8.0 支持使用 VC2005。SP1 的 14.00.50
 
 [输入管理器数组](../src/game/initialize.cpp)的复制与反向复制从 `0043e810` 和 `0043e880` 开始，分别是 101 字节。[天气和背景特效](../config/background.csv)的同类操作在 `0046f4f0` 和 `0046f530`，长度均为 56 字节。逐层核对调用目标可以区分正向和反向操作，也能把外层范围检查与实际复制循环分别记账。
 
+[字符串的容量检查](../config/io.csv) `00402360` 由 `io/profile.obj` 提供，共 188 字节。[地址捕获](../src/input/connection_capture.cpp)在取出文本时调用它。字符串双端队列的 `pop_back` 和分配器的 `destroy` 分别由 `io/csv_parse.obj` 提供 85 和 42 字节的版本。[档案测试](../tests/io/profile_test.cpp)的链接映射也核对 `pop_back` 的来源。字符串比较器 `00405d80` 由 `game/scenario.obj` 提供 50 字节的版本。
+
+[纹理句柄](../config/background.csv)、[选人界面使用的整数](../config/input.csv)和[帧数据](../config/effects.csv)各有一条向量搬移调用链。例如帧数据插入从 `00423904` 调用 `00423370`，接着进入 `00423140` 和 `00422fb0`。纹理句柄与整数的填充都使用 `00402ab0` 的 30 字节循环。指针向量的 `_Ufill` 和 `_Umove` 在 `00404820`、`00405530`，均核对[声音模块](../config/sound.csv)的两种缓冲区指针实例。
+
+[手柄轴范围](../src/input/gamepad_setup.cpp)使用 8 字节对齐的 `DIPROPRANGE`。这个局部量也会影响 VC8 在整个输入优化组内的寄存器传参。`0040df50` 的手柄状态清空与 `0040e120` 的批量赋值分别来自输入和框架模块。两者调用 `0040e7e0` 时都用 EAX 传入首指针，另外两个参数放在栈上。两个模块各自生成的 75 字节复制函数均须完全匹配。`0040e2d0` 的 `DIJOYSTATE` 分配器保留框架模块的 85 字节版本，[应用测试](../tests/framework/application_test.cpp)通过链接映射核对复制、赋值和分配函数的来源。
+
+输入测试用 `push_back` 添加初始手柄状态。直接用 `resize` 会在测试对象里实例化普通调用约定的 `unchecked_copy`，覆盖输入模块调用的寄存器传参版本。
+
 例如 `0040a130` 的 `CInputManager` 标量删除析构函数在两个对象里都有定义。[输入管理器](../src/input/input_manager.cpp)能内联基类析构函数，结果为 31 字节。[启动模块](../src/game/initialize.cpp)只能调用外部析构函数，结果为 30 字节。把 `input/input_manager.obj` 排在前面，分别用禁用相同代码折叠的诊断链接和开启折叠的[启动测试](../tests/game/startup_test.cpp)检查映射表。保留下来的 31 字节按编译器辅助代码核验。选择规则只适用于明确登记的库函数和 `??_G` 标量删除析构函数，游戏函数始终核对所有定义。
 
 启动测试的映射表也确认，`00402200` 的 `std::string::assign(const char*, unsigned)` 来自 `io/profile.obj`，采用标准 `__thiscall` 约定，长度为 193 字节。`input_ltcg.obj` 的 136 字节版本使用全程序优化后的内部调用约定，供普通调用点使用会导致启动崩溃。

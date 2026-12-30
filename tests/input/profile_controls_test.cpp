@@ -581,7 +581,7 @@ int main() {
     TestMenuSetup();
     g_Gamepads.resize(1);
     g_DirectInput.pad_count = 1;
-    g_DirectInput.pad_states.resize(1);
+    g_DirectInput.pad_states.push_back(DIJOYSTATE());
     g_DirectInput.button_counts.push_back(2);
     PlayerProfile& profile = *Profile(0);
     TestDefaults(profile);

@@ -22,11 +22,13 @@ address,size,kind,symbol
 004181e0,,reference,?Release@CBaseEffect@@QAEXXZ
 00422e10,,reference,?size@?$vector@VFrameData@@V?$allocator@VFrameData@@@std@@@std@@QBEIXZ
 00422ed0,97,library,??$_Allocate@VFrameData@@@std@@YAPAVFrameData@@IPAV1@@Z
+00422fb0,105,library,??$_Copy_backward_opt@PAVFrameData@@PAV1@Uforward_iterator_tag@std@@@std@@YAPAVFrameData@@PAV1@00Uforward_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 004230d0,102,library,??$_Fill@PAVFrameData@@V1@@std@@YAXPAVFrameData@@0ABV1@@Z
+00423140,99,library,??$_Copy_backward_opt@PAVFrameData@@PAV1@@std@@YAPAVFrameData@@PAV1@00Urandom_access_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 004231b0,115,library,??$_Uninit_copy@PBVFrameData@@PAV1@V?$allocator@VFrameData@@@std@@@std@@YAPAVFrameData@@PBV1@0PAV1@AAV?$allocator@VFrameData@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 004231b0,115,library,??$_Uninit_copy@PAVFrameData@@PAV1@V?$allocator@VFrameData@@@std@@@std@@YAPAVFrameData@@PAV1@00AAV?$allocator@VFrameData@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 00423270,115,library,??$_Uninit_fill_n@PAVFrameData@@IV1@V?$allocator@VFrameData@@@std@@@std@@YAXPAVFrameData@@IABV1@AAV?$allocator@VFrameData@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
-00423370,,reference,??$_Unchecked_move_backward@PAVFrameData@@PAV1@@stdext@@YAPAVFrameData@@PAV1@00@Z
+00423370,43,library,??$_Unchecked_move_backward@PAVFrameData@@PAV1@@stdext@@YAPAVFrameData@@PAV1@00@Z
 004233a0,38,library,?_Destroy@?$vector@VFrameData@@V?$allocator@VFrameData@@@std@@@std@@IAEXPAVFrameData@@0@Z
 00423410,60,library,?_Ufill@?$vector@VFrameData@@V?$allocator@VFrameData@@@std@@@std@@IAEPAVFrameData@@PAV3@IABV3@@Z
 004234c0,,reference,?erase@?$vector@VFrameData@@V?$allocator@VFrameData@@@std@@@std@@QAE?AV?$_Vector_iterator@VFrameData@@V?$allocator@VFrameData@@@std@@@2@V32@0@Z

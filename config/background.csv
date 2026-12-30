@@ -3,6 +3,7 @@ address,size,kind,symbol
 004012a0,,reference,?DrawRect@CRenderer@@QAEXMMMMK_N@Z
 00401670,,reference,??0logic_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z
 00402200,,reference,?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z
+00402ab0,30,library,??$fill@PAUTextureHandle@@U1@@std@@YAXPAUTextureHandle@@0ABU1@@Z
 00404ad0,,reference,?SetSamplerState@CRenderer@@QAEXKW4_D3DSAMPLERSTATETYPE@@K@Z
 00404af0,,reference,?SetFilterMode@CRenderer@@QAEXW4FilterMode@@@Z
 00404b80,,reference,?SetBlendMode@CRenderer@@QAEXW4BlendMode@@@Z
@@ -25,6 +26,11 @@ address,size,kind,symbol
 0040c580,,reference,?erase@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@QAE?AV?$_Vector_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@2@V32@0@Z
 0040c5f0,,reference,?_Assign_n@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@IAEXIABUTextureHandle@@@Z
 0040cb60,,reference,?_Insert_n@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@IAEXV?$_Vector_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@2@IABUTextureHandle@@@Z
+0040ce60,51,library,?_Ufill@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@IAEPAUTextureHandle@@PAU3@IABU3@@Z
+0040cf40,41,library,??$_Umove@PAUTextureHandle@@@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@IAEPAUTextureHandle@@PAU2@00@Z
+0040cf70,53,library,??$_Unchecked_move_backward@PAUTextureHandle@@PAU1@@stdext@@YAPAUTextureHandle@@PAU1@00@Z
+0040d0c0,37,library,??$_Uninit_fill_n@PAUTextureHandle@@IU1@V?$allocator@UTextureHandle@@@std@@@std@@YAXPAUTextureHandle@@IABU1@AAV?$allocator@UTextureHandle@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
+0040d0f0,37,library,??$_Uninit_copy@PAUTextureHandle@@PAU1@V?$allocator@UTextureHandle@@@std@@@std@@YAPAUTextureHandle@@PAU1@00AAV?$allocator@UTextureHandle@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 00414cd0,,reference,??0WorkerThread@@QAE@XZ
 00414ce0,,reference,??1WorkerThread@@QAE@XZ
 00414cf0,,reference,?Start@WorkerThread@@QAE_NP6GKPAX@Z0@Z

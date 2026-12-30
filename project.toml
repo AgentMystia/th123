@@ -182,6 +182,7 @@ fixture_sha256 = "1d8c72316caa31a928f4e33a9c7a650855bbbd45e8bc5683222c3a00a40da6
 
 [tests.profile_test.providers]
 "profile.obj" = ["??$_Allocate@D@std@@YAPADIPAD@Z"]
+"csv_parse.obj" = ["?pop_back@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXXZ"]
 
 [tests.background_test]
 modules = ["core", "graphics", "battle"]
@@ -320,6 +321,7 @@ partial = true
     "?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z",  # 004020d0
     "?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z",  # 00402200
     "?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@II@Z",  # 004022d0
+    "?_Grow@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAE_NI_N@Z",  # 00402360
     "??$move_s@U?$char_traits@D@std@@@_Traits_helper@std@@YAPADPADIPBDI@Z",  # 004028c0
     "??$_Allocate@D@std@@YAPADIPAD@Z",  # 004028f0
     "??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ",  # 00404190
@@ -329,6 +331,7 @@ partial = true
 ]
 "framework/framework_ltcg.obj" = [
     "?allocate@?$allocator@I@std@@QAEPAII@Z",  # 00406080
+    "?allocate@?$allocator@UDIJOYSTATE@@@std@@QAEPAUDIJOYSTATE@@I@Z",  # 0040e2d0
     "?push_back@?$vector@IV?$allocator@I@std@@@std@@QAEXABI@Z",  # 0040dfc0
     "?insert@?$vector@IV?$allocator@I@std@@@std@@QAE?AV?$_Vector_iterator@IV?$allocator@I@std@@@2@V32@ABI@Z",  # 0040e1b0
 ]
@@ -355,6 +358,15 @@ partial = true
 # A visible base destructor lets VC8 inline it into the deleting destructor.
 "input/input_manager.obj" = [
     "??_GCInputManager@@UAEPAXI@Z",  # 0040a130
+]
+
+"io/csv_parse.obj" = [
+    "?pop_back@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXXZ",  # 004103d0
+    "?destroy@?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@QAEXPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@@Z",  # 00410510
+]
+
+"game/scenario.obj" = [
+    "??R?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@QBE_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@0@Z",  # 00405d80
 ]
 
 [ltcg.sound]
@@ -846,6 +858,9 @@ include = [
     "?allocate@?$allocator@I@std@@QAEPAII@Z",
     "?push_back@?$vector@IV?$allocator@I@std@@@std@@QAEXABI@Z",
     "?insert@?$vector@IV?$allocator@I@std@@@std@@QAE?AV?$_Vector_iterator@IV?$allocator@I@std@@@2@V32@ABI@Z",
+    "?_Assign_n@?$vector@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@std@@IAEXIABUDIJOYSTATE@@@Z",
+    "?allocate@?$allocator@UDIJOYSTATE@@@std@@QAEPAUDIJOYSTATE@@I@Z",
+    "??$unchecked_copy@PAUDIJOYSTATE@@PAU1@@stdext@@YAPAUDIJOYSTATE@@PAU1@00@Z",
 ]
 
 [tests.battle_scene_test]

@@ -80,7 +80,7 @@ static void TestKeyboardAndPlayback() {
 
 static void TestGamepad() {
     g_DirectInput.pad_count = 1;
-    g_DirectInput.pad_states.resize(1);
+    g_DirectInput.pad_states.push_back(DIJOYSTATE());
     g_DirectInput.button_counts.push_back(32);
     DIJOYSTATE& pad = g_DirectInput.pad_states[0];
     memset(&pad, 0, sizeof(pad));

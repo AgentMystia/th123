@@ -56,10 +56,18 @@ address,size,kind,symbol
 0040de10,,reference,?SetGamepadRange@@YGHPBUDIDEVICEOBJECTINSTANCEA@@PAX@Z
 0040dec0,67,library,?back@?$vector@PAUIDirectInputDevice8A@@V?$allocator@PAUIDirectInputDevice8A@@@std@@@std@@QAEAAPAUIDirectInputDevice8A@@XZ
 0040dfc0,110,public_library,?push_back@?$vector@IV?$allocator@I@std@@@std@@QAEXABI@Z
-0040e120,,reference,?_Assign_n@?$vector@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@std@@IAEXIABUDIJOYSTATE@@@Z
+0040e100,31,library,?size@?$vector@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@std@@QBEIXZ
+0040e120,132,library,?_Assign_n@?$vector@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@std@@IAEXIABUDIJOYSTATE@@@Z
 0040e1b0,143,public_library,?insert@?$vector@IV?$allocator@I@std@@@std@@QAE?AV?$_Vector_iterator@IV?$allocator@I@std@@@2@V32@ABI@Z
+0040e2d0,85,library,?allocate@?$allocator@UDIJOYSTATE@@@std@@QAEPAUDIJOYSTATE@@I@Z
 0040e330,,public_reference,?_Insert_n@?$vector@IV?$allocator@I@std@@@std@@IAEXV?$_Vector_iterator@IV?$allocator@I@std@@@2@IABI@Z
-0040e7e0,,public_reference,??$unchecked_copy@PAUDIJOYSTATE@@PAU1@@stdext@@YAPAUDIJOYSTATE@@PAU1@00@Z
+0040e510,,reference,?_Insert_n@?$vector@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@std@@IAEXV?$_Vector_iterator@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@2@IABUDIJOYSTATE@@@Z
+0040e7e0,75,library,??$unchecked_copy@PAUDIJOYSTATE@@PAU1@@stdext@@YAPAUDIJOYSTATE@@PAU1@00@Z
+0040e830,34,library,??$_Umove@PAUDIJOYSTATE@@@?$vector@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@std@@IAEPAUDIJOYSTATE@@PAU2@00@Z
+0040e860,38,library,??$fill@PAUDIJOYSTATE@@U1@@std@@YAXPAUDIJOYSTATE@@0ABU1@@Z
+0040e890,45,library,??$_Uninit_fill_n@PAUDIJOYSTATE@@IU1@V?$allocator@UDIJOYSTATE@@@std@@@std@@YAXPAUDIJOYSTATE@@IABU1@AAV?$allocator@UDIJOYSTATE@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
+0040e8c0,79,library,??$_Unchecked_move_backward@PAUDIJOYSTATE@@PAU1@@stdext@@YAPAUDIJOYSTATE@@PAU1@00@Z
+0040e910,45,library,??$_Uninit_copy@PAUDIJOYSTATE@@PAU1@V?$allocator@UDIJOYSTATE@@@std@@@std@@YAPAUDIJOYSTATE@@PAU1@00AAV?$allocator@UDIJOYSTATE@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
 0040e9a0,111,function,?InitializeIme@@YAXXZ
 0040ea60,,reference,?UpdateImeComposition@@YAXXZ
 0040ead0,,reference,?CommitImeComposition@@YAXXZ
@@ -200,6 +208,7 @@ address,size,kind,symbol
 0081f6fa,,reference,??3@YAXPAX@Z
 0081fb35,,reference,@__security_check_cookie@4
 0081fbdc,,reference,??2@YAPAXI@Z
+0081fd2d,,reference,??0exception@std@@QAE@ABQBD@Z
 0081fe2a,,reference,_sprintf_s
 0081ff70,,reference,__invalid_parameter_noinfo
 0081ff80,,reference,__CxxThrowException@8
@@ -228,6 +237,7 @@ address,size,kind,symbol
 008574a0,,reference,??_7CBattle@@6B@
 008575a4,4,literal,__real@44200000
 008575a8,4,literal,__real@43f00000
+008575d0,,reference,??_7bad_alloc@std@@6B@
 008575d8,38,literal,??_C@_0CG@BNCJDPKH@data?1scene?1staffroll?1staffroll_?$CF@
 0085761c,,reference,??_7Ending@@6B@
 00857658,,reference,??_7IColor@@6B@
@@ -285,6 +295,7 @@ address,size,kind,symbol
 00871438,13,literal,??_C@_0N@DIEPJNLL@DSound?9Error?$AA@
 00871540,4,literal,__real@42700000
 00871554,4,literal,__real@4f800000
+0087fc38,,reference,__TI2?AVbad_alloc@std@@
 0087fc6c,,reference,__TI1H
 00882a94,,reference,?g_RequestedMenu@@3HA
 008943b8,,reference,___security_cookie

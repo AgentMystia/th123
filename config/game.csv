@@ -27,6 +27,7 @@ address,size,kind,symbol
 00405810,,reference,?Load@CScript@@QAE_NPBDH@Z
 00405ac0,,reference,?Next@CScript@@QAEPAVCCommandBase@@XZ
 00405c70,,reference,?compare@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEHIIPBDI@Z
+00405d80,50,library,??R?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@QBE_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@0@Z
 00408560,39,library,??Y?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV01@PBD@Z
 00408620,,reference,?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z
 004087b0,,reference,?append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z
@@ -227,12 +228,14 @@ address,size,kind,symbol
 0043f360,38,library,?_Destroy@?$vector@VCInputManagerEx@@V?$allocator@VCInputManagerEx@@@std@@@std@@IAEXPAVCInputManagerEx@@0@Z
 0043f390,43,compiler,??$_Unchecked_move_backward@PAVCInputManagerEx@@PAV1@@stdext@@YAPAVCInputManagerEx@@PAV1@00@Z
 0043f3c0,8,compiler,??1PlayerInfo@@QAE@XZ
+0043f3d0,17,compiler,??0PlayerInfo@@QAE@XZ
 0043f3f0,,reference,?CharacterName@@YAPBDH@Z
 0043f440,,reference,?FindCharacterId@@YAHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
 0043f520,72,function,?CharacterStage@@YACH@Z
 0043f570,72,function,?CharacterTrack@@YACH@Z
 0043f740,108,library,?erase@?$vector@VCInputManagerEx@@V?$allocator@VCInputManagerEx@@@std@@@std@@QAE?AV?$_Vector_iterator@VCInputManagerEx@@V?$allocator@VCInputManagerEx@@@std@@@2@V32@0@Z
 0043f7b0,55,library,?_Ufill@?$vector@VCInputManagerEx@@V?$allocator@VCInputManagerEx@@@std@@@std@@IAEPAVCInputManagerEx@@PAV3@IABV3@@Z
+0043f7f0,19,compiler,??1MatchSetup@@QAE@XZ
 0043f810,41,library,??$_Umove@PAVCInputManagerEx@@@?$vector@VCInputManagerEx@@V?$allocator@VCInputManagerEx@@@std@@@std@@IAEPAVCInputManagerEx@@PAV2@00@Z
 0043fe10,,reference,?CueStageTrack@@YAXPBD@Z
 0043ff10,,reference,?PlayStageTrack@@YAXPBD@Z

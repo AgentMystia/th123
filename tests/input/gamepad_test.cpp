@@ -135,7 +135,9 @@ int main() {
     g_DirectInput.pads.push_back(&first);
     g_DirectInput.pads.push_back(NULL);
     g_DirectInput.pads.push_back(&second);
-    g_DirectInput.pad_states.resize(3);
+    for (int i = 0; i < 3; ++i) {
+        g_DirectInput.pad_states.push_back(DIJOYSTATE());
+    }
     g_DirectInput.pad_count = 3;
     PollGamepads();
     assert(!first.polls && !second.polls);

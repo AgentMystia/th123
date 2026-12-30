@@ -47,10 +47,14 @@ address,size,kind,symbol
 00404720,100,library,?push_back@?$vector@PAVBgmBuffer@@V?$allocator@PAVBgmBuffer@@@std@@@std@@QAEXABQAVBgmBuffer@@@Z
 00404790,,reference,?insert@?$vector@PAPAVCDSBuffer@@V?$allocator@PAPAVCDSBuffer@@@std@@@std@@QAE?AV?$_Vector_iterator@PAPAVCDSBuffer@@V?$allocator@PAPAVCDSBuffer@@@std@@@2@V32@ABQAPAVCDSBuffer@@@Z
 00404790,,reference,?insert@?$vector@PAVBgmBuffer@@V?$allocator@PAVBgmBuffer@@@std@@@std@@QAE?AV?$_Vector_iterator@PAVBgmBuffer@@V?$allocator@PAVBgmBuffer@@@std@@@2@V32@ABQAVBgmBuffer@@@Z
+00404820,35,library,?_Ufill@?$vector@PAPAVCDSBuffer@@V?$allocator@PAPAVCDSBuffer@@@std@@@std@@IAEPAPAPAVCDSBuffer@@PAPAPAV3@IABQAPAV3@@Z
+00404820,35,library,?_Ufill@?$vector@PAVBgmBuffer@@V?$allocator@PAVBgmBuffer@@@std@@@std@@IAEPAPAVBgmBuffer@@PAPAV3@IABQAV3@@Z
 00404850,,reference,?_Xran@?$vector@PAPAVCDSBuffer@@V?$allocator@PAPAVCDSBuffer@@@std@@@std@@KAXXZ
 00404850,,reference,?_Xran@?$vector@PAVBgmBuffer@@V?$allocator@PAVBgmBuffer@@@std@@@std@@KAXXZ
 00405400,196,public,?Lookup@?$CHandleManager@PAVCDSBuffer@@@@QAEPAPAVCDSBuffer@@UResourceHandle@@@Z
 004054d0,91,library,?back@?$deque@PAVCDSBuffer@@V?$allocator@PAVCDSBuffer@@@std@@@std@@QAEAAPAVCDSBuffer@@XZ
+00405530,40,library,??$_Umove@PAPAPAVCDSBuffer@@@?$vector@PAPAVCDSBuffer@@V?$allocator@PAPAVCDSBuffer@@@std@@@std@@IAEPAPAPAVCDSBuffer@@PAPAPAV2@00@Z
+00405530,40,library,??$_Umove@PAPAVBgmBuffer@@@?$vector@PAVBgmBuffer@@V?$allocator@PAVBgmBuffer@@@std@@@std@@IAEPAPAVBgmBuffer@@PAPAV2@00@Z
 00405bb0,110,library,?push_back@?$deque@PAVCDSBuffer@@V?$allocator@PAVCDSBuffer@@@std@@@std@@QAEXABQAVCDSBuffer@@@Z
 00405dc0,350,library,?_Growmap@?$deque@PAVCDSBuffer@@V?$allocator@PAVCDSBuffer@@@std@@@std@@IAEXI@Z
 00406080,86,library,?allocate@?$allocator@I@std@@QAEPAII@Z
