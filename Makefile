@@ -5,7 +5,7 @@ MATCH_FLAGS = --compiler $(COMPILER) $(MODULE_FLAGS)
 IMPORT_CANDIDATE := $(CANDIDATE)
 CANDIDATE ?= build/$(COMPILER)/th123.exe
 
-.PHONY: check-inputs progress all compile match rebuild report list diff test test-tools test-cpp test-retail check check-exe check-imports check-directx check-link check-records resources check-resources test-resources
+.PHONY: check-inputs progress all compile match rebuild report list diff test test-tools test-cpp test-retail check check-exe check-imports check-directx check-link check-records preview progress-chart check-progress-chart resources check-resources test-resources
 all: match
 
 compile:
@@ -43,6 +43,9 @@ check-link:
 check-records:
 	$(PYTHON) tools/check_link.py --compiler $(COMPILER) $(if $(filter 1,$(SDK)),--sdk) --snapshot config/verified.json
 
+preview:
+	$(PYTHON) tools/check_link.py --compiler $(COMPILER) --sdk --snapshot config/verified.json --preview
+
 check: check-inputs match check-link test
 
 resources:
@@ -69,3 +72,10 @@ check-inputs:
 
 progress: report
 	$(PYTHON) tools/progress.py build/match-$(COMPILER).json docs/progress.md --snapshot config/verified.json
+	$(PYTHON) tools/progress_chart.py
+
+progress-chart:
+	$(PYTHON) tools/progress_chart.py
+
+check-progress-chart:
+	$(PYTHON) tools/progress_chart.py --check

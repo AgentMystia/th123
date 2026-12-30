@@ -1,10 +1,29 @@
-# TH123 · 日文版 1.10a
+# 东方非想天则 · TH123
 
-用可维护的 C++03 源码重建《东方非想天则》的 x86 程序。目标是从源码编译、链接出与指定 `th123.exe` 逐字节相同的文件，并用确定性输入验证运行行为。
+<a href="docs/progress.md">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="resources/progress_dark.svg">
+    <img src="resources/progress.svg" width="100%" alt="TH123 原版 .text 代码段逐字节核验进度，点击查看完整统计">
+  </picture>
+</a>
 
-**目前处于逐函数重建阶段。** 可以编译已还原的模块、检查完整函数和数据、运行 x86 测试。完整游戏尚未链接，尚无整份 EXE 一致或全程回放通过的结论。
+[![CI](https://github.com/AgentMystia/th123/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AgentMystia/th123/actions/workflows/ci.yml)　[**下载 Windows 开发版**](#下载-windows-开发版)　·　[模块进度](docs/progress.md)　·　[匹配方法](docs/matching.md)　·　[持续集成](docs/ci.md)
 
-[模块进度](docs/progress.md) · [匹配流程与证据](docs/matching.md) · [工具链与原始文件指纹](config/inputs.json) · [持续集成](docs/ci.md)
+用可读的 C++03 源码重建《东方非想天则》日文版 1.10a，目标是用原版工具链生成逐字节一致的 `th123.exe`。
+
+进度图按原版 **`.text` 代码段** 中已逐字节匹配的范围统计。共用同一段代码的函数只计一次，分项和总计分别四舍五入。其余区间包含待匹配代码和对齐间隙。整份 EXE 及完整对局回放仍待验证。
+
+## 下载 Windows 开发版
+
+打开 [GitHub Actions 的主线构建](https://github.com/AgentMystia/th123/actions/workflows/ci.yml?query=branch%3Amain+is%3Asuccess)，选择最近一次成功构建，在 **Artifacts** 下载 **`th123-preview-win32`**。下载需要登录 GitHub，产物保留 30 天。
+
+请解压到独立目录，勿覆盖原版。开发版不含游戏数据，**目前无法直接读取原版 DAT 包**。在安装了 DirectX 9 运行时的 Windows 上，可在解压目录中运行以下命令检查程序启动、随机数与三角函数。
+
+```powershell
+.\th123.exe --self-test
+```
+
+[开发版说明](preview/README.txt)介绍了校验值和普通资源模式。配置好工具链后，执行 `make preview` 即可从源码构建开发版，无需原版文件。验收完整重建仍使用 `make check-exe`。
 
 ## 在现有工作区复现
 
@@ -29,6 +48,8 @@ Wine 的调试器可能在 x86 断言失败后返回零。测试运行器同时�
 
 | 任务 | 命令 |
 | --- | --- |
+| 构建并自检开发版 | `make preview` |
+| [核对工具链与输入文件指纹](config/inputs.json) | `make check-inputs` |
 | 增量编译并比较 | `make match` |
 | 忽略对象缓存重新编译 | `make rebuild` |
 | 分析某模块的首个差异 | `make diff MODULES=io VA=434fb0` |
@@ -72,6 +93,8 @@ Wine 的调试器可能在 x86 断言失败后返回零。测试运行器同时�
 `src/codec` 收录 [libogg 1.1.1 与 libvorbis 1.0.1](docs/codec.md) 的 C 源码。版权归 Xiph.org Foundation 所有，许可见 [Ogg COPYING](src/codec/ogg/COPYING) 和 [Vorbis COPYING](src/codec/vorbis/COPYING)。该模块单独使用 VC6 12.00.8168。已有开发环境可运行 `tools/ci/setup_toolchain.sh` 补齐所需文件。
 
 ## 验收标准
+
+首页的深浅色进度图参考 [GensokyoClub/th06](https://github.com/GensokyoClub/th06) 的展示方式，图形由本仓库的[进度脚本](tools/progress_chart.py)生成。
 
 参考 [TH06 的匹配项目](https://github.com/Cirno-Labs/th06/tree/a91710acb572a1f556edf2278ed398cc81ff7f06) 的逐函数与整文件核验，以及 [OpenTouhou](https://github.com/Cirno-Labs/opentouhou/tree/68d612b2547ef4db03e1311d71e265bc1f847f68) 的状态和画面回归方法。以下证据分别报告。
 

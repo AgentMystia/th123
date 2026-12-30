@@ -40,7 +40,7 @@ jobs:
         run: bash -n tools/ci/setup_toolchain.sh
 
       - name: Test Python tools and verify bundled sources
-        run: make test-tools PYTHON=python3
+        run: make test-tools check-progress-chart PYTHON=python3
 
   build-and-test-cpp:
     name: Pinned x86 build and behavior tests
@@ -120,8 +120,8 @@ jobs:
       - name: Verify the default link and its folded CRT providers without SDK inputs
         run: make check-records PYTHON=python3 SDK=0
 
-      - name: Check relocated records, LINK maps and SDK data in the application image
-        run: make check-records PYTHON=python3 SDK=1
+      - name: Verify SDK link, build the separate Win32 preview and run its startup checks
+        run: make preview PYTHON=python3
 
       - name: Run x86 behavioral tests
         run: make test-cpp PYTHON=python3
@@ -143,7 +143,7 @@ jobs:
           make check-imports PYTHON=python3
           make check-directx PYTHON=python3
           make progress PYTHON=python3
-          git diff --exit-code docs/progress.md config/verified.json
+          git diff --exit-code docs/progress.md config/verified.json resources/progress{,_dark}.svg
 
       - name: Publish the verified coverage report with links to this commit
         run: |
@@ -151,3 +151,37 @@ jobs:
           sed -e "s|](\.\./config/|]($commit/config/|g" \
               -e "s|](matching\.md)|]($commit/docs/matching.md)|g" \
               docs/progress.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify the tested preview package
+        working-directory: build/sp1/preview
+        run: |
+          test -s README.txt
+          test -s th123.exe
+          sha256sum --check SHA256SUMS
+
+      - name: Upload the Windows x86 development preview
+        uses: actions/upload-artifact@v4
+        id: preview
+        with:
+          name: th123-preview-win32
+          path: |
+            build/sp1/preview/th123.exe
+            build/sp1/preview/SHA256SUMS
+            build/sp1/preview/README.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Link the preview in the build summary
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.artifact-url }}
+        run: |
+          {
+            echo
+            echo "## [下载 Windows x86 开发版]($PREVIEW_URL)"
+            echo
+            echo '启动自检通过。仅支持尝试读取普通资源，不能直接加载原版 DAT。尚未通过整份 EXE 比对。'
+            echo
+            echo '~~~'
+            cat build/sp1/preview/SHA256SUMS
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"

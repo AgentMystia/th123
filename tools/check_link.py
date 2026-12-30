@@ -91,7 +91,10 @@ def read_map(path: Path, symbols: set[str], *,
     return selected
 
 
-def verify(version: str, snapshot: Path | None = None, *, sdk: bool = False) -> None:
+def verify(version: str, snapshot: Path | None = None, *, sdk: bool = False,
+           preview: bool = False) -> None:
+    if preview and (not sdk or version != "sp1"):
+        raise ValueError("the development executable needs the SP1 compiler and SDK inputs")
     modules, configs = catalogs()
     original = None
     if snapshot is None:
@@ -193,6 +196,9 @@ def verify(version: str, snapshot: Path | None = None, *, sdk: bool = False) -> 
                 raise ValueError(f"wrong or missing provider of {symbol} in {map_path}")
             print(f"OK {entries[symbol].address:08x} {path.relative_to(folder.parent)} "
                   f"({len(index[symbol])} definitions)")
+        if preview:
+            from preview import build_preview
+            build_preview(version, objects, libraries, matcher, extra, layout)
     if runtime:
         print(f"{len(runtime)} runtime symbols verified by VC8 LINK")
     print(f"{len(expected)} selected COMDAT providers verified by VC8 LINK")
@@ -205,9 +211,11 @@ def main() -> int:
                         help="verify all records against a published digest and check LINK providers without the PE")
     parser.add_argument("--sdk", action="store_true",
                         help="link the x86 SDKs and verify imports, DirectX data and unfinished references")
+    parser.add_argument("--preview", action="store_true",
+                        help="also link and run the separate loose-file preview after SDK verification")
     args = parser.parse_args()
     try:
-        verify(args.compiler, args.snapshot, sdk=args.sdk)
+        verify(args.compiler, args.snapshot, sdk=args.sdk, preview=args.preview)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print(f"check-link: {error}", file=sys.stderr)
         return 1

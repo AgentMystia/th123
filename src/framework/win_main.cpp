@@ -19,16 +19,46 @@ static __forceinline bool LoadLegacyArchive(const char* name) {
     return MountArchive(path);
 }
 
-int WINAPI WinMain(HINSTANCE instance, HINSTANCE, LPSTR, int show) {
+#ifdef TH123_PREVIEW
+int PreviewAction(const char* arguments);
+#endif
+
+int WINAPI WinMain(HINSTANCE instance, HINSTANCE, LPSTR arguments, int show) {
+#ifdef TH123_PREVIEW
+    const int result = PreviewAction(arguments);
+    if (result >= 0) {
+        return result;
+    }
+#endif
     HANDLE singleton = CreateMutexA(0, TRUE, "東方非想天則");
     if (GetLastError() == ERROR_ALREADY_EXISTS) {
         return 1;
     }
 
     char directory[MAX_PATH + 1];
+#ifdef TH123_PREVIEW
+    const DWORD length = GetModuleFileNameA(0, directory, MAX_PATH);
+    if (!length || length >= MAX_PATH || !strrchr(directory, '\\')) {
+        CloseHandle(singleton);
+        return 2;
+    }
+    strrchr(directory, '\\')[1] = 0;
+    if (!SetCurrentDirectoryA(directory)) {
+        CloseHandle(singleton);
+        return 2;
+    }
+    const DWORD attributes = GetFileAttributesA("data");
+    if (attributes == INVALID_FILE_ATTRIBUTES || !(attributes & FILE_ATTRIBUTE_DIRECTORY)) {
+        MessageBoxA(0, "The preview needs a plain data folder beside the EXE.",
+                    "TH123 | Missing data", MB_OK | MB_ICONWARNING);
+        CloseHandle(singleton);
+        return 2;
+    }
+#else
     GetModuleFileNameA(0, directory, MAX_PATH);
     strrchr(directory, '\\')[1] = 0;
     SetCurrentDirectoryA(directory);
+#endif
 
     // Include the original border, edge and caption measurements.
     int width = GetSystemMetrics(SM_CXEDGE) + GetSystemMetrics(SM_CXDLGFRAME)
@@ -73,6 +103,10 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE, LPSTR, int show) {
     settings.fade = new CFade;
     settings.threaded_drawing = false;
     settings.ime = true;
+#ifdef TH123_PREVIEW
+    SetStandalone(true);
+    settings.use_converted_assets = false;
+#else
     SetStandalone(false);
     settings.use_converted_assets = true;
 
@@ -84,6 +118,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE, LPSTR, int show) {
     MountArchive("th123a.dat");
     MountArchive("th123b.dat");
     MountArchive("th123c.dat");
+#endif
 
     if (g_Application.Initialize(settings)) {
         g_Application.PumpMessages();
