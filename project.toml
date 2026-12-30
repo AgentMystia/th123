@@ -1086,6 +1086,10 @@ ___ptmbcinfo = 1064
 __fltused = 0
 __ldused = 4
 
+[link.runtime.libcmt.tables."build/intel/mt_obj/tidtable.obj"]
+___flsindex = 0
+___getvalueindex = 4
+
 [link.runtime.libcmt.tables."build/intel/mt_obj/winxfltr.obj"]
 __XcptActTab = 0
 __First_FPE_Indx = 120
@@ -1293,6 +1297,10 @@ only = [
     "__CIacos",  # 008242d0
     "__CIacos_default",  # 0082430b
     "__acos_default",  # 0082431f
+    "___crtTlsAlloc@4",  # 00824913
+    "__mtterm",  # 0082494e
+    "__freefls@4",  # 00824ad9
+    "__mtinit",  # 00824bfa
     "__initp_misc_purevirt",  # 00824d7e
     "__initp_eh_hooks",  # 00825a95
     "__initp_misc_cfltcvt_tab",  # 008266ae
@@ -1378,6 +1386,10 @@ only = [
     "___crtsetenv",  # 0083630c
     "__strdup",  # 00836558
     "__allshl",  # 0084c9f0
+    "??_C@_07PEJMOBNF@FlsFree?$AA@",  # 00867fe4
+    "??_C@_0M@JCPCPOEF@FlsSetValue?$AA@",  # 00867fec
+    "??_C@_0M@GDNOONDI@FlsGetValue?$AA@",  # 00867ff8
+    "??_C@_08KNHFBNJ@FlsAlloc?$AA@",  # 00868004
     "??_C@_02CLFPBFFP@TZ?$AA@",  # 008681c0
     "__half",  # 00894460
     "__infinity",  # 00895470

@@ -192,11 +192,14 @@ address,size,kind,symbol
 0082482e,,reference,__encode_pointer
 0082489c,,reference,__encoded_null
 008248a5,,reference,__decode_pointer
-0082491c,,reference,___set_flsgetvalue
+00824913,9,library,___crtTlsAlloc@4
+0082491c,50,library,___set_flsgetvalue
+0082494e,61,library,__mtterm
 0082498b,191,library,__initptd
 00824a4a,119,library,__getptd_noexit
 00824ac1,24,library,__getptd
-00824bfa,,reference,__mtinit
+00824ad9,289,library,__freefls@4
+00824bfa,388,library,__mtinit
 00824d7e,10,library,__initp_misc_purevirt
 00824d88,11,library,??1bad_exception@std@@UAE@XZ
 00824d93,34,compiler,??_Gbad_exception@std@@UAEPAXI@Z
@@ -583,6 +586,10 @@ address,size,kind,symbol
 00867fb4,14,literal,??_C@_0O@NLDKAIKN@EncodePointer?$AA@
 00867fc4,13,literal,??_C@_0N@NHGLKGEC@KERNEL32?4DLL?$AA@
 00867fd4,14,literal,??_C@_0O@KBPMFGHI@DecodePointer?$AA@
+00867fe4,8,literal,??_C@_07PEJMOBNF@FlsFree?$AA@
+00867fec,12,literal,??_C@_0M@JCPCPOEF@FlsSetValue?$AA@
+00867ff8,12,literal,??_C@_0M@GDNOONDI@FlsGetValue?$AA@
+00868004,9,literal,??_C@_08KNHFBNJ@FlsAlloc?$AA@
 00868018,12,vtable,??_7bad_exception@std@@6B@
 00868020,14,literal,??_C@_0O@DPKOEFFH@bad?5exception?$AA@
 00868038,6,literal,??_C@_05KLBDPFGC@e?$CL000?$AA@
@@ -662,6 +669,7 @@ address,size,kind,symbol
 0087e290,,reference,__sehtable$_doexit
 0087e2b0,,reference,__sehtable$?_Type_info_dtor@type_info@@CAXPAV1@@Z
 0087e2d0,,reference,__sehtable$__initptd
+0087e2f0,,reference,__sehtable$__freefls@4
 0087e318,,reference,__sehtable$___FrameUnwindToState
 0087e340,,reference,__sehtable$___DestructExceptionObject
 0087e390,88,eh_data+52,__ehfuncinfo$?CallUnexpected@@YAXPBU_s_ESTypeList@@@Z
@@ -713,7 +721,8 @@ address,size,kind,symbol
 00894880,8,literal,local:libcmt:../build/intel/mt_obj/acos.obj!_NAME_
 00894890,,reference,___abort_behavior
 00894898,,reference,_rterrs
-00894950,,reference,___flsindex
+00894950,8,literal,___flsindex
+00894954,,reference,___getvalueindex
 0089495c,32,rtti,??_R0?AVbad_exception@std@@@8
 00894980,40,literal,__cfltcvt_tab
 008949a8,,reference,___nullstring
@@ -801,7 +810,10 @@ address,size,kind,symbol
 0089ab88,,reference,__C_Exit_Done
 0089ab8c,,reference,___type_info_root_node
 0089ab98,,reference,?outmsg@?5??_NMSG_WRITE@@9@9
+0089aeac,,reference,_gpFlsAlloc
+0089aeb0,,reference,_gpFlsGetValue
 0089aeb4,,reference,_gpFlsSetValue
+0089aeb8,,reference,_gpFlsFree
 0089aec4,,reference,___pPurecall
 0089aec8,,reference,?__pInconsistency@@3P6AXXZA
 0089b1f4,,reference,?_pnhHeap@@3P6AHI@ZA
