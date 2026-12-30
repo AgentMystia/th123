@@ -230,7 +230,7 @@ address,size,kind,symbol
 00826732,41,library,__ms_p5_mp_test_fdiv
 00826765,34,library,__callnewh
 00826787,352,library,__flsbuf
-008268e7,,reference,__output_l
+008268e7,2452,library,__output_l
 0082727b,202,library,__vsnprintf_helper
 00827345,134,library,__vsprintf_s_l
 008273cb,,reference,__crt_debugger_hook
@@ -455,7 +455,10 @@ address,size,kind,symbol
 00832946,351,library,__wctomb_s_l
 00832aa5,27,library,_wctomb_s
 00832ac0,149,library,__aulldvrm
-00832bf6,,reference,__output_s_l
+00832b55,51,library,local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_char
+00832b88,36,library,local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_multi_char
+00832bac,74,library,local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_string
+00832bf6,2480,library,__output_s_l
 008335a6,252,library,__87except
 008336a2,80,library,local:libcmt:../build/intel/mt_obj/cpu_disp.obj!_has_osfxsr_set
 008336f2,96,library,__get_sse2_info
@@ -534,7 +537,7 @@ address,size,kind,symbol
 00868048,8,literal,__real@4147ffff80000000
 00868050,26,literal,??_C@_0BK@NHEOCAHP@IsProcessorFeaturePresent?$AA@
 0086806c,9,literal,??_C@_08CPNIBGIE@KERNEL32?$AA@
-00868090,,reference,___lookuptable
+00868090,89,literal,___lookuptable
 008680f0,68,literal,local:libcmt:../build/intel/mt_obj/common.obj!One
 008680f8,,reference,__DEFAULT_CW_in_mem
 008680fa,,reference,__pi_by_2_to_61
@@ -568,6 +571,7 @@ address,size,kind,symbol
 0086fa48,16,literal,??_C@_0BA@HNOPNCHB@GetActiveWindow?$AA@
 0086fa58,12,literal,??_C@_0M@CHKKJDAI@MessageBoxA?$AA@
 0086fa64,11,literal,??_C@_0L@NDEGIDAG@USER32?4DLL?$AA@
+0086fa70,89,literal,___lookuptable_s
 00870404,7,literal,??_C@_06IMKFLFPG@1?$CDQNAN?$AA@
 0087040c,6,literal,??_C@_05DNEBIAHO@1?$CDINF?$AA@
 00870414,6,literal,??_C@_05PHHOCPM@1?$CDIND?$AA@

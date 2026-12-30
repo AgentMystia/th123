@@ -89,6 +89,7 @@ class Library:
     sha256: str
     objects: Mapping[str, bytes]
     shared: Mapping[str, tuple[str, ...]]
+    private: Mapping[tuple[str, str], str]
     blocks: Mapping[str, Mapping[str, int]]
     tables: Mapping[str, Mapping[str, int]]
 
@@ -131,6 +132,21 @@ class Library:
         shared = shared_members(options, requested)
         if any(name in blocks for group in shared.values() for name in group):
             raise ValueError("a complete runtime block cannot provide a shared COMDAT")
+        # A qualified local name is the canonical record for an explicitly
+        # listed set of private COMDATs. Names alone never imply folding.
+        private = {}
+        for key, group in shared.items():
+            if not key.startswith(LOCAL_PREFIX):
+                continue
+            prefix = f"{LOCAL_PREFIX}{lib}:{group[0]}!"
+            label = key.removeprefix(prefix)
+            if not key.startswith(prefix) or not label or "!" in label:
+                raise ValueError(f"invalid shared private name {key}")
+            for member in group:
+                if (member, label) in private:
+                    raise ValueError(f"repeated shared private function in {member}")
+                private[member, label] = key
+        object.__setattr__(self, "private", MappingProxyType(private))
         object.__setattr__(self, "blocks", blocks)
         object.__setattr__(self, "tables", tables)
         object.__setattr__(self, "shared", MappingProxyType(shared))
@@ -263,7 +279,10 @@ def local_functions(library: Library, name: str, obj: Object,
     """A private COMDAT must be called directly by a registered public function."""
     functions = {}
     for symbol, section in obj.definitions():
-        key = local_key(library, name, symbol)
+        local = local_key(library, name, symbol)
+        key = library.private.get((name, symbol.name), local)
+        if key != local and local in entries:
+            raise ValueError(f"duplicate private runtime record for {local}")
         entry = entries.get(key)
         if not entry or entry.kind != "library":
             continue
@@ -336,7 +355,25 @@ def shared_identity(section: Section) -> tuple:
     return section.name, section.flags, section.selection, section.associated, section.data, fixups
 
 
-def check_shared(entry: Entry, definition: Definition, copies: list[Definition],
+def check_folded_calls(library: Library, key: str, definition: Definition,
+                       entries: dict[str, Entry]) -> None:
+    """local_functions already checked each complete section and its public caller."""
+    section = definition.section
+    for rel in section.relocations:
+        target = rel.target
+        name = definition.target_name(target)
+        if (rel.kind != REL32 or rel.offset < 1
+                or section.data[rel.offset - 1:rel.offset + 4] != b"\xe8" + bytes(4)
+                or not target.is_function or target.fallback or target.offset):
+            raise ValueError(f"{key} requires direct calls with no addend")
+        if target.external:
+            if target.section or target.static or name not in entries or not entries[name].is_code:
+                raise ValueError(f"unverified external call from {key} to {name}")
+        elif not target.static or library.shared.get(name) != library.shared[key]:
+            raise ValueError(f"unverified folded call from {key} to {name}")
+
+
+def check_shared(entry: Entry, definition: Definition,
                  obj: Object, table: frozenset[Symbol], entries: dict[str, Entry]) -> None:
     """Require identical SELECT_ANY sections, including every relocation."""
     symbol, section = definition.symbol, definition.section
@@ -347,9 +384,12 @@ def check_shared(entry: Entry, definition: Definition, copies: list[Definition],
         raise ValueError(f"{entry.symbol} needs an external SELECT_ANY function or literal")
     for rel in section.relocations:
         check_shared_target(obj, table, entries, definition, rel)
+
+
+def check_copies(entry: Entry, definition: Definition, copies: list[Definition]) -> None:
     if any(d.path == definition.path for d in copies):
         raise ValueError(f"repeated {entry.symbol} in {definition.source}")
-    if copies and shared_identity(section) != shared_identity(copies[0].section):
+    if copies and shared_identity(definition.section) != shared_identity(copies[0].section):
         raise ValueError(f"conflicting shared runtime sections for {entry.symbol}")
 
 
@@ -427,7 +467,11 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
                 if group:
                     if name not in group:
                         raise ValueError(f"unexpected provider for {key} in {owner}")
-                    check_shared(records[key], definition, copies, obj, table, entries)
+                    if key.startswith(LOCAL_PREFIX):
+                        check_folded_calls(library, key, definition, entries)
+                    else:
+                        check_shared(records[key], definition, obj, table, entries)
+                    check_copies(records[key], definition, copies)
                 copies.append(definition)
                 if group and name != group[0]:
                     # A member may supply this symbol only in the WinMain link.

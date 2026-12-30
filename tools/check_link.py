@@ -5,6 +5,7 @@ import re
 import shutil
 import subprocess
 import sys
+from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -14,24 +15,41 @@ from compare import LOCAL_PREFIX, index_objects, read_catalogs, read_entries, se
 from matcher_archive import matcher_archive
 from project import CONFIG, DEV, ROOT, catalogs, library_owners, link_order, read_original
 from retail import Retail
-from runtime import add_runtime, load_libraries
+from runtime import Library, add_runtime, load_libraries
 from runtime_blocks import check_block_map
 from text_layout import text_layout
 from verified import check_records
 
 
-def read_map(path: Path, symbols: set[str]) -> dict[str, str]:
+def private_providers(libraries: list[Library]) -> dict[str, tuple[str, ...]]:
+    return {key: tuple(f"{lib.path.stem}:{Path(name).name}" for name in group)
+            for lib in libraries for key, group in lib.shared.items() if key.startswith(LOCAL_PREFIX)}
+
+
+def read_map(path: Path, symbols: set[str], *,
+             folded: dict[str, tuple[str, ...]] | None = None, icf: bool = False) -> dict[str, str]:
     # VC8 reports private functions under their raw names in "Static symbols".
     # Other members can have unrelated functions with exactly the same names.
+    folded = folded or {}
     private = {}
+    rows = {}
+    remaining = {}
     for key in symbols:
         if key.startswith(LOCAL_PREFIX):
             archive, member = key.removeprefix(LOCAL_PREFIX).split(":", 1)
             member, _, label = member.partition("!")
-            pair = (label, f"{archive}:{Path(member).name}")
-            if not label or label in symbols or pair in private:
+            primary = f"{archive}:{Path(member).name}"
+            group = folded.get(key, (primary,))
+            if not group or group[0] != primary or not label or label in symbols:
                 raise ValueError(f"ambiguous private function in link map: {key}")
-            private[pair] = key
+            for owner in group:
+                if (label, owner) in private:
+                    raise ValueError(f"ambiguous private function in link map: {key}")
+                private[label, owner] = key
+            # The subset uses /OPT:NOICF with only the primary caller. The
+            # application folds every listed copy and emits a row for each.
+            if key in folded:
+                remaining[key] = len(group) if icf else 1
     selected = {}
     locations = set()
     static = False
@@ -45,16 +63,27 @@ def read_map(path: Path, symbols: set[str]) -> dict[str, str]:
             if key:
                 if (not static or len(columns) != 5 or columns[3] != "f"
                         or not re.fullmatch(r"[0-9a-fA-F]{4}:[0-9a-fA-F]{8}", columns[0])
-                        or not re.fullmatch(r"[0-9a-fA-F]{8}", columns[2])
-                        or int(columns[2], 16) in locations):
+                        or not re.fullmatch(r"[0-9a-fA-F]{8}", columns[2])):
                     raise ValueError(f"invalid or duplicate private function in link map: {key}")
-                locations.add(int(columns[2], 16))
+                if key in remaining:
+                    remaining[key] -= 1
+                    if remaining[key] < 0 or rows.setdefault(key, columns) != columns:
+                        raise ValueError(f"conflicting folded private function in link map: {key}")
+                    if key in selected:
+                        continue
+                location = int(columns[2], 16)
+                if location in locations:
+                    raise ValueError(f"invalid or duplicate private function in link map: {key}")
+                locations.add(location)
                 name = key
             elif name not in symbols or name.startswith(LOCAL_PREFIX):
                 continue
             if name in selected:
                 raise ValueError(f"ambiguous link map entry for {name}")
             selected[name] = columns[-1]
+    for key, count in remaining.items():
+        if count:
+            raise ValueError(f"missing folded private function in link map: {key}")
     return selected
 
 
@@ -117,14 +146,16 @@ def verify(version: str, snapshot: Path | None = None) -> None:
             "/link", "/NOENTRY", "/NODEFAULTLIB", "/INCREMENTAL:NO",
             "/OPT:REF", "/OPT:NOICF", "/FORCE:UNRESOLVED", "/MAP:" + windows(map_path),
             *(f"/INCLUDE:{name}" for name in expected), log=folder / "providers.log")
-        actual = read_map(map_path, set(expected) | set(runtime))
+        folded = private_providers(libraries)
+        actual = read_map(map_path, set(expected) | set(runtime), folded=folded)
         if runtime and "application" in CONFIG["link"]:
             layout = text_layout(CONFIG["link"].get("text_prefix_end"),
                                  CONFIG["link"].get("text_ranges"), objects, entries, index, owners)
             matcher = matcher_archive(CONFIG["link"].get("matcher"), objects, entries, index,
                                       owners, libraries)
+            read_application = partial(read_map, folded=folded, icf=True)
             runtime = verify_application(version, folder, objects, libraries, runtime,
-                                         actual, CONFIG["link"]["application"], read_map, layout,
+                                         actual, CONFIG["link"]["application"], read_application, layout,
                                          matcher, original)
         check_block_map(map_path, libraries, runtime)
         for symbol, owner in runtime.items():

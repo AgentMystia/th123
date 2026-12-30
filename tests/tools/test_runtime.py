@@ -577,6 +577,99 @@ def test_private_map_uses_only_static_functions_with_the_exact_provider(tmp_path
             check_link.read_map(path, {PRIVATE, label})
 
 
+def folded_archive(library, first=None, second=None):
+    path, options = library
+    path.write_bytes(archive(first or private_object()) +
+                     record("other.obj/", second or private_object(b"_other")))
+    members = [MEMBER, "other.obj"]
+    options.update(sp1=hashlib.sha256(path.read_bytes()).hexdigest(), members=members,
+                   shared=[{"members": members, "symbols": [PRIVATE]}])
+    entries = private_entries()
+    entries["_other"] = Entry(0x402000, 5, "library", "_other", "runtime")
+    return entries
+
+
+def test_folded_private_functions_verify_both_sections_but_count_once(library):
+    entries = folded_archive(library)
+    libs = runtime.load_libraries([CATALOG], "sp1")
+    index = {}
+    owners = runtime.add_runtime(libs, entries, index)
+    assert owners[PRIVATE] == "libcpmt:tiny.obj"
+    assert check_link.private_providers(libs) == {PRIVATE: ("libcpmt:tiny.obj", "libcpmt:other.obj")}
+    expected = {0x401000: b"\xe8" + pack("<i", 0x11e), 0x401123: b"abc",
+                0x402000: b"\xe8" + pack("<i", -0xee2)}
+    image = SimpleNamespace(read=lambda address, size, **kw: expected[address])
+    results = compare(entries, index, image)
+    assert len(results) == 3 and all(result.matches for result in results)
+    assert results[1].sources == ("libcpmt.lib/tiny.obj", "libcpmt.lib/other.obj")
+    assert not results[1].discarded
+    other = "local:libcpmt:other.obj!_emit"
+    entries[other] = replace(entries[PRIVATE], symbol=other, address=0x402123)
+    with pytest.raises(ValueError, match="duplicate private"):
+        runtime.add_runtime(libs, entries, {})
+
+
+@pytest.mark.parametrize("change", [
+    dict(body=b"def"), dict(addend=1), dict(opcode=b"!"), dict(selection=SELECT_ANY), dict(alias=True),
+])
+def test_folded_private_functions_reject_a_bad_second_copy(library, change):
+    entries = folded_archive(library, second=private_object(b"_other", **change))
+    with pytest.raises(ValueError, match="conflicting shared|direct local call|private function COMDAT"):
+        runtime.add_runtime(runtime.load_libraries([CATALOG], "sp1"), entries, {})
+
+
+def test_folded_private_groups_need_a_single_canonical_member(library):
+    _, options = library
+    folded_archive(library)
+    for key in ("local:libcpmt:other.obj!_emit", PRIVATE + "!alias", PRIVATE[:-5]):
+        options["shared"][0]["symbols"] = [key]
+        with pytest.raises(ValueError, match="invalid shared private"):
+            runtime.load_libraries([CATALOG], "sp1")
+
+
+def test_folded_private_calls_check_target_identity_and_addends(library, monkeypatch):
+    body = b"\xe8" + bytes(4)
+    entries = folded_archive(library, private_object(body=body), private_object(b"_other", body))
+    entries[PRIVATE] = replace(entries[PRIVATE], size=5)
+    libs = runtime.load_libraries([CATALOG], "sp1")
+    objects = {raw: runtime.Object.parse(raw) for raw in libs[0].objects.values()}
+    monkeypatch.setattr(runtime.Object, "parse", objects.__getitem__)
+    for obj in objects.values():
+        target = replace(obj.symbols[2], name="_tiny", section=0)
+        obj.sections[2] = replace(obj.sections[2], relocations=(Relocation(1, target, REL32),))
+    runtime.add_runtime(libs, entries, {})
+    section = obj.sections[2]
+    obj.sections[2] = replace(section, data=b"\xe8" + pack("<i", 1))
+    with pytest.raises(ValueError, match="no addend"):
+        runtime.add_runtime(libs, entries, {})
+    obj.sections[2] = replace(section, relocations=(Relocation(1, replace(target, name="_other"), REL32),))
+    with pytest.raises(ValueError, match="conflicting shared"):
+        runtime.add_runtime(libs, entries, {})
+    obj.sections[2] = replace(section, relocations=(Relocation(1, obj.symbols[2], REL32),))
+    with pytest.raises(ValueError, match="unverified external"):
+        runtime.add_runtime(libs, entries, {})
+
+
+def test_folded_maps_require_the_exact_number_of_identical_static_rows(tmp_path):
+    path = tmp_path / "folded.map"
+    header = " Static symbols\n"
+    primary = " 0001:00000200 _emit 00401200 f libcpmt:tiny.obj\n"
+    other = primary.replace("tiny.obj", "other.obj")
+    group = {PRIVATE: ("libcpmt:tiny.obj", "libcpmt:other.obj")}
+    path.write_text(header + primary)
+    assert check_link.read_map(path, {PRIVATE}, folded=group) == {PRIVATE: "libcpmt:tiny.obj"}
+    path.write_text(header + other + other)
+    assert check_link.read_map(path, {PRIVATE}, folded=group, icf=True) == {PRIVATE: "libcpmt:other.obj"}
+    with pytest.raises(ValueError, match="folded private"):
+        check_link.read_map(path, {PRIVATE}, folded=group)
+    for text in ("", primary, primary + primary * 2, primary + other,
+                 primary + primary.replace("00401200", "00401201"),
+                 other + other.replace("00000200", "00000201"), other.replace(" f ", " ")):
+        path.write_text(header + text)
+        with pytest.raises(ValueError, match="private function"):
+            check_link.read_map(path, {PRIVATE}, folded=group, icf=True)
+
+
 LOCAL = f"local:libcpmt:{MEMBER}!_word"
 
 

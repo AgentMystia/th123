@@ -583,6 +583,8 @@ members = [
     "build/intel/mt_obj/cpp_obj/mbsnbico.obj",
     "build/intel/mt_obj/cpp_obj/mbsrchr.obj",
     "build/intel/mt_obj/cpp_obj/mbtowc.obj",
+    "build/intel/mt_obj/cpp_obj/output.obj",
+    "build/intel/mt_obj/cpp_obj/outputs.obj",
     "build/intel/mt_obj/cpp_obj/stricmp.obj",
     "build/intel/mt_obj/cpp_obj/strnicmp.obj",
     "build/intel/mt_obj/cpp_obj/strnicol.obj",
@@ -909,6 +911,8 @@ members = [
     "build/intel/mt_obj/cpp_obj/mbsnbico.obj",
     "build/intel/mt_obj/cpp_obj/mbsrchr.obj",
     "build/intel/mt_obj/cpp_obj/mbtowc.obj",
+    "build/intel/mt_obj/cpp_obj/output.obj",
+    "build/intel/mt_obj/cpp_obj/outputs.obj",
     "build/intel/mt_obj/cpp_obj/strnicmp.obj",
     "build/intel/mt_obj/cpp_obj/strnicol.obj",
     "build/intel/mt_obj/cpp_obj/strtol.obj",
@@ -920,6 +924,19 @@ members = [
 ]
 symbols = [
     "??0_LocaleUpdate@@QAE@PAUlocaleinfo_struct@@@Z",
+]
+
+# Both narrow-format functions contain private output helpers. VC8 folds
+# their identical copies in the application link.
+[[link.runtime.libcmt.shared]]
+members = [
+    "build/intel/mt_obj/cpp_obj/output.obj",
+    "build/intel/mt_obj/cpp_obj/outputs.obj",
+]
+symbols = [
+    "local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_char",
+    "local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_multi_char",
+    "local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_string",
 ]
 
 [link.application]
@@ -1033,6 +1050,7 @@ only = [
     "__fpclass",  # 00831605
     "__CIacos_pentium4",  # 00831ad0
     "__acos_pentium4",  # 00831ae8
+    "__output_s_l",  # 00832bf6
     "____lc_codepage_func",  # 00833bb0
     "__getenv_helper_nolock",  # 00833c70
     "__fputwc_nolock",  # 00833cf1
@@ -1053,6 +1071,7 @@ only = [
     "__half",  # 00894460
 ]
 [link.application.shared]
+"local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_string" = "libcmt:outputs.obj"
 "__freea" = "libcmt:a_map.obj"
 "??0_LocaleUpdate@@QAE@PAUlocaleinfo_struct@@@Z" = "libcmt:toupper.obj"
 

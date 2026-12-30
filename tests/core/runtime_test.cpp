@@ -4,6 +4,7 @@
 #include <math.h>
 #include <mbstring.h>
 #include <stdarg.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
@@ -84,6 +85,17 @@ static int Format(wchar_t* output, size_t capacity, const wchar_t* format, ...) 
     return count;
 }
 
+static void TestNarrowFormatting() {
+    char output[32];
+    assert(sprintf_s(output, sizeof(output), "%#06x/%*.*s/%+05d", 42, 5, 3, "abcdef", 7) == 18);
+    assert(!strcmp(output, "0x002a/  abc/+0007"));
+    output[5] = '#';
+    assert(sprintf_s(output, 5, "%ls", L"text") == 4);
+    assert(!strcmp(output, "text") && output[5] == '#');
+    assert(_snprintf_s(output, 5, _TRUNCATE, "%s", "longer") == -1);
+    assert(!strcmp(output, "long") && output[5] == '#');
+}
+
 static void TestWideFormatting() {
     wchar_t output[32];
     assert(Format(output, 32, L"%S", "127.0.0.1") == 9);
@@ -149,6 +161,7 @@ int main(int argc, char** argv) {
     TestEnvironment();
     TestSortingAndGrowth();
     TestFields();
+    TestNarrowFormatting();
     TestWideFormatting();
     TestDaylightSavingTime();
     TestLeapDay();
