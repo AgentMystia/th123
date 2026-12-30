@@ -12,7 +12,9 @@ import check_imports as imports
 import import_layout
 from coff import Object
 from compare import Entry
-from project import ROOT, read_original
+from import_thunks import ImportThunks, import_library, reviewed_thunks
+from project import ROOT
+from retail import Retail
 
 # Each is still a reference in the address book. No substitute is linked for it.
 UNFINISHED = {
@@ -98,6 +100,7 @@ class LinkSDK:
     inputs: dict[str, Object]
     tables: imports.Tables
     allowed: set[str]
+    thunks: ImportThunks
 
     def verify(self, image: Path, path: Path, log: Path, ordered_end: int) -> None:
         pending = unresolved(log, self.allowed)
@@ -120,6 +123,7 @@ class LinkSDK:
                     or not pe.sections[0].IMAGE_SCN_CNT_CODE
                     or pe.sections[1].Name.rstrip(b"\0") != b".rdata"):
                 raise ValueError("expected .text and .rdata first in the SDK application")
+            self.thunks.verify(Retail(raw), path, linked, pe.sections[0].VirtualAddress)
             check_region(raw, pe.sections[0], linked.base, start, text)
             check_region(raw, pe.sections[1], linked.base, data, rdata)
         count = sum(len(group) for group in linked.imports.values())
@@ -129,18 +133,25 @@ class LinkSDK:
         print(f"Unresolved application symbols ({len(pending)}): {', '.join(sorted(pending)) or 'none'}")
 
 
-def link_sdk(work: Path, entries: dict[str, Entry], snapshot: Path | None) -> LinkSDK:
+def link_sdk(work: Path, entries: dict[str, Entry], snapshot: Path | None,
+             original: Retail | None) -> LinkSDK:
     """Select original SDK members in their reviewed order, with no forced imports."""
     config = ROOT / "config"
     roots = imports.sdk_roots()
     records = json.loads((config / "imports.json").read_text(encoding="utf-8"))
-    libs = [p for _, p, _, _ in imports.libraries(records, roots)]
-    if snapshot:
-        baseline = import_layout.rebuild(
-            records, json.loads((config / "import_layout.json").read_text(encoding="utf-8")),
-            json.loads(snapshot.read_text(encoding="utf-8")), roots)
+    layout = json.loads((config / "import_layout.json").read_text(encoding="utf-8"))
+    if snapshot is not None:
+        baseline = import_layout.rebuild(records, layout,
+                                         json.loads(snapshot.read_text(encoding="utf-8")), roots)
+    elif original is not None:
+        baseline = imports.read_tables(original.data)
     else:
-        baseline = imports.read_tables(read_original())
+        raise ValueError("SDK check requires the original image or a snapshot")
+    libs, providers = [], {}
+    for dll, path, _, archive in imports.libraries(records, roots):
+        libs.append(path)
+        providers[dll] = import_library(path, archive, dll, baseline.imports[dll])
+    thunks = reviewed_thunks(providers, baseline, entries, layout["thunks_sha256"], original)
     sdk = roots["directx"]
     dx_config = json.loads((config / "directx.json").read_text(encoding="utf-8"))
     order = [key for key, _ in dx.FORMATS]
@@ -154,4 +165,4 @@ def link_sdk(work: Path, entries: dict[str, Entry], snapshot: Path | None) -> Li
         obj.write_bytes(bodies[key])
         paths.append(obj)
     allowed = {name for name in UNFINISHED if name in entries and entries[name].kind == "reference"}
-    return LinkSDK(paths, libs, parsed, baseline, allowed)
+    return LinkSDK(paths, libs, parsed, baseline, allowed, thunks)

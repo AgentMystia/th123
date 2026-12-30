@@ -8,6 +8,7 @@
     "lookup": "46e888815392d79f607595d097b17112ebd8d030392c184d2783f8c5aa796b5e",
     "names": "f9a0fc21f758b81b3b0dcb5fa2a7206c96a926d79d386912005b8671dc4d913d"
   },
+  "thunks_sha256": "d4460830e419b81dfc2f3ca389b2bcfba3b962c6b06a80b9fcb25510233fe8c5",
   "name_order": {
     "KERNEL32.dll": {
       "initial": [

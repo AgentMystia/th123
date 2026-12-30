@@ -3,12 +3,15 @@
 import hashlib
 import json
 from dataclasses import replace
+from pathlib import Path
 from struct import pack, pack_into
 
 import pytest
 
 import check_imports
 import import_layout as layout
+import import_thunks as thunks
+from compare import Entry
 from check_imports import Import, compare_tables, read_tables, short_import, verify_library
 
 
@@ -260,3 +263,104 @@ def test_import_snapshot_uses_no_original_and_checks_all_parts(tmp_path, monkeyp
             layout.rebuild(config, corrupt, snapshot, roots)
     with pytest.raises(ValueError, match="target"):
         layout.rebuild(config, recipe, {**snapshot, "target_sha256": "00" * 32}, roots)
+
+
+IMPORT_MAP = r""" 0001:00000070 _ByNumber@8 00402070 f sample:sample.dll
+ 0002:00000000 __imp__Print@4 00401000 sample:sample.dll
+ 0002:00000004 __imp__ByNumber@8 00401004 sample:sample.dll
+ 0002:00000008 \177sample_NULL_THUNK_DATA 00401008 sample:sample.dll
+ 0002:00000030 __IMPORT_DESCRIPTOR_sample 00401030 sample:sample.dll
+ 0002:00000044 __NULL_IMPORT_DESCRIPTOR 00401044 sample:sample.dll
+"""
+
+
+def thunk_fixture():
+    data = archive(record(), record(kind=0, value=23, symbol="_ByNumber@8"))
+    lib = thunks.import_library(Path("sample.lib"), data, DLL, ITEMS)
+    return read_tables(image()), {DLL: lib}, {"_ByNumber@8": 0x403000}
+
+
+def test_import_map_links_ordinal_to_decorated_symbol_and_provider(tmp_path):
+    tables, libraries, addresses = thunk_fixture()
+    slots = thunks.slot_addresses(tables, libraries)
+    assert slots == {"_Print@4": 0x401000, "_ByNumber@8": 0x401004}
+    path = tmp_path / "linked.map"
+    path.write_text(IMPORT_MAP)
+    assert thunks.check_map(path, tables, libraries, addresses, slots, 0x2000) == {
+        "_ByNumber@8": 0x402070,
+    }
+
+
+@pytest.mark.parametrize("change", [
+    ("0001:00000070", "0001:00000071"),
+    ("00402070 f", "00402070"),
+    ("__imp__Print@4", "__imp__Print@8"),
+    ("00401004", "00401000"),
+    ("sample:sample.dll", "other:sample.dll"),
+    ("0002:00000008", "0002:0000000c"),
+    ("__IMPORT_DESCRIPTOR_sample", "__IMPORT_DESCRIPTOR_missing"),
+    ("00401044", "00401040"),
+    (" 0001:", "Static symbols\n 0001:"),
+    (" 0001:", " 0001:00000030 _Extra 00402030 f sample:sample.dll\n 0001:"),
+    (IMPORT_MAP, IMPORT_MAP + IMPORT_MAP),
+    (IMPORT_MAP, IMPORT_MAP.split("\n", 1)[1]),
+])
+def test_import_map_rejects_unchecked_wrong_or_missing_symbols(tmp_path, change):
+    tables, libraries, addresses = thunk_fixture()
+    path = tmp_path / "linked.map"
+    path.write_text(IMPORT_MAP.replace(*change))
+    with pytest.raises(ValueError, match="import|SDK"):
+        thunks.check_map(path, tables, libraries, addresses, thunks.slot_addresses(tables, libraries), 0x2000)
+
+
+@pytest.mark.parametrize("data", [
+    archive(record()),
+    archive(record(), record()),
+    archive(record(), record(kind=0, value=23)),
+    archive(record(dll="other.dll")),
+])
+def test_import_member_requires_unique_spelling_and_owner(data):
+    with pytest.raises(ValueError, match="SDK"):
+        thunks.import_library(Path("sample.lib"), data, DLL, ITEMS)
+
+
+class CodeSample:
+    def __init__(self, address, data):
+        self.address = address
+        self.data = data
+
+    def read(self, address, size, *, code):
+        assert address == self.address and size == 6 and code
+        return self.data
+
+
+def test_thunk_digest_checks_the_actual_iat_operand_before_relocation(tmp_path):
+    tables, libraries, original = thunk_fixture()
+    slots = thunks.slot_addresses(tables, libraries)
+    sample = CodeSample(0x403000, bytes.fromhex("ff 25 04 10 40 00"))
+    digest = thunks.jump_digest(sample, original, slots, original, slots)
+    entries = {"_ByNumber@8": Entry(0x403000, 0, "reference", "_ByNumber@8", "example")}
+    records = thunks.reviewed_thunks(libraries, tables, entries, digest, sample)
+    assert thunks.reviewed_thunks(libraries, tables, entries, digest, None) == records
+    shifted = replace(tables, imports={DLL: ITEMS[::-1]})
+    path = tmp_path / "application.map"
+    path.write_text(IMPORT_MAP.replace("__imp__Print@4", "temp")
+                    .replace("__imp__ByNumber@8", "__imp__Print@4").replace("temp", "__imp__ByNumber@8"))
+    linked = CodeSample(0x402070, bytes.fromhex("ff 25 00 10 40 00"))
+    records.verify(linked, path, shifted, 0x2000)
+    with pytest.raises(ValueError, match="wrong IAT target"):
+        records.verify(CodeSample(0x402070, sample.data), path, shifted, 0x2000)
+    with pytest.raises(ValueError, match="disagree"):
+        thunks.reviewed_thunks(libraries, tables, entries, "0" * 64, sample)
+    with pytest.raises(ValueError, match="disagree"):
+        replace(records, digest="0" * 64).verify(linked, path, shifted, 0x2000)
+
+
+@pytest.mark.parametrize("data", [
+    "90 90 90 90 90 90", "ff 15 04 10 40 00", "ff a0 04 10 40 00", "ff 25 04 10",
+])
+def test_thunk_needs_a_complete_absolute_indirect_jump(data):
+    tables, libraries, original = thunk_fixture()
+    slots = thunks.slot_addresses(tables, libraries)
+    with pytest.raises(ValueError, match="indirect jump|wrong IAT"):
+        thunks.jump_digest(CodeSample(0x403000, bytes.fromhex(data)), original, slots, original, slots)

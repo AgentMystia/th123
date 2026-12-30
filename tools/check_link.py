@@ -158,7 +158,7 @@ def verify(version: str, snapshot: Path | None = None, *, sdk: bool = False) -> 
             matcher = matcher_archive(CONFIG["link"].get("matcher"), objects, entries, index,
                                       owners, libraries)
             read_application = partial(read_map, folded=folded, icf=True)
-            extra = link_sdk(work, entries, snapshot) if sdk else None
+            extra = link_sdk(work, entries, snapshot, original) if sdk else None
             runtime = verify_application(version, folder, objects, libraries, runtime,
                                          actual, CONFIG["link"]["application"], read_application, layout,
                                          matcher, original, extra)
