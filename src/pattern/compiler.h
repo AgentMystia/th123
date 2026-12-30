@@ -10,12 +10,23 @@ namespace pattern {
 
 std::string __fastcall MakeSortKey(unsigned long locale, const char* first, const char* last);
 
-struct CharacterTables {
+struct ByteTables {
     unsigned long locale;
     unsigned char syntax[256];
     char lower[256];
     unsigned short classes[256];
-    std::map<int, std::string> messages;
+
+    ByteTables() {}
+    explicit ByteTables(unsigned long locale) : locale(locale) { Initialize(); }
+    void Initialize();
+};
+
+struct CharacterTables : ByteTables {
+    CharacterTables() {}
+    explicit CharacterTables(unsigned long locale);
+
+    typedef std::map<long, std::string> Messages;
+    Messages messages;
     std::map<std::string, unsigned> aliases;
     std::map<std::string, std::string> collating_names;
     enum SortFormat { kSimple, kFixed, kDelimited, kUnknown } sort_format;
@@ -35,6 +46,7 @@ struct SharedTables {
     SharedCount count;
 
     SharedTables() : tables(NULL) {}
+    explicit SharedTables(CharacterTables* t);
 };
 
 SharedTables LocaleTables(unsigned long locale);
@@ -200,8 +212,9 @@ struct LongSet : State {
     bool single_character;
 };
 
-const char* __fastcall TestLongSet(const char* first, const char* last, const LongSet* set,
-                                   const Program* expression, bool ignore_case);
+template <class Iterator>
+Iterator __fastcall TestLongSet(Iterator first, Iterator last, const LongSet* set,
+                                 const Program* expression, bool ignore_case);
 
 struct BackstepState : State {
     int count;

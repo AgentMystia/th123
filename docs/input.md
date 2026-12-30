@@ -470,6 +470,36 @@ name containing one or two bytes. [Nested groups](../src/pattern/set_group.cpp)
 add named classes and equivalence entries. The two complete forms
 `[[:<:]]` and `[[:>:]]` instead emit word start and word end states.
 
+The [long-set matcher](../src/pattern/test_long.cpp) reads the zero-terminated
+members following the state header. A match on a two-byte member consumes
+both bytes. Ranges use the full sort key when flag `0x200000` is set.
+Equivalence entries use the primary key. A class mask accepts members,
+an exclusion mask accepts nonmembers and negation reverses the combined
+result. Empty input always returns the original position. [Tests](../tests/pattern/compiler_test.cpp)
+exercise both raw pointers used for start maps and checked string
+iterators used during a search. The separate menu fixture replaces the
+iterator specialization to inject an exception and check stack cleanup.
+
+Each [locale](../src/pattern/locale_cache.cpp) has a shared set of
+[byte tables](../src/pattern/byte_tables.cpp). The syntax table first
+assigns [explicit labels](../src/pattern/syntax_labels.cpp), then fills
+unassigned letters with the lower or upper class escape. Win32 supplies
+the lowercase conversion and the classification of each byte. A nonempty
+[catalog path](../src/pattern/catalog.cpp) selects resource strings for
+syntax IDs 1–59, error IDs 200–220 and class aliases 300–313. The default
+path is empty. [Sort format detection](../src/pattern/sort_format.cpp)
+compares the keys for `a`, `A` and `;` to identify a separator or fixed
+prefix length for primary comparisons.
+
+The [locale cache](../src/pattern/locale_storage.cpp) indexes a list by
+locale ID. A hit moves its entry to the back. Inserting a sixth entry
+starts a search at the front for entries held only by the cache. The
+original decrements the iterator if an entry still has another owner.
+With a live oldest entry this can cross the beginning of the list.
+The [offline tests](../tests/pattern/locale_test.cpp) observe eviction
+through weak references, check promotion on a hit and exercise a catalog
+deleter with a local fixture. They use the default empty path.
+
 [Finalization](../src/pattern/finalize.cpp) appends an accept state and
 a terminated copy of the expression. The [offset pass](../src/pattern/relocate.cpp)
 now converts all state links to pointers, numbers loops and clears branch

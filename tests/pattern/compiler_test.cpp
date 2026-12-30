@@ -116,13 +116,6 @@ State* Compiler::AppendLongSet(const CharacterSet& set, LongSet*) {
     return Append(kLongSet, sizeof(LongSet));
 }
 
-// Single-byte input fixture for the locale-sensitive long-set test.
-const char* __fastcall TestLongSet(const char* first, const char* last, const LongSet* set,
-                                   const Program* expression, bool ignore_case) {
-    assert(last == first + 1 && set->single_character && expression && !ignore_case);
-    return *first == 'q' ? last : first;
-}
-
 }
 
 static void CheckCharacterClasses() {
@@ -701,12 +694,89 @@ static void CheckFinalization() {
     assert(expanded.output.states.end - expanded.output.states.data == 2048);
 }
 
+struct PackedSet {
+    LongSet set;
+    char members[256];
+};
+
+static void CheckConsumption(const Fixture& compiler, const PackedSet& record,
+                             const std::string& text, unsigned count, bool fold = false) {
+    const char* first = text.c_str();
+    assert(TestLongSet(first, first + text.size(), &record.set,
+                       &compiler.output, fold) == first + count);
+    assert(TestLongSet(text.begin(), text.end(), &record.set,
+                       &compiler.output, fold) == text.begin() + count);
+}
+
+static void CheckLongSets() {
+    Fixture compiler;
+    PackedSet record = {};
+    LongSet& set = record.set;
+    set.type = kLongSet;
+    set.singles = 2;
+    memcpy(record.members, "ab\0d", 5);
+    CheckConsumption(compiler, record, "", 0);
+    CheckConsumption(compiler, record, "abc", 2);
+    CheckConsumption(compiler, record, "a", 0);
+    CheckConsumption(compiler, record, "dx", 1);
+    CheckConsumption(compiler, record, "Ab", 0);
+    CheckConsumption(compiler, record, "Ab", 2, true);
+    set.negated = true;
+    CheckConsumption(compiler, record, "ab", 0);
+    CheckConsumption(compiler, record, "q", 1);
+    set.negated = false;
+    memcpy(record.members, "\0\0d", 4);
+    CheckConsumption(compiler, record, std::string(1, '\0'), 1);
+    CheckConsumption(compiler, record, "d", 1);
+
+    set.singles = 0;
+    set.ranges = 2;
+    memcpy(record.members, "a\0c\0g\0i", 8);
+    CheckConsumption(compiler, record, "a", 1);
+    CheckConsumption(compiler, record, "c", 1);
+    CheckConsumption(compiler, record, "e", 0);
+    CheckConsumption(compiler, record, "h", 1);
+    CheckConsumption(compiler, record, "j", 0);
+
+    set.ranges = 1;
+    compiler.output.flags = 0x200000;
+    const char lower[] = "a";
+    const char upper[] = "c";
+    std::string keys = compiler.alphabet.Transform(lower, lower + 1);
+    keys += '\0';
+    keys += compiler.alphabet.Transform(upper, upper + 1);
+    assert(keys.size() < sizeof record.members);
+    memcpy(record.members, keys.c_str(), keys.size() + 1);
+    CheckConsumption(compiler, record, "b", 1);
+    CheckConsumption(compiler, record, "z", 0);
+
+    set.ranges = 0;
+    set.equivalents = 1;
+    keys = compiler.alphabet.TransformPrimary(lower, lower + 1);
+    assert(keys.size() < sizeof record.members);
+    memcpy(record.members, keys.c_str(), keys.size() + 1);
+    CheckConsumption(compiler, record, "A", 1);
+    CheckConsumption(compiler, record, "z", 0);
+
+    set.equivalents = 0;
+    set.classes = 0x100;
+    CheckConsumption(compiler, record, "x", 1);
+    CheckConsumption(compiler, record, "q", 0);
+    set.classes = 0;
+    set.exclusions = 0x100;
+    CheckConsumption(compiler, record, "x", 0);
+    CheckConsumption(compiler, record, "q", 1);
+}
+
 static void CheckMaps() {
     Fixture compiler;
     unsigned char map[256] = {};
     unsigned nullable = 0;
-    LongSet set;
+    PackedSet record = {};
+    LongSet& set = record.set;
     set.type = kLongSet;
+    set.singles = 1;
+    record.members[0] = 'q';
     set.single_character = true;
     compiler.BuildStartMap(&set, map, &nullable, 1);
     assert(map[0] == 4 && map['q'] == 1 && !map['p'] && !nullable);
@@ -1155,6 +1225,7 @@ int main() {
     CheckSyntax();
     CheckQuantifiers();
     CheckFinalization();
+    CheckLongSets();
     CheckMaps();
     CheckLookbehindWidth();
     CheckRecursion();

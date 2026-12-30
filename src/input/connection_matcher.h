@@ -204,7 +204,6 @@ struct Matcher {
 extern const Matcher::StartMethod starts[7];
 extern const Matcher::StartMethod state_methods[30];
 void MatchError(const Traits& traits, int code);
-void __fastcall RaiseRuntime(const std::runtime_error& error);
 extern const Matcher::UnwindMethod unwind_methods[16];
 
 __declspec(noreturn) void ThrowInvalid(const std::invalid_argument& error);

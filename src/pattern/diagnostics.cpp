@@ -5,8 +5,8 @@ namespace pattern {
 
 std::string CharacterTables::Message(int code) const {
     if (!messages.empty()) {
-        int key = code;
-        std::map<int, std::string>::const_iterator found = messages.find(key);
+        long key = code;
+        Messages::const_iterator found = messages.find(key);
         return found == messages.end() ? std::string(DefaultMessage(code)) : found->second;
     }
     return DefaultMessage(code);

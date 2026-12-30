@@ -54,9 +54,6 @@ struct RepeatStep : SplitStep {
     bool greedy;
 };
 
-Cursor __fastcall TestLongSet(const Step* set, Cursor first, Cursor last,
-                              const Program* expression, bool ignore_case);
-
 TH123_OFFSET(RepeatStep, minimum, 0x110);
 TH123_OFFSET(RepeatStep, leading, 0x11c);
 TH123_SIZE(Step, 8);

@@ -71,7 +71,7 @@ include = [
     "pattern/quoted.obj", "pattern/recursion.obj", "pattern/relocate.obj", "pattern/restart.obj",
     "pattern/set_character.obj", "pattern/set_group.obj", "pattern/set_range.obj",
     "pattern/set_reader.obj", "pattern/sort_key.obj", "pattern/stack_lock.obj",
-    "pattern/stack_pool.obj", "pattern/storage.obj", "pattern/syntax.obj",
+    "pattern/stack_pool.obj", "pattern/storage.obj", "pattern/syntax.obj", "pattern/test_long.obj",
     "pattern/throw_standard.obj", "pattern/validation.obj", "pattern/visit.obj",
     "pattern/width.obj",
 ]
@@ -81,6 +81,25 @@ include = [
     "?what@runtime_error@std@@UBEPBDXZ",
     "??_Gruntime_error@std@@UAEPAXI@Z",
     "??_Gregex_error@boost@@UAEPAXI@Z",
+]
+
+[tests.locale_test]
+modules = ["input"]
+include = [
+    "input/connection_owner.obj", "pattern/primary.obj",
+    "pattern/byte_tables.obj", "pattern/catalog.obj", "pattern/catalog_owner.obj",
+    "pattern/collate_transform.obj", "pattern/error.obj", "pattern/locale_cache.obj",
+    "pattern/locale_owner.obj", "pattern/locale_storage.obj", "pattern/locale_tables.obj",
+    "pattern/sort_format.obj", "pattern/sort_key.obj", "pattern/stack_lock.obj",
+    "pattern/syntax_labels.obj", "pattern/throw_standard.obj",
+]
+
+[tests.locale_test.providers]
+"error.obj" = [
+    "?what@runtime_error@std@@UBEPBDXZ",
+    "??_Gruntime_error@std@@UAEPAXI@Z",
+    "?DefaultMessage@pattern@@YIPBDH@Z",
+    "?RaiseRuntime@pattern@@YIXABVruntime_error@std@@@Z",
 ]
 
 [tests.connection_tokens_test]
@@ -953,6 +972,9 @@ shared = { "__freea" = "libcmt:a_map.obj" }
     "?_Assign_n@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@IAEXIABUTextureHandle@@@Z",  # 0040c5f0
     "?_Insert_n@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@IAEXV?$_Vector_iterator@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@2@IABUTextureHandle@@@Z",  # 0040cb60
     "?_Xlen@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@KAXXZ",  # 00413e90
+]
+"input/file_browse.obj" = [
+    "??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@0@Z",  # 00408970
 ]
 "input/input_ltcg.obj" = [
     "?push_back@?$vector@HV?$allocator@H@std@@@std@@QAEXABH@Z",  # 0040dfc0

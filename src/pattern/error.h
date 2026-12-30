@@ -22,6 +22,7 @@ TH123_SIZE(regex_error, 0x30);
 namespace pattern {
 
 const char* __fastcall DefaultMessage(int code);
+void __fastcall RaiseRuntime(const std::runtime_error& error);
 void __fastcall Validate(unsigned options, unsigned flags);
 __declspec(noreturn) void ThrowInvalid(const std::invalid_argument& error);
 __declspec(noreturn) void ThrowLogic(const std::logic_error& error);

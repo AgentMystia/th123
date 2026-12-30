@@ -985,7 +985,6 @@ address,size,kind,symbol
 0083efc0,321,library,??4?$vector@UCapture@pattern@@V?$allocator@UCapture@pattern@@@std@@@std@@QAEAAV01@ABV01@@Z
 0083f110,193,function,??1Program@pattern@@QAE@XZ
 0083f1e0,221,function,?MatchError@pattern@@YAXABUTraits@1@H@Z
-0083f400,,reference,?ThrowRuntime@pattern@@YAXABVruntime_error@std@@@Z
 0083f470,130,library,?push_back@?$vector@U?$pair@II@std@@V?$allocator@U?$pair@II@std@@@2@@std@@QAEXABU?$pair@II@2@@Z
 0083fe60,63,function,?Add@CharacterSet@pattern@@QAEXABUCharacterPair@2@@Z
 0083fea0,196,function,?AddRange@CharacterSet@pattern@@QAEXABUCharacterPair@2@0@Z
@@ -1004,7 +1003,7 @@ address,size,kind,symbol
 00842830,,reference,?Resolve@NamedGroups@pattern@@UBEHPBD0@Z
 00842910,,reference,?Resolve@NamedGroups@pattern@@UBEHH@Z
 008429c0,,reference,?ThrowInvalid@pattern@@YAXABVinvalid_argument@std@@@Z
-00842a30,,reference,?TestLongSet@pattern@@YI?AV?$_String_const_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBUStep@1@V23@1PBUProgram@1@_N@Z
+00842a30,,reference,??$TestLongSet@V?$_String_const_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@pattern@@YI?AV?$_String_const_iterator@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@0PBULongSet@0@PBUProgram@0@_N@Z
 00843780,96,function,??0CharacterSet@pattern@@QAE@XZ
 00844110,473,function,?Initialize@Matcher@pattern@@QAEXABVExpression@2@I@Z
 008442f0,532,function,?StepOpen@Matcher@pattern@@QAE_NXZ
@@ -1041,7 +1040,7 @@ address,size,kind,symbol
 0084a120,412,function,?Compile@Expression@pattern@@AAEAAV12@PBD0I@Z
 0084a8b0,,reference,?TakeBlock@pattern@@YAPAUStackBlock@1@XZ
 0084a8c0,,reference,?ReturnBlock@pattern@@YIXPAUStackBlock@1@@Z
-0084b150,7,function,?RaiseRuntime@pattern@@YIXABVruntime_error@std@@@Z
+0084b150,,reference,?RaiseRuntime@pattern@@YIXABVruntime_error@std@@@Z
 0084b160,,reference,?Validate@pattern@@YIXII@Z
 0084b2b0,,reference,_GetUserDefaultLCID@0
 0084cb23,,reference,__ehhandler$??1OpeningLayer@@QAE@XZ

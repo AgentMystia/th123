@@ -1,13 +1,8 @@
 #include "input/connection_unwind.h"
-#include "pattern/error.h"
 
 #include <new>
 
 namespace pattern {
-
-void __fastcall RaiseRuntime(const std::runtime_error& error) {
-    ThrowRuntime(error);
-}
 
 void Matcher::ExtendStack() {
     if (blocks_left) {

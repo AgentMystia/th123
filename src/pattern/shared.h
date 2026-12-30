@@ -4,6 +4,8 @@
 #include <cstddef>
 #include <typeinfo>
 
+struct HINSTANCE__;
+
 namespace pattern {
 
 // Dispose the payload at the last strong reference. The implicit weak
@@ -23,6 +25,7 @@ struct ControlBlock {
 
 struct CompiledProgram;
 struct Traits;
+struct CharacterTables;
 
 struct SharedCount {
     ControlBlock* block;
@@ -31,7 +34,15 @@ struct SharedCount {
     SharedCount(const SharedCount& other);
     explicit SharedCount(CompiledProgram* program);
     explicit SharedCount(Traits* traits);
+    explicit SharedCount(CharacterTables* tables);
+    SharedCount(HINSTANCE__* module, void (*release)(void*));
     ~SharedCount();
+
+    // Other owners may concurrently adjust the count with Interlocked operations.
+    long UseCount() const {
+        const volatile ControlBlock* owner = block;
+        return owner ? owner->references : 0;
+    }
 
 private:
     SharedCount& operator=(const SharedCount&);

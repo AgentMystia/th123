@@ -47,8 +47,9 @@ static struct {
     char text[16];
 } endpoint;
 
-
-Cursor __fastcall TestLongSet(const Step* set, Cursor first, Cursor last,
+// Inject an exception at a known point in the search to check stack cleanup.
+template <>
+Cursor __fastcall TestLongSet(Cursor first, Cursor last, const LongSet* set,
                               const Program* expression, bool ignore_case) {
     assert(set && expression == active_program && !ignore_case);
     ++searches;

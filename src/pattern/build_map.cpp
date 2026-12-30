@@ -100,7 +100,7 @@ void Compiler::BuildStartMap(State* state, unsigned char* map, unsigned* nullabl
                 if (set->single_character) {
                     *map |= 4;
                     for (unsigned i = 0; i < 256; ++i) {
-                        char ch = static_cast<char>(i);
+                        const char ch = static_cast<char>(i);
                         if (&ch != TestLongSet(&ch, &ch + 1, set, program, ignore_case)) {
                             map[i] |= mask;
                         }

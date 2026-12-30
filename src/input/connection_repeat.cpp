@@ -224,11 +224,11 @@ bool Matcher::UnwindLongSet(bool matched) {
     const RepeatStep* loop = run->repeat;
     unsigned count = run->count;
     state = loop->next;
-    const Step* set = state;
+    const LongSet* set = reinterpret_cast<const LongSet*>(state);
     position = run->position;
     if (position != last) {
         do {
-            if (position == TestLongSet(set, position, last, expression.Data(), ignore_case)) {
+            if (position == TestLongSet(position, last, set, expression.Data(), ignore_case)) {
                 stack_top += sizeof(SavedRun) / sizeof(unsigned);
                 return true;
             }
@@ -269,7 +269,8 @@ bool Matcher::StepLongSet() {
     }
     Cursor next;
     {
-        const Cursor found = TestLongSet(state, position, last, expression.Data(), ignore_case);
+        const LongSet* set = reinterpret_cast<const LongSet*>(state);
+        const Cursor found = TestLongSet(position, last, set, expression.Data(), ignore_case);
         next = found;
     }
     if (next != position) {

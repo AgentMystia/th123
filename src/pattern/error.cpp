@@ -53,6 +53,10 @@ const char* __fastcall DefaultMessage(int code) {
     return message;
 }
 
+void __fastcall RaiseRuntime(const std::runtime_error& error) {
+    ThrowRuntime(error);
+}
+
 void ThrowError(const boost::regex_error& error) {
     using namespace boost::exception_detail;
     throw WithClone(WithInfo(error));

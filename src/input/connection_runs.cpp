@@ -112,14 +112,14 @@ bool Matcher::StepRepeatSet() {
 
 bool Matcher::StepRepeatLongSet() {
     const RepeatStep* loop = static_cast<const RepeatStep*>(state);
-    const Step* set = loop->next;
+    const LongSet* set = reinterpret_cast<const LongSet*>(loop->next);
     bool greedy = loop->greedy && (!(flags & kAnyMatch) || independent);
     unsigned limit = greedy ? loop->maximum : loop->minimum;
     Cursor end = position;
     end += (std::min)(static_cast<unsigned>(std::distance(position, last)), limit);
     Cursor start = position;
     while (position != end &&
-           position != TestLongSet(set, position, last, expression.Data(), ignore_case)) {
+           position != TestLongSet(position, last, set, expression.Data(), ignore_case)) {
         ++position;
     }
     unsigned count = std::distance(start, position);

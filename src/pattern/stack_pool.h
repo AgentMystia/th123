@@ -20,6 +20,7 @@ public:
     StackLock(volatile long& target, bool acquire);
     ~StackLock();
     void Acquire();
+    operator const void*() const { return acquired ? this : NULL; }
 };
 
 struct StackPool {
