@@ -11,6 +11,35 @@
 // The text optimization group also contains the font drawing helpers.
 CSystem g_System;
 
+static void TestBufferMoves() {
+    char source[2048], buffer[2056];
+    for (size_t i = 0; i < sizeof(source); ++i)
+        source[i] = static_cast<char>('a' + i % 26);
+
+    // Include short tails, unaligned starts, and the larger block-copy path.
+    const size_t lengths[] = {0, 1, 3, 4, 15, 16, 31, 255, 2048};
+    for (size_t i = 0; i < sizeof(lengths) / sizeof(lengths[0]); ++i) {
+        size_t n = lengths[i];
+        assert(memset(buffer, 0, sizeof(buffer)) == buffer);
+        assert(memcpy(buffer + 1, source, n) == buffer + 1);
+        assert(!memcmp(buffer + 1, source, n));
+        assert(strlen(buffer + 1) == n);
+        assert(memchr(buffer + 1, 0, n) == NULL);
+        assert(memchr(buffer + 1, 0, n + 1) == buffer + n + 1);
+        assert(memmove(buffer + 4, buffer + 1, n) == buffer + 4);
+        assert(!memcmp(buffer + 4, source, n));
+        assert(memmove(buffer + 1, buffer + 4, n) == buffer + 1);
+        assert(!memcmp(buffer + 1, source, n));
+        assert(!buffer[0] && !buffer[n + 4]);
+    }
+
+    const char path[] = "profile/player.1.pf";
+    assert(!strcmp(strrchr(path, '.'), ".pf"));
+    assert(strrchr(path, '/') == path + 7);
+    assert(strrchr(path, 0) == path + sizeof(path) - 1);
+    assert(!strrchr(path, ':'));
+}
+
 static void TestGrowth(size_t length) {
     std::allocator<char> allocator;
     char* suffix = allocator.allocate(length);
@@ -176,6 +205,7 @@ static void TestArrayCleanup() {
 }
 
 int main() {
+    TestBufferMoves();
     TestGrowth(11); // Exactly 15 characters fit in VC8's short string storage.
     TestGrowth(12);
     TestGrowth(96);

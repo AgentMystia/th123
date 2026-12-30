@@ -4,6 +4,43 @@
 #include <assert.h>
 #include <float.h>
 #include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static void CheckDecimalConversions() {
+    char* tail;
+    assert(strtol(" -0x2a,7", &tail, 0) == -42 && !strcmp(tail, ",7"));
+    assert(atol("  +314.5") == 314);
+
+    // The first positive integer that cannot be represented exactly as a float.
+    char decimal[] = "16777217";
+    _CRT_DOUBLE wide;
+    _CRT_FLOAT narrow;
+    assert(_atodbl_l(&wide, decimal, NULL) == 0);
+    assert(_atoflt_l(&narrow, decimal, NULL) == 0);
+    assert(wide.x == 16777217.0 && narrow.f == 16777216.0f);
+    char text[80];
+    assert(sprintf_s(text, sizeof(text), "%.0f %.0f", wide.x, narrow.f) > 0);
+    assert(!strcmp(text, "16777217 16777216"));
+
+    char fraction[] = "-1.25e-1";
+    assert(_atodbl_l(&wide, fraction, NULL) == 0 && wide.x == -0.125);
+    assert(sprintf_s(text, sizeof(text), "%.3e %.4f %.5g", wide.x, wide.x, wide.x) > 0);
+    assert(!strcmp(text, "-1.250e-001 -0.1250 -0.125"));
+    assert(ceil(wide.x) == 0.0 && ceil(-wide.x) == 1.0);
+}
+
+static void CheckWideArithmetic() {
+    // Read the operands at runtime so VC8 exercises its 64-bit helpers on x86.
+    volatile __int64 stride = 4294967297i64;
+    volatile __int64 count = -17;
+    assert(stride * count == -73014444049i64);
+    assert(-73014444054i64 / stride == -17);
+    assert(-73014444054i64 / count == 4294967297i64);
+    volatile unsigned __int64 maximum = 0xffffffffffffffffui64;
+    assert(maximum / static_cast<unsigned __int64>(stride) == 0xffffffffu);
+}
 
 static void CheckMagnitude() {
     unsigned original;
@@ -91,5 +128,7 @@ int main() {
     CheckRandom();
     CheckAngles();
     CheckMagnitude();
+    CheckWideArithmetic();
+    CheckDecimalConversions();
     return 0;
 }
