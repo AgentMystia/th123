@@ -390,6 +390,19 @@ lowercase table and repeats both lookups. Short names such as `d`, `w`
 and `s` share their masks with `digit`, `word` and `space`. The compiler
 tests cover every name, partial matches, custom aliases and non-ASCII input.
 
+[Collating names](../src/pattern/collating_lookup.cpp) first consult the
+locale-specific map. The [built-in tables](../src/pattern/collating_names.cpp)
+contain 128 ASCII names and 21 two-letter names. A table index gives the
+single byte for an ASCII name, including zero for `NUL`. A digraph keeps
+both of its bytes. Other one-byte names stand for the byte itself.
+
+[Sort keys](../src/pattern/sort_key.cpp) use the Windows locale associated
+with the character tables. The compiler removes all trailing zero bytes.
+[Primary keys](../src/pattern/primary.cpp) either fold case before mapping
+or keep only the configured prefix of a complete key. The prefix ends at
+a fixed length or at the first occurrence of a delimiter. An empty
+primary key becomes a single zero byte.
+
 The [parser entry](../src/pattern/parser_entry.cpp) resets the state
 buffer and [loads five character classes](../src/pattern/parser_state.cpp)
 from the active locale. The [parser](../src/pattern/parser.cpp) selects

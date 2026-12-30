@@ -8,13 +8,21 @@
 
 namespace pattern {
 
+std::string __fastcall MakeSortKey(unsigned long locale, const char* first, const char* last);
+
 struct CharacterTables {
-    unsigned unknown_00;
+    unsigned long locale;
     unsigned char syntax[256];
     char lower[256];
     unsigned short classes[256];
     std::map<int, std::string> messages;
     std::map<std::string, unsigned> aliases;
+    std::map<std::string, std::string> collating_names;
+    enum SortFormat { kSimple, kFixed, kDelimited, kUnknown } sort_format;
+    char sort_marker;
+
+    std::string Transform(const char* first, const char* last) const;
+    std::string Primary(const char* first, const char* last) const;
 
     unsigned LookupClassExact(const char* first, const char* last) const;
     unsigned LookupClass(const char* first, const char* last) const;
@@ -61,6 +69,8 @@ struct Traits : SharedTables {
         return false;
     }
 
+    std::string Transform(const char* first, const char* last) const;
+    std::string TransformPrimary(const char* first, const char* last) const;
     int Value(char ch, int radix) const;
     int Read(const char*& first, const char* last, int radix) const;
 };

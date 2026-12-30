@@ -2,7 +2,9 @@
 #include "io/system.h"
 
 #include <assert.h>
+#include <ctype.h>
 #include <errno.h>
+#include <locale.h>
 #include <mbctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -109,6 +111,27 @@ static void TestMultibytePath() {
     assert(_setmbcp(previous) == 0);
 }
 
+static void TestCharacterConversions() {
+    wchar_t value;
+    assert(mbtowc(&value, "A", 1) == 1 && value == L'A');
+    assert(mbtowc(&value, "", 1) == 0 && value == 0);
+    char bytes[4];
+    int count;
+    assert(wctomb_s(&count, bytes, sizeof(bytes), L'Q') == 0);
+    assert(count == 1 && bytes[0] == 'Q');
+
+    // The CP932 trail byte in this file name is also an ASCII backslash.
+    _locale_t japanese = _create_locale(LC_CTYPE, ".932");
+    assert(japanese);
+    assert(_isleadbyte_l(0x83, japanese) && !_isleadbyte_l(0x5c, japanese));
+    assert(_mbtowc_l(&value, "\x83\x5c", 2, japanese) == 2 && value == 0x30bd);
+    assert(_wctomb_s_l(&count, bytes, sizeof(bytes), value, japanese) == 0);
+    assert(count == 2 && !memcmp(bytes, "\x83\x5c", 2));
+    assert(_tolower_l('A', japanese) == 'a');
+    assert(_isdigit_l('7', japanese) && !_isdigit_l('x', japanese));
+    _free_locale(japanese);
+}
+
 static void TestBufferedFile() {
     char path[MAX_PATH];
     assert(GetTempFileNameA(".", "io", 0, path));
@@ -132,6 +155,7 @@ int main() {
     TestText();
     TestPathBuffers();
     TestMultibytePath();
+    TestCharacterConversions();
     TestBufferedFile();
     assert(atexit(FinalCleanup) == 0);
     assert(atexit(FirstCleanup) == 0);

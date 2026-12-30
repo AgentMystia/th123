@@ -17,6 +17,9 @@ struct ParserInput {
         output.flags = 0;
         output.characters.object = &alphabet;
         alphabet.tables = &tables;
+        tables.locale = 0x0409;
+        tables.sort_format = CharacterTables::kSimple;
+        tables.sort_marker = 0;
         memset(tables.syntax, 0, sizeof tables.syntax);
         memset(tables.classes, 0, sizeof tables.classes);
         for (unsigned i = 0; i != 256; ++i) {
@@ -76,12 +79,6 @@ struct Fixture : ParserInput, Compiler {
 };
 
 namespace pattern {
-
-// Named escapes can resolve to one character, a digraph, or no character.
-std::string CharacterTables::LookupCollatingName(const char* first, const char* last) const {
-    std::string key(first, last);
-    return key == "space" ? " " : key == "pair" ? "ll" : "";
-}
 
 // Check restoration of parser flags when a basic escape fails.
 bool Compiler::ParseBasicEscape() {
@@ -227,6 +224,63 @@ static State* FindState(Fixture& compiler, StateType type) {
     return state;
 }
 
+static void CheckCollatingNames() {
+    Fixture f;
+    const struct {
+        const char* name;
+        int code;
+    } names[] = {
+        { "NUL", 0 }, { "SOH", 1 }, { "alert", 7 }, { "tab", 9 }, { "IS1", 31 },
+        { "space", 32 }, { "five", '5' }, { "left-square-bracket", '[' },
+        { "backslash", '\\' }, { "A", 'A' }, { "z", 'z' }, { "DEL", 127 }, { "?", '?' }
+    };
+    for (unsigned i = 0; i != sizeof(names) / sizeof(names[0]); ++i) {
+        const char* start = names[i].name;
+        std::string result = f.alphabet.LookupCollatingName(start, start + strlen(start));
+        assert(result.size() == 1 && result[0] == names[i].code);
+    }
+    const char* digraphs[] = { "ae", "Ch", "LL", "Ss", "nj", "Dz", "LJ" };
+    for (unsigned i = 0; i != sizeof(digraphs) / sizeof(digraphs[0]); ++i) {
+        const char* start = digraphs[i];
+        assert(f.alphabet.LookupCollatingName(start, start + 2) == start);
+    }
+
+    const char key[] = "space";
+    const char upper[] = "SPACE";
+    assert(f.alphabet.LookupCollatingName(upper, upper + 5).empty());
+    assert(f.alphabet.LookupCollatingName(key, key).empty());
+    f.tables.collating_names[key] = "custom";
+    assert(f.alphabet.LookupCollatingName(key, key + 5) == "custom");
+    assert(f.alphabet.LookupCollatingName(key, key + 1) == "s");
+}
+
+static void CheckSortKeys() {
+    Fixture f;
+    const char text[] = "ABC";
+    const char folded[] = "aBC";
+    std::string key = f.alphabet.Transform(text, text + 3);
+    assert(!key.empty() && key[key.size() - 1]);
+    assert(f.tables.Transform(text, text + 3) == key);
+    assert(f.alphabet.Transform(text, text).empty());
+    assert(f.alphabet.TransformPrimary(text, text + 3) == f.tables.Transform(folded, folded + 3));
+    f.tables.sort_format = CharacterTables::kUnknown;
+    assert(f.alphabet.TransformPrimary(text, text + 3) == f.tables.Transform(folded, folded + 3));
+    f.tables.sort_format = CharacterTables::kFixed;
+    f.tables.sort_marker = 1;
+    assert(f.alphabet.TransformPrimary(text, text + 3) == key.substr(0, 1));
+    f.tables.sort_marker = 0;
+    assert(f.alphabet.TransformPrimary(text, text + 3) == std::string(1, '\0'));
+    f.tables.sort_format = CharacterTables::kDelimited;
+    f.tables.sort_marker = key[0];
+    assert(f.alphabet.TransformPrimary(text, text + 3) == std::string(1, '\0'));
+    f.tables.sort_marker = 0;
+    assert(f.alphabet.TransformPrimary(text, text + 3) == key);
+    if (key.size() > 1 && key[0] != key[1]) {
+        f.tables.sort_marker = key[1];
+        assert(f.alphabet.TransformPrimary(text, text + 3) == key.substr(0, 1));
+    }
+}
+
 static void CheckEscapedCharacters() {
     const struct {
         const char* text;
@@ -251,7 +305,7 @@ static void CheckEscapedCharacters() {
     } invalid[] = {
         { "", 5 }, { "c", 5 }, { "x", 5 }, { "x{", 5 }, { "x?", 5 }, { "x{}", 10 },
         { "x{80}", 10 }, { "x{2", 10 }, { "1", 5 }, { "N", 5 }, { "N?", 5 },
-        { "N{", 5 }, { "N{missing}", 3 }, { "N{pair}", 5 }
+        { "N{", 5 }, { "N{missing}", 3 }, { "N{ll}", 5 }
     };
     for (unsigned i = 0; i != sizeof(invalid) / sizeof(invalid[0]); ++i) {
         Fixture f(invalid[i].text);
@@ -933,6 +987,8 @@ int main() {
     CheckParser();
     CheckGroups();
     CheckOptions();
+    CheckCollatingNames();
+    CheckSortKeys();
     CheckEscapedCharacters();
     CheckExtensions();
     CheckSyntax();
