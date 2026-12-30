@@ -90,6 +90,9 @@ jobs:
       - name: Provision toolchain and Wine prefix
         run: ./tools/ci/setup_toolchain.sh
 
+      - name: Test the VC8 resource compiler with a generated icon
+        run: make test-resources PYTHON=python3
+
       - name: Cache compiled SP1 objects
         uses: actions/cache@v4
         with:
@@ -120,6 +123,7 @@ jobs:
           echo "f0db93660ceb8635a1921e0ba4686fcfbd5c492311dee6ef7061b7bada16731e  $TH123_ORIGINAL/th123.exe" | sha256sum -c -
           make match PYTHON=python3
           make check-link PYTHON=python3
+          make check-resources PYTHON=python3
           make progress PYTHON=python3
           git diff --exit-code docs/progress.md config/verified.json
           cat docs/progress.md >> "$GITHUB_STEP_SUMMARY"

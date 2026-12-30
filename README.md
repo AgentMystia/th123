@@ -12,6 +12,7 @@
 source /workspace/th123-dev/activate.sh
 cd /workspace/th123
 make check-inputs
+make check-resources
 make progress
 make check-link
 make test-tools
@@ -30,6 +31,7 @@ Wine 的调试器可能在 x86 断言失败后返回零。测试运行器同时�
 | 列出编译出的函数和重定位 | `make list MODULES=core` |
 | 输出包含候选对象与编译选项的 JSON | `make report` |
 | 单独运行一个 x86 测试 | `python tools/test_cpp.py --module io --test profile_test --retail` |
+| [验证 Windows 资源段](docs/resources.md) | `make check-resources` |
 | 核对未来的完整链接产物 | `make check-exe CANDIDATE=build/sp1/th123.exe` |
 
 工具依赖同级目录 `th123-dev`、`th123-original` 和 `th123-env`。现有环境的启动说明在 `/workspace/th123-dev/START.md`。默认使用 VC2005 SP1。Wine32 经 QEMU 在工作区专用容器中运行。原版文件、编译器、SDK 和游戏素材均位于仓库外。

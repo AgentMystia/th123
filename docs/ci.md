@@ -10,6 +10,8 @@
 
 快照检查能发现构建结果相对已核验版本的变化。它依赖仓库内快照的可信度，不能独立证明快照来自原版。涉及快照变更的评审应结合原版复核。
 
+公开环境还会用 `make test-resources` 编译一幅合成图标与应用清单。实际图标和完整[资源段](resources.md)在有私有输入时单独核验。
+
 ## 有原版文件时
 
 使用 [项目环境](../README.md#在现有工作区复现) 的原始文件和工具链。变更源码、登记项或链接来源后，依次执行以下命令。
@@ -18,11 +20,12 @@
 make check
 make progress
 make check-records
+make check-resources
 make test-retail
 ```
 
 `make progress` 会重新读取固定指纹的 EXE 和当前对象。只有完整比较通过、报告和当前输入相符后，才会写入 [进度表](progress.md) 与快照。两份文件随变更一起提交。请勿根据未通过的构建手动填写摘要。
 
-配置了 `TH123_ORIGINAL_EXE_URL` 的受信任 GitHub Actions 环境还会核对下载文件的 SHA-256，执行 `make match`、`make check-link` 和 `make progress`，检查两份已提交文件是否仍可复现。请勿将原版文件、私有下载地址或访问凭据提交到仓库。
+配置了 `TH123_ORIGINAL_EXE_URL` 的受信任 GitHub Actions 环境还会核对下载文件的 SHA-256，执行 `make match`、`make check-link`、`make check-resources` 和 `make progress`，检查两份已提交文件是否仍可复现。请勿将原版文件、私有下载地址或访问凭据提交到仓库。
 
 上述检查覆盖已登记的完整区间。最终交付仍须由 `make check-exe` 对比实际链接产物与原版文件的全部字节。

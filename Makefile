@@ -4,7 +4,7 @@ MODULE_FLAGS = $(foreach module,$(MODULES),--module $(module))
 MATCH_FLAGS = --compiler $(COMPILER) $(MODULE_FLAGS)
 CANDIDATE ?= build/$(COMPILER)/th123.exe
 
-.PHONY: check-inputs progress all compile match rebuild report list diff test test-tools test-cpp test-retail check check-exe check-link check-records
+.PHONY: check-inputs progress all compile match rebuild report list diff test test-tools test-cpp test-retail check check-exe check-link check-records resources check-resources test-resources
 all: match
 
 compile:
@@ -43,6 +43,15 @@ check-records:
 	$(PYTHON) tools/check_link.py --compiler $(COMPILER) --snapshot config/verified.json
 
 check: check-inputs match check-link test
+
+resources:
+	$(PYTHON) tools/resources.py $(if $(ICON_FILE),--icon "$(ICON_FILE)")
+
+check-resources:
+	$(PYTHON) tools/resources.py --check $(if $(ICON_FILE),--icon "$(ICON_FILE)")
+
+test-resources:
+	PYTHONPATH=tools $(PYTHON) tools/ci/smoke_resources.py
 
 check-exe:
 	$(PYTHON) tools/check_exe.py "$(CANDIDATE)"
