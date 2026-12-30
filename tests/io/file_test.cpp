@@ -168,6 +168,8 @@ static void TestBinaryDescriptor() {
     int fd;
     assert(_sopen_s(&fd, path, _O_RDWR | _O_BINARY, _SH_DENYRW, 0) == 0);
     assert(!_isatty(fd));
+    HANDLE handle = reinterpret_cast<HANDLE>(_get_osfhandle(fd));
+    assert(handle != INVALID_HANDLE_VALUE && GetFileType(handle) == FILE_TYPE_DISK);
     const unsigned char data[] = { 'A', '\n', '\r', 0x1a, 0, 0xff };
     assert(_write(fd, data, sizeof(data)) == sizeof(data));
     assert(_commit(fd) == 0);
@@ -177,6 +179,11 @@ static void TestBinaryDescriptor() {
     assert(!memcmp(buffer, data + 3, 3));
     assert(_read(fd, buffer, 1) == 0);
     assert(_lseeki64(fd, 0, SEEK_SET) == 0);
+    assert(_read(fd, buffer, sizeof(buffer)) == sizeof(data));
+    assert(!memcmp(buffer, data, sizeof(data)));
+    assert(_close(fd) == 0);
+    // The exclusive descriptor must have released its underlying file handle.
+    assert(_sopen_s(&fd, path, _O_RDONLY | _O_BINARY, _SH_DENYRW, 0) == 0);
     assert(_read(fd, buffer, sizeof(buffer)) == sizeof(data));
     assert(!memcmp(buffer, data, sizeof(data)));
     assert(_close(fd) == 0);

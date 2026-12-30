@@ -565,6 +565,7 @@ members = [
     "build/intel/mt_obj/abort.obj",
     "build/intel/mt_obj/atox.obj",
     "build/intel/mt_obj/calloc.obj",
+    "build/intel/mt_obj/close.obj",
     "build/intel/mt_obj/closeall.obj",
     "build/intel/mt_obj/commit.obj",
     "build/intel/mt_obj/convrtcp.obj",
@@ -620,6 +621,7 @@ members = [
     "build/intel/mt_obj/initmon.obj",
     "build/intel/mt_obj/initnum.obj",
     "build/intel/mt_obj/inittime.obj",
+    "build/intel/mt_obj/ioinit.obj",
     "build/intel/mt_obj/isatty.obj",
     "build/intel/mt_obj/lldiv.obj",
     "build/intel/mt_obj/lldvrm.obj",
@@ -640,6 +642,7 @@ members = [
     "build/intel/mt_obj/msize.obj",
     "build/intel/mt_obj/new.obj",
     "build/intel/mt_obj/onexit.obj",
+    "build/intel/mt_obj/osfinfo.obj",
     "build/intel/mt_obj/p4_memcpy.obj",
     "build/intel/mt_obj/p4_memset.obj",
     "build/intel/mt_obj/printf.obj",
@@ -1026,6 +1029,7 @@ only = [
     "local:libcmt:build/intel/mt_obj/stdargv.obj!_parse_cmdline",  # 0082c0c9
     "__setargv",  # 0082c261
     "___crtGetEnvironmentStringsA",  # 0082c31a
+    "__ioinit",  # 0082c44f
     "___heap_select",  # 0082c6eb
     "__heap_init",  # 0082c746
     "__handle_qnan2",  # 0082d34c
@@ -1069,6 +1073,7 @@ only = [
     "__allshl",  # 0084c9f0
     "??_C@_02CLFPBFFP@TZ?$AA@",  # 008681c0
     "__half",  # 00894460
+    "__lookuptrailbytes",  # 00895608
 ]
 [link.application.shared]
 "local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_string" = "libcmt:outputs.obj"
