@@ -913,8 +913,8 @@ address,size,kind,symbol
 00854358,35,eh_code+8,__ehhandler$??0logic_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z
 00854391,44,eh_code+17,__ehhandler$??$_Construct@UOpeningLayer@@U1@@std@@YAXPAUOpeningLayer@@ABU1@@Z
 00854391,44,eh_code+17,__ehhandler$??$_Construct@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@YAXPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@@Z
-008543bb,44,eh_code+11,__ehhandler$?LoadDDS@@YGJPAPAUIDirect3DTexture9@@PBDPAI2@Z
-008543f6,68,eh_code+22,__ehhandler$?LoadTexture@@YGJPAPAUIDirect3DTexture9@@PBDPAI2@Z
+008543bb,44,eh_code+11,__ehhandler$?LoadDDS@Upload@CTextureManager@@CGJPAPAUIDirect3DTexture9@@PBDPAI2@Z
+008543f6,68,eh_code+22,__ehhandler$?LoadTexture@Upload@CTextureManager@@SGJPAPAUIDirect3DTexture9@@PBDPAI2@Z
 0085445c,71,eh_code+44,__ehhandler$??1?$CHandleManagerEx@VBgmBuffer@@@@UAE@XZ
 0085449e,57,eh_code+30,__ehhandler$??1StreamManager@@QAE@XZ
 008544c8,35,eh_code+8,__ehhandler$?Prepare@BgmBuffer@@QAEXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MM@Z
@@ -1812,8 +1812,8 @@ address,size,kind,symbol
 0087ffd0,44,eh_data+8,__ehfuncinfo$??0logic_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z
 0087fffc,44,eh_data+8,__ehfuncinfo$??$_Construct@UOpeningLayer@@U1@@std@@YAXPAUOpeningLayer@@ABU1@@Z
 0087fffc,44,eh_data+8,__ehfuncinfo$??$_Construct@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@YAXPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@@Z
-00880028,44,eh_data+8,__ehfuncinfo$?LoadDDS@@YGJPAPAUIDirect3DTexture9@@PBDPAI2@Z
-00880054,44,eh_data+8,__ehfuncinfo$?LoadTexture@@YGJPAPAUIDirect3DTexture9@@PBDPAI2@Z
+00880028,44,eh_data+8,__ehfuncinfo$?LoadDDS@Upload@CTextureManager@@CGJPAPAUIDirect3DTexture9@@PBDPAI2@Z
+00880054,44,eh_data+8,__ehfuncinfo$?LoadTexture@Upload@CTextureManager@@SGJPAPAUIDirect3DTexture9@@PBDPAI2@Z
 00880098,68,eh_data+32,__ehfuncinfo$??1?$CHandleManagerEx@VBgmBuffer@@@@UAE@XZ
 008800d4,60,eh_data+24,__ehfuncinfo$??1StreamManager@@QAE@XZ
 00880100,44,eh_data+8,__ehfuncinfo$?Prepare@BgmBuffer@@QAEXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MM@Z

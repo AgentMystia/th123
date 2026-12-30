@@ -3,9 +3,9 @@
 
 #include <cstring>
 
-static HRESULT __stdcall RenderText(IDirect3DTexture9** image, const char* text, CFont* font,
-                                    unsigned int height, unsigned int width,
-                                    int* text_width, int* text_height) {
+HRESULT __stdcall CTextureManager::Upload::RenderText(
+    IDirect3DTexture9** image, const char* text, CFont* font, unsigned int height,
+    unsigned int width, int* text_width, int* text_height) {
     SquareOnly(width, height);
     HRESULT result = AllocateTexture(width, height, 1, D3DFMT_A8R8G8B8, image);
     if (FAILED(result)) {
@@ -33,7 +33,7 @@ TextureHandle CTextureManager::CreateText(const char* text, CFont* font, unsigne
                                           unsigned int height, int* text_width, int* text_height) {
     TextureHandle texture;
     IDirect3DTexture9** slot = Reserve(handles, texture);
-    if (FAILED(RenderText(slot, text, font, height, width, text_width, text_height))) {
+    if (FAILED(Upload::RenderText(slot, text, font, height, width, text_width, text_height))) {
         // This path recycles the slot even if the texture was created before LockRect failed.
         handles.Free(texture);
         return 0;

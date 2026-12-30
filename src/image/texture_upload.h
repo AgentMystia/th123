@@ -38,3 +38,24 @@ static __forceinline HRESULT AllocateTexture(unsigned int width, unsigned int he
     LeaveCriticalSection(&g_GraphicsDevice.lock.section);
     return result;
 }
+
+class CBitmapData;
+
+// Keep the Direct3D upload interface private to the texture manager.
+class CTextureManager::Upload {
+public:
+    static HRESULT __stdcall LoadTexture(IDirect3DTexture9** image, const char* path,
+                                         unsigned int* width, unsigned int* height);
+    static HRESULT __stdcall RenderText(IDirect3DTexture9** image, const char* text, CFont* font,
+                                        unsigned int height, unsigned int width,
+                                        int* text_width, int* text_height);
+
+private:
+    static HRESULT __stdcall CreateTexture(unsigned int width, unsigned int height,
+                                           unsigned int levels, D3DFORMAT format,
+                                           IDirect3DTexture9** image);
+    static HRESULT __stdcall LoadDDS(IDirect3DTexture9** image, const char* path,
+                                     unsigned int* width, unsigned int* height);
+    static void __stdcall CopyPixels(const CBitmapData& bitmap, void* pixels,
+                                     unsigned char depth, unsigned int pitch);
+};

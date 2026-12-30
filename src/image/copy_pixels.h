@@ -1,13 +1,14 @@
 #pragma once
 
+#include "image/texture_upload.h"
 #include "texture/bitmap.h"
 
 // A run is a count and a pixel value in source units. Runs continue across
 // scanlines, while the output pitch includes the device's row padding.
 // Keeping the two direct-color runs in this switch preserves the private VC8
 // calling convention used by the bitmap upload loop.
-static void __stdcall CopyPixels(const CBitmapData& bitmap, void* pixels, unsigned char depth,
-                                 unsigned int pitch) {
+inline void __stdcall CTextureManager::Upload::CopyPixels(
+    const CBitmapData& bitmap, void* pixels, unsigned char depth, unsigned int pitch) {
     if (bitmap.size) {
         switch (depth) {
         case 8: {

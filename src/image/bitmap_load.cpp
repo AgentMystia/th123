@@ -107,7 +107,7 @@ bool CBitmapData::LoadConverted(const char* path) {
     return true;
 }
 
-static void ReadPngData(PngReader* png, unsigned char* data, size_t bytes) {
+void CBitmapData::ReadPngData(PngReader* png, unsigned char* data, size_t bytes) {
     BitmapInput* input = static_cast<BitmapInput*>(png_get_io_ptr(png));
     ReadBitmapData(*input, data, bytes);
 }

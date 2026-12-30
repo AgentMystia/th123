@@ -26,6 +26,9 @@ public:
 
     CHandleManager<IDirect3DTexture9*> handles;
     TextureHandle bound[kStageCount];
+
+private:
+    class Upload;
 };
 
 TH123_OFFSET(CTextureManager, bound, 0x64);

@@ -2,6 +2,8 @@
 
 #include "layout.h"
 
+struct PngReader;
+
 // A stride is measured in pixels. A nonzero size is the byte count of
 // run-length encoded data. Raw 24-bit and 32-bit images both use four
 // bytes per pixel in memory.
@@ -34,6 +36,8 @@ public:
     unsigned char* pixels;
 
 private:
+    static void ReadPngData(PngReader* png, unsigned char* data, size_t bytes);
+
     CBitmapData(const CBitmapData&);
     CBitmapData& operator=(const CBitmapData&);
 };

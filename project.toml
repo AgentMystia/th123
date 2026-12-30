@@ -492,8 +492,7 @@ text_ranges = [
     [0x00406420, 0x00406481],
     [0x00406560, 0x00407c45],
     [0x00407cf0, 0x00408a15],
-    [0x00408b40, 0x00408c83],
-    [0x00409520, 0x0040af4b],
+    [0x00408b40, 0x0040af4b],
     [0x0040af60, 0x0040b05e],
     [0x0040b080, 0x0040b16c],
     [0x0040b1b0, 0x0040c550],
@@ -532,9 +531,7 @@ text_ranges = [
     [0x00417930, 0x00417aca],
     [0x00417bd0, 0x00417deb],
     [0x00418150, 0x00419a5a],
-    [0x00419b70, 0x0041a9e5],
-    [0x0041aa20, 0x0041af70],
-    [0x0041b390, 0x0041b8f2],
+    [0x00419b70, 0x0041b8f2],
     [0x0041c260, 0x0041c2dc],
     [0x0041d890, 0x0041d9ef],
     [0x0041da50, 0x0041f815],
@@ -2503,6 +2500,11 @@ include = [
 [tests.bitmap_load_test]
 group = "image"
 
+[tests.bitmap_load_test.providers]
+"image_ltcg.obj" = [
+    "?ReadPngData@CBitmapData@@CAXPAUPngReader@@PAEI@Z",  # 0041a9f0
+]
+
 [tests.png_decode_test]
 group = "image"
 include = [
@@ -2586,6 +2588,7 @@ group = "image"
 [tests.image_text_test.providers]
 "text_ltcg.obj" = ["?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z"]
 "image_ltcg.obj" = [
+    "?RenderText@Upload@CTextureManager@@SGJPAPAUIDirect3DTexture9@@PBDPAVCFont@@IIPAH3@Z",  # 00409410
     "?allocate@?$allocator@PAPAUIDirect3DTexture9@@@std@@QAEPAPAPAUIDirect3DTexture9@@I@Z",
     "?allocate@?$allocator@I@std@@QAEPAII@Z",
 ]
@@ -2595,6 +2598,10 @@ group = "image"
 
 [tests.load_texture_test.providers]
 "image_ltcg.obj" = [
+    "?CreateTexture@Upload@CTextureManager@@CGJIIIW4_D3DFORMAT@@PAPAUIDirect3DTexture9@@@Z",  # 00408c90
+    "?LoadTexture@Upload@CTextureManager@@SGJPAPAUIDirect3DTexture9@@PBDPAI2@Z",  # 00408cf0
+    "?LoadDDS@Upload@CTextureManager@@CGJPAPAUIDirect3DTexture9@@PBDPAI2@Z",  # 00409150
+    "?CopyPixels@Upload@CTextureManager@@CGXABVCBitmapData@@PAXEI@Z",  # 0041af70
     "?allocate@?$allocator@PAPAUIDirect3DTexture9@@@std@@QAEPAPAPAUIDirect3DTexture9@@I@Z",
     "?allocate@?$allocator@I@std@@QAEPAII@Z",
 ]

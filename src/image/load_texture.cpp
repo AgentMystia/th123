@@ -20,13 +20,14 @@ static __forceinline HRESULT CreateManagedTexture(unsigned int height, unsigned 
     return AllocateTexture(width, height, levels, format, image);
 }
 
-static HRESULT __stdcall CreateTexture(unsigned int width, unsigned int height, unsigned int levels,
-                                      D3DFORMAT format, IDirect3DTexture9** image) {
+HRESULT __stdcall CTextureManager::Upload::CreateTexture(
+    unsigned int width, unsigned int height, unsigned int levels, D3DFORMAT format,
+    IDirect3DTexture9** image) {
     return CreateManagedTexture(height, width, levels, format, image);
 }
 
-static HRESULT __stdcall LoadDDS(IDirect3DTexture9** image, const char* path,
-                                 unsigned int* width, unsigned int* height) {
+HRESULT __stdcall CTextureManager::Upload::LoadDDS(
+    IDirect3DTexture9** image, const char* path, unsigned int* width, unsigned int* height) {
     ScopedResource input;
     if (!input.Open(path)) {
         return D3DERR_INVALIDCALL;
@@ -104,8 +105,8 @@ static __forceinline bool ReadImage(CBitmapData& bitmap, const char* name, char*
     return bitmap.Load(name);
 }
 
-static HRESULT __stdcall LoadTexture(IDirect3DTexture9** image, const char* path,
-                                     unsigned int* width, unsigned int* height) {
+HRESULT __stdcall CTextureManager::Upload::LoadTexture(
+    IDirect3DTexture9** image, const char* path, unsigned int* width, unsigned int* height) {
     HRESULT result = LoadDDS(image, path, width, height);
     if (result != D3DERR_INVALIDCALL) {
         return result;
@@ -186,7 +187,7 @@ static HRESULT __stdcall LoadTexture(IDirect3DTexture9** image, const char* path
 
 TextureHandle CTextureManager::Load(const char* path, unsigned int* width, unsigned int* height) {
     TextureHandle texture;
-    if (FAILED(LoadTexture(Reserve(handles, texture), path, width, height))) {
+    if (FAILED(Upload::LoadTexture(Reserve(handles, texture), path, width, height))) {
         handles.Free(texture);
         return 0;
     }
