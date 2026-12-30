@@ -130,6 +130,17 @@ static void TestEnvironment() {
 static void TestDaylightSavingTime() {
     assert(_putenv("TZ=PST8PDT") == 0);
     _tzset();
+    long offset, adjustment;
+    int enabled;
+    assert(_get_timezone(&offset) == 0 && offset == 8 * 3600);
+    assert(_get_daylight(&enabled) == 0 && enabled != 0);
+    assert(_get_dstbias(&adjustment) == 0 && adjustment == -3600);
+    size_t length;
+    char name[8];
+    assert(_get_tzname(&length, name, sizeof(name), 0) == 0);
+    assert(length == 4 && !strcmp(name, "PST"));
+    assert(_get_tzname(&length, name, sizeof(name), 1) == 0);
+    assert(length == 4 && !strcmp(name, "PDT"));
     // 15:00 UTC on January 1 and July 1, 2008.
     const __time64_t winter = 1199199600;
     const __time64_t summer = 1214924400;

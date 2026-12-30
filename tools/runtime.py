@@ -12,7 +12,7 @@ from coff import (
 )
 from compare import LOCAL_PREFIX, Definition, Entry
 from project import CONFIG, DEV
-from runtime_blocks import CodeBlock, block_members, check_span, check_table
+from runtime_blocks import CodeBlock, block_members, check_private_table, check_span, check_table
 from setup_runtime import archive_path
 
 
@@ -92,6 +92,8 @@ class Library:
     private: Mapping[tuple[str, str], str]
     blocks: Mapping[str, Mapping[str, int]]
     tables: Mapping[str, Mapping[str, int]]
+    private_tables: Mapping[str, Mapping[str, int]]
+    table_arrays: Mapping[str, tuple[str, ...]]
 
     def __init__(self, lib: str, compiler: str):
         options = CONFIG["link"]["runtime"][lib]
@@ -109,7 +111,16 @@ class Library:
         if not isinstance(requested, list) or not all(isinstance(n, str) for n in requested):
             raise ValueError(f"invalid member selection for {lib}")
         tables = block_members(options.get("tables", {}))
-        if not tables.keys() <= set(requested):
+        private_tables = block_members(options.get("private_tables", {}), allow_single=True)
+        arrays = options.get("table_arrays", {})
+        if (not isinstance(arrays, dict) or not arrays.keys() <= tables.keys()
+                or not all(isinstance(targets, list) and len(targets) >= 2
+                           and all(isinstance(t, str) and t for t in targets)
+                           and len(set(targets)) == len(targets) for targets in arrays.values())):
+            raise ValueError("invalid runtime table pointer arrays")
+        if tables.keys() & private_tables.keys():
+            raise ValueError("a runtime member cannot have both private and public tables")
+        if not (tables.keys() | private_tables.keys()) <= set(requested):
             raise ValueError("runtime tables require selected archive members")
         blocks = block_members(options.get("blocks", {}), options.get("block_prefixes"))
         requested = requested + list(blocks)
@@ -149,6 +160,9 @@ class Library:
         object.__setattr__(self, "private", MappingProxyType(private))
         object.__setattr__(self, "blocks", blocks)
         object.__setattr__(self, "tables", tables)
+        object.__setattr__(self, "private_tables", private_tables)
+        arrays = {name: tuple(targets) for name, targets in arrays.items()}
+        object.__setattr__(self, "table_arrays", MappingProxyType(arrays))
         object.__setattr__(self, "shared", MappingProxyType(shared))
         object.__setattr__(self, "path", path)
         object.__setattr__(self, "sha256", digest)
@@ -165,6 +179,10 @@ class Library:
             record["blocks"] = {name: dict(group) for name, group in self.blocks.items()}
         if self.tables:
             record["tables"] = {name: dict(group) for name, group in self.tables.items()}
+        if self.table_arrays:
+            record["table_arrays"] = {name: list(group) for name, group in self.table_arrays.items()}
+        if self.private_tables:
+            record["private_tables"] = {name: dict(group) for name, group in self.private_tables.items()}
         if self.shared:
             record["shared"] = {key: list(names) for key, names in self.shared.items()}
         return record
@@ -425,13 +443,17 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
             has_code = False
             obj = Object.parse(data)
             table = frozenset()
-            if name in library.tables:
-                labels = library.tables[name]
-                table = check_table(obj, labels, entries)
+            if name in library.tables or name in library.private_tables:
+                if name in library.tables:
+                    labels = library.tables[name]
+                    table = check_table(obj, labels, entries, library.table_arrays.get(name, ()))
+                    owners.update(dict.fromkeys(labels, owner))
+                else:
+                    labels = library.private_tables[name]
+                    table = check_private_table(obj, labels, entries)
                 for key in labels:
                     if key in index or key in prior_symbols or key in block_symbols:
                         raise ValueError(f"multiple providers for runtime symbol {key}")
-                owners.update(dict.fromkeys(labels, owner))
             functions = local_functions(library, name, obj, entries)
             for symbol, section in obj.definitions():
                 key = functions.get(symbol, symbol.name)
@@ -445,6 +467,8 @@ def add_runtime(libraries: list[Library], entries: dict[str, Entry],
                 group = library.shared.get(key)
                 if key in index or key in found or (key in selected and not group):
                     raise ValueError(f"multiple providers for runtime symbol {key}")
+                if symbol.static and records[key].kind == "literal" and symbol not in table:
+                    raise ValueError(f"unlisted private runtime table {key}")
                 if records[key].kind == "library_block":
                     raise ValueError(f"unlisted runtime block {key}")
                 if records[key].kind == "function":

@@ -6,15 +6,18 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from coff import CODE, COMDAT, DIR32, INITIALIZED, REL32, UNINITIALIZED, Object, Symbol
+from coff import (
+    CODE, COMDAT, DIR32, INITIALIZED, REL32, SELECT_NODUPLICATES, UNINITIALIZED, Object, Symbol,
+)
 from compare import LOCAL_PREFIX, Definition, Entry
 
 if TYPE_CHECKING:
     from runtime import Library
 
 
-def block_members(groups: dict, prefixes: dict | None = None) -> Mapping[str, Mapping[str, int]]:
-    """Every public label has a reviewed section-relative offset."""
+def block_members(groups: dict, prefixes: dict | None = None, *,
+                  allow_single: bool = False) -> Mapping[str, Mapping[str, int]]:
+    """Every listed label has a reviewed section-relative offset."""
     if not isinstance(groups, dict):
         raise ValueError("invalid runtime block selection")
     if prefixes is None:
@@ -25,7 +28,8 @@ def block_members(groups: dict, prefixes: dict | None = None) -> Mapping[str, Ma
     selected, seen = {}, set()
     for name, labels in groups.items():
         if (not isinstance(name, str) or not name or not isinstance(labels, dict)
-                or len(labels) < 2 or not all(isinstance(k, str) and k for k in labels)
+                or len(labels) < (1 if allow_single else 2)
+                or not all(isinstance(k, str) and k for k in labels)
                 or not all(type(n) is int and n >= 0 for n in labels.values())
                 or min(labels.values()) != prefixes.get(name, 0)
                 or len(set(labels.values())) != len(labels)
@@ -54,13 +58,8 @@ def label_groups(obj: Object) -> dict[int, dict[str, int]]:
     return groups
 
 
-def check_table(obj: Object, labels: Mapping[str, int],
-                entries: dict[str, Entry]) -> frozenset[Symbol]:
-    """Check one complete initialized table with public interior addresses."""
-    matches = [i for i, group in label_groups(obj).items() if group == labels]
-    if len(matches) != 1:
-        raise ValueError("expected one runtime table with the declared public offsets")
-    number, = matches
+def _table_symbols(obj: Object, number: int, labels: Mapping[str, int],
+                   entries: dict[str, Entry]) -> dict[str, Symbol]:
     section = obj.sections[number]
     if (section.name not in (".data", ".rdata") or not section.data
             or not section.flags & INITIALIZED or section.flags & (CODE | COMDAT | UNINITIALIZED)):
@@ -86,12 +85,80 @@ def check_table(obj: Object, labels: Mapping[str, int],
             check_span(entries.get(name), name, "reference", 0)
             if entries[name].address != root.address + symbol.offset:
                 raise ValueError(f"wrong address for runtime table label {name}")
+    return symbols
+
+
+def check_table(obj: Object, labels: Mapping[str, int],
+                entries: dict[str, Entry], array: tuple[str, ...] = ()) -> frozenset[Symbol]:
+    """Check one complete initialized table with public interior addresses."""
+    matches = [i for i, group in label_groups(obj).items() if group == labels]
+    if len(matches) != 1:
+        raise ValueError("expected one runtime table with the declared public offsets")
+    number, = matches
+    section = obj.sections[number]
+    symbols = _table_symbols(obj, number, labels, entries)
+    offsets = {s.offset for s in symbols.values()}
+    # In timeset.obj the last public label names an array of pointers to
+    # internal buffers. Check the count, order and exact end of that array.
+    tail = {}
+    if array:
+        start = max(labels.values())
+        if start != max(offsets) or start + len(array) * 4 != len(section.data):
+            raise ValueError("incomplete pointer array in runtime table")
+        tail = {start + i * 4: name for i, name in enumerate(array)}
+    pointers = {r.offset: r.target.name for r in section.relocations}
+    if len(pointers) != len(section.relocations) or not tail.items() <= pointers.items():
+        raise ValueError("missing or repeated pointer in runtime table")
     for rel in section.relocations:
-        if (rel.kind != DIR32 or rel.offset not in offsets
+        if (rel.kind != DIR32 or (rel.offset not in offsets and rel.offset not in tail)
                 or section.data[rel.offset:rel.offset + 4] != bytes(4)
-                or symbols.get(rel.target.name) != rel.target):
-            raise ValueError(f"expected a direct internal pointer in runtime table {first}")
+                or symbols.get(rel.target.name) != rel.target
+                or (rel.offset in tail and not rel.target.static)):
+            raise ValueError("expected a direct internal pointer in runtime table")
     return frozenset(symbols[name] for name in labels)
+
+
+def check_private_table(obj: Object, labels: Mapping[str, int],
+                        entries: dict[str, Entry]) -> frozenset[Symbol]:
+    """Internal data has no MAP row. Require a complete same-member user per label."""
+    first = next(name for name, offset in labels.items() if not offset)
+    roots = [s for s in obj.symbols.values() if s.name == first and s.section > 0]
+    if len(roots) != 1:
+        raise ValueError(f"expected one private runtime table {first}")
+    number = roots[0].section
+    symbols = _table_symbols(obj, number, labels, entries)
+    section = obj.sections[number]
+    if (section.name != ".data" or section.relocations
+            or {k: s.offset for k, s in symbols.items()} != labels
+            or any(not s.static or s.external for s in symbols.values())):
+        raise ValueError(f"unexpected labels or pointers in private runtime table {first}")
+    # One-past-the-end is used by the lock table iteration. A reference to
+    # a different interior label must use that label, not an offset from another.
+    starts = sorted(labels.values())
+    limit = dict(zip(starts, starts[1:] + [len(section.data) + 1]))
+    reached = set()
+    for caller, code in obj.definitions():
+        entry = entries.get(caller.name)
+        if not entry or entry.module != "runtime" or entry.kind != "library":
+            continue
+        if (not caller.is_function or caller.offset or caller.fallback or entry.prefix
+                or not (caller.external or caller.static) or entry.symbol != caller.name
+                or code.name != ".text" or not code.flags & CODE or not code.flags & COMDAT
+                or code.selection != SELECT_NODUPLICATES or len(code.data) != entry.size):
+            continue
+        for rel in code.relocations:
+            target = rel.target
+            if target.name not in labels:
+                continue
+            raw = code.data[rel.offset:rel.offset + 4]
+            if (rel.kind != DIR32 or len(raw) != 4 or symbols[target.name] != target
+                    or target.offset + int.from_bytes(raw, "little") >= limit[target.offset]):
+                raise ValueError(f"invalid reference to private runtime table {first}")
+            if raw == bytes(4):
+                reached.add(target.name)
+    if reached != labels.keys():
+        raise ValueError(f"missing direct reference to private runtime table {first}")
+    return frozenset(symbols.values())
 
 
 @dataclass(frozen=True)

@@ -160,6 +160,9 @@ static void TestBufferedFile() {
     assert(!memcmp(buffer, "07", 2));
     assert(fclose(file) == 0);
     assert(DeleteFileA(path));
+    assert(fopen_s(&file, path, "rb") == ENOENT && !file);
+    unsigned long system_error;
+    assert(_get_doserrno(&system_error) == 0 && system_error == ERROR_FILE_NOT_FOUND);
 }
 
 static void TestBinaryDescriptor() {

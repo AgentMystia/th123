@@ -852,6 +852,43 @@ ___ptmbcinfo = 1064
 __coninpfh = 0
 __confh = 4
 
+[link.runtime.libcmt.private_tables."../build/intel/mt_obj/fpctrl.obj"]
+_over = 0
+_under = 12
+"?__DAZ_ENABLED@?1??__set_fpsr_sse2@@9@9" = 24
+
+[link.runtime.libcmt.private_tables."../build/intel/mt_obj/intrncvt.obj"]
+_DoubleFormat = 0
+_FloatFormat = 24
+
+[link.runtime.libcmt.private_tables."build/intel/mt_obj/dosmap.obj"]
+_errtable = 0
+_ErrnoNoMem = 360
+_DoserrorNoMem = 364
+
+[link.runtime.libcmt.private_tables."build/intel/mt_obj/mlock.obj"]
+__locktable = 0
+
+[link.runtime.libcmt.private_tables."build/intel/mt_obj/tzset.obj"]
+_dststart = 0
+_dstend = 12
+
+[link.runtime.libcmt.tables."../build/intel/mt_obj/util.obj"]
+__d_inf = 0
+__d_ind = 8
+__d_max = 16
+__d_min = 24
+__d_mzero = 32
+
+[link.runtime.libcmt.tables."build/intel/mt_obj/timeset.obj"]
+__timezone = 0
+__daylight = 4
+__dstbias = 8
+__tzname = 144
+
+[link.runtime.libcmt.table_arrays]
+"build/intel/mt_obj/timeset.obj" = ["_tzstd", "_tzdst"]
+
 # First member supplies the symbol in LINK. Every copy is compared.
 [[link.runtime.libcmt.shared]]
 members = [

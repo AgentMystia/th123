@@ -577,6 +577,107 @@ def test_private_map_uses_only_static_functions_with_the_exact_provider(tmp_path
             check_link.read_map(path, {PRIVATE, label})
 
 
+@pytest.fixture
+def private_table(library, monkeypatch):
+    library[1]["private_tables"] = {MEMBER: {"_states": 0, "_flag": 8}}
+    lib = pin(library, private_object())
+    obj = runtime.Object.parse(lib.objects[MEMBER])
+    obj.symbols[3] = replace(obj.symbols[3], name=".data")
+    obj.symbols[5] = replace(obj.symbols[5], name="_states", is_function=False)
+    obj.symbols[6] = replace(obj.symbols[5], name="_flag", offset=8)
+    refs = (Relocation(0, obj.symbols[5], DIR32), Relocation(4, obj.symbols[6], DIR32))
+    obj.sections[1] = replace(obj.sections[1], data=bytes(8), relocations=refs)
+    obj.sections[2] = Section(".data", INITIALIZED, b"abcdefghflag", ())
+    monkeypatch.setattr(runtime.Object, "parse", lambda data: obj)
+    entries = {"_tiny": Entry(0x401000, 8, "library", "_tiny", "runtime"),
+               "_states": Entry(0x405000, 12, "literal", "_states", "runtime"),
+               "_flag": Entry(0x405008, 0, "reference", "_flag", "runtime")}
+    return lib, entries, obj
+
+
+def test_private_tables_require_verified_direct_users_in_the_same_member(private_table):
+    lib, entries, _ = private_table
+    index = {}
+    assert runtime.add_runtime([lib], entries, index) == {"_tiny": "libcpmt:tiny.obj"}
+    assert lib.record()["private_tables"] == {MEMBER: {"_states": 0, "_flag": 8}}
+    assert set(index) == {"_tiny", "_states"}
+    expected = {0x401000: pack("<II", 0x405000, 0x405008), 0x405000: b"abcdefghflag"}
+    image = SimpleNamespace(read=lambda address, size, **kwargs: expected[address])
+    assert all(result.matches for result in compare(entries, index, image))
+    expected[0x405000] = b"abcdefghfla!"
+    assert not compare(entries, index, image)[1].matches
+
+
+@pytest.mark.parametrize("change", [
+    "unlisted", "public", "missing", "interior", "tail", "alias", "size", "user", "fixup",
+    "cross_label", "cross_end", "weak", "foreign",
+])
+def test_private_tables_fail_closed(private_table, library, change):
+    lib, entries, obj = private_table
+    code, data = obj.sections[1], obj.sections[2]
+    refs = code.relocations
+    if change == "unlisted":
+        del library[1]["private_tables"]
+        lib, = runtime.load_libraries([CATALOG], "sp1")
+    elif change == "public":
+        obj.symbols[6] = replace(obj.symbols[6], external=True, static=False)
+    elif change == "missing":
+        obj.sections[1] = replace(code, relocations=refs[:1])
+    elif change == "interior":
+        entries["_flag"] = replace(entries["_flag"], address=0x405009)
+    elif change == "tail":
+        obj.symbols[6] = replace(obj.symbols[6], offset=12)
+    elif change == "alias":
+        obj.symbols[7] = replace(obj.symbols[6], name="_alias")
+    elif change == "size":
+        entries["_states"] = replace(entries["_states"], size=8)
+    elif change == "user":
+        entries["_tiny"] = replace(entries["_tiny"], size=7)
+    elif change == "fixup":
+        obj.sections[2] = replace(data, relocations=refs[:1])
+    elif change in ("cross_label", "cross_end"):
+        n = 8 if change == "cross_label" else 5
+        target = obj.symbols[5 if change == "cross_label" else 6]
+        obj.sections[1] = replace(code, data=bytes(8) + pack("<I", n),
+                                  relocations=refs + (Relocation(8, target, DIR32),))
+        entries["_tiny"] = replace(entries["_tiny"], size=12)
+    elif change == "weak":
+        obj.symbols[6] = replace(obj.symbols[6], fallback="_fallback")
+    else:
+        target = replace(obj.symbols[6], section=0, offset=0, external=True, static=False)
+        obj.sections[1] = replace(code, relocations=(refs[0], Relocation(4, target, DIR32)))
+    with pytest.raises(ValueError, match="runtime table|complete runtime"):
+        runtime.add_runtime([lib], entries, {})
+
+
+def test_table_pointer_array_has_exact_coverage_and_order(table, library):
+    lib, entries, obj = table
+    # Last public label at offset 8. Its two pointers refer to private labels
+    # in the same member, each with a separate address record.
+    obj.symbols[6] = replace(obj.symbols[6], offset=8)
+    obj.symbols[8] = replace(obj.symbols[8], offset=4)
+    obj.symbols[9] = replace(obj.symbols[8], name="_next", offset=6)
+    pointers = (Relocation(8, obj.symbols[8], DIR32), Relocation(12, obj.symbols[9], DIR32))
+    obj.sections[3] = replace(obj.sections[3], data=b"headAABB" + bytes(8), relocations=pointers)
+    entries["_table"] = replace(entries["_table"], size=16)
+    entries["_target"] = replace(entries["_target"], address=0x405004)
+    entries["_inside"] = replace(entries["_inside"], address=0x405000)
+    entries["_next"] = replace(entries["_inside"], symbol="_next", address=0x405002)
+    labels = {"_table": 0, "_target": 8}
+    library[1].update(tables={"second.obj": labels}, table_arrays={"second.obj": ["_inside", "_next"]})
+    lib, = runtime.load_libraries([CATALOG], "sp1")
+    assert lib.record()["table_arrays"] == {"second.obj": ["_inside", "_next"]}
+    targets = lib.table_arrays["second.obj"]
+    assert runtime.check_table(obj, labels, entries, targets) == {obj.symbols[6], obj.symbols[7]}
+    for array in ((), targets[::-1], targets + ("_table",)):
+        with pytest.raises(ValueError, match="runtime table"):
+            runtime.check_table(obj, labels, entries, array)
+    for bad in (pointers[:1], pointers * 2, (pointers[0], replace(pointers[1], kind=REL32))):
+        obj.sections[3] = replace(obj.sections[3], relocations=bad)
+        with pytest.raises(ValueError, match="runtime table"):
+            runtime.check_table(obj, labels, entries, targets)
+
+
 def folded_archive(library, first=None, second=None):
     path, options = library
     path.write_bytes(archive(first or private_object()) +
