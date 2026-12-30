@@ -16,6 +16,7 @@ address,size,kind,symbol
 00409650,,reference,?Tan@@YAMM@Z
 004096a0,,reference,?Sin@@YAMH@Z
 004096d0,,reference,?Cos@@YAMH@Z
+004096f0,,reference,?Tan@@YAMH@Z
 00409760,,reference,?Atan2@@YAMMM@Z
 004097a0,,reference,?Square@@YAMM@Z
 004098d0,,reference,?RandomU32@@YAIXZ
@@ -242,6 +243,7 @@ address,size,kind,symbol
 00469ef0,,reference,?IsHit@Character@@QAE_NXZ
 00469f10,,reference,?IsGuarding@Character@@QAE_NXZ
 00469f30,,reference,?IsWakingUp@Character@@QAE_NXZ
+00469f50,,reference,?IsDown@Character@@QAE_NXZ
 0046a750,,reference,?StartTrail@Character@@QAEXHDK@Z
 0046a780,,reference,?DrawCollision@AttackObject@@QAEXXZ
 0046b370,,reference,?SetSpellBackground@Character@@QAEXDF@Z
@@ -505,6 +507,7 @@ address,size,kind,symbol
 005563c0,126,function,??0Patchouli@@QAE@PAUPlayerInfo@@@Z
 00556440,10616,function,?HandleInput@Patchouli@@UAEXXZ
 00558dc0,,reference,?ClearMask@AnimationObject@@QAEXXZ
+00558df0,64496,function,?Update@PatchouliObject@@UAEXXZ
 005689e0,15676,function,?InitializeAction@PatchouliObject@@UAEXXZ
 0056c720,1201,function,?HandleCustomEvent@Patchouli@@UAE_NH@Z
 0056cbe0,51152,function,?Update@Youmu@@UAEXXZ
@@ -2264,10 +2267,14 @@ address,size,kind,symbol
 0085cd2c,,reference,??_7Patchouli@@6B@
 0085cdd0,4,literal,__real@43520000
 0085cdd4,4,literal,__real@44910000
+0085cdd8,4,literal,__real@c4000000
 0085cde0,8,literal,__real@3fee147ae0000000
+0085cde8,8,literal,__real@c0a7700000000000
 0085cdf0,4,literal,__real@437a0000
 0085cdf8,8,literal,__real@c051800000000000
 0085ce00,8,literal,__real@bfe8000000000000
+0085ce08,4,literal,__real@44b68000
+0085ce10,8,literal,__real@3fa999999999999a
 0085ce38,4,literal,__real@3d99999a
 0085ce7c,4,literal,__real@439d8000
 0085ce80,4,literal,__real@41cc0000
