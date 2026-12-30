@@ -257,13 +257,13 @@ address,size,kind,symbol
 00413e90,124,public_library,?_Xlen@?$vector@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@std@@KAXXZ
 00413e90,,public_reference,?_Xlen@?$vector@HV?$allocator@H@std@@@std@@KAXXZ
 00413e90,,reference,?_Xlen@?$vector@EV?$allocator@E@std@@@std@@KAXXZ
-00413e90,,reference,?_Xlen@?$vector@USessionPeer@@V?$allocator@USessionPeer@@@std@@@std@@KAXXZ
+00413e90,124,public_library,?_Xlen@?$vector@USessionPeer@@V?$allocator@USessionPeer@@@std@@@std@@KAXXZ
 00413e90,,public_reference,?_Xlen@?$vector@UTextureHandle@@V?$allocator@UTextureHandle@@@std@@@std@@KAXXZ
 00413e90,,public_reference,?_Xlen@?$vector@UDesignRegion@@V?$allocator@UDesignRegion@@@std@@@std@@KAXXZ
 00413e90,,public_reference,?_Xlen@?$vector@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@std@@KAXXZ
 00413e90,124,public_library,?_Xlen@?$vector@PAPAVCDSBuffer@@V?$allocator@PAPAVCDSBuffer@@@std@@@std@@KAXXZ
 00413e90,124,public_library,?_Xlen@?$vector@PAVBgmBuffer@@V?$allocator@PAVBgmBuffer@@@std@@@std@@KAXXZ
-00413e90,,reference,?_Xlen@?$vector@Usockaddr_in@@V?$allocator@Usockaddr_in@@@std@@@std@@KAXXZ
+00413e90,124,public_library,?_Xlen@?$vector@Usockaddr_in@@V?$allocator@Usockaddr_in@@@std@@@std@@KAXXZ
 00413f10,,reference,?allocate@?$allocator@Usockaddr_in@@@std@@QAEPAUsockaddr_in@@I@Z
 00414060,590,library,?_Insert_n@?$vector@USessionPeer@@V?$allocator@USessionPeer@@@std@@@std@@IAEXV?$_Vector_iterator@USessionPeer@@V?$allocator@USessionPeer@@@std@@@2@IABUSessionPeer@@@Z
 004146c0,,reference,?_Rrotate@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@IAEXPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@2@@Z
@@ -545,6 +545,8 @@ address,size,kind,symbol
 008548e8,,reference,__ehhandler$?_Xlen@?$vector@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@std@@KAXXZ
 008548e8,,reference,__ehhandler$?_Xlen@?$vector@PAPAVCDSBuffer@@V?$allocator@PAPAVCDSBuffer@@@std@@@std@@KAXXZ
 008548e8,,reference,__ehhandler$?_Xlen@?$vector@PAVBgmBuffer@@V?$allocator@PAVBgmBuffer@@@std@@@std@@KAXXZ
+008548e8,,reference,__ehhandler$?_Xlen@?$vector@USessionPeer@@V?$allocator@USessionPeer@@@std@@@std@@KAXXZ
+008548e8,,reference,__ehhandler$?_Xlen@?$vector@Usockaddr_in@@V?$allocator@Usockaddr_in@@@std@@@std@@KAXXZ
 00854b40,,reference,__ehhandler$?_Insert_n@?$vector@Usockaddr_in@@V?$allocator@Usockaddr_in@@@std@@@std@@IAEXV?$_Vector_iterator@Usockaddr_in@@V?$allocator@Usockaddr_in@@@std@@@2@IABUsockaddr_in@@@Z
 00854bd0,,reference,__ehhandler$?_Insert_n@?$vector@USessionPeer@@V?$allocator@USessionPeer@@@std@@@std@@IAEXV?$_Vector_iterator@USessionPeer@@V?$allocator@USessionPeer@@@std@@@2@IABUSessionPeer@@@Z
 00854d92,,reference,__ehhandler$??$_Insert@V?$_Deque_const_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@std@@@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXV?$_Deque_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@1@V?$_Deque_const_iterator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$00@1@1Ubidirectional_iterator_tag@1@@Z

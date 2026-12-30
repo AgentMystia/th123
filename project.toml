@@ -508,8 +508,7 @@ text_ranges = [
     [0x00412ca0, 0x004139e1],
     [0x00413a00, 0x00413b02],
     [0x00413b30, 0x00413c68],
-    [0x00413ce0, 0x00413e82],
-    [0x00413f10, 0x00414037],
+    [0x00413ce0, 0x00414037],
     [0x00414060, 0x0041457a],
     [0x00414670, 0x00414732],
     [0x00414810, 0x0041486d],
@@ -2278,6 +2277,8 @@ include = [
 "framework_ltcg.obj" = [
     "?_Buynode@?$_Tree@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@std@@IAEPAU_Node@?$_Tree_nod@V?$_Tmap_traits@KPAUSessionPeer@@U?$less@K@std@@V?$allocator@U?$pair@$$CBKPAUSessionPeer@@@std@@@3@$00@std@@@2@PAU342@00ABU?$pair@$$CBKPAUSessionPeer@@@2@D@Z",  # 00416b00
     "?Open@CNetworkUDP@@QAE_NABUSessionVersion@@G@Z",  # 00413090
+    "?_Xlen@?$vector@USessionPeer@@V?$allocator@USessionPeer@@@std@@@std@@KAXXZ",  # 00413e90
+    "?_Xlen@?$vector@Usockaddr_in@@V?$allocator@Usockaddr_in@@@std@@@std@@KAXXZ",  # 00413e90
     "?_Insert_n@?$vector@USessionPeer@@V?$allocator@USessionPeer@@@std@@@std@@IAEXV?$_Vector_iterator@USessionPeer@@V?$allocator@USessionPeer@@@std@@@2@IABUSessionPeer@@@Z",  # 00414060
     "?HandleJoin@CNetworkUDP@@QAEXABUsockaddr_in@@ABUSessionJoin@@@Z",  # 00415830
     "?HandleRedirect@CNetworkUDP@@QAEXABUSessionRedirect@@@Z",  # 00415ee0

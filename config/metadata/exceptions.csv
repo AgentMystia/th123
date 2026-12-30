@@ -921,6 +921,8 @@ address,size,kind,symbol
 008548e8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@std@@KAXXZ
 008548e8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@std@@KAXXZ
 008548e8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@PAUNET_PACKET_UDP_BUFFER@@V?$allocator@PAUNET_PACKET_UDP_BUFFER@@@std@@@std@@KAXXZ
+008548e8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@USessionPeer@@V?$allocator@USessionPeer@@@std@@@std@@KAXXZ
+008548e8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@Usockaddr_in@@V?$allocator@Usockaddr_in@@@std@@@std@@KAXXZ
 008548e8,35,eh_code+8,__ehhandler$?_Xlen@?$deque@UResourceHandle@@V?$allocator@UResourceHandle@@@std@@@std@@KAXXZ
 008548e8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@PAPAVCDSBuffer@@V?$allocator@PAPAVCDSBuffer@@@std@@@std@@KAXXZ
 008548e8,35,eh_code+8,__ehhandler$?_Xlen@?$vector@PAVBgmBuffer@@V?$allocator@PAVBgmBuffer@@@std@@@std@@KAXXZ
@@ -1795,6 +1797,8 @@ address,size,kind,symbol
 008805ac,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@UDIJOYSTATE@@V?$allocator@UDIJOYSTATE@@@std@@@std@@KAXXZ
 008805ac,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@PAPAUIDirect3DTexture9@@V?$allocator@PAPAUIDirect3DTexture9@@@std@@@std@@KAXXZ
 008805ac,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@PAUNET_PACKET_UDP_BUFFER@@V?$allocator@PAUNET_PACKET_UDP_BUFFER@@@std@@@std@@KAXXZ
+008805ac,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@USessionPeer@@V?$allocator@USessionPeer@@@std@@@std@@KAXXZ
+008805ac,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@Usockaddr_in@@V?$allocator@Usockaddr_in@@@std@@@std@@KAXXZ
 008805ac,44,eh_data+8,__ehfuncinfo$?_Xlen@?$deque@UResourceHandle@@V?$allocator@UResourceHandle@@@std@@@std@@KAXXZ
 008805ac,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@PAPAVCDSBuffer@@V?$allocator@PAPAVCDSBuffer@@@std@@@std@@KAXXZ
 008805ac,44,eh_data+8,__ehfuncinfo$?_Xlen@?$vector@PAVBgmBuffer@@V?$allocator@PAVBgmBuffer@@@std@@@std@@KAXXZ
