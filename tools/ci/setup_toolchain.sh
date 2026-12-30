@@ -18,6 +18,10 @@ SP1_KB_SHA256="630326d616d3e79bb336a15621982ee4f5b6d3a7857a24de72110279f732976f"
 DXSDK_URL="https://archive.org/download/dxsdk_apr2007/dxsdk_apr2007.exe"
 DXSDK_SHA256="67517a34bfe14a08e8fe1bb66765646657db77478a1f9af5fceb9d1e9dfe3465"
 
+D3DX_CAB_URL="https://raw.githubusercontent.com/sigmaco/dxsdk/ccc17d33963d9347b05635c784048355d5dfed2b/Redist/APR2007_d3dx9_33_x86.cab"
+D3DX_CAB_SHA256="9a7e65d97910b2038bb01a640a86c2ebf62ab7b36a50f349e71ec901b206f0ee"
+D3DX_DLL_SHA256="c6b7b2ad7742dde5dd8d1a35fdc1c185e586e551ad9c74d3fb21759cd8ca4da8"
+
 verify_sha256() {
     local file="$1"
     local expected="$2"
@@ -125,6 +129,22 @@ provision_tools() {
     [[ "$inc_count" -eq 85 ]] || { echo "Expected 85 include files in dxsdk-apr2007, got $inc_count" >&2; exit 1; }
 }
 
+# Old SDK caches may contain only headers and import libraries. Extract the
+# signed x86 redistributable privately, without changing the Wine system DLLs.
+provision_effect_compiler() (
+    local sdk="$TOOLS/dxsdk-apr2007" tmp
+    if [[ ! -f "$sdk/d3dx9_33.dll" ]]; then
+        tmp="$(mktemp -d)"
+        trap 'rm -rf "$tmp"' EXIT
+        download "$D3DX_CAB_URL" "$tmp/d3dx.cab"
+        verify_sha256 "$tmp/d3dx.cab" "$D3DX_CAB_SHA256"
+        7z e -y -o"$tmp" "$tmp/d3dx.cab" d3dx9_33.dll >/dev/null
+        verify_sha256 "$tmp/d3dx9_33.dll" "$D3DX_DLL_SHA256"
+        cp "$tmp/d3dx9_33.dll" "$sdk/d3dx9_33.dll"
+    fi
+    verify_sha256 "$sdk/d3dx9_33.dll" "$D3DX_DLL_SHA256"
+)
+
 write_wrappers() {
     mkdir -p "$DEV"
     cat > "$DEV/run-wine-qemu.sh" <<'EOF'
@@ -225,6 +245,7 @@ else
     provision_tools
 fi
 
+provision_effect_compiler
 write_wrappers
 
 if [[ ! -f "$DEV/wineprefix/system.reg" ]]; then

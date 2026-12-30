@@ -1,9 +1,7 @@
 #include "background/manager.h"
 #include "background/background.h"
+#include "effects/effect_programs.h"
 #include "input/progress.h"
-
-// The effect program is supplied by the game.
-extern const unsigned char g_BackgroundEffect[0x4d0];
 
 BackgroundManager::BackgroundManager() {
     overlay.Create(g_BackgroundEffect, sizeof(g_BackgroundEffect));

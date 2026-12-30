@@ -4,16 +4,13 @@
 #include "effects/sprite_effects.h"
 #include "../graphics/test_device.h"
 #include "../graphics/effect_api.h"
+#include "effect_program_checks.h"
 
 #include <assert.h>
 #include <string.h>
 
 CTextureManager g_TextureManager;
 CRenderer g_Renderer;
-
-// Synthetic inputs let the test verify which program is selected without loading a shader.
-extern const unsigned char g_SpriteEffectSource[0x1b20] = {};
-extern const unsigned char g_SecondaryEffectSource[0x684] = {};
 
 static ID3DXEffect g_Effects[2];
 static unsigned int g_Creates;
@@ -31,12 +28,14 @@ bool CBaseEffect::Create(const void* program, unsigned int size) {
     if (index == 0) {
         assert(this == &g_SpriteEffect && program == g_SpriteEffectSource);
         assert(size == sizeof(g_SpriteEffectSource));
+        CheckEffectProgram(program, size, 13, 7);
         if (g_FailFirst) {
             return false;
         }
     } else {
         assert(this == &g_SecondarySpriteEffect && program == g_SecondaryEffectSource);
         assert(size == sizeof(g_SecondaryEffectSource));
+        CheckEffectProgram(program, size, 4, 3);
     }
     effect = &g_Effects[index];
     return true;

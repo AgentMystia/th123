@@ -240,12 +240,13 @@ fixture_sha256 = "1d8c72316caa31a928f4e33a9c7a650855bbbd45e8bc5683222c3a00a40da6
 "io_ltcg.obj" = ["?pop_back@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEXXZ"]
 
 [tests.background_test]
-modules = ["core", "graphics", "battle"]
+modules = ["core", "graphics", "battle", "effects"]
 include = [
     "background/background.obj", "background/manager.obj", "background/tiles.obj",
     "background/stages.obj", "background/sky.obj", "background/strips.obj",
     "background/tower.obj", "background/summit.obj", "background/overlay.obj",
     "background/update.obj", "background/stage_loader.obj", "background/workers.obj",
+    "effects/background_blend.obj",
     "graphics/renderer.obj", "graphics/render_state.obj", "graphics/sprite.obj",
     "battle/environment.obj", "battle/camera.obj", "critical_section.obj", "math.obj", "core_ltcg.obj",
     "battle/weather_lifetime.obj",
@@ -261,7 +262,8 @@ include = [
 [tests.sprite_effects_test]
 modules = ["core", "graphics"]
 include = [
-    "effects/sprite_effects.obj", "graphics/renderer.obj", "graphics/render_state.obj",
+    "effects/sprite_effects.obj", "effects/sprite_shader.obj", "effects/secondary_shader.obj",
+    "graphics/renderer.obj", "graphics/render_state.obj",
     "graphics/sprite.obj", "critical_section.obj", "math.obj", "core_ltcg.obj",
 ]
 

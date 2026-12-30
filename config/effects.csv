@@ -149,6 +149,7 @@ address,size,kind,symbol
 00859df0,2,literal,??_C@_01FJMABOPO@x?$AA@
 0085a08c,,reference,??_7?$CHandleManagerEx@VSystemEffectObject@@@@6B@
 0085a2a4,,reference,??_7CharacterFrameData@@6B@
+0085a608,1232,literal,?g_BackgroundEffect@@3QBEB
 0085aae0,7,literal,??_C@_06EELLHCJD@v4Arg0?$AA@
 0085aaf4,4,literal,__real@bf000000
 0085abe8,8,literal,__real@4004000000000000
@@ -186,8 +187,8 @@ address,size,kind,symbol
 0085e918,4,literal,__real@44f78000
 0085e920,8,literal,__real@400c000000000000
 0085e948,8,literal,__real@c029000000000000
-0085f908,,reference,?g_SpriteEffectSource@@3QBEB
-00861428,,reference,?g_SecondaryEffectSource@@3QBEB
+0085f908,6944,literal,?g_SpriteEffectSource@@3QBEB
+00861428,1668,literal,?g_SecondaryEffectSource@@3QBEB
 00861aac,7,literal,??_C@_06LNLHEAAG@height?$AA@
 00861ab4,6,literal,??_C@_05IGKADHGO@width?$AA@
 008677a0,8,literal,__real@3fe0000000000000

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../effects/weather_support.h"
+#include "../effects/effect_program_checks.h"
 #include "input/progress.h"
 
 #include "../graphics/effect_api.h"
@@ -16,7 +17,6 @@ static LPTHREAD_START_ROUTINE g_LoadEntry;
 static LPTHREAD_START_ROUTINE g_ReleaseEntry;
 static bool g_StopWorker;
 
-extern const unsigned char g_BackgroundEffect[0x4d0] = {};
 WeatherManager* g_WeatherManager;
 BackgroundManager* g_BackgroundManager;
 unsigned char g_StageId;
@@ -86,6 +86,7 @@ void CBaseEffect::OnDeviceReset() {}
 
 bool CBaseEffect::Create(const void* source, unsigned int size) {
     assert(source == g_BackgroundEffect && size == sizeof(g_BackgroundEffect));
+    CheckEffectProgram(source, size, 5, 1);
     effect = &g_Effect;
     return true;
 }

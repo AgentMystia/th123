@@ -66,7 +66,8 @@ def plan(modules: list[str], version: str) -> list[Module]:
         directory = ROOT / "src" / module
         # Vendored C libraries keep their own header directory. CL selects
         # the front end by extension and emits all objects in one directory.
-        sources = sorted([*directory.glob("*.cpp"), *directory.rglob("*.c")])
+        sources = sorted([*directory.glob("*.cpp"), *directory.rglob("*.c"),
+                          *directory.glob("*.fx")])
         if not sources:
             raise ValueError(f"no sources for {module}")
         linked = linked_sources(directory, sources)

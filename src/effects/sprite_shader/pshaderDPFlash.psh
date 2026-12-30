@@ -1,0 +1,6 @@
+ps_1_1
+tex t0
+dp3 r0.rgb, t0, c0
+lrp r0.rgb, c1.a, c1, r0
++ mov r0.a, t0.a
+mul r0, r0, v0

@@ -20,6 +20,9 @@ def windows(path: Path) -> str:
 
 
 def dependencies(source: Path) -> list[Path]:
+    if source.suffix == ".fx":
+        from shaders import effect_dependencies
+        return effect_dependencies(source)
     paths = set()
     queue = [source]
     while queue:
@@ -102,8 +105,13 @@ def compile_regular(sources: list[Path], output: Path, version: str, rebuild: bo
         if rebuild or not cached(obj, key):
             pending[source] = (obj, key)
     if pending:
-        inputs = [compiler_source(source, output) for source in pending]
         with TemporaryDirectory(dir=output) as temp:
+            generated = {}
+            effects = [source for source in pending if source.suffix == ".fx"]
+            if effects:
+                from shaders import compile_effects
+                generated = compile_effects(effects, Path(temp), version)
+            inputs = [generated.get(source) or compiler_source(source, output) for source in pending]
             run(str(DEV / "msvc-in-container.sh"), version, *flags, "/c",
                 "/I" + windows(ROOT / "src"), "/Fo" + windows(Path(temp)) + "\\",
                 *map(windows, inputs))

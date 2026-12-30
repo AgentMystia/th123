@@ -1,0 +1,9 @@
+ps_1_1
+def c1, 0.26, -1, 0.26, 0
+tex t0
+tex t1
+dp3 r0, t0, c1
+cnd r0, r0.a, t1, t0
+mul r0, r0, v0
+add_sat r0, r0, c0
+mul r0, r0, v0

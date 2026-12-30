@@ -1,0 +1,10 @@
+ps_1_1
+def c1, 0.26, -1, 0.26, 0
+def c2, 0, 0, 0, 1
+tex t0
+dp3 r0, t0, c1
+cnd r0, r0.a, c2, t0
+mul r0, r0, v0
+dp3 r1.rgb, r0, c0
++ mov r1.a, r0.a
+mul r0, r1, v0
