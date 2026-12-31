@@ -27,3 +27,8 @@
 
 `CTextureManager::Bind`（`0x405190`）的 13 种写法、3 个 `/GL` 组和 16 种编译选项试验记录在
 `build/evidence/round6/bind_*.txt`，均未产生原版的空栈槽。
+
+| `fold_align.py` | 候选每个折叠组的名称在原版落在几个地址，未折叠副本的对齐有无规律 | 68 组有 2–4 份原版副本；76 个在 32 字节边界、58 个只在 16 字节边界，无规律 |
+| `rtmlink.py` | 用 RTM `link.exe` 以相同输入链接，折叠组是否不同 | 701 组、地址与 SP1 相同；`--baseline MAP` 比较两份 MAP |
+
+冷构建：`tools/cold_build.sh HEAD build/repro/r6-cold1` 对 `fc68af8` 得到 A、B 与主候选三者相同的 `691f1325…`。
