@@ -17,13 +17,13 @@
 
 打开 [GitHub Actions 的主线构建](https://github.com/AgentMystia/th123/actions/workflows/ci.yml?query=branch%3Amain+is%3Asuccess)，选择最近一次成功构建，在 **Artifacts** 下载 **`th123-preview-win32`**。下载需要登录 GitHub，产物保留 30 天。
 
-请解压到独立目录，勿覆盖原版。开发版不含游戏数据，**目前无法直接读取原版 DAT 包**。在安装了 DirectX 9 运行时的 Windows 上，可在解压目录中运行以下命令检查程序启动、随机数与三角函数。
+请解压到独立目录，勿覆盖原版。开发版不含游戏数据，将自行拥有的原版 `th123a.dat`、`th123b.dat`、`th123c.dat`（以及可选的 `configex123.ini`）复制到同目录后，在安装了 DirectX 9 运行时的 Windows 上双击即可直接读取原版 DAT 包并启动游玩。也可在空目录执行以下命令检查程序启动、随机数、三角函数、DAT 归档解密与转换文本读取：
 
 ```powershell
 .\th123.exe --self-test
 ```
 
-[开发版说明](preview/README.txt)介绍了校验值和普通资源模式。配置好工具链后，执行 `make preview` 即可从源码构建开发版，无需原版文件。验收完整重建仍使用 `make check-exe`。
+[开发版说明](preview/README.txt)介绍了校验值和 `--loose` 普通资源模式。配置好工具链后，执行 `make preview` 即可从源码构建开发版，无需原版文件。验收完整逐字节重建仍使用 `make check-exe`。
 
 ## 在现有工作区复现
 

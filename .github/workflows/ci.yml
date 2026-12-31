@@ -179,7 +179,7 @@ jobs:
             echo
             echo "## [下载 Windows x86 开发版]($PREVIEW_URL)"
             echo
-            echo '启动自检通过。仅支持尝试读取普通资源，不能直接加载原版 DAT。尚未通过整份 EXE 比对。'
+            echo '启动自检通过（含 DAT 归档与 cv0/cv1 转换文本读取）。将原版 DAT 放到同目录即可直接启动游玩；尚未通过整份 EXE 逐字节比对。'
             echo
             echo '~~~'
             cat build/sp1/preview/SHA256SUMS

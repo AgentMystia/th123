@@ -8,9 +8,19 @@
 
 [资源读取器](../src/io/resource_reader.h)只持有一个文件接口指针。构造函数（`00414cd0`）把它清零，析构函数（`0040d1c0`）经虚析构入口释放已打开的文件。`ScopedResource` 让图像代码直接内联这两个操作。`ResourceReader` 保留其他模块使用的[独立入口](../src/io/resource_lifetime.cpp)，与音效模块共同优化。两个链接时优化组都保留 `ScopedResource` 析构函数的公开调用约定，确保异常清理也从 ECX 接收对象。
 
-[启动适配函数](../src/io/archive.cpp)（`0040d1d0`）把传入的路径原样交给资源登记入口（`0041bb50`），并把结果返回给调用者。两个入口分别使用 `__cdecl` 和 `__fastcall`。后者仍为外部引用。文件测试用替代入口检查指针、调用次数、路径内容和成功及失败的返回值，同时在 LINK 映射表中核对适配函数的来源。
+[启动适配函数](../src/io/archive.cpp)（`0040d1d0`）把传入的路径原样交给资源登记入口（`0041bb50`），并把结果返回给调用者。两个入口分别使用 `__cdecl` 和 `__fastcall`。后者现在由独立的[包系统模块](../src/packages/package_system.cpp)提供。文件测试用替代入口检查指针、调用次数、路径内容和成功及失败的返回值，同时在 LINK 映射表中核对适配函数的来源。
 
-[来源选择](../src/io/resource_open.cpp)在图像组内编译。`0040d1e0` 先关闭旧文件，再按已登记的包数选择普通文件或包内文件。其源代码仍有栈布局差异，暂只登记引用。`CPackageFileReader` 的类名由 `00896fc4` 的 RTTI 确认。虚表位于 `0087148c`，`0041b990` 返回包内文件长度，`0041c260` 以文件起点为基准换算位置。指定 `FILE_END` 时，正偏移量从末尾向前计。[测试](../tests/image/load_texture_test.cpp)用合成文件检查切换来源、打开失败和三个定位基准。实际包索引查询和包内数据读取仍为外部引用。
+[来源选择](../src/io/resource_open.cpp)在图像组内编译。`0040d1e0` 先关闭旧文件，再按已登记的包数选择普通文件或包内文件。其源代码仍有栈布局差异，暂只登记引用。`CPackageFileReader` 的类名由 `00896fc4` 的 RTTI 确认。虚表位于 `0087148c`，`0041b990` 返回包内文件长度，`0041c260` 以文件起点为基准换算位置。指定 `FILE_END` 时，正偏移量从末尾向前计。[图像测试](../tests/image/load_texture_test.cpp)用合成文件检查切换来源、打开失败和三个定位基准；包索引查询和包内数据读取在[应用测试](../tests/framework/resource_checks.h)中以合成 `.dat` 归档直接覆盖。
+
+## 资源包归档
+
+[包系统](../src/packages/package_system.cpp)维护全局实例 `g_Packages`（`008a004c`，56 字节），依次包含 `CCriticalSection` 锁（`+0x00`）、归档路径表 `std::vector<std::string>`（`+0x1c`）以及按 `ResourceKey` 哈希索引的 `std::map<unsigned int, PackageEntry>`（`+0x2c`）。独立全局变量 `g_PackageCount`（`008a0084`）仍定义在[状态文件](../src/io/package_state.cpp)，构造与析构时清零，每次登记归档后更新为归档数量。该源文件作为独立的 `[ltcg.packages]` 组编译，独占 `.CRT$XCU` 中的 `_g_Packages$initializer$`（`008573a4`），从而在不干扰 `startup` 组初始化表的前提下补齐全部 60 个原版 C++ 动态初始化槽位。
+
+归档文件以 2 字节无符号条目数（`count`）和 4 字节索引表字节数（`table_size`）开头，紧接着是加密后的索引表。解密时依次执行两层可交换、自反的异或流：先以 `table_size + 6` 初始化 Mersenne Twister（`SeedRandom`），逐字节与 `RandomU32()` 低字节异或；再以初值 `key = 0xc5`、`step = 0x83` 逐字节异或并执行 `key += step`、`step += 0x53`。表项依次为 4 字节偏移（`origin`）、4 字节长度（`length`）、1 字节文件名长度和原始文件名字节（随后补零终止）。
+
+登记时以 `ResourceKey(name, strlen(name))` 为键插入 `entries`。若哈希桶已存在，沿 `next` 链表以 `_stricmp` 查找同名项；命中则原地覆盖归档索引、长度和偏移，未命中则在链尾追加新 `PackageEntry`。`OpenPackageFile`（`0041c080`）在桶内只有单一项时跳过 `_stricmp` 直接打开；存在冲突链时逐项比较 `_stricmp`，未命中返回空句柄。`CPackageFileReader::Read`（`0041c1f0`）将请求字节数裁剪到 `origin + length - position`，忽略 `ReadFile` 返回值并仅在 `transferred == 0` 时返回假，随后按 `bytes` 字节逐个与 `(origin >> 1) | 0x23` 异或解密。
+
+[包系统登记表](../config/packages.csv)当前逐字节匹配 22 项入口，包括 `CPackageFileReader::Read`（`0041c1f0`，104 B）、`PackageEntry::~PackageEntry`（`0041b960`，43 B）、`PackageSystem::~PackageSystem`（`0041ba60`，228 B）、静态初始化与析构桩（`00855200`/`00855a20`，17/5 B）、`pair` 构造与析构（`0041d400`/`0041c050`，82/44 B）、`~map`（`0041ba50`，5 B）以及 14 个 `<vector>`/`<map>` 模板实例。`RegisterArchive`（`0041bb50`）与 `OpenPackageFile`（`0041c080`）以 `public_reference` 导出供全仓链接，其余存在栈布局或寄存器选择差异的条目暂记为 `reference`。
 
 ## 文本资源
 
@@ -18,7 +28,7 @@
 
 空文件将长度写成零并返回成功，保持原指针。首次打开空文件时，匹配构建的指针仍为空。普通构建的[分发器](../src/io/text_resource.cpp)为这种情况补一个只含终止零的可写数组，供表格和脚本解析器使用。普通构建还检查文件长度和实际读取量。匹配构建沿用原版对非空文件的完整读取假设。项目中读取函数随图像组使用 `TH123_MATCH_RETAIL_LAYOUT`，分发器在 `io` 组独立编译。
 
-脚本入口 `00408a20` 和表格入口 `00408ab0` 在转换模式下分别用 `.cv0` 和 `.cv1` 替换路径最后四字节。两个入口仍在对齐。`00408a73` 和 `00408b03` 都调用外部转换提供者 `00419a60`，此处只登记地址引用。原版在 ESI 保留对象并将路径压栈，当前独立声明仍使用普通成员调用约定。分发器拒绝短于四字节和超出路径缓冲区的输入。[文本测试](../tests/io/text_resource_test.cpp)用合成文件检查初次打开、重复读取、失败、空文件、释放句柄和表格解析。转换分支使用测试提供者检查路径选择与返回值。链接映射核对两个分发入口、文件打开、普通读取和表格加载来自各自的生产对象。
+脚本入口 `00408a20` 和表格入口 `00408ab0` 在转换模式下分别用 `.cv0` 和 `.cv1` 替换路径最后四字节，并调用[转换文本读取](../src/io/text_converted.cpp)（`00419a60`）。转换读取打开资源并读入全部字节后，以初值 `key = 0x8b`、`step = 0x71` 逐字节异或并执行 `key += step`、`step += 0x95` 还原明文，同时在末尾追加终止零。分发器拒绝短于四字节和超出路径缓冲区的输入。[文本测试](../tests/io/text_resource_test.cpp)用合成的普通文件以及真实异或加密的 `.cv0`/`.cv1` 文件检查初次打开、重复读取、失败、空文件、释放句柄和表格解析。链接映射核对分发入口、文件打开、普通读取、转换读取和表格加载来自各自的生产对象。
 
 ## .pf 文件
 

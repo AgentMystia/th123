@@ -539,7 +539,8 @@ text_ranges = [
     [0x004213a0, 0x0042159d],
     [0x004215d0, 0x00421a1a],
     [0x00421aa0, 0x00421c1e],
-    [0x00421fe0, 0x004233c6],
+    [0x00421fe0, 0x00422ec8],
+    [0x00422f40, 0x004233c6],
     [0x004233e0, 0x00426668],
     [0x004266e0, 0x0042a5bc],
     [0x0042a5e0, 0x0042a876],
@@ -1299,9 +1300,6 @@ only = [
     "__localtime64_s",  # 008204dc
     "__time64",  # 008207a1
     "??__C@YGXPAX0IHP6EX00@ZP6EX0@Z@Z",  # 008207dd
-    "___ascii_stricmp",  # 00820dc1
-    "__stricmp_l",  # 00820df6
-    "__stricmp",  # 00820ec9
     "__vswprintf_helper",  # 00820f4b
     "__vswprintf_c_l",  # 00821041
     "__atof_l",  # 0082121e
@@ -1459,8 +1457,11 @@ only = [
 [link.application.shared]
 "__freea" = "libcmt:a_map.obj"
 "??0_LocaleUpdate@@QAE@PAUlocaleinfo_struct@@@Z" = "libcmt:toupper.obj"
+
+[link.application.with_sdk]
 "local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_char" = "libcmt:outputs.obj"
 "local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_multi_char" = "libcmt:outputs.obj"
+"local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_string" = "libcmt:outputs.obj"
 
 # Joint checks use the same generation-vector and allocator provider as the game.
 [link.module_providers]
@@ -1661,7 +1662,7 @@ fixture_sha256 = "9bf1a9acb036e34914484f9c9959f3e556e1e8ab1feb24607bb983372229c4
 
 [tests.text_resource_test]
 group = "image"
-include = ["io/text_resource.obj", "io/io_ltcg.obj", "io/csv_read.obj"]
+include = ["io/text_resource.obj", "io/text_converted.obj", "io/io_ltcg.obj", "io/csv_read.obj"]
 
 [tests.text_resource_test.providers]
 "image_ltcg.obj" = [
@@ -1669,6 +1670,7 @@ include = ["io/text_resource.obj", "io/io_ltcg.obj", "io/csv_read.obj"]
     "?ReadPlain@TextResource@@AAE_NPBD@Z",
 ]
 "io_ltcg.obj" = ["?Load@Csv@@QAE_NPBD@Z"]
+"text_converted.obj" = ["?ReadConverted@TextResource@@AAE_NPBD@Z"]
 "text_resource.obj" = [
     "?Open@TextResource@@QAI_NPBD@Z",
     "?Load@TextResource@@QAI_NPBD@Z",
@@ -2347,6 +2349,10 @@ shared_sources = [
 ]
 partial = true
 
+[ltcg.packages]
+sources = ["package_system.cpp"]
+partial = true
+
 # The generation vectors in the texture, sound and input managers share
 # the same unsigned growth helpers. Specialize them once before the consumers.
 [ltcg.handles]
@@ -2381,10 +2387,11 @@ sources = [
 partial = true
 
 [tests.application_test]
-modules = ["handles", "core", "input", "sound", "graphics", "startup", "network", "io", "text", "texture"]
+modules = ["handles", "core", "input", "sound", "graphics", "startup", "network", "io", "packages", "text", "texture"]
 include = [
     "handles/handles_ltcg.obj", "framework/framework_ltcg.obj", "framework/pump.obj", "startup/startup_ltcg.obj",
-    "network/session_version.obj", "core/core_ltcg.obj", "core/math.obj", "io/file.obj",
+    "network/session_version.obj", "core/core_ltcg.obj", "core/math.obj", "core/resource_key.obj",
+    "core/crc32.obj", "io/file.obj", "packages/packages_ltcg.obj",
     "sound/guids.obj", "sound/volume.obj", "sound/stream_callbacks.obj",
     "graphics/renderer.obj", "graphics/render_state.obj", "graphics/design.obj",
     "graphics/basic_sprite.obj", "graphics/number.obj", "graphics/sprite.obj",

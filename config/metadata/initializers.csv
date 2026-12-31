@@ -50,6 +50,7 @@ address,size,kind,symbol
 00857398,20,literal+12,_g_Application$initializer$
 0085739c,20,literal+16,_g_Palette$initializer$
 008573a0,4,literal,_m_TrigTable$initializer$
+008573a4,4,literal,_g_Packages$initializer$
 008573a8,4,literal,_g_System$initializer$
 008573ac,8,literal,_g_DirectInput$initializer$
 008573b0,8,literal+4,_g_Ime$initializer$

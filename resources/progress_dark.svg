@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1040" height="292" viewBox="0 0 1040 292" role="img" aria-labelledby="title desc">
-  <title id="title">TH123 · 原版 .text 逐字节核验 96.96%</title>
-  <desc id="desc">已核对 4,404,436 / 4,542,539 字节，含 2,153 个游戏函数。此比例仅统计代码段。</desc>
+  <title id="title">TH123 · 原版 .text 逐字节核验 97.01%</title>
+  <desc id="desc">已核对 4,406,645 / 4,542,539 字节，含 2,156 个游戏函数。此比例仅统计代码段。</desc>
   <defs>
     <linearGradient id="sky" x2="0.92" y2="0.56">
       <stop stop-color="#0e1d3a"/>
@@ -52,21 +52,21 @@
     <g font-family="Arial, 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" fill="#f4f8ff">
       <text x="46" y="49" font-size="21" font-weight="700" letter-spacing="2">TH123.EXE</text>
       <text x="210" y="49" font-size="19" font-weight="600" fill="#bdd4ee">1.10a　 /　 x86</text>
-      <text x="40" y="147" font-size="96" font-weight="800" letter-spacing="-4">96.96<tspan font-size="54" dx="3">%</tspan></text>
+      <text x="40" y="147" font-size="96" font-weight="800" letter-spacing="-4">97.01<tspan font-size="54" dx="3">%</tspan></text>
       <text x="365" y="103" font-size="25" font-weight="700">.text 逐字节核验</text>
-      <text x="366" y="141" fill="#bdd4ee" font-size="20">4,404,436 / 4,542,539 B</text>
+      <text x="366" y="141" fill="#bdd4ee" font-size="20">4,406,645 / 4,542,539 B</text>
       <g clip-path="url(#meter)">
         <rect x="44" y="200" width="952" height="19" fill="#697e99"/>
-        <rect x="44" y="200" width="923.057" height="19" fill="#ffc071"/>
-        <rect x="44" y="200" width="837.045" height="19" fill="url(#ink)"/>
+        <rect x="44" y="200" width="923.520" height="19" fill="#ffc071"/>
+        <rect x="44" y="200" width="837.123" height="19" fill="url(#ink)"/>
       </g>
       <g font-size="20" font-weight="600">
         <circle cx="52" cy="253" r="7" fill="#4fe0d6"/>
-        <text x="70" y="260">游戏函数　87.92%</text>
+        <text x="70" y="260">游戏函数　87.93%</text>
         <circle cx="373" cy="253" r="7" fill="#ffc071"/>
-        <text x="391" y="260">库与编译器等　9.03%</text>
+        <text x="391" y="260">库与编译器等　9.08%</text>
         <circle cx="716" cy="253" r="7" fill="#697e99"/>
-        <text x="734" y="260">其余区间　3.04%</text>
+        <text x="734" y="260">其余区间　2.99%</text>
       </g>
     </g>
   </g>

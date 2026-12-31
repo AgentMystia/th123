@@ -5,28 +5,24 @@
 #include <cassert>
 #include <cstring>
 
-static const char* expected_path;
-static const char* converted_text;
-static unsigned int converted_calls;
-
-// Only converted data comes from a fixture. The production code supplies
-// both the path and the destination object.
-bool TextResource::ReadConverted(const char* path) {
-    assert(expected_path && !std::strcmp(path, expected_path));
-    ++converted_calls;
-    if (!converted_text)
-        return false;
-    delete[] text;
-    size = std::strlen(converted_text);
-    text = new char[size + 1];
-    std::memcpy(text, converted_text, size + 1);
-    return true;
-}
-
 static void WriteFileBytes(const char* path, const char* bytes, DWORD length) {
     CFileWriter file(path);
     assert(file.IsOpen());
-    assert(file.Write(bytes, length) && file.GetWriteSize() == length);
+    if (length)
+        assert(file.Write(bytes, length) && file.GetWriteSize() == length);
+}
+
+static void WriteConvertedBytes(const char* path, const char* plain, DWORD length) {
+    char encoded[256];
+    assert(length <= sizeof(encoded));
+    unsigned char key = 0x8b;
+    unsigned char step = 0x71;
+    for (DWORD i = 0; i < length; ++i) {
+        encoded[i] = static_cast<char>(static_cast<unsigned char>(plain[i]) ^ key);
+        key = static_cast<unsigned char>(key + step);
+        step = static_cast<unsigned char>(step + 0x95);
+    }
+    WriteFileBytes(path, encoded, length);
 }
 
 static void CheckPlain() {
@@ -62,7 +58,6 @@ static void CheckPlain() {
     assert(empty.text && !empty.text[0]);
     assert(csv.Load("empty.csv") && csv.rows.empty());
 #endif
-    assert(!converted_calls);
 
     // Both readers released the handle as soon as the bytes were copied.
     assert(DeleteFileA("table.csv") && DeleteFileA("line.txt") && DeleteFileA("empty.csv"));
@@ -70,26 +65,30 @@ static void CheckPlain() {
 
 static void CheckDispatch() {
     g_AssetMode.use_converted = true;
-    TextResource file;
-    expected_path = "data/test.part.cv0";
-    converted_text = "first";
-    char path[] = "data/test.part.txt";
-    assert(file.Load(path) && !std::strcmp(path, "data/test.part.txt"));
-    assert(file.size == 5 && !std::strcmp(file.text, "first"));
+    static const char script[] = "first\0tail\r\n";
+    static const char table[] = "8,9\n";
+    WriteConvertedBytes("test.part.cv0", script, sizeof(script) - 1);
+    WriteConvertedBytes("test.cv1", table, sizeof(table) - 1);
+    WriteConvertedBytes("empty.cv1", "", 0);
 
-    expected_path = "data/test.cv1";
-    converted_text = 0;
-    assert(!file.Open("data/test.csv"));
-    assert(file.size == 5 && !std::strcmp(file.text, "first"));
-    converted_text = "8,9\n";
+    TextResource file;
+    char path[] = "test.part.txt";
+    assert(file.Load(path) && !std::strcmp(path, "test.part.txt"));
+    assert(file.size == sizeof(script) - 1 && !std::memcmp(file.text, script, sizeof(script)));
+
+    assert(!file.Open("missing.csv"));
+    assert(file.size == sizeof(script) - 1 && !std::memcmp(file.text, script, sizeof(script)));
+
     Csv csv;
-    assert(csv.Load("data/test.csv") && csv.ReadInt() == 8 && csv.ReadInt() == 9);
+    assert(csv.Load("test.csv") && csv.ReadInt() == 8 && csv.ReadInt() == 9);
+    assert(csv.Load("empty.csv") && csv.rows.empty());
 
     char long_path[MAX_PATH + 1];
     std::memset(long_path, 'x', MAX_PATH);
     long_path[MAX_PATH] = 0;
     assert(!file.Open("abc") && !file.Load(long_path));
-    assert(converted_calls == 3);
+
+    assert(DeleteFileA("test.part.cv0") && DeleteFileA("test.cv1") && DeleteFileA("empty.cv1"));
 }
 
 int main() {

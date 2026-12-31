@@ -21,6 +21,7 @@ static __forceinline bool LoadLegacyArchive(const char* name) {
 
 #ifdef TH123_PREVIEW
 int PreviewAction(const char* arguments);
+void PreviewShowUsage();
 #endif
 
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE, LPSTR arguments, int show) {
@@ -29,6 +30,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE, LPSTR arguments, int show) {
     if (result >= 0) {
         return result;
     }
+    const bool loose_mode = (result == -2);
 #endif
     HANDLE singleton = CreateMutexA(0, TRUE, "東方非想天則");
     if (GetLastError() == ERROR_ALREADY_EXISTS) {
@@ -47,12 +49,21 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE, LPSTR arguments, int show) {
         CloseHandle(singleton);
         return 2;
     }
-    const DWORD attributes = GetFileAttributesA("data");
-    if (attributes == INVALID_FILE_ATTRIBUTES || !(attributes & FILE_ATTRIBUTE_DIRECTORY)) {
-        MessageBoxA(0, "The preview needs a plain data folder beside the EXE.",
-                    "TH123 | Missing data", MB_OK | MB_ICONWARNING);
-        CloseHandle(singleton);
-        return 2;
+    if (loose_mode) {
+        const DWORD attributes = GetFileAttributesA("data");
+        if (attributes == INVALID_FILE_ATTRIBUTES || !(attributes & FILE_ATTRIBUTE_DIRECTORY)) {
+            MessageBoxA(0, "Loose mode needs a plain data folder beside the EXE.",
+                        "TH123 | Missing data", MB_OK | MB_ICONWARNING);
+            CloseHandle(singleton);
+            return 2;
+        }
+    } else {
+        const DWORD attributes = GetFileAttributesA("th123a.dat");
+        if (attributes == INVALID_FILE_ATTRIBUTES || (attributes & FILE_ATTRIBUTE_DIRECTORY)) {
+            PreviewShowUsage();
+            CloseHandle(singleton);
+            return 0;
+        }
     }
 #else
     GetModuleFileNameA(0, directory, MAX_PATH);
@@ -104,8 +115,22 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE, LPSTR arguments, int show) {
     settings.threaded_drawing = false;
     settings.ime = true;
 #ifdef TH123_PREVIEW
-    SetStandalone(true);
-    settings.use_converted_assets = false;
+    if (loose_mode) {
+        SetStandalone(true);
+        settings.use_converted_assets = false;
+    } else {
+        SetStandalone(false);
+        settings.use_converted_assets = true;
+
+        // Legacy data is optional. Try the two files in their original order.
+        if (!g_Ini.Open("configex123.ini") || !LoadLegacyArchive("/th105b.dat") ||
+            !LoadLegacyArchive("/th105a.dat")) {
+            SetStandalone(true);
+        }
+        MountArchive("th123a.dat");
+        MountArchive("th123b.dat");
+        MountArchive("th123c.dat");
+    }
 #else
     SetStandalone(false);
     settings.use_converted_assets = true;

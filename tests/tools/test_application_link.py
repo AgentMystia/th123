@@ -81,20 +81,38 @@ def test_private_provider_depends_on_the_actual_sdk_inputs(monkeypatch, tmp_path
             verify(monkeypatch, tmp_path, contents, sdk=inputs)
 
 
-@pytest.mark.parametrize("without_sdk", [
+def test_with_sdk_provider_applies_only_to_sdk_link(monkeypatch, tmp_path):
+    monkeypatch.setitem(OPTIONS, "with_sdk", OPTIONS["shared"])
+    monkeypatch.setitem(OPTIONS, "shared", {})
+    sdk = SimpleNamespace(objects=[], libraries=[], verify=lambda *args: None)
+    base = MAP.replace("libcmt:b.obj", "libcmt:a.obj")
+    assert verify(monkeypatch, tmp_path, base) == ACTUAL
+    assert verify(monkeypatch, tmp_path, MAP, sdk=sdk) == ACTUAL
+    for contents, inputs in [(MAP, None), (base, sdk)]:
+        with pytest.raises(ValueError, match="expected _move from"):
+            verify(monkeypatch, tmp_path, contents, sdk=inputs)
+
+
+@pytest.mark.parametrize("field", ["with_sdk", "without_sdk"])
+@pytest.mark.parametrize("override", [
     [], {"_missing": "libcmt:a.obj"}, {"_move": "libcmt:other.obj"},
     {"_move": "libcmt:a.obj"}, {"_sort": "libcmt:q.obj"},
 ])
 @pytest.mark.parametrize("sdk", [True, False])
-def test_sdk_selection_always_validates_all_owners(without_sdk, sdk):
-    options = {**OPTIONS, "shared": {}, "without_sdk": without_sdk}
+def test_sdk_selection_always_validates_all_owners(field, override, sdk):
+    options = {**OPTIONS, "shared": {}, field: override}
     with pytest.raises(ValueError, match="providers|provider"):
         application_link.providers(options, [LIBRARY], RUNTIME, sdk=sdk)
 
 
-def test_sdk_and_ordinary_provider_lists_must_be_disjoint():
+@pytest.mark.parametrize("extra", [
+    {"without_sdk": OPTIONS["shared"]},
+    {"with_sdk": OPTIONS["shared"]},
+    {"shared": {}, "with_sdk": OPTIONS["shared"], "without_sdk": OPTIONS["shared"]},
+])
+def test_sdk_and_ordinary_provider_lists_must_be_disjoint(extra):
     with pytest.raises(ValueError, match="separate providers"):
-        application_link.providers({**OPTIONS, "without_sdk": OPTIONS["shared"]}, [LIBRARY], RUNTIME)
+        application_link.providers({**OPTIONS, **extra}, [LIBRARY], RUNTIME)
 
 
 def test_application_does_not_replace_the_subset_check(monkeypatch, tmp_path):

@@ -17,13 +17,8 @@ from project import ROOT
 from retail import Retail
 from sdk_order import check_index, check_linked_bytes, ordered_libraries
 
-# Each is still a reference in the address book. No substitute is linked for it.
-UNFINISHED = {
-    "?RegisterArchive@@YI_NPBD@Z",
-    "?OpenPackageFile@@YGPAXPBDPAK1@Z",
-    "?Read@CPackageFileReader@@UAE_NPAXK@Z",
-    "?ReadConverted@TextResource@@AAE_NPBD@Z",
-}
+# All application symbols are now defined by source objects.
+UNFINISHED: set[str] = set()
 
 
 def unresolved(log: Path, allowed: set[str]) -> set[str]:

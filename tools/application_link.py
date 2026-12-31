@@ -20,27 +20,31 @@ from text_layout import TextLayout
 def providers(options: dict, libraries: list[Library],
               runtime: dict[str, str], *, sdk: bool = False) -> tuple[dict[str, str], dict[str, str]]:
     """The original subset still needs its reviewed owners, even for shared code."""
-    if not isinstance(options, dict) or set(options) - {"without_sdk"} != {"only", "shared"}:
+    if not isinstance(options, dict) or set(options) - {"with_sdk", "without_sdk"} != {"only", "shared"}:
         raise ValueError("expected application-only symbols and shared providers")
     only, shared = options["only"], options["shared"]
     if (not isinstance(only, list) or not all(isinstance(k, str) and k in runtime for k in only)
             or len(set(only)) != len(only) or not isinstance(shared, dict)):
         raise ValueError("invalid application runtime selection")
+    with_sdk = options.get("with_sdk", {})
     without_sdk = options.get("without_sdk", {})
-    if not isinstance(without_sdk, dict) or shared.keys() & without_sdk.keys():
-        raise ValueError("expected separate providers for the application without SDK inputs")
+    if (not isinstance(with_sdk, dict) or not isinstance(without_sdk, dict)
+            or (shared.keys() & with_sdk.keys())
+            or (shared.keys() & without_sdk.keys())
+            or (with_sdk.keys() & without_sdk.keys())):
+        raise ValueError("expected separate providers for SDK-specific application links")
     subset = {key: owner for key, owner in runtime.items() if key not in only}
     if not subset:
         raise ValueError("no runtime providers in the original subset")
     application = runtime.copy()
     # A different provider is allowed only among the copies checked byte for byte.
-    for key, owner in {**shared, **without_sdk}.items():
+    for key, owner in {**shared, **with_sdk, **without_sdk}.items():
         allowed = {f"{lib.path.stem}:{Path(name).name}" for lib in libraries
                    for name in lib.shared.get(key, ())}
         if (key not in subset or not isinstance(owner, str) or owner not in allowed
                 or owner == subset[key]):
             raise ValueError(f"invalid shared provider for {key} in the application")
-        if not sdk or key in shared:
+        if key in shared or (sdk and key in with_sdk) or (not sdk and key in without_sdk):
             application[key] = owner
     return subset, application
 

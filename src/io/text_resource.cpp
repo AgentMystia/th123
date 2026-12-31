@@ -26,7 +26,15 @@ bool TextResource::Read(const char* path, const char* extension) {
         return false;
     strcpy_s(converted, sizeof(converted), path);
     std::memcpy(converted + length - 4, extension, 4);
-    return ReadConverted(converted);
+    if (!ReadConverted(converted))
+        return false;
+#ifndef TH123_MATCH_RETAIL_LAYOUT
+    if (!text) {
+        text = new char[1];
+        text[0] = 0;
+    }
+#endif
+    return true;
 }
 
 bool __fastcall TextResource::Open(const char* path) {
