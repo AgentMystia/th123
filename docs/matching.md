@@ -616,6 +616,8 @@ VC8 先按默认深度实例化[双参数分配函数](../src/handles/allocate.c
 
 `make drift` 用 [layout_drift.py](../tools/layout_drift.py) 把候选 MAP 的名称与地址表连接，列出原版 VA 与链接 VA 之差发生变化的每个点、步长和提供者对象，并单独统计 ICF 共址名称与未进入映像的名称。`make rich` 单独解码候选的 Rich 记录；[rich_header.py](../tools/rich_header.py) 也可直接比较两个文件，按 `(prodid, build)` 列出 LINK 读取的对象数差异。
 
+`tools/cold_build.sh <提交> [输出目录]` 执行计划 E2 的独立冷构建：用 `git archive` 把已提交的源码导出到只读目录，核对指纹后只把白名单图标复制进两个空的输出目录，再用 `--network=none` 的容器各挂一份，分别运行 `make compile` 与 `candidate.py`。两个容器都看不到原版、旧候选和比较报告，也不共享对象缓存；输出目录里保存编译与候选日志、输入清单、`build-time.txt`，脚本最后比较 A、B 与当前 `build/sp1/th123.exe` 的 SHA-256 并写入 `summary.txt`。未提交的改动不参与构建。
+
 ## 验证边界
 
 中间对象的摘要用于识别本次核验的输入。两次独立构建 `text` 模块时，VC8 在 COFF 文件头写入了构建时间，还在对象里记录了各翻译单元所在的临时目录。即使所有已登记函数都匹配，这些对象的摘要也可能不同。最终可执行文件需单独做整文件比较。
