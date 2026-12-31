@@ -25,6 +25,17 @@
 
 [开发版说明](preview/README.txt)介绍了校验值和 `--loose` 普通资源模式。配置好工具链后，执行 `make preview` 即可从源码构建开发版，无需原版文件。验收完整逐字节重建仍使用 `make check-exe`。
 
+## 用 Podman 在 Linux 上复现
+
+在 x86-64 主机上用普通用户运行以下命令。首次构建需要联网，后续编译、比对和测试均在断网的临时容器内执行。退出时 Podman 自动删除容器，保留工具链镜像和工作区的 `build/`。
+
+```sh
+./ci build
+./ci
+```
+
+将自备的日文版 1.10a 放在 `orig/th123.exe` 后，`./ci` 会额外核对原版及进度报告。日常可运行 `./ci make match MODULES=io`。原版目录布局、单项测试和可选的 Ghidra 分析见[本地容器说明](docs/ci.md#用-podman-在本地运行)。
+
 ## 在现有工作区复现
 
 ```sh

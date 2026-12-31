@@ -1,0 +1,16 @@
+# Only inputs used to provision the compilers. Never send orig/, build/ or .git/.
+*
+!project.toml
+!config/
+config/*
+!config/inputs.json
+!tools/
+tools/*
+!tools/project.py
+!tools/check_inputs.py
+!tools/codec_build.py
+!tools/setup_runtime.py
+!tools/ci/
+tools/ci/*
+!tools/ci/setup_toolchain.sh
+!tools/ci/fake_time.c

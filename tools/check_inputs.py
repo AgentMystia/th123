@@ -1,7 +1,9 @@
 """Verify toolchains, bundled library sources and unpacked retail files, read only."""
 
+import argparse
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -28,17 +30,28 @@ def tree_hash(root: Path) -> dict:
     return {"files": len(files), "sha256": tree.hexdigest()}
 
 
-def verify() -> None:
-    lock = json.loads((ROOT / "config/inputs.json").read_text(encoding="utf-8"))
-    read_original()
+def verify_tools(lock: dict) -> None:
     for version in CONFIG["compiler"]:
         verify_compiler(version)
-    for relative, expected in lock["tool_directories"].items():
+    tools = lock["tool_directories"]
+    # CI extracts stock SDK files and SP1 libraries from the pinned archives.
+    # Select the complete set together, keeping the original workspace pins strict.
+    if os.environ.get("TH123_TOOLCHAIN") == "ci":
+        tools = tools | lock["ci_tool_directories"]
+    for relative, expected in tools.items():
         root = DEV / "tools" / relative
         actual = tree_hash(root)
         if actual != expected:
             raise ValueError(f"tool inputs changed under {root}: {actual}")
         print(f"OK {relative} ({actual['files']} files)")
+
+
+def verify(*, tools_only: bool = False) -> None:
+    lock = json.loads((ROOT / "config/inputs.json").read_text(encoding="utf-8"))
+    verify_tools(lock)
+    if tools_only:
+        return
+    read_original()
     for relative, expected in lock["source_directories"].items():
         actual = tree_hash(ROOT / relative)
         if actual != expected:
@@ -52,8 +65,11 @@ def verify() -> None:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--tools-only", action="store_true", help="check the installed toolchain only")
+    args = parser.parse_args()
     try:
-        verify()
+        verify(tools_only=args.tools_only)
     except (ValueError, OSError, KeyError) as error:
         print(f"check-inputs: {error}", file=sys.stderr)
         return 1

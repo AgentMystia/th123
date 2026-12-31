@@ -163,9 +163,19 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--icon", type=Path, help="supply the standalone application icon")
     parser.add_argument("--check", action="store_true", help="compare with the original resource section")
+    parser.add_argument("--extract-icon", type=Path,
+                        help="write the pinned icon from the original to this whitelist input")
     args = parser.parse_args()
     out = ROOT / "build/resources"
     try:
+        if args.extract_icon:
+            icon = target_icon(read_original())
+            if hashlib.sha256(icon).hexdigest() != ICON_SHA256:
+                raise ValueError("extracted icon does not match the pinned input")
+            args.extract_icon.parent.mkdir(parents=True, exist_ok=True)
+            args.extract_icon.write_bytes(icon)
+            print(f"Extracted {args.extract_icon} ({len(icon)} bytes, SHA-256 {ICON_SHA256})")
+            return 0
         original = read_original() if args.check or not args.icon else None
         icon = args.icon.read_bytes() if args.icon else target_icon(original)
         if hashlib.sha256(icon).hexdigest() != ICON_SHA256:

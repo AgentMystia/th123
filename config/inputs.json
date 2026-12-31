@@ -53,6 +53,33 @@
       "sha256": "33732780690ee85e6dc054243680178f8ee8e579334f6c0b449497b3ae94c1c3"
     }
   },
+  "ci_tool_directories": {
+    "msvc8-sp1-libs": {
+      "files": 57,
+      "sha256": "fd2c981334db48c1176aec8166b1d2cce7dbb0ee085f4fe4546b33900f6fa13f"
+    },
+    "dxsdk-apr2007/include": {
+      "files": 85,
+      "sha256": "2ab995e0c61e79d95a24f43058408c7806aca9c97fde25b96a4c5041921df7a6"
+    },
+    "dxsdk-apr2007/lib": {
+      "files": 5,
+      "sha256": "5a6022eb0e7c82f3e879a557f1880f39445f32884a6ccb38479ca151e094519a"
+    }
+  },
+  "release_metadata": {
+    "rsds": {
+      "guid": "e33e5e8a21607e4fa43534ac42a230b7",
+      "age": 6,
+      "path": "c:\\Nonotaro\\works\\東方非想天則\\th123.pdb",
+      "source": "RSDS record at RVA 0x47155c of the pinned original; LINK reuses the GUID and Age-1 of the PDB present before the final link and stores /PDBALTPATH as UTF-8"
+    },
+    "timestamp": {
+      "value": "0x4e72d68b",
+      "utc": "2011-09-16T04:54:35Z",
+      "source": "TimeDateStamp of the pinned original (PE header and debug directory); the image's tools/ci/fake_time.c LD_PRELOAD library presents this reading to LINK through Wine's ntdll while wineserver and monotonic clocks keep the real time"
+    }
+  },
   "retail_files": {
     "[th123] 东方非想天则 (日文版)/address.txt": {
       "size": 19,

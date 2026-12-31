@@ -2,6 +2,45 @@
 
 [CI](https://github.com/AgentMystia/th123/actions/workflows/ci.yml) 先检查工具和仓库内第三方源码，再编译 x86 对象、核对重定位后的内容、检查 LINK 映射表并运行行为测试。作业摘要会标明本次是否直接读取了原版 EXE。
 
+## 用 Podman 在本地运行
+
+在支持 i386 的 x86-64 Linux 上以普通用户执行 `./ci build`。根目录的 [Containerfile](../Containerfile) 固定了 Debian Bookworm 的 Python 3.12 基础镜像摘要与 Python 依赖版本。系统软件包从 Bookworm 仓库安装。镜像构建复用 Actions 的 [运行库提取脚本](../tools/setup_runtime.py) 和 [工具链脚本](../tools/ci/setup_toolchain.sh)，核验 VC2005 SP1、RTM、VC6、KB971090 运行库和 DirectX SDK 输入。更新这些脚本或工具链指纹后再次运行 `./ci build`。
+
+镜像设置 `TH123_TOOLCHAIN=ci`。[输入清单](../config/inputs.json) 的 `ci_tool_directories` 同时指定 SP1 静态库、DirectX SDK 头文件和库目录的指纹，其余十个目录与原工作区共用指纹。构建可通过 `./ci build -v "$cache:/cache/th123-tools:ro"` 复用已有的 CI 工具目录，`cache` 为 `th123-dev/tools` 的绝对路径。缓存和首次下载都要通过同一套检查。
+
+[入口脚本](../ci) 使用 `podman run --rm --init --network=none`。源码和原版只读挂载，普通命令只把 `build/` 写回工作区。Wine32 前缀随镜像初始化，运行期间的前缀变动随容器删除。宿主机无需激活虚拟环境、设置 Wine 或安装编译器。请将包含工具链的镜像留在本地。
+
+镜像另装 Samba 的 `winbind`。`LINK /DEBUG` 使用的 mspdb80.dll 以 NTLM 验证本机 mspdbsrv 的 RPC 通道，Wine 的 secur32 把 NTLM 交换交给 `ntlm_auth`；缺少它时 SP1 与 RTM 的 LINK 都报 `LNK1101: incorrect MSPDB80.DLL version`。安装后 `/DEBUG` 可以生成 PDB 和调试目录。
+
+镜像还用 `gcc-multilib` 把 [fake_time.c](../tools/ci/fake_time.c) 编成 `/usr/lib/i386-linux-gnu/` 与 `/usr/lib/x86_64-linux-gnu/` 下的 `libth123faketime.so` 并登记到 `ldconfig`。VC8 LINK 把读取到的墙上时钟写进 PE `TimeDateStamp` 与调试目录；Wine 8 的 ntdll 在 i386 上通过 glibc 的 `__clock_gettime64` 等时间函数读取该时钟，发行版的 `libfaketime` 不拦截这些符号，所以包裹整个 Wine 或只包裹 `wineserver` 都不改变结果，而且冻结的 wineserver 会让所有带超时的等待挂起。`TH123_FAKE_TIME=<秒>` 存在时，该库把 `CLOCK_REALTIME`、`CLOCK_REALTIME_COARSE`、`gettimeofday` 与 `time` 的 32 位和 64 位变体替换为这个固定值，其余时钟原样传递；按 `/proc/self/exe` 识别 `wineserver` 并保持惰性。`make candidate` 只给 LINK 命令设置这两个变量，镜像内其他流程不受影响。该层放在工具链层之后，修改源码不会重新下载工具链。
+
+直接运行 `./ci` 会执行[本地检查](../tools/ci/verify.sh)，包括 Python 工具、资源编译、SDK 快照、全模块编译、两种 LINK 检查、开发版自检、校验和及 x86 测试。若有 `orig/th123.exe`，还会对照原版生成 `build/match-sp1.json`，检查链接、资源、导入、DirectX 数据，并在容器临时目录重算进度和快照。该流程不会发布产物或改写仓库中的进度。
+
+### 原版文件
+
+原版和构建目录均由 Git 忽略，镜像构建上下文仅含配置工具链所需的文件。只做逐字节比对时提供 `orig/th123.exe` 即可。核对完整发行包时，将原目录解压到 `orig/full/`，再建立相对链接。以下命令用于尚未解包的新工作区，`archive` 指向自备的 RAR 文件。
+
+```sh
+mkdir -p orig/full
+podman run --rm --network=none -v "$archive:/input.rar:ro" -v "$PWD/orig/full:/out:rw" \
+  localhost/th123-ci:local bsdtar -xf /input.rar -C /out --no-same-owner --no-same-permissions
+ln -s 'full/[th123] 东方非想天则 (日文版)/th123.exe' orig/th123.exe
+./ci make check-inputs
+```
+
+可选的 `./ci make test-retail` 另需原版生成的 `orig/retail-game/profile/profile1p.pf` 和 `orig/retail-game/config123.dat`。测试驱动按 `project.toml` 校验两个样本的 SHA-256。发行压缩包未包含这两个样本，常规 CI 无需它们。
+
+### 继续匹配
+
+1. 对照[匹配方法](matching.md)与 `config/<模块>.csv` 核实入口、完整长度、调用约定和符号。仅提供地址的 `reference` 项不计入匹配进度。
+2. 修改源文件后运行 `./ci make match MODULES=io`。用 `./ci make list MODULES=io` 查看对象和重定位，或用 `./ci make diff MODULES=io VA=434fb0` 查看该入口失配时的反汇编差异。地址用原版 VA。
+3. 用 `./ci python3 tools/test_cpp.py --module io --test profile_test` 运行单项测试。全仓执行 `./ci make match` 和 `./ci make check-link SDK=1`，检查跨模块的符号选择和链接次序。
+4. 完整匹配通过并准备更新统计时，显式运行 `./ci make progress`。只有这条命令会将 `config/`、`docs/` 和 `resources/` 挂载为可写。检查差异后运行 `./ci`。
+
+### Ghidra
+
+已安装 Ghidra 时可用 `./ci ghidra -import /orig/th123.exe -max-cpu 8` 创建本地工程。脚本只读挂载 `/opt/ghidra`（可通过 `GHIDRA_HOME` 指定），首次使用时拉取固定摘要的 JDK 25 镜像。工程保存在 `build/ghidra/th123.gpr` 和同名的 `.rep` 目录中。已有工程可用 `./ci ghidra -process th123.exe -noanalysis -readOnly` 只读打开，无需重复导入。
+
 ## Windows x86 开发版
 
 运行 `make preview`。它先执行与 `make check-records SDK=1` 相同的检查，再用一份独立的 VC8 响应文件链接开发版。诊断映像仍在临时目录中核验后删除，开发版链接不允许未解析的符号。启动入口来自 `win_main.obj`，按原版顺序排列全局初始化对象，用自绘图标和仓库内的清单编译资源。

@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Local, rootless Podman entry point. No host Wine, Python, or SDK setup.
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+image=localhost/th123-ci:local
+run=(podman run --rm --init --network=none)
+
+if [[ ${1:-} == build ]]; then
+    shift
+    exec podman build --rm --force-rm -t "$image" -f "$root/Containerfile" "$@" "$root"
+fi
+
+if [[ ${1:-} == ghidra ]]; then
+    shift
+    mkdir -p "$root/build/ghidra"
+    exec "${run[@]}" -v "${GHIDRA_HOME:-/opt/ghidra}:/opt/ghidra:ro" \
+        -v "$root/orig:/orig:ro" -v "$root/build/ghidra:/project:rw" \
+        --entrypoint /opt/ghidra/support/analyzeHeadless \
+        docker.io/library/eclipse-temurin:25-jdk-noble@sha256:e23541eb10f74f5f3257d73987eb76e38f1cc0227fb375b63b46a3b0fa1232ee \
+        /project th123 "$@"
+fi
+
+if ! podman image exists "$image"; then
+    "$root/ci" build
+fi
+
+repo=/workspace/th123
+mkdir -p "$root/build"
+run+=(--pull=never -i -v "$root:$repo:ro" -v "$root/build:$repo/build:rw")
+if [[ -d "$root/orig" ]]; then
+    run+=(-v "$root/orig:/workspace/th123-original:ro")
+fi
+if [[ -d "$root/orig/retail-game" ]]; then
+    run+=(-v "$root/orig/retail-game:/workspace/th123-dev/retail-game:ro")
+fi
+
+# Only an explicit progress update may replace tracked reports.
+if [[ ${1:-} == make && ${2:-} == progress ]]; then
+    for dir in config docs resources; do
+        run+=(-v "$root/$dir:$repo/$dir:rw")
+    done
+fi
+if [[ -t 0 && -t 1 ]]; then
+    run+=(-t)
+fi
+exec "${run[@]}" "$image" "$@"

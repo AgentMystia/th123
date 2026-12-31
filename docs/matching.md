@@ -4,7 +4,7 @@
 
 固定日文版 1.10a 的 x86 PE32 文件，映像基址为 `00400000`，入口 RVA 为 `004218b2`。长度 4,816,896 字节，SHA-256 为 `f0db93660ceb8635a1921e0ba4686fcfbd5c492311dee6ef7061b7bada16731e`。这是用户提供的候选基准，尚无发行方独立指纹可对照。
 
-[project.toml](../project.toml) 记录默认编译器、编译选项、测试对象和链接顺序。每次构建核验 CL、C1、C1XX、C2 与 LINK 的 SHA-256。[check_inputs.py](../tools/check_inputs.py) 还验证解压出的 11 个文件、12 个工具目录及 [zlib](core.md#库源码与复现)、[libpng](graphics.md#png-读取库)、[Ogg 与 Vorbis](codec.md) 的源码目录。目录指纹按相对路径排序，依次写入 UTF-8 路径、一个零字节和文件 SHA-256 的 32 字节二进制值，再对整体求 SHA-256。
+[project.toml](../project.toml) 记录默认编译器、编译选项、测试对象和链接顺序。每次构建核验 CL、C1、C1XX、C2 与 LINK 的 SHA-256。[check_inputs.py](../tools/check_inputs.py) 还验证解压出的 11 个文件、13 个工具目录及 [zlib](core.md#库源码与复现)、[libpng](graphics.md#png-读取库)、[Ogg 与 Vorbis](codec.md) 的源码目录。[Podman 环境](ci.md#用-podman-在本地运行)使用 CI 脚本提取的 SP1 静态库和 April 2007 SDK 原始文件。目录指纹按相对路径排序，依次写入 UTF-8 路径、一个零字节和文件 SHA-256 的 32 字节二进制值，再对整体求 SHA-256。
 
 [Ogg 与 Vorbis](codec.md#构建与核验) 的 22 个 C 对象使用 VC6 12.00.8168，编译器和头文件单独核验。下述 VC2005 版本切换不改变这组库对象的编译器。
 
@@ -605,6 +605,16 @@ VC8 先按默认深度实例化[双参数分配函数](../src/handles/allocate.c
 清理路径的寄存器约定也需要复核。纹理与声音模块共用的 `NativeSectionGuard` 析构函数（`00401870`）和启动模块的无符号整数向量析构函数（`0040c550`）都由清理代码调用。在对应的 LTCG 组内保留公开入口，VC8 才会按 `__thiscall` 从 ECX 接收对象。只检查父函数会漏掉清理路径改用其他寄存器的差异。
 
 同一把锁的 [`NativeSectionGuard` 构造函数](../src/core/pool_lock.h) 位于 `00401850`，共 25 字节。`image`、`network`、`sound`、`texture` 四组都保留公开构造入口。VC8 在私有约定下会生成 15 字节的版本。[纹理测试](../tests/texture/texture_test.cpp)核对构造和析构均来自 `texture_ltcg.obj`，再通过第二个线程检查持锁期间及正常退出、异常展开后的锁状态。
+
+## 正式候选与整文件报告
+
+`make candidate` 调用 [candidate.py](../tools/candidate.py)，在 `build/sp1/` 下新建临时目录，用 [application_inputs.py](../tools/application_inputs.py) 复现两种诊断链接共用的对象、`matcher.lib`、运行库、SDK 成员与 `/ORDER` 文件，把图标、资源脚本和清单经 `rc.exe` 与 `cvtres /READONLY` 转成资源对象后，以 `/OPT:REF /OPT:ICF /NODEFAULTLIB /RELEASE /DEBUG` 严格链接。链接日志出现 `LNK4088`、错误或未解析符号即失败；映像须为 x86 GUI 程序、含只读 `.rsrc`（`0x40000040`）、入口与 MAP 一致、头部校验和等于自身内容重算值、`TimeDateStamp` 等于声明值且唯一的 RSDS 记录带有声明的 GUID、Age 与路径。全部通过后才把 `th123.exe` 原子发布到 `build/sp1/th123.exe`，并在 `build/sp1/candidate/` 保存 MAP、`text.order`、链接命令、种子与最终 PDB、每个输入与工具的摘要。生成阶段不读取原版。
+
+发布元数据来自 [config/inputs.json](../config/inputs.json) 的 `release_metadata`，每项记录原版观测值与生成方式。LINK 保留磁盘上已有 PDB 的 GUID 并把 Age 加一，因此候选通道先做一次种子链接，用 [pdb_seed.py](../tools/pdb_seed.py) 把种子 PDB 的 GUID 与 Age 改为声明值减一，再以 CP932 命令行的 `/PDBALTPATH` 做最终链接。VC8 LINK 没有 `/TIMESTAMP`，它通过 Wine 的 ntdll 向 glibc 读取墙上时钟；镜像把 [fake_time.c](../tools/ci/fake_time.c) 编成两个 ELF 类别的 `libth123faketime.so`，链接命令以 `LD_PRELOAD` 和 `TH123_FAKE_TIME` 指定声明的时间戳。该库只替换 `CLOCK_REALTIME` 系列读取，对 wineserver 和没有该变量的进程保持惰性，编译、其他链接和单调时钟都不受影响。候选自身只按“声明输入 → 工具输出”的方式产生这些字段，不修补生成后的文件。
+
+`make diff-exe` 用 [diff_exe.py](../tools/diff_exe.py) 按文件偏移比较候选与原版直到较长一方的末尾，输出首差位置、各节不相同字节数、节表与数据目录变化、DOS 存根 Rich 计数差异，以及前 200 个差异区间各自所在的节、RVA、VA 和 MAP 中最近的符号。`--json` 保存完整区间。节平移时报告只用于定位，不表示相等。
+
+`make drift` 用 [layout_drift.py](../tools/layout_drift.py) 把候选 MAP 的名称与地址表连接，列出原版 VA 与链接 VA 之差发生变化的每个点、步长和提供者对象，并单独统计 ICF 共址名称与未进入映像的名称。`make rich` 单独解码候选的 Rich 记录；[rich_header.py](../tools/rich_header.py) 也可直接比较两个文件，按 `(prodid, build)` 列出 LINK 读取的对象数差异。
 
 ## 验证边界
 

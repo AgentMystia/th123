@@ -4,8 +4,9 @@ MODULE_FLAGS = $(foreach module,$(MODULES),--module $(module))
 MATCH_FLAGS = --compiler $(COMPILER) $(MODULE_FLAGS)
 IMPORT_CANDIDATE := $(CANDIDATE)
 CANDIDATE ?= build/$(COMPILER)/th123.exe
+ICON_FILE ?= build/resources/th123.ico
 
-.PHONY: check-inputs progress all compile match rebuild report list diff test test-tools test-cpp test-retail check check-exe check-imports check-directx check-link check-records preview progress-chart check-progress-chart resources check-resources test-resources
+.PHONY: check-inputs progress all compile match rebuild report list diff test test-tools test-cpp test-retail check check-exe check-imports check-directx check-link check-records preview progress-chart check-progress-chart resources check-resources test-resources icon candidate diff-exe drift rich
 all: match
 
 compile:
@@ -54,8 +55,23 @@ resources:
 check-resources:
 	$(PYTHON) tools/resources.py --check $(if $(ICON_FILE),--icon "$(ICON_FILE)")
 
+icon:
+	$(PYTHON) tools/resources.py --extract-icon "$(ICON_FILE)"
+
 test-resources:
 	PYTHONPATH=tools $(PYTHON) tools/ci/smoke_resources.py
+
+candidate:
+	$(PYTHON) tools/candidate.py --compiler $(COMPILER) --icon "$(ICON_FILE)"
+
+diff-exe:
+	$(PYTHON) tools/diff_exe.py "$(CANDIDATE)" --map build/$(COMPILER)/candidate/th123.map
+
+drift:
+	$(PYTHON) tools/layout_drift.py build/$(COMPILER)/candidate/th123.map --json build/$(COMPILER)/candidate/drift.json
+
+rich:
+	$(PYTHON) tools/rich_header.py "$(CANDIDATE)"
 
 check-imports:
 	$(PYTHON) tools/import_layout.py

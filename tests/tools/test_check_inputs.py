@@ -5,6 +5,7 @@ import json
 
 import pytest
 
+import check_inputs
 from check_inputs import tree_hash
 from project import ROOT
 
@@ -40,3 +41,30 @@ def test_bundled_source_directories_match_their_pins():
     assert pins["source_directories"]
     for path, expected in pins["source_directories"].items():
         assert tree_hash(ROOT / path) == expected, path
+
+
+def test_ci_toolchain_selects_one_complete_set_of_pins(tmp_path, monkeypatch):
+    monkeypatch.setattr(check_inputs, "DEV", tmp_path)
+    monkeypatch.setattr(check_inputs, "verify_compiler", lambda version: None)
+    root = tmp_path / "tools"
+    lock = {"tool_directories": {}, "ci_tool_directories": {}}
+    for name in ("shared", "sdk", "libs"):
+        folder = root / name
+        folder.mkdir(parents=True)
+        (folder / "file").write_bytes(b"original")
+        lock["tool_directories"][name] = tree_hash(folder)
+        if name != "shared":
+            (folder / "file").write_bytes(b"ci")
+            lock["ci_tool_directories"][name] = tree_hash(folder)
+
+    monkeypatch.delenv("TH123_TOOLCHAIN", raising=False)
+    with pytest.raises(ValueError, match="sdk"):
+        check_inputs.verify_tools(lock)
+    monkeypatch.setenv("TH123_TOOLCHAIN", "ci")
+    check_inputs.verify_tools(lock)
+    (root / "libs/file").write_bytes(b"original")
+    with pytest.raises(ValueError, match="libs"):
+        check_inputs.verify_tools(lock)
+    (root / "shared/extra").touch()
+    with pytest.raises(ValueError, match="shared"):
+        check_inputs.verify_tools(lock)
