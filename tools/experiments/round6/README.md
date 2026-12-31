@@ -1,0 +1,18 @@
+# 第 6 轮实验脚本
+
+记录第 6 轮编译单元和折叠实验。全部在 CI 镜像内运行：
+`./ci bash tools/experiments/round6/<脚本>.sh`，或 `./ci python3 tools/experiments/round6/<脚本>.py …`。
+链接实验把工作文件写到 `build/exp_r3/icf13`、`icf14`、`order1`，输出只打印到标准输出。
+
+| 脚本 | 问题 | 结论 |
+| --- | --- | --- |
+| `run33.sh` | `/GL` 对象经 `/LTCG` 生成的 `list<int>`/`vector<int>` 辅助函数能否与普通 `/O2` 对象的相同函数折叠 | GL 内部调用约定改为 ESI 入口、跳板变为 10 字节，与普通代码字节不同，不折叠；两份都是 GL 或都是普通对象时按名去重并折叠 |
+| `run34.sh` | `/LTCGOUT` 原生 COMDAT 与普通对象 COMDAT 的属性、选择、大小、重定位、`.debug$F` | 属性、选择、对齐相同；GL 版 `_Tidy@list<int>` 71 字节 ESI 入口，普通版 72 字节 `push esi; mov esi, ecx` |
+| `run35.sh` | ICF 是否有函数大小或重定位数上限 | 21–532 字节、1–32 条重定位的相同副本全部折叠 |
+| `run37.sh` | VC8 单元内函数输出次序的规则 | 头文件内联函数按声明顺序在前；非模板外部定义按源码顺序；引用未实例化模板的函数推迟，实例按首次需要顺序输出，推迟的函数在闭包完成后输出 |
+| `comdat_order.py` | 按节序列出对象 `.text` COMDAT 的首个外部符号 | `--all` 列出节内全部符号 |
+| `tu_infer.py` | 沿原版地址顺序统计候选提供者 | `--runs` 提供者区段；`--clusters` 交替对象聚类；`--objects` 每个对象 COMDAT 次序对原版地址的逆序比例；`--segments` 提供者连贯块；`--object NAME` 列出某对象的函数与原版地址 |
+| `unity_pilot.py` | 把若干候选文件合成一个单元编译，比较字节与次序 | `--variant=名=a.cpp,b.cpp`；合并会让跨文件定义被内联，改变函数字节 |
+
+证据文件在 `build/evidence/round6/`：`run33.out`、`run34.out`、`run35.out`、`run37.out`、
+`object_order.txt`、`segments_420000_490000.txt`、`unity_pilot_v2.txt`。
