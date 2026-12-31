@@ -21,3 +21,9 @@
 
 `tu_infer.py --blocks 12 --from 0x401000 --to 0x7e0000 --json …` 把整个游戏区切成 358 个连贯块并写出
 每个名称的提供者与定义对象数；`--boundaries` 按输出次序模型列出单元边界候选（有误报，见 PLAN 第 2.4 节）。
+
+| `trial.py` | 把某个原版地址对应的候选对象代码重定位后与原版逐字节比较，并反汇编首差附近 | `trial.py VA SIZE [--object OBJ]`；`--object` 指定实验对象，默认按当前 `build/sp1` 查找提供者 |
+| `run39.sh` | `/ORDER` 同时列出两份相同 COMDAT 时是否仍折叠 | 仍折叠；`/OPT:NOREF` 亦然 |
+
+`CTextureManager::Bind`（`0x405190`）的 13 种写法、3 个 `/GL` 组和 16 种编译选项试验记录在
+`build/evidence/round6/bind_*.txt`，均未产生原版的空栈槽。
