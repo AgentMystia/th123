@@ -16,6 +16,7 @@
 | `mkcoff.py` | 生成只有一个函数 COMDAT 的 i386 COFF 对象 | `run30.sh` 使用 |
 | `coffsec.py` | 列出 COFF 节的 COMDAT 选择、对齐与符号 | `--symbols` 时只列 `.text` |
 | `alignscan.py` | 统计目录内所有对象 `.text` COMDAT 的对齐 | 候选 762 个对象、126,518 个 COMDAT 全为 16 字节 |
+| `libcompids.py` | 列出 COFF 归档每个成员的 `@comp.id`（`prodid<<16 \| build`） | `-v` 列出 RTM 与无编号成员；PlatformSDK 导入库的长格式成员为 `0x5d/4035` |
 | `esi_scan.py` | 原版映像中先读 ESI 的已登记函数（LTCG 私有约定） | `--runs` 按 64 KiB 窗口统计；46/60 落在 `0x401000–0x41ffff` |
 | `esi_scan_map.py` | 按候选 MAP 自身地址做同样的扫描 | 用于对照 |
 | `origwalk.py` | 沿原版地址顺序列出地址簿名称与候选提供对象 | `--runs` 合并连续同提供者的区段，`--from/--to` 限定范围 |
