@@ -20,6 +20,7 @@ ROOT = Path("/workspace/th123")
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools/experiments/round6"))
 from comdat_order import comdat_order  # noqa: E402
+import coff  # noqa: E402
 
 MAP_ADDRESS = re.compile(r"[0-9A-Fa-f]{4}:[0-9A-Fa-f]{8}")
 
@@ -242,3 +243,111 @@ def run_segments():
 
 if "--segments" in sys.argv[2:]:
     run_segments()
+
+
+def run_blocks():
+    """Write the inferred original units (provider-coherent blocks) with their function lists."""
+    import json
+    map_path = Path(sys.argv[1])
+    lo = int(arg("--from", "401000"), 16)
+    hi = int(arg("--to", "456000"), 16)
+    window = int(arg("--blocks", "12"))
+    syms, _ = read_map(map_path)
+
+    def sole(name):
+        values = syms.get(name)
+        return values[0][1] if values and len({o for _, o in values}) == 1 else None
+
+    # How many candidate objects define each name in a .text COMDAT: header inline
+    # functions and template helpers are defined in several, out-of-line code in one.
+    multiplicity = defaultdict(set)
+    for path in sorted((ROOT / "build/sp1").glob("*/*.obj")):
+        if path.parent.name in {"standalone", "tests", "link", "preview", "candidate"}:
+            continue
+        obj = coff.Object.parse(path.read_bytes())
+        for sym in obj.symbols.values():
+            if sym.section and sym.external and not sym.label and obj.sections[sym.section].name == ".text":
+                multiplicity[sym.name].add(path.parent.name + "/" + path.name)
+    rows = [r for r in address_book() if lo <= r[0] < hi]
+    by_addr = defaultdict(list)
+    for address, name, kind, source in rows:
+        by_addr[address].append((name, kind, source))
+    blocks = segments(by_addr, sole, lo, hi, window, 1)
+    out = []
+    for start, end, provs, count in blocks:
+        names = []
+        for address in sorted(by_addr):
+            if start <= address <= end:
+                for name, kind, source in sorted(set(by_addr[address])):
+                    providers = sorted({o for _, o in syms.get(name, [])})
+                    names.append({"address": f"{address:08x}", "name": name, "kind": kind,
+                                  "providers": providers, "defined_in": len(multiplicity[name])})
+        out.append({"start": f"{start:08x}", "end": f"{end:08x}", "providers": provs, "names": names})
+    target = Path(arg("--json", str(ROOT / "build/evidence/round6/blocks.json")))
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(f"wrote {len(out)} blocks to {target}")
+
+
+if "--blocks" in sys.argv[2:]:
+    run_blocks()
+
+
+def run_boundaries():
+    """Flag original translation-unit boundaries from the emission model.
+
+    VC8 emits a unit as [header inline functions][immediate out-of-line definitions]
+    [template instantiations interleaved with the definitions that needed them].  A
+    definition that references no template instantiation is immediate, so when such a
+    definition follows a template instantiation (or a definition that needed one) a new
+    unit starts there.  Relocation targets come from the candidate object the MAP names.
+    """
+    map_path = Path(sys.argv[1])
+    lo = int(arg("--from", "401000"), 16)
+    hi = int(arg("--to", "456000"), 16)
+    syms, _ = read_map(map_path)
+    relocs = {}
+    for path in sorted((ROOT / "build/sp1").glob("*/*.obj")):
+        if path.parent.name in {"standalone", "tests", "link", "preview", "candidate"}:
+            continue
+        obj = coff.Object.parse(path.read_bytes())
+        for sym in obj.symbols.values():
+            if not sym.section or not sym.external or sym.label:
+                continue
+            section = obj.sections[sym.section]
+            if section.name == ".text" and section.flags & coff.COMDAT:
+                relocs.setdefault(sym.name, {r.target.name for r in section.relocations})
+    rows = [r for r in address_book() if lo <= r[0] < hi]
+    by_addr = defaultdict(list)
+    for address, name, kind, source in rows:
+        by_addr[address].append((name, kind, source))
+    template = lambda n: "?$" in n  # noqa: E731
+
+    def classify(names):
+        best = None
+        for name in names:
+            if name not in relocs:
+                continue
+            if template(name):
+                return "template"
+            if any(template(t) for t in relocs[name]):
+                return "deferred"
+            best = "immediate"
+        return best
+
+    previous = None
+    boundaries = 0
+    for address in sorted(by_addr):
+        names = sorted({n for n, _, _ in by_addr[address]})
+        kind = classify(names)
+        if kind is None:
+            continue
+        if previous in ("template", "deferred") and kind == "immediate":
+            boundaries += 1
+            print(f"  boundary before {address:08x}  {names[0][:90]}")
+        previous = kind
+    print(f"{boundaries} boundaries in [{lo:#x}, {hi:#x})")
+
+
+if "--boundaries" in sys.argv[2:]:
+    run_boundaries()

@@ -16,3 +16,8 @@
 
 证据文件在 `build/evidence/round6/`：`run33.out`、`run34.out`、`run35.out`、`run37.out`、
 `object_order.txt`、`segments_420000_490000.txt`、`unity_pilot_v2.txt`。
+
+| `run38.sh` | 关联 `.debug$F` 记录的内容是否参与 ICF 比较 | 不参与；内容任意（含 LTCG 写法）都折叠，`mkcoff.py --debugf HEX` 指定记录 |
+
+`tu_infer.py --blocks 12 --from 0x401000 --to 0x7e0000 --json …` 把整个游戏区切成 358 个连贯块并写出
+每个名称的提供者与定义对象数；`--boundaries` 按输出次序模型列出单元边界候选（有误报，见 PLAN 第 2.4 节）。

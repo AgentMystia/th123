@@ -14,6 +14,7 @@ mkcoff.py OUT FUNC TARGET [options]
   --extra-call SYM        add a second call to SYM before the pop
   --wrapper NAME          add a second function COMDAT NAME that calls FUNC (keeps a static FUNC alive)
   --extra-label SYM       add a label symbol (storage class 6) at offset 0 of the function section
+  --debugf HEX            16 bytes of the associated .debug$F record (default is cl's frame record)
 """
 import struct
 import sys
@@ -36,6 +37,7 @@ pad = int(opt("--pad", "0"))
 extra_call = opt("--extra-call", None)
 wrapper = opt("--wrapper", None)
 extra_label = opt("--extra-label", None)
+debugf_hex = opt("--debugf", "000000000b0000000000000001000200")
 ALIGN = {1: 0x00100000, 2: 0x00200000, 4: 0x00300000, 8: 0x00400000, 16: 0x00500000, 32: 0x00600000}
 flags = ALIGN[align] | 0x1000 | (0x02000000 if "--discardable" in opts else 0)
 if "--data-flags" in opts:
@@ -146,7 +148,7 @@ image += body
 for roff, tsym in calls:
     image += struct.pack("<IIH", roff, symbol_index[tsym], 0x14)
 if debugf:
-    image += bytes.fromhex("000000000b0000000000000001000200")
+    image += bytes.fromhex(debugf_hex)
     image += struct.pack("<IIH", 0, symbol_index[func], 0x07)
 if wrapper:
     image += wrap_body
