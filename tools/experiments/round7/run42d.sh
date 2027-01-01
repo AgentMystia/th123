@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Round 7 (continued): under /DEBUG + /LTCG with debug-info objects, do GL-derived sections
-# fold with each other (g19), and does a three-way link keep GL and plain apart (g20)?
-set -u
-W=/workspace/th123/build/exp_r7/icf_gl; mkdir -p $W; cd $W
+# fold with each other (g19, g21) and without /DEBUG (g22)?
+set -euo pipefail
+trap 'pkill -9 -x mspdbsrv.exe || true' EXIT
+W=/workspace/th123/build/exp_r7/icf_gl
+[[ -f "$W/aglzi.obj" ]] || bash "$(dirname "$0")/run42c.sh"
+cd "$W"
 T=/workspace/th123-dev
 MSC=$T/msvc-in-container.sh
 RUN=$T/run-wine-qemu.sh
@@ -20,4 +23,3 @@ echo "== g19: /DEBUG /LTCG a(gl,Z7) + b(gl,Z7)"; go g19 /DEBUG /LTCG aglz7.obj b
 echo "== g20: /DEBUG /LTCG a(gl,Z7) + b(gl,Z7) + plain main only"; echo "(same as g19; main.obj is plain and defines none of the pairs)"
 echo "== g21: /DEBUG /LTCG a(gl,Zi) + b(gl,Zi)"; [[ -f bglzi.obj ]] || { timeout -k 5 300 $RUN $MSC sp1 /nologo /c /O2 /EHsc /Gy /Zi /GL /Fdbglzi.pdb b.cpp /Fobglzi.obj > /dev/null 2>&1; }; go g21 /DEBUG /LTCG aglzi.obj bglzi.obj
 echo "== g22: no /DEBUG, /LTCG a(gl,Z7) + b(gl,Z7)"; go g22 /LTCG aglz7.obj bglz7.obj
-pkill -9 -x mspdbsrv.exe || true

@@ -16,7 +16,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-ROOT = Path("/workspace/th123")
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools/experiments/round6"))
 from comdat_order import comdat_order  # noqa: E402
@@ -184,10 +184,6 @@ def main():
                 print(f"  {address:08x}  {size:5d}  {name}" if address else f"  --------  {size:5d}  {name}")
 
 
-if __name__ == "__main__":
-    main()
-
-
 def segments(by_addr, sole, lo, hi, window, min_names):
     """Cut the address sequence where the provider sets on both sides are disjoint.
 
@@ -241,13 +237,8 @@ def run_segments():
         print(f"  {start:08x}-{end:08x} {count:4d} names  {', '.join(provs)}")
 
 
-if "--segments" in sys.argv[2:]:
-    run_segments()
-
-
 def run_blocks():
     """Write the inferred original units (provider-coherent blocks) with their function lists."""
-    import json
     map_path = Path(sys.argv[1])
     lo = int(arg("--from", "401000"), 16)
     hi = int(arg("--to", "456000"), 16)
@@ -287,10 +278,6 @@ def run_blocks():
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"wrote {len(out)} blocks to {target}")
-
-
-if "--blocks" in sys.argv[2:]:
-    run_blocks()
 
 
 def run_boundaries():
@@ -349,8 +336,11 @@ def run_boundaries():
     print(f"{boundaries} boundaries in [{lo:#x}, {hi:#x})")
 
 
-if "--boundaries" in sys.argv[2:]:
-    run_boundaries()
+def merged_ranges(lo, hi, provider_blocks, cuts):
+    """Partition the full requested interval, including its first provider block."""
+    starts = {lo, *(start for start, _, _, _ in provider_blocks[1:]), *cuts}
+    points = sorted(s for s in starts if lo <= s < hi)
+    return list(zip(points, points[1:] + [hi]))
 
 
 def run_boundaries2():
@@ -431,11 +421,9 @@ def run_boundaries2():
 
     window = int(arg("--segments2", "12"))
     provider_blocks = segments(by_addr, sole, lo, hi, window, 1)
-    provider_cuts = {start for start, _, _, _ in provider_blocks[1:]}
-    all_cuts = sorted(provider_cuts | set(cuts))
     total = len({n for a in addresses if lo <= a < hi for n, _, _ in by_addr[a]})
     blocks = []
-    for start, end in zip(all_cuts, all_cuts[1:] + [hi]):
+    for start, end in merged_ranges(lo, hi, provider_blocks, cuts):
         names = {n for a in addresses if start <= a < end for n, _, _ in by_addr[a]}
         provs = sorted({p for n in names for p in {sole(n)} - {None}})
         blocks.append((start, end, provs, len(names)))
@@ -449,5 +437,13 @@ def run_boundaries2():
             indent=1), encoding="utf-8")
 
 
-if "--boundaries2" in sys.argv[2:]:
-    run_boundaries2()
+if __name__ == "__main__":
+    main()
+    if flag("--segments"):
+        run_segments()
+    if flag("--blocks"):
+        run_blocks()
+    if flag("--boundaries"):
+        run_boundaries()
+    if flag("--boundaries2") or flag("--segments2"):
+        run_boundaries2()

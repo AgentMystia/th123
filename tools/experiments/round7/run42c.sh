@@ -2,8 +2,11 @@
 # Round 7 (continued): /DEBUG + /LTCG over /Z7 objects makes GL-derived sections an ICF island
 # (run42b g8).  Which sides need /Z7, does /Zi behave like /Z7, and does the island survive the
 # candidate's two-step pipeline (/LTCGOUT native read by a /DEBUG link without /LTCG)?
-set -u
-W=/workspace/th123/build/exp_r7/icf_gl; mkdir -p $W; cd $W
+set -euo pipefail
+trap 'pkill -9 -x mspdbsrv.exe || true' EXIT
+W=/workspace/th123/build/exp_r7/icf_gl
+[[ -f "$W/bzi.obj" ]] || bash "$(dirname "$0")/run42b.sh"
+cd "$W"
 T=/workspace/th123-dev
 MSC=$T/msvc-in-container.sh
 RUN=$T/run-wine-qemu.sh
@@ -24,4 +27,3 @@ echo "== g15: /DEBUG /LTCG a(gl,Zi) + b(plain,Zi)"; go g15 /DEBUG /LTCG aglzi.ob
 echo "== g16: /DEBUG native(a gl,Z7) + b(plain,Z7), no /LTCG"; go g16 /DEBUG anat7.obj bz7.obj
 echo "== g17: /DEBUG native(a gl,Z7) + b(plain, no Z), no /LTCG"; go g17 /DEBUG anat7.obj b.obj
 echo "== g18: /Z7 plain a + b, no /DEBUG (same as g6 without /DEBUG)"; go g18 az7.obj bz7.obj
-pkill -9 -x mspdbsrv.exe || true

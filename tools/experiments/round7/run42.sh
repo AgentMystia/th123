@@ -3,7 +3,8 @@
 # pairs where one copy comes from a /GL object and the other from a plain object:
 # a 1-byte `ret` virtual (a1/b1), a leaf size() (a2/b2), a function calling a library
 # function (a3/b3 -> fabs), and a template with EH (a4/b4 -> vector<T>::at -> _Xran).
-set -u
+set -euo pipefail
+trap 'pkill -9 -x mspdbsrv.exe || true' EXIT
 W=/workspace/th123/build/exp_r7/icf_gl; mkdir -p $W; cd $W
 T=/workspace/th123-dev
 MSC=$T/msvc-in-container.sh
@@ -43,7 +44,9 @@ timeout -k 5 300 $RUN $MSC sp1 /nologo /c /O2 /EHsc /Gy main.cpp /Fomain.obj > c
 for p in a b; do
   timeout -k 5 300 $RUN $MSC sp1 /nologo /c /O2 /EHsc /Gy $p.cpp /Fo$p.obj > cl$p.log 2>&1 < /dev/null; echo "cl $p exit $?"
   timeout -k 5 300 $RUN $MSC sp1 /nologo /c /O2 /EHsc /Gy /GL $p.cpp /Fo${p}gl.obj > cl${p}gl.log 2>&1 < /dev/null; echo "cl $p /GL exit $?"
+  timeout -k 5 300 $RUN $MSC sp1 /nologo /c /O2 /EHsc /Gy /Z7 $p.cpp /Fo${p}z7.obj > cl${p}z7.log 2>&1 < /dev/null
 done
+timeout -k 5 300 $RUN $MSC sp1 /nologo /c /O2 /EHsc /Gy /GL /Z7 a.cpp /Foaglz7.obj > claglz7.log 2>&1 < /dev/null
 timeout -k 5 300 $RUN wine $LINK /NOLOGO /LTCG /DLL /INCREMENTAL:NO /OPT:NOREF /NOENTRY /NODEFAULTLIB /FORCE:UNRESOLVED /MACHINE:X86 /OUT:ga.dll /LTCGOUT:anative.obj agl.obj > ltcga.log 2>&1 < /dev/null; echo "ltcg a exit $?"
 LIBS=('Z:\workspace\th123-dev\tools\msvc8-sp1-libs\libcpmt.lib' 'Z:\workspace\th123-dev\tools\msvc8-sp1-kb971090\libcmt.lib' 'Z:\workspace\th123-dev\tools\msvc8-rtm\PlatformSDK\Lib\Kernel32.Lib')
 COMMON=(/NOLOGO /SUBSYSTEM:CONSOLE /MACHINE:X86 /INCREMENTAL:NO /OPT:REF /OPT:ICF /NODEFAULTLIB)
@@ -56,4 +59,4 @@ echo "== g1: plain a b"; go g1 a.obj b.obj
 echo "== g2: true /LTCG a(gl) + b(plain)"; go g2 /LTCG agl.obj b.obj
 echo "== g3: true /LTCG a(gl) + b(gl)"; go g3 /LTCG agl.obj bgl.obj
 echo "== g4: native(a) + b(plain)"; go g4 anative.obj b.obj
-pkill -9 -x mspdbsrv.exe || true
+echo "== g5: /DEBUG /LTCG a(gl,Z7) + b(Z7)"; go g5 /DEBUG /LTCG aglz7.obj bz7.obj

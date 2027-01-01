@@ -215,8 +215,9 @@ def main():
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
     ok = [r for r in report if r.get("status") == "ok"]
-    clean = [r for r in ok if r["changed"] == 0]
-    print(f"\n{len(report)} blocks: {len(ok)} compiled, {len(clean)} with every compared name byte-identical, "
+    clean = [r for r in ok if r["same"] > 0 and r["changed"] == 0]
+    untested = sum(r["changed"] == r["same"] == 0 for r in ok)
+    print(f"\n{len(report)} blocks: {len(ok)} compiled, {len(clean)} with all compared names identical, {untested} untested, "
           f"{sum(1 for r in report if r.get('status') == 'compile-failed')} failed to compile, "
           f"{sum(1 for r in report if r.get('status') == 'empty')} empty")
     print(f"names compared: {sum(r['same'] + r['changed'] for r in ok)}, changed: {sum(r['changed'] for r in ok)}; "

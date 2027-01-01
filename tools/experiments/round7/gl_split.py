@@ -1,12 +1,11 @@
 """Which functions of a GL group depend on other files of the same group?
 
-gl_split.py MODULE [--out DIR]
+gl_split.py MODULE [DIR]
 
 For every source file of the /GL group MODULE the file is compiled alone with the
 group's flags and /LTCGOUT; its native object is compared with the group's native
 object (build/sp1/MODULE/MODULE_ltcg.obj) COMDAT by COMDAT.  A function whose
-bytes differ (or that only one side emits) is affected by cross-file inlining, so
-its file and the file providing the inlined definition must stay in one unit.
+bytes differ may depend on cross-file inlining or the group calling convention.
 
 The lone link keeps every COMDAT of the file with /OPT:NOREF instead of
 /INCLUDE: /INCLUDE makes the symbol externally visible, and the LTCG code
@@ -24,14 +23,13 @@ copies reproduces ("unreproduced").
 import json
 import subprocess
 import sys
-from collections import defaultdict
 from pathlib import Path
 
-ROOT = Path("/workspace/th123")
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools/experiments/round6"))
 import coff  # noqa: E402
-from build import DEV, compiler_source, flags_for, ltcg_flags, run, windows  # noqa: E402
+from build import DEV, compiler_source, ltcg_flags, run, windows  # noqa: E402
 from build_plan import plan  # noqa: E402
 from project import catalogs  # noqa: E402
 
@@ -48,6 +46,14 @@ def natives(path):
     return result
 
 
+def compare_group(group, lone):
+    definers = {n: [f for f in lone if n in lone[f]] for n in group}
+    reproduced = {n: [f for f in files if lone[f][n] == group[n]] for n, files in definers.items()}
+    missing = sorted(n for n, files in definers.items() if not files)
+    unreproduced = sorted(n for n, files in definers.items() if files and not reproduced[n])
+    return definers, reproduced, missing, unreproduced
+
+
 def main():
     module_name = sys.argv[1]
     out = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "build/exp_r7/glsplit" / module_name
@@ -62,29 +68,23 @@ def main():
         work = out / source.stem
         work.mkdir(exist_ok=True)
         single = work / "native.obj"
-        if not single.exists():
-            try:
-                gl = work / "file.obj"
-                run(str(DEV / "msvc-in-container.sh"), "sp1", *flags_for(module_name), "/GL", "/c",
-                    "/I" + windows(ROOT / "src"), "/Fo" + windows(gl), windows(compiler_source(source, work)),
-                    log=work / "cl.log")
-                # Keep every function of the file: a lone link would otherwise drop the
-                # ones only other files reach.  Unresolved group definitions keep their fixups.
-                run(str(DEV / "run-wine-qemu.sh"), "env", "WINEDEBUG=-all",
-                    "wine", str(DEV / "tools/msvc8-sp1/bin/link.exe"), "/NOLOGO", "/LTCG", "/DLL", "/INCREMENTAL:NO",
-                    "/OPT:NOREF", "/NOENTRY", "/NODEFAULTLIB", "/FORCE:UNRESOLVED", "/MACHINE:X86",
-                    "/OUT:" + windows(work / "codegen.dll"), "/LTCGOUT:" + windows(single),
-                    windows(gl), log=work / "ltcg.log")
-            except subprocess.CalledProcessError:
-                print(f"{source.name}: compile failed", flush=True)
-                report[source.name] = {"status": "failed"}
-                continue
+        try:
+            gl = work / "file.obj"
+            run(str(DEV / "msvc-in-container.sh"), "sp1", *flags, "/c",
+                "/I" + windows(ROOT / "src"), "/Fo" + windows(gl), windows(compiler_source(source, work)),
+                log=work / "cl.log")
+            # Keep every function of the file: a lone link would otherwise drop the
+            # ones only other files reach.  Unresolved group definitions keep their fixups.
+            run("wine", str(DEV / "tools/msvc8-sp1/bin/link.exe"), "/NOLOGO", "/LTCG", "/DLL", "/INCREMENTAL:NO",
+                "/OPT:NOREF", "/NOENTRY", "/NODEFAULTLIB", "/FORCE:UNRESOLVED", "/MACHINE:X86",
+                "/OUT:" + windows(work / "codegen.dll"), "/LTCGOUT:" + windows(single),
+                windows(gl), log=work / "ltcg.log")
+        except subprocess.CalledProcessError:
+            print(f"{source.name}: compile failed", flush=True)
+            report[source.name] = {"status": "failed"}
+            continue
         lone[source.name] = natives(single)
-    definers = defaultdict(list)
-    for name_, files in ((n, [f for f in lone if n in lone[f]]) for n in group):
-        definers[name_] = files
-    reproduced = {n: [f for f in definers[n] if lone[f][n] == group[n]] for n in group}
-    unreproduced = sorted(n for n in group if n in definers and not reproduced[n])
+    definers, reproduced, missing, unreproduced = compare_group(group, lone)
     for file_name, alone in lone.items():
         own = [n for n in alone if n in group and definers[n] == [file_name]]
         shared = [n for n in alone if n in group and len(definers[n]) > 1]
@@ -100,7 +100,6 @@ def main():
               f"reproduced {entry['shared_reproduced']:4d}  dropped {entry['dropped_count']:3d}", flush=True)
         for name in own_differ[:8]:
             print(f"      own-differ: {name[:100]}", flush=True)
-    missing = sorted(n for n in group if n not in definers)
     report["_group"] = {"names": len(group), "unreproduced": len(unreproduced), "unreproduced_names": unreproduced,
                         "missing": len(missing), "missing_names": missing[:40]}
     (out / "report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
