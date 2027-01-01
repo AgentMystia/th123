@@ -135,6 +135,13 @@ def test_failed_build_never_leaves_the_previous_candidate(tmp_path, monkeypatch)
     icon.write_bytes(b"icon")
     monkeypatch.setattr(candidate, "ICON_SHA256", candidate.hashlib.sha256(b"icon").hexdigest())
     monkeypatch.setattr(candidate, "verify_compiler", lambda version: None)
+    # The Python-only job has no VC8 installation. Supply a pinned test file
+    # so the normal converter check runs before the simulated prepare failure.
+    monkeypatch.setattr(candidate, "DEV", tmp_path)
+    converter = tmp_path / "tools/msvc8-rtm/bin/cvtres.exe"
+    converter.parent.mkdir(parents=True)
+    converter.write_bytes(b"test converter")
+    monkeypatch.setattr(candidate, "CVTRES_SHA256", candidate.digest(converter))
 
     def fail(*args, **kwargs):
         raise ValueError("boom")
