@@ -149,7 +149,7 @@ def ltcg_flags(module: str) -> tuple[list[str], list[str]]:
             f"/INCLUDE:{r['symbol']}" for r in csv.DictReader(stream)
             if r["kind"] in ("public", "public_library", "public_reference", "public_compiler")
         ]
-    flags = flags_for(module) + ["/GL", "/LD"]
+    flags = flags_for(module) + ["/GL", "/Z7", "/LD"]
     link = ["/LTCG", "/OPT:REF", "/INCREMENTAL:NO", *roots]
     if CONFIG["ltcg"][module].get("partial", False):
         # An incomplete module cannot produce a standalone DLL. Its intermediate

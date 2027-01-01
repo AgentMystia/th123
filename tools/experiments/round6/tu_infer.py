@@ -351,3 +351,103 @@ def run_boundaries():
 
 if "--boundaries" in sys.argv[2:]:
     run_boundaries()
+
+
+def run_boundaries2():
+    """Flag unit boundaries from the round-7 emission model (run40).
+
+    VC8 puts the out-of-line constructors, destructors, scalar deleting
+    destructors and vtables of polymorphic classes after every source-order
+    function of the unit, and a new unit starts again with header-inline
+    functions.  So a header-inline function (defined by several candidate
+    objects) that directly follows a constructor/destructor/_G of a polymorphic
+    class (one with a _G anywhere in the address book) is a unit start.
+    With --segments2 the provider cuts and these cuts are merged into blocks.
+    """
+    map_path = Path(sys.argv[1])
+    lo = int(arg("--from", "401000"), 16)
+    hi = int(arg("--to", "456000"), 16)
+    syms, _ = read_map(map_path)
+    rows = [r for r in address_book() if lo <= r[0] < hi]
+    by_addr = defaultdict(list)
+    for address, name, kind, source in rows:
+        by_addr[address].append((name, kind, source))
+    poly = set()
+    for _, name, _, _ in rows:
+        m = re.match(r"\?\?_G(.+?)@@UAEPAXI@Z", name)
+        if m:
+            poly.add(m.group(1).rstrip("@"))
+    ctor = re.compile(r"^\?\?[01](.+?)@@")
+    defining = defaultdict(int)
+    for path in sorted((ROOT / "build/sp1").glob("*/*.obj")):
+        if path.parent.name in {"standalone", "tests", "link", "preview", "candidate"}:
+            continue
+        obj = coff.Object.parse(path.read_bytes())
+        for sym in obj.symbols.values():
+            if sym.section and sym.external and not sym.label and obj.sections[sym.section].name == ".text":
+                defining[sym.name] += 1
+
+    def classes_at(address):
+        return {m.group(1) for n, _, _ in by_addr[address] for m in [ctor.match(n)] if m}
+
+    def is_poly_ctor(address):
+        # Out-of-line constructors/destructors (one candidate object) and the
+        # compiler-generated _G; header-inline destructors stay out of the group.
+        names = {n for n, _, _ in by_addr[address]}
+        return any(n.startswith("??_G") or (ctor.match(n) and defining[n] == 1 and m_in_poly(n))
+                   for n in names)
+
+    def is_header_inline(address):
+        names = {n for n, _, _ in by_addr[address]}
+        # Ordinary header-inline code only: no template member, no _G.
+        return names and all(defining[n] >= 2 and "?$" not in n and not n.startswith("??_G") for n in names)
+
+    def m_in_poly(name):
+        m = ctor.match(name)
+        return bool(m) and m.group(1).rstrip("@") in poly
+
+    def owner(name):
+        m = ctor.match(name)
+        return m.group(1).rstrip("@") if m else None
+
+    cuts = []
+    addresses = sorted(by_addr)
+    for previous, address in zip(addresses, addresses[1:]):
+        if is_poly_ctor(previous) and is_header_inline(address) and not is_poly_ctor(address):
+            before = {owner(n) for n, _, _ in by_addr[previous]} - {None}
+            after = {owner(n) for n, _, _ in by_addr[address]} - {None}
+            if before & after:
+                continue  # a header-inline destructor inside the same class's end group
+            names = sorted({n for n, _, _ in by_addr[address]})
+            cuts.append(address)
+            print(f"  boundary before {address:08x}  after {','.join(sorted({n[:40] for n, _, _ in by_addr[previous]}))}  -> {names[0][:70]}")
+    print(f"{len(cuts)} polymorphic-group boundaries in [{lo:#x}, {hi:#x})")
+    if "--segments2" not in sys.argv[2:]:
+        return
+
+    def sole(name):
+        values = syms.get(name)
+        return values[0][1] if values and len({o for _, o in values}) == 1 else None
+
+    window = int(arg("--segments2", "12"))
+    provider_blocks = segments(by_addr, sole, lo, hi, window, 1)
+    provider_cuts = {start for start, _, _, _ in provider_blocks[1:]}
+    all_cuts = sorted(provider_cuts | set(cuts))
+    total = len({n for a in addresses if lo <= a < hi for n, _, _ in by_addr[a]})
+    blocks = []
+    for start, end in zip(all_cuts, all_cuts[1:] + [hi]):
+        names = {n for a in addresses if start <= a < end for n, _, _ in by_addr[a]}
+        provs = sorted({p for n in names for p in {sole(n)} - {None}})
+        blocks.append((start, end, provs, len(names)))
+    print(f"{len(provider_blocks)} provider blocks, {len(blocks)} merged blocks, {total} names")
+    sizes = sorted((count for _, _, _, count in blocks), reverse=True)
+    print("largest merged blocks:", sizes[:20])
+    print("blocks with <= 2 names:", sum(1 for c in sizes if c <= 2))
+    if arg("--json2"):
+        Path(arg("--json2")).write_text(json.dumps(
+            [{"start": f"{s:08x}", "end": f"{e:08x}", "providers": p, "names": c} for s, e, p, c in blocks],
+            indent=1), encoding="utf-8")
+
+
+if "--boundaries2" in sys.argv[2:]:
+    run_boundaries2()

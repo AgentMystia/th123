@@ -25,9 +25,10 @@ def check_references(objects: list[Path], names: set[str]) -> None:
             for ref in section.relocations:
                 if ref.target.name not in names:
                     continue
-                # VC8 emits a discardable FPO debug record for each function.
-                if (section.name != ".debug$F" or not section.flags & 0x02000000
-                        or ref.offset != 0 or ref.kind != 7):  # IMAGE_REL_I386_DIR32NB
+                # VC8 emits a discardable FPO debug record for each function, and a
+                # /Z7 object carries discardable .debug$S/.debug$T records whose
+                # relocations name symbols without keeping them alive under /OPT:REF.
+                if not (section.name.startswith(".debug$") and section.flags & 0x02000000):
                     raise ValueError(f"{path}: live reference to {ref.target.name}")
 
 

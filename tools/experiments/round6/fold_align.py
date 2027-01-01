@@ -28,7 +28,7 @@ def main():
                 if name and 0x401000 <= address < 0x857000:
                     book[name].add(address)
                     if row.get("size"):
-                        book["size:" + name].add(int(row["size"], 16))
+                        book["size:" + name].add(int(row["size"]))
     groups = defaultdict(list)
     for name, values in syms.items():
         if len(values) == 1:

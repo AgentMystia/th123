@@ -75,6 +75,24 @@ def candidate_sections():
     return result
 
 
+def candidate_all():
+    """name -> [(bytes, provider)] over every ordinary /O2 object that defines it."""
+    result = defaultdict(list)
+    for path in sorted((ROOT / "build/sp1").glob("*/*.obj")):
+        if path.parent.name in {"standalone", "tests", "link", "preview", "candidate"} or path.name.endswith("_ltcg.obj"):
+            continue
+        obj = coff.Object.parse(path.read_bytes())
+        for number, section in obj.sections.items():
+            if section.name != ".text" or not section.flags & coff.COMDAT:
+                continue
+            for sym in obj.symbols.values():
+                if sym.section == number and sym.external and not sym.label:
+                    entry = (section.data, path.parent.name + "/" + path.name)
+                    if entry not in result[sym.name]:
+                        result[sym.name].append(entry)
+    return result
+
+
 def chunks(source):
     """Split a candidate .cpp into ('include', line) and ('chunk', lines) pieces."""
     lines = source.read_text(encoding="utf-8").splitlines()
@@ -125,11 +143,12 @@ def qualified(chunk):
         before_paren = head.split("(", 1)[0]
         if ">" in before_paren:
             head = head[head.index(">") + 1:].strip()
-    m = re.match(r"(?:[\w:<>,\s\*&]+?\s)?(\w+(?:::<[^>]*>)?|operator\s*\w+)::(~?\w+|operator\s*\w+)\s*\(", head)
+    m = re.match(r"(?:[\w:<>,\s\*&]+?\s)?(\w+(?:<[^()]*?>)?(?:::<[^>]*>)?|operator\s*\w+)::(~?\w+|operator\s*\w+)\s*\(", head)
     if not m:
         return None
     owner = re.sub(r"<.*>", "", m.group(1))
-    return f"{owner}::{m.group(2)}"
+    member = re.sub(r"<.*>", "", m.group(2))
+    return f"{owner}::{member}"
 
 
 def is_static_helper(chunk):
@@ -166,6 +185,9 @@ def assemble(spec):
                     continue
                 q = qualified(value)
                 template_body = value[0].strip().startswith("template") and any("{" in line for line in value)
+                # A generic template definition emits nothing until instantiated; an
+                # explicit specialization (`template <>`) is an ordinary function.
+                template_body = template_body and not value[0].strip().startswith("template <>")
                 if q is None or is_static_helper(value) or template_body:
                     # Template definitions with a body, typedefs, globals and
                     # static helpers stay: they emit nothing until used.
@@ -185,6 +207,7 @@ def assemble(spec):
 def build(name, spec, out, flags_module=None, show=False, block=None):
     book = address_book()
     baseline = candidate_sections()
+    every = candidate_all()
     source_text, modules = assemble(spec)
     module = flags_module or (modules[0] if modules else "battle")
     flags = flags_for(module)
@@ -213,11 +236,12 @@ def build(name, spec, out, flags_module=None, show=False, block=None):
             unregistered += 1
         elif base[1].endswith("_ltcg.obj"):
             gl_only += 1
-        elif base[0] == merged.sections[number].data:
+        elif any(data == merged.sections[number].data for data, _ in every.get(sym, [(base[0], base[1])])):
             same += 1
         else:
             changed += 1
-            print(f"   CHANGED {sym} ({size} vs {len(base[0])} bytes, candidate {base[1]})")
+            print(f"   CHANGED {sym} ({size} vs {len(base[0])} bytes, candidate {base[1]}, "
+                  f"{len(every.get(sym, []))} ordinary providers)")
     print(f"   bytes: {same} same as candidate, {changed} changed, {gl_only} only provided by GL objects, "
           f"{unregistered} not in candidate objects")
     known = [(a, s) for a, s, _ in ordered if a]
