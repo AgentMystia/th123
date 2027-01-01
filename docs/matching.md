@@ -454,7 +454,7 @@ VC8 的 `crt0msg.obj` 在 `008679ec` 至 `00867f48` 之间提供 22 个诊断消
 
 窄字符的 `_output_l` 和 `_output_s_l` 分别位于 `008268e7` 和 `00832bf6`，长度为 2,452 和 2,480 字节。`output.obj` 和 `outputs.obj` 各有三个完整的私有写入函数。VC8 折叠了它们的相同副本，原版从 `00832b55` 起只有 161 字节。三个地址各登记一次，合计核验 5,093 字节的代码和两份各 89 字节的字符查表数据。[运行库测试](../tests/core/runtime_test.cpp)检查带前缀的十六进制数、动态精度和宽度、带符号的补零、宽字符串、恰好写满和截断。
 
-归档中的私有副本在 `link.runtime.libcmt.shared` 下按成员列出，用首个成员的限定名登记。各份原始节和重定位必须相同，并分别对照原版。私有函数内的调用只能直接指向已核验的外部函数或同组的私有函数。未启用相同代码折叠的子集链接只引用 `output.obj`，每个私有符号须有一行。启用折叠的应用链接为每个私有符号列出两行，节偏移、虚拟地址和提供者必须逐项相同。当前未加入 SDK 的应用链接由 `output.obj` 提供 `_write_char`、`_write_multi_char` 和 `_write_string`，加入 SDK 对象和导入库后三者均由 `outputs.obj` 提供。不同于子集的提供者按需列在 `link.application.shared`、`link.application.with_sdk` 或 `link.application.without_sdk` 中，每个成员均须经过逐字节核验。
+归档中的私有副本在 `link.runtime.libcmt.shared` 下按成员列出，用首个成员的限定名登记。各份原始节和重定位必须相同，并分别对照原版。私有函数内的调用只能直接指向已核验的外部函数或同组的私有函数。未启用相同代码折叠的子集链接只引用 `output.obj`，每个私有符号须有一行。启用折叠的应用链接为每个私有符号列出两行，节偏移、虚拟地址和提供者必须逐项相同。当前未加入 SDK 的应用链接由 `output.obj` 提供 `_write_char`、`_write_multi_char` 和 `_write_string`，使用带 `/Z7` 的 LTCG 原生对象并加入 SDK 后，诊断链接的 `_write_char` 和 `_write_multi_char` 仍由 `output.obj` 提供，只有 `_write_string` 由 `outputs.obj` 提供。正式候选还使用 `/DEBUG`，其 MAP 另行核对。不同于子集的提供者按需列在 `link.application.shared`、`link.application.with_sdk` 或 `link.application.without_sdk` 中，每个成员均须经过逐字节核验。
 
 参数和环境变量处理共核验九个入口、2,157 字节。启动时 `_setargv` 调用两次 `0082c0c9` 的 `parse_cmdline`，先计算所需空间，再填充参数表。环境变量由 `0082c31a` 的 `__crtGetEnvironmentStringsA` 读取，`_setenvp` 建立字符串表。另核验窄字符查询、由宽字符表转换以及更新时的查找和复制。运行库测试检查参数个数和末尾空指针，并在测试进程内创建、查询、替换和移除一个专用变量，覆盖大小写和包含等号的值。
 

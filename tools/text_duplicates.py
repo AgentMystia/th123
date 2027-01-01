@@ -6,9 +6,33 @@ from pathlib import Path
 
 import pefile
 
-from coff import CODE, REL32, SELECT_NODUPLICATES, Object, Symbol
+from coff import CODE, REL32, SELECT_NODUPLICATES, Object, Section, Symbol
 from compare import Definition, Entry, providers
 from text_layout import DirectCall, RetainedBody, TextLayout, TextPrefix, call_targets
+
+
+def debug_references(section: Section, names: set[str]) -> bool:
+    """Recognize VC8 FPO and CodeView records for an otherwise unused alias."""
+    refs = [r for r in section.relocations if r.target.name in names]
+    if not refs:
+        return True
+    # Read-only, discardable, byte-aligned initialized COMDAT data.
+    if section.flags != 0x42101040:
+        return False
+    if section.name == ".debug$F":
+        return (len(section.data) == 16 and len(refs) == 1
+                and refs[0].offset == 0 and refs[0].kind == 7)  # DIR32NB
+    if section.name != ".debug$S" or len(refs) % 2:
+        return False
+    # /Z7 writes a four-byte SECREL followed by a two-byte SECTION.
+    end = 0
+    for offset, index in zip(refs[::2], refs[1::2]):
+        if (offset.kind != 11 or index.kind != 10 or offset.target != index.target
+                or offset.offset < end or index.offset != offset.offset + 4
+                or index.offset + 2 > len(section.data)):
+            return False
+        end = index.offset + 2
+    return True
 
 
 def check_references(objects: list[Path], names: set[str]) -> None:
@@ -22,14 +46,9 @@ def check_references(objects: list[Path], names: set[str]) -> None:
         if any(symbol.fallback in names for symbol in obj.symbols.values()):
             raise ValueError(f"{path}: weak reference to an unused .text alias")
         for section in obj.sections.values():
-            for ref in section.relocations:
-                if ref.target.name not in names:
-                    continue
-                # VC8 emits a discardable FPO debug record for each function, and a
-                # /Z7 object carries discardable .debug$S/.debug$T records whose
-                # relocations name symbols without keeping them alive under /OPT:REF.
-                if not (section.name.startswith(".debug$") and section.flags & 0x02000000):
-                    raise ValueError(f"{path}: live reference to {ref.target.name}")
+            if not debug_references(section, names):
+                ref = next(r for r in section.relocations if r.target.name in names)
+                raise ValueError(f"{path}: live reference to {ref.target.name}")
 
 
 def direct_calls(body: Definition, entries: dict[str, Entry],

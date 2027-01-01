@@ -1459,8 +1459,8 @@ only = [
 "??0_LocaleUpdate@@QAE@PAUlocaleinfo_struct@@@Z" = "libcmt:toupper.obj"
 
 [link.application.with_sdk]
-"local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_char" = "libcmt:outputs.obj"
-"local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_multi_char" = "libcmt:outputs.obj"
+# With /Z7 LTCG natives, the SDK diagnostic MAP keeps both character
+# helpers in the primary output.obj. Only the string helper changes owner.
 "local:libcmt:build/intel/mt_obj/cpp_obj/output.obj!_write_string" = "libcmt:outputs.obj"
 
 # Joint checks use the same generation-vector and allocator provider as the game.

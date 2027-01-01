@@ -851,7 +851,7 @@ def test_unused_alias_requires_two_distinct_noicf_map_entries(tmp_path, records)
         discarded_layout(tmp_path, records=records)
 
 
-@pytest.mark.parametrize("kind", ["code", "data", "flags", "weak"])
+@pytest.mark.parametrize("kind", ["code", "data", "offset", "flags", "relocation", "weak"])
 def test_only_discardable_debug_metadata_may_reference_unused_alias(tmp_path, monkeypatch, kind):
     path = tmp_path / "user.obj"
     path.write_bytes(UNUSED.encode("ascii"))
@@ -861,14 +861,12 @@ def test_only_discardable_debug_metadata_may_reference_unused_alias(tmp_path, mo
     obj = Object({0: target}, {1: section})
     monkeypatch.setattr(Object, "parse", lambda data: obj)
     check_references([path], {UNUSED})
-    # /Z7 objects carry .debug$S records with SECREL/SECTION relocations to symbols
-    # that /OPT:REF still discards; they are as inert as the FPO records.
-    obj.sections[1] = replace(section, name=".debug$S", relocations=(
-        replace(record, offset=0x2C, kind=11), replace(record, offset=0x30, kind=10)))
-    check_references([path], {UNUSED})
-    obj.sections[1] = section
     if kind in ("code", "data"):
         section = replace(section, name=".text" if kind == "code" else ".rdata")
+    if kind == "offset":
+        section = replace(section, relocations=(replace(record, offset=4),))
+    if kind == "relocation":
+        section = replace(section, relocations=(replace(record, kind=6),))
     if kind == "flags":
         section = replace(section, flags=0x40101040)
     if kind == "weak":
@@ -876,3 +874,31 @@ def test_only_discardable_debug_metadata_may_reference_unused_alias(tmp_path, mo
     obj.sections[1] = section
     with pytest.raises(ValueError, match="reference"):
         check_references([path], {UNUSED})
+
+
+def test_only_complete_codeview_reference_pairs_are_discardable(tmp_path, monkeypatch):
+    path = tmp_path / "debug.obj"
+    path.write_bytes(UNUSED.encode("ascii"))
+    target = Symbol(UNUSED, 0, 0, True)
+    offset = Relocation(0x2c, target, 11)
+    index = Relocation(0x30, target, 10)
+    section = Section(".debug$S", 0x42101040, bytes(0x40), (
+        offset, index, replace(offset, offset=0x34), replace(index, offset=0x38)))
+    obj = Object({0: target}, {1: section})
+    monkeypatch.setattr(Object, "parse", lambda data: obj)
+    names = {UNUSED, RETAINED}
+    check_references([path], names)
+    for bad in (
+            replace(section, name=".debug$T"),
+            replace(section, flags=0x40101040),
+            replace(section, flags=section.flags | 0x20),
+            replace(section, data=bytes(0x39)),
+            replace(section, relocations=(offset,)),
+            replace(section, relocations=(index, offset)),
+            replace(section, relocations=(offset, replace(index, offset=0x31))),
+            replace(section, relocations=(offset, replace(index, kind=6))),
+            replace(section, relocations=(offset, replace(index, target=replace(target, name=RETAINED)))),
+            replace(section, relocations=(offset, index, offset, index))):
+        obj.sections[1] = bad
+        with pytest.raises(ValueError, match="reference"):
+            check_references([path], names)
