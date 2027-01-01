@@ -10,7 +10,7 @@
 
 [入口脚本](../ci) 使用 `podman run --rm --init --network=none`。源码和原版只读挂载，普通命令只把 `build/` 写回工作区。Wine32 前缀随镜像初始化，运行期间的前缀变动随容器删除。宿主机无需激活虚拟环境、设置 Wine 或安装编译器。请将包含工具链的镜像留在本地。
 
-镜像另装 Samba 的 `winbind`。`LINK /DEBUG` 使用的 mspdb80.dll 以 NTLM 验证本机 mspdbsrv 的 RPC 通道，Wine 的 secur32 把 NTLM 交换交给 `ntlm_auth`；缺少它时 SP1 与 RTM 的 LINK 都报 `LNK1101: incorrect MSPDB80.DLL version`。安装后 `/DEBUG` 可以生成 PDB 和调试目录。
+Podman 镜像和 GitHub Actions 的 x86 任务都安装 Samba 的 `winbind`。VC8 在 `/GL /Z7` 生成原生对象和 `LINK /DEBUG` 链接时会用到 mspdb80.dll。Wine 需要 `ntlm_auth` 连接本机的 mspdbsrv。缺少它时 LINK 可能报 `LNK1101: incorrect MSPDB80.DLL version`。纯 Python 测试无需安装 VC8 或 Wine。
 
 镜像还用 `gcc-multilib` 把 [fake_time.c](../tools/ci/fake_time.c) 编成 `/usr/lib/i386-linux-gnu/` 与 `/usr/lib/x86_64-linux-gnu/` 下的 `libth123faketime.so` 并登记到 `ldconfig`。VC8 LINK 把读取到的墙上时钟写进 PE `TimeDateStamp` 与调试目录；Wine 8 的 ntdll 在 i386 上通过 glibc 的 `__clock_gettime64` 等时间函数读取该时钟，发行版的 `libfaketime` 不拦截这些符号，所以包裹整个 Wine 或只包裹 `wineserver` 都不改变结果，而且冻结的 wineserver 会让所有带超时的等待挂起。`TH123_FAKE_TIME=<秒>` 存在时，该库把 `CLOCK_REALTIME`、`CLOCK_REALTIME_COARSE`、`gettimeofday` 与 `time` 的 32 位和 64 位变体替换为这个固定值，其余时钟原样传递；按 `/proc/self/exe` 识别 `wineserver` 并保持惰性。`make candidate` 只给 LINK 命令设置这两个变量，镜像内其他流程不受影响。该层放在工具链层之后，修改源码不会重新下载工具链。
 
